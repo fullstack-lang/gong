@@ -100,6 +100,14 @@ func (stager *Stager) enforceDiagramShapes() bool {
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TiledFloor3DShape, "TiledFloor3DShape", func() *TiledFloor3DShape { return new(TiledFloor3DShape) }) || modified
 	}
 
+	for diagram := range *stage.GetInstancesSet[*Sofa3DDiagram]() {
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.Rendered3DShape, "Rendered3DShape", func() *Rendered3DShape { return new(Rendered3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.SofaBody3DShape, "SofaBody3DShape", func() *SofaBody3DShape { return new(SofaBody3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.SofaSpectatorRays3DShape, "SofaSpectatorRays3DShape", func() *SofaSpectatorRays3DShape { return new(SofaSpectatorRays3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.SofaClassicalWireframe3DShape, "SofaClassicalWireframe3DShape", func() *SofaClassicalWireframe3DShape { return new(SofaClassicalWireframe3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TiledFloor3DShape, "TiledFloor3DShape", func() *TiledFloor3DShape { return new(TiledFloor3DShape) }) || modified
+	}
+
 	for diagram := range *stage.GetInstancesSet[*Plant3DDiagram]() {
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.Rendered3DShape, "Rendered3DShape", func() *Rendered3DShape { return new(Rendered3DShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.StemCylinder3DShape, "StemCylinder3DShape", func() *StemCylinder3DShape { return &StemCylinder3DShape{Transparency: 0.35} }) || modified

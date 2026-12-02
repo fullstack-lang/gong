@@ -24,12 +24,22 @@ func (stager *Stager) treeLibrary(
 		IsNodeClickable: true,
 		IsInEditMode:    library.isInRenameMode,
 	}
+	if stager.selectedLibrary == library {
+		libraryNode.BackgroundColor = "lightgrey"
+	}
 	*parentNodes = append(*parentNodes, libraryNode)
 
 	addRenameButton(library, libraryNode, stager)
 	libraryNode.OnIsExpandedChange = stager.onIsExpandedChangeBool(&library.IsExpanded)
 	libraryNode.OnNameChange = stager.onNameChange(library)
-	libraryNode.OnClick = onNodeClicked(stager, library)
+	libraryNode.OnClick = func(frontNode *tree.Node) {
+		if stager.probeForm != nil {
+			stager.probeForm.FillUpFormFromGongstruct(library, GetPointerToGongstructName[*Library]())
+		}
+		clearShapeAppearanceForm(stager)
+		stager.selectedLibrary = library
+		stager.stage.Commit()
+	}
 
 	confSubLibraries := ItemButtonConfiguration[
 		Library, *Library, // AT, PAT (Added Element)
@@ -123,6 +133,7 @@ func (stager *Stager) treeLibrary(
 							fset := token.NewFileSet()
 							file, err := parser.ParseFile(fset, "", string(content), parser.ParseComments)
 							if err == nil {
+								stager.selectedLibrary = nil
 								stager.stage.Reset()
 								stager.stage.ParseAstFileFromAst(file, fset, true)
 								stager.stage.ComputeReverseMaps()
@@ -139,10 +150,16 @@ func (stager *Stager) treeLibrary(
 	}
 
 	for _, subLibrary := range library.SubLibraries {
+		if subLibrary != nil {
+			subLibrary.SetOwningLibrary(library)
+		}
 		stager.treeLibrary(treeInstance, subLibrary, &libraryNode.Children, currentView)
 	}
 
 	for _, plant := range library.Plants {
+		if plant != nil {
+			plant.SetOwningLibrary(library)
+		}
 		stager.treePlant(plant, &libraryNode.Children, currentView)
 	}
 }

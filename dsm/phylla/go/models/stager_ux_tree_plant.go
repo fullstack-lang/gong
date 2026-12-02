@@ -36,7 +36,11 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 	plantNode.HasToolTip = true
 	plantNode.ToolTipPosition = tree.Right
 	if plant.IsSelected {
-		plantNode.BackgroundColor = "lightgrey"
+		if stager.selectedLibrary == nil {
+			plantNode.BackgroundColor = "lightgrey"
+		} else {
+			plantNode.BackgroundColor = ""
+		}
 		plantNode.PreceedingIcon = string(buttons.BUTTON_radio_button_checked)
 		plantNode.ToolTipText = "Currently selected plant"
 	} else {
@@ -56,6 +60,7 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			p.IsSelected = (p == plant)
 		}
 
+		stager.selectedLibrary = nil
 		stager.selectedPlant = plant
 		plant.IsExpanded = true
 
@@ -78,6 +83,10 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		} else if plant.PlantType == Table {
 			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_TABLE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 				plant.CurrentView = VIEW_TABLE_3D
+			}
+		} else if plant.PlantType == Sofa {
+			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_SOFA_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+				plant.CurrentView = VIEW_SOFA_3D
 			}
 		} else if plant.PlantType == TubeVase {
 			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_VASE_FORM && plant.CurrentView != VIEW_VASE_2D && plant.CurrentView != VIEW_TUBE_VASE_2D && plant.CurrentView != VIEW_TUBE_VASE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
@@ -131,6 +140,9 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 					d.IsChecked = false
 				}
 				for _, d := range otherPlant.Table3DDiagrams {
+					d.IsChecked = false
+				}
+				for _, d := range otherPlant.Sofa3DDiagrams {
 					d.IsChecked = false
 				}
 				if otherPlant.MusicAbstract != nil {
@@ -249,6 +261,18 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				uncheckAllDiagrams(stager)
 				plant.Table3DDiagrams[0].IsChecked = true
 				plant.Table3DDiagrams[0].IsExpanded = true
+			}
+		case VIEW_SOFA_3D:
+			for _, d := range plant.Sofa3DDiagrams {
+				if d.IsChecked {
+					hasCheckedDiagramForView = true
+					break
+				}
+			}
+			if !hasCheckedDiagramForView && len(plant.Sofa3DDiagrams) > 0 {
+				uncheckAllDiagrams(stager)
+				plant.Sofa3DDiagrams[0].IsChecked = true
+				plant.Sofa3DDiagrams[0].IsExpanded = true
 			}
 		case VIEW_MUSIC_SCORE:
 			if plant.MusicAbstract != nil {
@@ -591,7 +615,7 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			},
 		}
 		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, blenderCrystalVaseBtn)
-	} else if plant.PlantType == Clock || plant.PlantType == Mirror || plant.PlantType == Table {
+	} else if plant.PlantType == Clock || plant.PlantType == Mirror || plant.PlantType == Table || plant.PlantType == Sofa {
 		addDownloadTextBtn := func(label, icon, tooltip, suffix string, genFn func() string) {
 			btn := &tree.Button{
 				Name:            label,
@@ -626,6 +650,10 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			addDownloadTextBtn("export Table OBJ", string(buttons.BUTTON_blender), "export Table OBJ (Wavefront for Blender)", "-table.obj", func() string { return stager.GenerateTableOBJ(plant) })
 			addDownloadTextBtn("export Table STL", string(buttons.BUTTON_download), "export Table STL", "-table.stl", func() string { return stager.GenerateTableSTL(plant) })
 			addDownloadTextBtn("export Table 2D DXF", string(buttons.BUTTON_layers), "export Table 2D CNC tabletop contours (.dxf)", "-table-2d.dxf", func() string { return stager.GenerateTable2DDXF(plant) })
+		case Sofa:
+			addDownloadTextBtn("export Sofa OBJ", string(buttons.BUTTON_blender), "export Sofa OBJ (Wavefront for Blender)", "-sofa.obj", func() string { return stager.GenerateSofaOBJ(plant) })
+			addDownloadTextBtn("export Sofa STL", string(buttons.BUTTON_download), "export Sofa STL", "-sofa.stl", func() string { return stager.GenerateSofaSTL(plant) })
+			addDownloadTextBtn("export Sofa 2D DXF", string(buttons.BUTTON_layers), "export Sofa 2D profiles (.dxf)", "-sofa-2d.dxf", func() string { return stager.GenerateSofa2DDXF(plant) })
 		}
 	} else {
 		downloadBtn := &tree.Button{
@@ -830,6 +858,25 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				stager.treeTable3DDiagram(plant, diag, &plantNode.Children, true)
 			}
 		}
+	case VIEW_SOFA_3D:
+		if plant.PlantType == Sofa {
+			confSofa3D := ItemButtonConfiguration[Sofa3DDiagram, *Sofa3DDiagram, PlantAbstract, *PlantAbstract]{
+				parentNode:                         plantNode,
+				sliceForNewAddedItem:               &plant.Sofa3DDiagrams,
+				isParentNodeExpandedByAddOperation: true,
+				parentNodeExpansionType:            parentNodeExpansionTypeByBooleanValue,
+				parentNodeExpansionBooleanValue:    &plant.IsExpanded,
+				IsButtonInMenu:                     true,
+			}
+			cb := addCreateItemButton(stager, confSofa3D)
+			if cb != nil && cb.button != nil {
+				cb.button.Name = "Add Sofa 3D Diagram"
+				cb.button.ToolTipText = "Add a Sofa 3D Diagram"
+			}
+			for _, diag := range plant.Sofa3DDiagrams {
+				stager.treeSofa3DDiagram(plant, diag, &plantNode.Children, true)
+			}
+		}
 	case VIEW_MUSIC_SCORE:
 		if plant.PlantType == Music && plant.MusicAbstract != nil {
 			ma := plant.MusicAbstract
@@ -851,6 +898,7 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 					for p := range *stager.stage.GetInstancesSet[*PlantAbstract]() {
 						p.IsSelected = (p == plant)
 					}
+					stager.selectedLibrary = nil
 					stager.selectedPlant = plant
 					plant.IsExpanded = true
 					ma.IsChecked = true
@@ -867,6 +915,7 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				for p := range *stager.stage.GetInstancesSet[*PlantAbstract]() {
 					p.IsSelected = (p == plant)
 				}
+				stager.selectedLibrary = nil
 				stager.selectedPlant = plant
 				plant.IsExpanded = true
 				ma.IsChecked = true
@@ -958,6 +1007,9 @@ func uncheckAllDiagrams(stager *Stager) {
 		d.IsChecked = false
 	}
 	for d := range *stager.stage.GetInstancesSet[*Table3DDiagram]() {
+		d.IsChecked = false
+	}
+	for d := range *stager.stage.GetInstancesSet[*Sofa3DDiagram]() {
 		d.IsChecked = false
 	}
 	if stager.stage != nil && stager.stage.MusicStage != nil {

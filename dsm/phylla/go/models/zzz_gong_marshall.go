@@ -512,6 +512,38 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsComposerNodeExpanded = %t", musicabstractIdent, musicabstract.IsComposerNodeExpanded))
 		}
 	}
+	if stage.SofaStage != nil {
+		for _, sofaabstract := range __gong__sortStageSetInstances(stage.SofaStage.SofaAbstracts, stage.SofaStage.SofaAbstract_stagedOrder) {
+			if lastStageDecl != "SofaStage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "SofaStage"
+			}
+			sofaabstractIdent := sofaabstract.GongGetIdentifier(stage.SofaStage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&sofa.SofaAbstract{Name: %s}).Stage(stage.SofaStage)", sofaabstractIdent, __gong__toRawStringLiteral(sofaabstract.Name)))
+			if lastStageVal != "SofaStage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "SofaStage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", sofaabstractIdent, __gong__toRawStringLiteral(sofaabstract.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.Transparency = %f", sofaabstractIdent, sofaabstract.Transparency))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", sofaabstractIdent, sofaabstract.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Depth = %f", sofaabstractIdent, sofaabstract.Depth))
+			values.WriteString(fmt.Sprintf("\n\t%s.SeatHeight = %f", sofaabstractIdent, sofaabstract.SeatHeight))
+			values.WriteString(fmt.Sprintf("\n\t%s.ArmrestHeight = %f", sofaabstractIdent, sofaabstract.ArmrestHeight))
+			values.WriteString(fmt.Sprintf("\n\t%s.BackrestHeight = %f", sofaabstractIdent, sofaabstract.BackrestHeight))
+			values.WriteString(fmt.Sprintf("\n\t%s.ArmrestWidth = %f", sofaabstractIdent, sofaabstract.ArmrestWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.BackrestThickness = %f", sofaabstractIdent, sofaabstract.BackrestThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.SpectatorDistance = %f", sofaabstractIdent, sofaabstract.SpectatorDistance))
+			values.WriteString(fmt.Sprintf("\n\t%s.SpectatorHeight = %f", sofaabstractIdent, sofaabstract.SpectatorHeight))
+			values.WriteString(fmt.Sprintf("\n\t%s.Deformation = %f", sofaabstractIdent, sofaabstract.Deformation))
+			values.WriteString(fmt.Sprintf("\n\t%s.RandomSeed = %d", sofaabstractIdent, sofaabstract.RandomSeed))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsViewFromRightEye = %t", sofaabstractIdent, sofaabstract.IsViewFromRightEye))
+		}
+	}
 	if stage.StoolStage != nil {
 		for _, stoolabstract := range __gong__sortStageSetInstances(stage.StoolStage.StoolAbstracts, stage.StoolStage.StoolAbstract_stagedOrder) {
 			if lastStageDecl != "StoolStage" {
@@ -842,6 +874,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", libraryIdent, __gong__toRawStringLiteral(library.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NbPixPerCharacter = %f", libraryIdent, library.NbPixPerCharacter))
 			values.WriteString(fmt.Sprintf("\n\t%s.LogoSVGFile = %s", libraryIdent, __gong__toRawStringLiteral(library.LogoSVGFile)))
+			if library.RenderingPrecision.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.RenderingPrecision = models.%s", libraryIdent, library.RenderingPrecision.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.RenderingPrecision = \"\"", libraryIdent))
+			}
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", libraryIdent, __gong__toRawStringLiteral(library.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", libraryIdent, library.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsRootLibrary = %t", libraryIdent, library.IsRootLibrary))
@@ -1151,6 +1188,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsClock3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsClock3DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsMirror3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsMirror3DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsTable3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsTable3DDiagramsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSofa3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsSofa3DDiagramsNodeExpanded))
 			if plantabstract.TubeVaseAbstract != nil {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -1210,6 +1248,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := plantabstract.TableAbstract.GongGetIdentifier(stage.LowtableStage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TableAbstract = %s", plantabstractIdent, targetIdent))
+			}
+			if plantabstract.SofaAbstract != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := plantabstract.SofaAbstract.GongGetIdentifier(stage.SofaStage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SofaAbstract = %s", plantabstractIdent, targetIdent))
 			}
 			if plantabstract.MusicAbstract != nil {
 				if lastStagePtr != "Stage" {
@@ -1331,6 +1379,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Table3DDiagrams = append(%s.Table3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
+			for _, elem := range plantabstract.Sofa3DDiagrams {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Sofa3DDiagrams = append(%s.Sofa3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -1376,6 +1434,42 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				lastStageVal = "Stage"
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", sampledpoints3dshapeIdent, __gong__toRawStringLiteral(sampledpoints3dshape.Name)))
+		}
+	}
+	if stage != nil {
+		for _, sofa3ddiagram := range __gong__sortStageSetInstances(stage.Sofa3DDiagrams, stage.Sofa3DDiagram_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			sofa3ddiagramIdent := sofa3ddiagram.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.Sofa3DDiagram{Name: %s}).Stage(stage)", sofa3ddiagramIdent, __gong__toRawStringLiteral(sofa3ddiagram.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", sofa3ddiagramIdent, __gong__toRawStringLiteral(sofa3ddiagram.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSofaBody3DShape = %t", sofa3ddiagramIdent, sofa3ddiagram.IsHiddenSofaBody3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSofaSpectatorRays3DShape = %t", sofa3ddiagramIdent, sofa3ddiagram.IsHiddenSofaSpectatorRays3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSofaClassicalWireframe3DShape = %t", sofa3ddiagramIdent, sofa3ddiagram.IsHiddenSofaClassicalWireframe3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", sofa3ddiagramIdent, sofa3ddiagram.IsHiddenTiledFloor3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", sofa3ddiagramIdent, sofa3ddiagram.IsChecked))
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", sofa3ddiagramIdent, __gong__toRawStringLiteral(sofa3ddiagram.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", sofa3ddiagramIdent, sofa3ddiagram.IsExpanded))
+			if sofa3ddiagram.Rendered3DShape != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := sofa3ddiagram.Rendered3DShape.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", sofa3ddiagramIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -1967,6 +2061,7 @@ import (
 
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
@@ -1980,6 +2075,7 @@ var (
 
 	_ *models.Stage
 	_ *stool.Stage
+	_ *sofa.Stage
 	_ *music.Stage
 	_ *mirror.Stage
 	_ *lowtable.Stage
@@ -2090,6 +2186,7 @@ func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	forced_LowtableStage := make(map[any]bool)
 	forced_MirrorStage := make(map[any]bool)
 	forced_MusicStage := make(map[any]bool)
+	forced_SofaStage := make(map[any]bool)
 	forced_StoolStage := make(map[any]bool)
 	if stage != nil && stage.StoolStage != nil {
 		for inst := range stage.PlantAbstracts {
@@ -2126,6 +2223,13 @@ func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 			}
 		}
 	}
+	if stage != nil && stage.SofaStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.SofaAbstract != nil && !stage.SofaStage.IsExternalInstance(inst.SofaAbstract) {
+				forced_SofaStage[inst.SofaAbstract] = true
+			}
+		}
+	}
 	if stage != nil && stage.MusicStage != nil {
 		for inst := range stage.PlantAbstracts {
 			if inst.MusicAbstract != nil && !stage.MusicStage.IsExternalInstance(inst.MusicAbstract) {
@@ -2152,6 +2256,10 @@ func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 	if stage.MusicStage != nil {
 		stage.MusicStage.SetForcedExportInstances(forced_MusicStage)
 		defer stage.MusicStage.SetForcedExportInstances(nil)
+	}
+	if stage.SofaStage != nil {
+		stage.SofaStage.SetForcedExportInstances(forced_SofaStage)
+		defer stage.SofaStage.SetForcedExportInstances(nil)
 	}
 	if stage.StoolStage != nil {
 		stage.StoolStage.SetForcedExportInstances(forced_StoolStage)
@@ -2223,6 +2331,19 @@ func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 			}
 		}
 	}
+	if stage.SofaStage != nil {
+		subFile := filepath.Join(dirPath, stage.SofaStage.GetDirStageFileName())
+		_, statErr := os.Stat(subFile)
+		if stage.SofaStage.HasLocalInstances() || len(stage.SofaStage.GetKnownExportsMap()) > 0 || statErr == nil {
+			subImports, errSub := stage.SofaStage.MarshallOwnDirectory(dirPath)
+			if errSub != nil {
+				return errSub
+			}
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
 	if stage.StoolStage != nil {
 		subFile := filepath.Join(dirPath, stage.StoolStage.GetDirStageFileName())
 		_, statErr := os.Stat(subFile)
@@ -2278,6 +2399,9 @@ func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
 	if stage.MusicStage != nil {
 		managedFiles[stage.MusicStage.GetDirStageFileName()] = true
 	}
+	if stage.SofaStage != nil {
+		managedFiles[stage.SofaStage.GetDirStageFileName()] = true
+	}
 	if stage.StoolStage != nil {
 		managedFiles[stage.StoolStage.GetDirStageFileName()] = true
 	}
@@ -2306,6 +2430,10 @@ func (stage *Stage) SquashDirectory(dirPath string, skipGoMod ...bool) error {
 	if stage.MusicStage != nil {
 		stage.MusicStage.SetSuppressTombstones(true, keepRefs)
 		defer stage.MusicStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.SofaStage != nil {
+		stage.SofaStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.SofaStage.SetSuppressTombstones(false, nil)
 	}
 	if stage.StoolStage != nil {
 		stage.StoolStage.SetSuppressTombstones(true, keepRefs)
@@ -2345,6 +2473,9 @@ func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[strin
 	if stage.MusicStage != nil {
 		managedFiles[stage.MusicStage.GetDirStageFileName()] = true
 	}
+	if stage.SofaStage != nil {
+		managedFiles[stage.SofaStage.GetDirStageFileName()] = true
+	}
 	if stage.StoolStage != nil {
 		managedFiles[stage.StoolStage.GetDirStageFileName()] = true
 	}
@@ -2373,6 +2504,10 @@ func (stage *Stage) SquashDirectoryFiles(dirName string, existingFiles map[strin
 	if stage.MusicStage != nil {
 		stage.MusicStage.SetSuppressTombstones(true, keepRefs)
 		defer stage.MusicStage.SetSuppressTombstones(false, nil)
+	}
+	if stage.SofaStage != nil {
+		stage.SofaStage.SetSuppressTombstones(true, keepRefs)
+		defer stage.SofaStage.SetSuppressTombstones(false, nil)
 	}
 	if stage.StoolStage != nil {
 		stage.StoolStage.SetSuppressTombstones(true, keepRefs)
@@ -2447,6 +2582,7 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 	forced_LowtableStage := make(map[any]bool)
 	forced_MirrorStage := make(map[any]bool)
 	forced_MusicStage := make(map[any]bool)
+	forced_SofaStage := make(map[any]bool)
 	forced_StoolStage := make(map[any]bool)
 	if stage != nil && stage.StoolStage != nil {
 		for inst := range stage.PlantAbstracts {
@@ -2483,6 +2619,13 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 			}
 		}
 	}
+	if stage != nil && stage.SofaStage != nil {
+		for inst := range stage.PlantAbstracts {
+			if inst.SofaAbstract != nil && !stage.SofaStage.IsExternalInstance(inst.SofaAbstract) {
+				forced_SofaStage[inst.SofaAbstract] = true
+			}
+		}
+	}
 	if stage != nil && stage.MusicStage != nil {
 		for inst := range stage.PlantAbstracts {
 			if inst.MusicAbstract != nil && !stage.MusicStage.IsExternalInstance(inst.MusicAbstract) {
@@ -2509,6 +2652,10 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 	if stage.MusicStage != nil {
 		stage.MusicStage.SetForcedExportInstances(forced_MusicStage)
 		defer stage.MusicStage.SetForcedExportInstances(nil)
+	}
+	if stage.SofaStage != nil {
+		stage.SofaStage.SetForcedExportInstances(forced_SofaStage)
+		defer stage.SofaStage.SetForcedExportInstances(nil)
 	}
 	if stage.StoolStage != nil {
 		stage.StoolStage.SetForcedExportInstances(forced_StoolStage)
@@ -2570,6 +2717,18 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 				return nil, errSub
 			}
 			files[stage.MusicStage.GetDirStageFileName()] = []byte(subCode)
+			for impP, srcD := range subImports {
+				collectExtImportMod(impP, srcD)
+			}
+		}
+	}
+	if stage.SofaStage != nil {
+		if stage.SofaStage.HasLocalInstances() || len(stage.SofaStage.GetKnownExportsMap()) > 0 {
+			subCode, subImports, errSub := stage.SofaStage.MarshallOwnDirectoryCode("data", nil)
+			if errSub != nil {
+				return nil, errSub
+			}
+			files[stage.SofaStage.GetDirStageFileName()] = []byte(subCode)
 			for impP, srcD := range subImports {
 				collectExtImportMod(impP, srcD)
 			}
@@ -2957,6 +3116,11 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", libraryIdent, __gong__toRawStringLiteral(library.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.NbPixPerCharacter = %f", libraryIdent, library.NbPixPerCharacter))
 			values.WriteString(fmt.Sprintf("\n\t%s.LogoSVGFile = %s", libraryIdent, __gong__toRawStringLiteral(library.LogoSVGFile)))
+			if library.RenderingPrecision.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.RenderingPrecision = phylla.%s", libraryIdent, library.RenderingPrecision.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.RenderingPrecision = \"\"", libraryIdent))
+			}
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", libraryIdent, __gong__toRawStringLiteral(library.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", libraryIdent, library.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsRootLibrary = %t", libraryIdent, library.IsRootLibrary))
@@ -3289,6 +3453,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsClock3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsClock3DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsMirror3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsMirror3DDiagramsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsTable3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsTable3DDiagramsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSofa3DDiagramsNodeExpanded = %t", plantabstractIdent, plantabstract.IsSofa3DDiagramsNodeExpanded))
 			if plantabstract.TubeVaseAbstract != nil {
 				var targetIdent string
 				if extRef, isExt := stage.GetExternalExport(plantabstract.TubeVaseAbstract); isExt {
@@ -3348,6 +3513,16 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 					}
 					targetIdent := stage.LowtableStage.GongGetExportIdentifier(plantabstract.TableAbstract)
 					pointers.WriteString(fmt.Sprintf("\n\t%s.TableAbstract = %s", plantabstractIdent, targetIdent))
+				}
+			}
+			if plantabstract.SofaAbstract != nil {
+				if stage.SofaStage != nil {
+					if extRef, isExt := stage.SofaStage.GetExternalExport(plantabstract.SofaAbstract); isExt {
+						extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					}
+					targetIdent := stage.SofaStage.GongGetExportIdentifier(plantabstract.SofaAbstract)
+					pointers.WriteString(fmt.Sprintf("\n\t%s.SofaAbstract = %s", plantabstractIdent, targetIdent))
 				}
 			}
 			if plantabstract.MusicAbstract != nil {
@@ -3514,6 +3689,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Table3DDiagrams = append(%s.Table3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
 			}
+			for _, elem := range plantabstract.Sofa3DDiagrams {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Sofa3DDiagrams = append(%s.Sofa3DDiagrams, %s)", plantabstractIdent, plantabstractIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -3561,6 +3750,44 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.SampledPoints3DShape{Name: %s}).Stage(stage)", sampledpoints3dshapeIdent, __gong__toRawStringLiteral(sampledpoints3dshape.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", sampledpoints3dshapeIdent, __gong__toRawStringLiteral(sampledpoints3dshape.Name)))
+		}
+	}
+	if stage != nil {
+		for _, sofa3ddiagram := range __gong__sortStageSetInstances(stage.Sofa3DDiagrams, stage.Sofa3DDiagram_stagedOrder) {
+			if stage.IsExternalInstance(sofa3ddiagram) {
+				continue
+			}
+			sofa3ddiagramIdent := strings.Replace(sofa3ddiagram.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+			isInstExported := stage.IsForcedExportInstance(sofa3ddiagram)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(sofa3ddiagram)
+				stage.RecordKnownExport(expIdent, "Sofa3DDiagram", sofa3ddiagram.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &phylla.Sofa3DDiagram{Name: %s}", expIdent, __gong__toRawStringLiteral(sofa3ddiagram.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", sofa3ddiagramIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&phylla.Sofa3DDiagram{Name: %s}).Stage(stage)", sofa3ddiagramIdent, __gong__toRawStringLiteral(sofa3ddiagram.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", sofa3ddiagramIdent, __gong__toRawStringLiteral(sofa3ddiagram.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSofaBody3DShape = %t", sofa3ddiagramIdent, sofa3ddiagram.IsHiddenSofaBody3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSofaSpectatorRays3DShape = %t", sofa3ddiagramIdent, sofa3ddiagram.IsHiddenSofaSpectatorRays3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSofaClassicalWireframe3DShape = %t", sofa3ddiagramIdent, sofa3ddiagram.IsHiddenSofaClassicalWireframe3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", sofa3ddiagramIdent, sofa3ddiagram.IsHiddenTiledFloor3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", sofa3ddiagramIdent, sofa3ddiagram.IsChecked))
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", sofa3ddiagramIdent, __gong__toRawStringLiteral(sofa3ddiagram.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", sofa3ddiagramIdent, sofa3ddiagram.IsExpanded))
+			if sofa3ddiagram.Rendered3DShape != nil {
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(sofa3ddiagram.Rendered3DShape); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(sofa3ddiagram.Rendered3DShape)
+				} else {
+					targetIdent = strings.Replace(sofa3ddiagram.Rendered3DShape.GongGetIdentifier(stage), "__models__", "__phylla__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Rendered3DShape = %s", sofa3ddiagramIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -4145,7 +4372,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", vasetrapezeringshapeIdent, __gong__toRawStringLiteral(vasetrapezeringshape.Name)))
 		}
 	}
-	validLocalStructs := map[string]bool{"Angle0Shape": true, "BottomCurvePlane1Shape": true, "BottomCurvePlane2Shape": true, "CarvedOutBottomCurvePlane1Shape": true, "CarvedOutTopCurvePlane1Shape": true, "CarvedOutVaseTrapezeRingShape": true, "Circumference3DShape": true, "Clock2DDiagram": true, "Clock3DDiagram": true, "ClockLegacy3DDiagram": true, "CutLine3DShape": true, "Leaves3DShape": true, "Library": true, "Mirror3DDiagram": true, "OriginalPoints3DShape": true, "ParastichyMCurves3DShape": true, "ParastichyNCurves3DShape": true, "Plant2DDiagram": true, "Plant3DDiagram": true, "PlantAbstract": true, "Rendered3DShape": true, "SampledPoints3DShape": true, "StackOfRotatedCarvedOutVaseTrapezeRingsShape": true, "StemCylinder3DShape": true, "Stool2DDiagram": true, "Stool3DDiagram": true, "Table3DDiagram": true, "TopCurvePlane1Shape": true, "TopCurvePlane2Shape": true, "TubeVase3DDiagram": true, "TubeVaseAbstract": true, "Vase2DDiagram": true, "VaseTrapezeBasePlateShape": true, "VaseTrapezeRingShape": true}
+	validLocalStructs := map[string]bool{"Angle0Shape": true, "BottomCurvePlane1Shape": true, "BottomCurvePlane2Shape": true, "CarvedOutBottomCurvePlane1Shape": true, "CarvedOutTopCurvePlane1Shape": true, "CarvedOutVaseTrapezeRingShape": true, "Circumference3DShape": true, "Clock2DDiagram": true, "Clock3DDiagram": true, "ClockLegacy3DDiagram": true, "CutLine3DShape": true, "Leaves3DShape": true, "Library": true, "Mirror3DDiagram": true, "OriginalPoints3DShape": true, "ParastichyMCurves3DShape": true, "ParastichyNCurves3DShape": true, "Plant2DDiagram": true, "Plant3DDiagram": true, "PlantAbstract": true, "Rendered3DShape": true, "SampledPoints3DShape": true, "Sofa3DDiagram": true, "StackOfRotatedCarvedOutVaseTrapezeRingsShape": true, "StemCylinder3DShape": true, "Stool2DDiagram": true, "Stool3DDiagram": true, "Table3DDiagram": true, "TopCurvePlane1Shape": true, "TopCurvePlane2Shape": true, "TubeVase3DDiagram": true, "TubeVaseAbstract": true, "Vase2DDiagram": true, "VaseTrapezeBasePlateShape": true, "VaseTrapezeRingShape": true}
 	if stage != nil {
 		var tombstones []gong_runtime.KnownExportInfo
 		for _, ke := range stage.GetKnownExportsMap() {
@@ -4217,6 +4444,7 @@ import (
 
 	phylla "github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
@@ -4230,6 +4458,7 @@ var (
 
 	_ *phylla.Stage
 	_ *stool.Stage
+	_ *sofa.Stage
 	_ *music.Stage
 	_ *mirror.Stage
 	_ *lowtable.Stage
@@ -5103,6 +5332,8 @@ func (library *Library) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = __gong__marshallFloat(ident, "NbPixPerCharacter", library.NbPixPerCharacter)
 	case "LogoSVGFile":
 		res = __gong__marshallString(ident, "LogoSVGFile", library.LogoSVGFile)
+	case "RenderingPrecision":
+		res = __gong__marshallEnumString(ident, "RenderingPrecision", library.RenderingPrecision.ToCodeString())
 	case "ComputedPrefix":
 		res = __gong__marshallString(ident, "ComputedPrefix", library.ComputedPrefix)
 	case "IsExpanded":
@@ -5812,6 +6043,8 @@ func (plantabstract *PlantAbstract) GongMarshallField(stage *Stage, fieldName st
 		res = __gong__marshallBool(ident, "IsMirror3DDiagramsNodeExpanded", plantabstract.IsMirror3DDiagramsNodeExpanded)
 	case "IsTable3DDiagramsNodeExpanded":
 		res = __gong__marshallBool(ident, "IsTable3DDiagramsNodeExpanded", plantabstract.IsTable3DDiagramsNodeExpanded)
+	case "IsSofa3DDiagramsNodeExpanded":
+		res = __gong__marshallBool(ident, "IsSofa3DDiagramsNodeExpanded", plantabstract.IsSofa3DDiagramsNodeExpanded)
 
 	case "TubeVaseAbstract":
 		if plantabstract.TubeVaseAbstract != nil {
@@ -5883,6 +6116,12 @@ func (plantabstract *PlantAbstract) GongMarshallField(stage *Stage, fieldName st
 		var sb strings.Builder
 		for _, _table3ddiagram := range plantabstract.Table3DDiagrams {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Table3DDiagrams", _table3ddiagram.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "Sofa3DDiagrams":
+		var sb strings.Builder
+		for _, _sofa3ddiagram := range plantabstract.Sofa3DDiagrams {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Sofa3DDiagrams", _sofa3ddiagram.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	default:
@@ -6598,6 +6837,78 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct ShiftedRightGrowthCurve2DRibbonStartShape", fieldName)
+	}
+	return
+}
+
+func (sofa3ddiagram *Sofa3DDiagram) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := sofa3ddiagram.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", sofa3ddiagram.Name)
+	case "IsHiddenSofaBody3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenSofaBody3DShape", sofa3ddiagram.IsHiddenSofaBody3DShape)
+	case "IsHiddenSofaSpectatorRays3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenSofaSpectatorRays3DShape", sofa3ddiagram.IsHiddenSofaSpectatorRays3DShape)
+	case "IsHiddenSofaClassicalWireframe3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenSofaClassicalWireframe3DShape", sofa3ddiagram.IsHiddenSofaClassicalWireframe3DShape)
+	case "IsHiddenTiledFloor3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenTiledFloor3DShape", sofa3ddiagram.IsHiddenTiledFloor3DShape)
+	case "IsChecked":
+		res = __gong__marshallBool(ident, "IsChecked", sofa3ddiagram.IsChecked)
+	case "ComputedPrefix":
+		res = __gong__marshallString(ident, "ComputedPrefix", sofa3ddiagram.ComputedPrefix)
+	case "IsExpanded":
+		res = __gong__marshallBool(ident, "IsExpanded", sofa3ddiagram.IsExpanded)
+
+	case "Rendered3DShape":
+		if sofa3ddiagram.Rendered3DShape != nil {
+			res = __gong__marshallPointer(ident, "Rendered3DShape", sofa3ddiagram.Rendered3DShape.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "Rendered3DShape", "nil")
+		}
+	default:
+		log.Panicf("Unknown field %s for Gongstruct Sofa3DDiagram", fieldName)
+	}
+	return
+}
+
+func (sofabody3dshape *SofaBody3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := sofabody3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", sofabody3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct SofaBody3DShape", fieldName)
+	}
+	return
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := sofaclassicalwireframe3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", sofaclassicalwireframe3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct SofaClassicalWireframe3DShape", fieldName)
+	}
+	return
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := sofaspectatorrays3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", sofaspectatorrays3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct SofaSpectatorRays3DShape", fieldName)
 	}
 	return
 }
@@ -8785,6 +9096,7 @@ func (library *Library) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "SubLibraries"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "NbPixPerCharacter"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "LogoSVGFile"))
+		initializerStatements.WriteString(library.GongMarshallField(stage, "RenderingPrecision"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsExpanded"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsRootLibrary"))
@@ -9260,6 +9572,8 @@ func (plantabstract *PlantAbstract) GongMarshallAllFields(stage *Stage) (initRes
 		pointersInitializesStatements.WriteString(plantabstract.GongMarshallField(stage, "Mirror3DDiagrams"))
 		initializerStatements.WriteString(plantabstract.GongMarshallField(stage, "IsTable3DDiagramsNodeExpanded"))
 		pointersInitializesStatements.WriteString(plantabstract.GongMarshallField(stage, "Table3DDiagrams"))
+		initializerStatements.WriteString(plantabstract.GongMarshallField(stage, "IsSofa3DDiagramsNodeExpanded"))
+		pointersInitializesStatements.WriteString(plantabstract.GongMarshallField(stage, "Sofa3DDiagrams"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -9755,6 +10069,58 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 		initializerStatements.WriteString(shiftedrightgrowthcurve2dribbonstartshape.GongMarshallField(stage, "TopXAxisRotation"))
 		initializerStatements.WriteString(shiftedrightgrowthcurve2dribbonstartshape.GongMarshallField(stage, "TopLargeArcFlag"))
 		initializerStatements.WriteString(shiftedrightgrowthcurve2dribbonstartshape.GongMarshallField(stage, "TopSweepFlag"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (sofa3ddiagram *Sofa3DDiagram) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(sofa3ddiagram.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(sofa3ddiagram.GongMarshallField(stage, "IsHiddenSofaBody3DShape"))
+		initializerStatements.WriteString(sofa3ddiagram.GongMarshallField(stage, "IsHiddenSofaSpectatorRays3DShape"))
+		initializerStatements.WriteString(sofa3ddiagram.GongMarshallField(stage, "IsHiddenSofaClassicalWireframe3DShape"))
+		initializerStatements.WriteString(sofa3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
+		pointersInitializesStatements.WriteString(sofa3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
+		initializerStatements.WriteString(sofa3ddiagram.GongMarshallField(stage, "IsChecked"))
+		initializerStatements.WriteString(sofa3ddiagram.GongMarshallField(stage, "ComputedPrefix"))
+		initializerStatements.WriteString(sofa3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (sofabody3dshape *SofaBody3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(sofabody3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(sofaclassicalwireframe3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(sofaspectatorrays3dshape.GongMarshallField(stage, "Name"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

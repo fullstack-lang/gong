@@ -143,6 +143,9 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	refTableInner3DShape := make(map[*TableInner3DShape]bool)
 	refTableExtensions3DShape := make(map[*TableExtensions3DShape]bool)
 	refTableLegs3DShape := make(map[*TableLegs3DShape]bool)
+	refSofaBody3DShape := make(map[*SofaBody3DShape]bool)
+	refSofaSpectatorRays3DShape := make(map[*SofaSpectatorRays3DShape]bool)
+	refSofaClassicalWireframe3DShape := make(map[*SofaClassicalWireframe3DShape]bool)
 	refSeatTopCurveShape := make(map[*SeatTopCurveShape]bool)
 	refPartiallyRotatedSeatTopCurveShape := make(map[*PartiallyRotatedSeatTopCurveShape]bool)
 	refSeatBottomCurveShape := make(map[*SeatBottomCurveShape]bool)
@@ -676,6 +679,23 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 		}
 		if diagram.TableLegs3DShape != nil {
 			refTableLegs3DShape[diagram.TableLegs3DShape] = true
+		}
+		if diagram.TiledFloor3DShape != nil {
+			refTiledFloor3DShape[diagram.TiledFloor3DShape] = true
+		}
+	}
+	for diagram := range *stage.GetInstancesSet[*Sofa3DDiagram]() {
+		if diagram.Rendered3DShape != nil {
+			refRendered3DShape[diagram.Rendered3DShape] = true
+		}
+		if diagram.SofaBody3DShape != nil {
+			refSofaBody3DShape[diagram.SofaBody3DShape] = true
+		}
+		if diagram.SofaSpectatorRays3DShape != nil {
+			refSofaSpectatorRays3DShape[diagram.SofaSpectatorRays3DShape] = true
+		}
+		if diagram.SofaClassicalWireframe3DShape != nil {
+			refSofaClassicalWireframe3DShape[diagram.SofaClassicalWireframe3DShape] = true
 		}
 		if diagram.TiledFloor3DShape != nil {
 			refTiledFloor3DShape[diagram.TiledFloor3DShape] = true
@@ -1611,6 +1631,24 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	}
 	for shape := range *stage.GetInstancesSet[*TableLegs3DShape]() {
 		if !refTableLegs3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*SofaBody3DShape]() {
+		if !refSofaBody3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*SofaSpectatorRays3DShape]() {
+		if !refSofaSpectatorRays3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*SofaClassicalWireframe3DShape]() {
+		if !refSofaClassicalWireframe3DShape[shape] {
 			shape.Unstage(stage)
 			needCommit = true
 		}

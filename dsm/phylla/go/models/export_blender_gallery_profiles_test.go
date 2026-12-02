@@ -138,6 +138,14 @@ func TestRootLibraryGalleryMuseumButtonAndProfiles(t *testing.T) {
 	if !strings.Contains(out, "VASE_HAS_DATA = True") || !strings.Contains(out, "GUERIDON_HAS_DATA = True") || !strings.Contains(out, "SUSP_HAS_DATA = True") {
 		t.Errorf("expected VASE_HAS_DATA, GUERIDON_HAS_DATA, and SUSP_HAS_DATA = True")
 	}
+	if !strings.Contains(out, "VASE_STACK_HEIGHT = 1") || !strings.Contains(out, "VASE_COLOR_COMBINATION = 2") || !strings.Contains(out, `VASE_BASE_COLOR_HEX = "#4a4e54"`) {
+		t.Errorf("expected Vase Trapeze profile to emit VASE_STACK_HEIGHT=1, VASE_COLOR_COMBINATION=2, VASE_BASE_COLOR_HEX=#4a4e54")
+	}
+	vaseUpper := out[strings.Index(out, "VASE_UPPER_CRYSTAL_RINGS = ["):]
+	vaseUpper = vaseUpper[:strings.Index(vaseUpper, "]\n")]
+	if strings.Count(vaseUpper, `"ring_index":`) != 0 {
+		t.Errorf("expected 0 upper rings when Vase Trapeze StackHeight=1, got:\n%s", vaseUpper)
+	}
 	if !strings.Contains(out, "SUSP_VOID_LAMPS = [") || !strings.Contains(out, "SUSP_VOID_LAMP_DIAMETER =") || !strings.Contains(out, `"sphere_radius_mm":`) {
 		t.Errorf("expected SUSP_VOID_LAMPS, SUSP_VOID_LAMP_DIAMETER, and sphere_radius_mm in suspension profile output")
 	}

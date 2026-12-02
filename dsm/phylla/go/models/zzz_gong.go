@@ -14,6 +14,7 @@ import (
 
 	gong_runtime "github.com/fullstack-lang/gong/pkg/runtime"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
@@ -1261,6 +1262,8 @@ type Stage struct {
 
 	PlantAbstract_Table3DDiagrams_reverseMap map[*Table3DDiagram]*PlantAbstract
 
+	PlantAbstract_Sofa3DDiagrams_reverseMap map[*Sofa3DDiagram]*PlantAbstract
+
 	OnAfterPlantAbstractCreateCallback GongOnAfterCreateInterface[PlantAbstract]
 	OnAfterPlantAbstractUpdateCallback GongOnAfterUpdateInterface[PlantAbstract]
 	OnAfterPlantAbstractDeleteCallback GongOnAfterDeleteInterface[PlantAbstract]
@@ -1720,6 +1723,62 @@ type Stage struct {
 	OnAfterShiftedRightGrowthCurve2DRibbonStartShapeCreateCallback GongOnAfterCreateInterface[ShiftedRightGrowthCurve2DRibbonStartShape]
 	OnAfterShiftedRightGrowthCurve2DRibbonStartShapeUpdateCallback GongOnAfterUpdateInterface[ShiftedRightGrowthCurve2DRibbonStartShape]
 	OnAfterShiftedRightGrowthCurve2DRibbonStartShapeDeleteCallback GongOnAfterDeleteInterface[ShiftedRightGrowthCurve2DRibbonStartShape]
+
+	Sofa3DDiagrams                map[*Sofa3DDiagram]struct{}
+	Sofa3DDiagrams_instance       map[*Sofa3DDiagram]*Sofa3DDiagram
+	Sofa3DDiagrams_mapString      map[string]*Sofa3DDiagram
+	Sofa3DDiagramOrder            uint
+	Sofa3DDiagram_stagedOrder     map[*Sofa3DDiagram]uint
+	Sofa3DDiagram_orderStaged     map[uint]*Sofa3DDiagram
+	Sofa3DDiagrams_reference      map[*Sofa3DDiagram]*Sofa3DDiagram
+	Sofa3DDiagrams_referenceOrder map[*Sofa3DDiagram]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterSofa3DDiagramCreateCallback GongOnAfterCreateInterface[Sofa3DDiagram]
+	OnAfterSofa3DDiagramUpdateCallback GongOnAfterUpdateInterface[Sofa3DDiagram]
+	OnAfterSofa3DDiagramDeleteCallback GongOnAfterDeleteInterface[Sofa3DDiagram]
+
+	SofaBody3DShapes                map[*SofaBody3DShape]struct{}
+	SofaBody3DShapes_instance       map[*SofaBody3DShape]*SofaBody3DShape
+	SofaBody3DShapes_mapString      map[string]*SofaBody3DShape
+	SofaBody3DShapeOrder            uint
+	SofaBody3DShape_stagedOrder     map[*SofaBody3DShape]uint
+	SofaBody3DShape_orderStaged     map[uint]*SofaBody3DShape
+	SofaBody3DShapes_reference      map[*SofaBody3DShape]*SofaBody3DShape
+	SofaBody3DShapes_referenceOrder map[*SofaBody3DShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterSofaBody3DShapeCreateCallback GongOnAfterCreateInterface[SofaBody3DShape]
+	OnAfterSofaBody3DShapeUpdateCallback GongOnAfterUpdateInterface[SofaBody3DShape]
+	OnAfterSofaBody3DShapeDeleteCallback GongOnAfterDeleteInterface[SofaBody3DShape]
+
+	SofaClassicalWireframe3DShapes                map[*SofaClassicalWireframe3DShape]struct{}
+	SofaClassicalWireframe3DShapes_instance       map[*SofaClassicalWireframe3DShape]*SofaClassicalWireframe3DShape
+	SofaClassicalWireframe3DShapes_mapString      map[string]*SofaClassicalWireframe3DShape
+	SofaClassicalWireframe3DShapeOrder            uint
+	SofaClassicalWireframe3DShape_stagedOrder     map[*SofaClassicalWireframe3DShape]uint
+	SofaClassicalWireframe3DShape_orderStaged     map[uint]*SofaClassicalWireframe3DShape
+	SofaClassicalWireframe3DShapes_reference      map[*SofaClassicalWireframe3DShape]*SofaClassicalWireframe3DShape
+	SofaClassicalWireframe3DShapes_referenceOrder map[*SofaClassicalWireframe3DShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterSofaClassicalWireframe3DShapeCreateCallback GongOnAfterCreateInterface[SofaClassicalWireframe3DShape]
+	OnAfterSofaClassicalWireframe3DShapeUpdateCallback GongOnAfterUpdateInterface[SofaClassicalWireframe3DShape]
+	OnAfterSofaClassicalWireframe3DShapeDeleteCallback GongOnAfterDeleteInterface[SofaClassicalWireframe3DShape]
+
+	SofaSpectatorRays3DShapes                map[*SofaSpectatorRays3DShape]struct{}
+	SofaSpectatorRays3DShapes_instance       map[*SofaSpectatorRays3DShape]*SofaSpectatorRays3DShape
+	SofaSpectatorRays3DShapes_mapString      map[string]*SofaSpectatorRays3DShape
+	SofaSpectatorRays3DShapeOrder            uint
+	SofaSpectatorRays3DShape_stagedOrder     map[*SofaSpectatorRays3DShape]uint
+	SofaSpectatorRays3DShape_orderStaged     map[uint]*SofaSpectatorRays3DShape
+	SofaSpectatorRays3DShapes_reference      map[*SofaSpectatorRays3DShape]*SofaSpectatorRays3DShape
+	SofaSpectatorRays3DShapes_referenceOrder map[*SofaSpectatorRays3DShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterSofaSpectatorRays3DShapeCreateCallback GongOnAfterCreateInterface[SofaSpectatorRays3DShape]
+	OnAfterSofaSpectatorRays3DShapeUpdateCallback GongOnAfterUpdateInterface[SofaSpectatorRays3DShape]
+	OnAfterSofaSpectatorRays3DShapeDeleteCallback GongOnAfterDeleteInterface[SofaSpectatorRays3DShape]
 
 	StackGrowthCurve2DEndHalfwayArcShapes                map[*StackGrowthCurve2DEndHalfwayArcShape]struct{}
 	StackGrowthCurve2DEndHalfwayArcShapes_instance       map[*StackGrowthCurve2DEndHalfwayArcShape]*StackGrowthCurve2DEndHalfwayArcShape
@@ -2589,6 +2648,7 @@ type Stage struct {
 	// commit event to the probe
 	probeIF GongProbeIF
 	StoolStage *stool.Stage
+	SofaStage *sofa.Stage
 	MusicStage *music.Stage
 	MirrorStage *mirror.Stage
 	LowtableStage *lowtable.Stage
@@ -2862,6 +2922,14 @@ func (stage *Stage) Squash() {
 
 	__gong__clearReferences(&stage.ShiftedRightGrowthCurve2DRibbonStartShapes_reference, &stage.ShiftedRightGrowthCurve2DRibbonStartShapes_instance, &stage.ShiftedRightGrowthCurve2DRibbonStartShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.Sofa3DDiagrams_reference, &stage.Sofa3DDiagrams_instance, &stage.Sofa3DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.SofaBody3DShapes_reference, &stage.SofaBody3DShapes_instance, &stage.SofaBody3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.SofaClassicalWireframe3DShapes_reference, &stage.SofaClassicalWireframe3DShapes_instance, &stage.SofaClassicalWireframe3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.SofaSpectatorRays3DShapes_reference, &stage.SofaSpectatorRays3DShapes_instance, &stage.SofaSpectatorRays3DShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.StackGrowthCurve2DEndHalfwayArcShapes_reference, &stage.StackGrowthCurve2DEndHalfwayArcShapes_instance, &stage.StackGrowthCurve2DEndHalfwayArcShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.StackGrowthCurve2DRibbonEndShapes_reference, &stage.StackGrowthCurve2DRibbonEndShapes_instance, &stage.StackGrowthCurve2DRibbonEndShapes_referenceOrder)
@@ -3021,6 +3089,11 @@ func (stage *Stage) GongSquashSubStages(visited map[any]bool) {
 	}
 	if stage.MusicStage != nil {
 		if cs, ok := any(stage.MusicStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
+			cs.GongSquashSubStage(visited)
+		}
+	}
+	if stage.SofaStage != nil {
+		if cs, ok := any(stage.SofaStage).(interface{ GongSquashSubStage(map[any]bool) }); ok {
 			cs.GongSquashSubStage(visited)
 		}
 	}
@@ -3255,6 +3328,14 @@ func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
 
 	__gong__clearReferences(&stage.ShiftedRightGrowthCurve2DRibbonStartShapes_reference, &stage.ShiftedRightGrowthCurve2DRibbonStartShapes_instance, &stage.ShiftedRightGrowthCurve2DRibbonStartShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.Sofa3DDiagrams_reference, &stage.Sofa3DDiagrams_instance, &stage.Sofa3DDiagrams_referenceOrder)
+
+	__gong__clearReferences(&stage.SofaBody3DShapes_reference, &stage.SofaBody3DShapes_instance, &stage.SofaBody3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.SofaClassicalWireframe3DShapes_reference, &stage.SofaClassicalWireframe3DShapes_instance, &stage.SofaClassicalWireframe3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.SofaSpectatorRays3DShapes_reference, &stage.SofaSpectatorRays3DShapes_instance, &stage.SofaSpectatorRays3DShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.StackGrowthCurve2DEndHalfwayArcShapes_reference, &stage.StackGrowthCurve2DEndHalfwayArcShapes_instance, &stage.StackGrowthCurve2DEndHalfwayArcShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.StackGrowthCurve2DRibbonEndShapes_reference, &stage.StackGrowthCurve2DRibbonEndShapes_instance, &stage.StackGrowthCurve2DRibbonEndShapes_referenceOrder)
@@ -3402,6 +3483,11 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 	}
 	if stage.MusicStage != nil {
 		if cs, ok := any(stage.MusicStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
+			cs.GongCompactForSquash(visited, keepExportIdents)
+		}
+	}
+	if stage.SofaStage != nil {
+		if cs, ok := any(stage.SofaStage).(interface{ GongCompactForSquash(map[any]bool, map[string]bool) }); ok {
 			cs.GongCompactForSquash(visited, keepExportIdents)
 		}
 	}
@@ -3628,6 +3714,14 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 
 	__gong__compactStructOrders(stage, stage.ShiftedRightGrowthCurve2DRibbonStartShapes, stage.ShiftedRightGrowthCurve2DRibbonStartShape_stagedOrder, stage.ShiftedRightGrowthCurve2DRibbonStartShape_orderStaged, &stage.ShiftedRightGrowthCurve2DRibbonStartShapeOrder, "phylla", "ShiftedRightGrowthCurve2DRibbonStartShape", keepExportIdents)
 
+	__gong__compactStructOrders(stage, stage.Sofa3DDiagrams, stage.Sofa3DDiagram_stagedOrder, stage.Sofa3DDiagram_orderStaged, &stage.Sofa3DDiagramOrder, "phylla", "Sofa3DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SofaBody3DShapes, stage.SofaBody3DShape_stagedOrder, stage.SofaBody3DShape_orderStaged, &stage.SofaBody3DShapeOrder, "phylla", "SofaBody3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SofaClassicalWireframe3DShapes, stage.SofaClassicalWireframe3DShape_stagedOrder, stage.SofaClassicalWireframe3DShape_orderStaged, &stage.SofaClassicalWireframe3DShapeOrder, "phylla", "SofaClassicalWireframe3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.SofaSpectatorRays3DShapes, stage.SofaSpectatorRays3DShape_stagedOrder, stage.SofaSpectatorRays3DShape_orderStaged, &stage.SofaSpectatorRays3DShapeOrder, "phylla", "SofaSpectatorRays3DShape", keepExportIdents)
+
 	__gong__compactStructOrders(stage, stage.StackGrowthCurve2DEndHalfwayArcShapes, stage.StackGrowthCurve2DEndHalfwayArcShape_stagedOrder, stage.StackGrowthCurve2DEndHalfwayArcShape_orderStaged, &stage.StackGrowthCurve2DEndHalfwayArcShapeOrder, "phylla", "StackGrowthCurve2DEndHalfwayArcShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.StackGrowthCurve2DRibbonEndShapes, stage.StackGrowthCurve2DRibbonEndShape_stagedOrder, stage.StackGrowthCurve2DRibbonEndShape_orderStaged, &stage.StackGrowthCurve2DRibbonEndShapeOrder, "phylla", "StackGrowthCurve2DRibbonEndShape", keepExportIdents)
@@ -3780,6 +3874,11 @@ func (stage *Stage) GongSyncReverseInterfacesOnce(visited map[any]bool) {
 	}
 	if stage.MusicStage != nil {
 		if cs, ok := any(stage.MusicStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
+			cs.GongSyncReverseInterfacesOnce(visited)
+		}
+	}
+	if stage.SofaStage != nil {
+		if cs, ok := any(stage.SofaStage).(interface{ GongSyncReverseInterfacesOnce(map[any]bool) }); ok {
 			cs.GongSyncReverseInterfacesOnce(visited)
 		}
 	}
@@ -4011,6 +4110,14 @@ func (stage *Stage) recomputeOrders() {
 	stage.ShiftedRightGrowthCurve2DRibbonEndShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedRightGrowthCurve2DRibbonEndShape_stagedOrder)
 
 	stage.ShiftedRightGrowthCurve2DRibbonStartShapeOrder = __gong__recomputeOrder(stage, stage.ShiftedRightGrowthCurve2DRibbonStartShape_stagedOrder)
+
+	stage.Sofa3DDiagramOrder = __gong__recomputeOrder(stage, stage.Sofa3DDiagram_stagedOrder)
+
+	stage.SofaBody3DShapeOrder = __gong__recomputeOrder(stage, stage.SofaBody3DShape_stagedOrder)
+
+	stage.SofaClassicalWireframe3DShapeOrder = __gong__recomputeOrder(stage, stage.SofaClassicalWireframe3DShape_stagedOrder)
+
+	stage.SofaSpectatorRays3DShapeOrder = __gong__recomputeOrder(stage, stage.SofaSpectatorRays3DShape_stagedOrder)
 
 	stage.StackGrowthCurve2DEndHalfwayArcShapeOrder = __gong__recomputeOrder(stage, stage.StackGrowthCurve2DEndHalfwayArcShape_stagedOrder)
 
@@ -6302,6 +6409,86 @@ func (*ShiftedRightGrowthCurve2DRibbonStartShape) GongNewInstance() any {
 	return new(ShiftedRightGrowthCurve2DRibbonStartShape)
 }
 
+func (*Sofa3DDiagram) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.Sofa3DDiagrams, stage.Sofa3DDiagram_stagedOrder)
+}
+
+func (*Sofa3DDiagram) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.Sofa3DDiagram_orderStaged[order]
+}
+
+func (*Sofa3DDiagram) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.Sofa3DDiagrams_mapString
+}
+
+func (*Sofa3DDiagram) GongGetInstancesSet(stage *Stage) any {
+	return &stage.Sofa3DDiagrams
+}
+
+func (*Sofa3DDiagram) GongNewInstance() any {
+	return new(Sofa3DDiagram)
+}
+
+func (*SofaBody3DShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.SofaBody3DShapes, stage.SofaBody3DShape_stagedOrder)
+}
+
+func (*SofaBody3DShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.SofaBody3DShape_orderStaged[order]
+}
+
+func (*SofaBody3DShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.SofaBody3DShapes_mapString
+}
+
+func (*SofaBody3DShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.SofaBody3DShapes
+}
+
+func (*SofaBody3DShape) GongNewInstance() any {
+	return new(SofaBody3DShape)
+}
+
+func (*SofaClassicalWireframe3DShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.SofaClassicalWireframe3DShapes, stage.SofaClassicalWireframe3DShape_stagedOrder)
+}
+
+func (*SofaClassicalWireframe3DShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.SofaClassicalWireframe3DShape_orderStaged[order]
+}
+
+func (*SofaClassicalWireframe3DShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.SofaClassicalWireframe3DShapes_mapString
+}
+
+func (*SofaClassicalWireframe3DShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.SofaClassicalWireframe3DShapes
+}
+
+func (*SofaClassicalWireframe3DShape) GongNewInstance() any {
+	return new(SofaClassicalWireframe3DShape)
+}
+
+func (*SofaSpectatorRays3DShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.SofaSpectatorRays3DShapes, stage.SofaSpectatorRays3DShape_stagedOrder)
+}
+
+func (*SofaSpectatorRays3DShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.SofaSpectatorRays3DShape_orderStaged[order]
+}
+
+func (*SofaSpectatorRays3DShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.SofaSpectatorRays3DShapes_mapString
+}
+
+func (*SofaSpectatorRays3DShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.SofaSpectatorRays3DShapes
+}
+
+func (*SofaSpectatorRays3DShape) GongNewInstance() any {
+	return new(SofaSpectatorRays3DShape)
+}
+
 func (*StackGrowthCurve2DEndHalfwayArcShape) GongGetInstancesByOrder(stage *Stage) any {
 	return __gong__getStructInstancesByOrder(stage.StackGrowthCurve2DEndHalfwayArcShapes, stage.StackGrowthCurve2DEndHalfwayArcShape_stagedOrder)
 }
@@ -8048,6 +8235,18 @@ func NewStage(name string) (stage *Stage) {
 		ShiftedRightGrowthCurve2DRibbonStartShapes:           make(map[*ShiftedRightGrowthCurve2DRibbonStartShape]struct{}),
 		ShiftedRightGrowthCurve2DRibbonStartShapes_mapString: make(map[string]*ShiftedRightGrowthCurve2DRibbonStartShape),
 
+		Sofa3DDiagrams:           make(map[*Sofa3DDiagram]struct{}),
+		Sofa3DDiagrams_mapString: make(map[string]*Sofa3DDiagram),
+
+		SofaBody3DShapes:           make(map[*SofaBody3DShape]struct{}),
+		SofaBody3DShapes_mapString: make(map[string]*SofaBody3DShape),
+
+		SofaClassicalWireframe3DShapes:           make(map[*SofaClassicalWireframe3DShape]struct{}),
+		SofaClassicalWireframe3DShapes_mapString: make(map[string]*SofaClassicalWireframe3DShape),
+
+		SofaSpectatorRays3DShapes:           make(map[*SofaSpectatorRays3DShape]struct{}),
+		SofaSpectatorRays3DShapes_mapString: make(map[string]*SofaSpectatorRays3DShape),
+
 		StackGrowthCurve2DEndHalfwayArcShapes:           make(map[*StackGrowthCurve2DEndHalfwayArcShape]struct{}),
 		StackGrowthCurve2DEndHalfwayArcShapes_mapString: make(map[string]*StackGrowthCurve2DEndHalfwayArcShape),
 
@@ -8659,6 +8858,22 @@ func NewStage(name string) (stage *Stage) {
 		ShiftedRightGrowthCurve2DRibbonStartShape_orderStaged: make(map[uint]*ShiftedRightGrowthCurve2DRibbonStartShape),
 		ShiftedRightGrowthCurve2DRibbonStartShapes_reference:  make(map[*ShiftedRightGrowthCurve2DRibbonStartShape]*ShiftedRightGrowthCurve2DRibbonStartShape),
 
+		Sofa3DDiagram_stagedOrder: make(map[*Sofa3DDiagram]uint),
+		Sofa3DDiagram_orderStaged: make(map[uint]*Sofa3DDiagram),
+		Sofa3DDiagrams_reference:  make(map[*Sofa3DDiagram]*Sofa3DDiagram),
+
+		SofaBody3DShape_stagedOrder: make(map[*SofaBody3DShape]uint),
+		SofaBody3DShape_orderStaged: make(map[uint]*SofaBody3DShape),
+		SofaBody3DShapes_reference:  make(map[*SofaBody3DShape]*SofaBody3DShape),
+
+		SofaClassicalWireframe3DShape_stagedOrder: make(map[*SofaClassicalWireframe3DShape]uint),
+		SofaClassicalWireframe3DShape_orderStaged: make(map[uint]*SofaClassicalWireframe3DShape),
+		SofaClassicalWireframe3DShapes_reference:  make(map[*SofaClassicalWireframe3DShape]*SofaClassicalWireframe3DShape),
+
+		SofaSpectatorRays3DShape_stagedOrder: make(map[*SofaSpectatorRays3DShape]uint),
+		SofaSpectatorRays3DShape_orderStaged: make(map[uint]*SofaSpectatorRays3DShape),
+		SofaSpectatorRays3DShapes_reference:  make(map[*SofaSpectatorRays3DShape]*SofaSpectatorRays3DShape),
+
 		StackGrowthCurve2DEndHalfwayArcShape_stagedOrder: make(map[*StackGrowthCurve2DEndHalfwayArcShape]uint),
 		StackGrowthCurve2DEndHalfwayArcShape_orderStaged: make(map[uint]*StackGrowthCurve2DEndHalfwayArcShape),
 		StackGrowthCurve2DEndHalfwayArcShapes_reference:  make(map[*StackGrowthCurve2DEndHalfwayArcShape]*StackGrowthCurve2DEndHalfwayArcShape),
@@ -9105,6 +9320,14 @@ func NewStage(name string) (stage *Stage) {
 
 			"ShiftedRightGrowthCurve2DRibbonStartShape": &ShiftedRightGrowthCurve2DRibbonStartShapeUnmarshaller{},
 
+			"Sofa3DDiagram": &Sofa3DDiagramUnmarshaller{},
+
+			"SofaBody3DShape": &SofaBody3DShapeUnmarshaller{},
+
+			"SofaClassicalWireframe3DShape": &SofaClassicalWireframe3DShapeUnmarshaller{},
+
+			"SofaSpectatorRays3DShape": &SofaSpectatorRays3DShapeUnmarshaller{},
+
 			"StackGrowthCurve2DEndHalfwayArcShape": &StackGrowthCurve2DEndHalfwayArcShapeUnmarshaller{},
 
 			"StackGrowthCurve2DRibbonEndShape": &StackGrowthCurve2DRibbonEndShapeUnmarshaller{},
@@ -9249,6 +9472,11 @@ func NewStage(name string) (stage *Stage) {
 		subPath_MusicStage = name + "_music"
 	}
 	stage.MusicStage = music.NewStage(subPath_MusicStage)
+	subPath_SofaStage := "sofa"
+	if name != "" {
+		subPath_SofaStage = name + "_sofa"
+	}
+	stage.SofaStage = sofa.NewStage(subPath_SofaStage)
 	subPath_StoolStage := "stool"
 	if name != "" {
 		subPath_StoolStage = name + "_stool"
@@ -9337,6 +9565,13 @@ func (stage *Stage) GongCommitOnce(visited map[any]bool) {
 			stage.MusicStage.Commit()
 		}
 	}
+	if stage.SofaStage != nil {
+		if cs, ok := any(stage.SofaStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
+			cs.GongCommitOnce(visited)
+		} else {
+			stage.SofaStage.Commit()
+		}
+	}
 	if stage.StoolStage != nil {
 		if cs, ok := any(stage.StoolStage).(interface{ GongCommitOnce(map[any]bool) }); ok {
 			cs.GongCommitOnce(visited)
@@ -9409,6 +9644,11 @@ func (stage *Stage) GongAfterCommitOnce(visited map[any]bool) {
 			cs.GongAfterCommitOnce(visited)
 		}
 	}
+	if stage.SofaStage != nil {
+		if cs, ok := any(stage.SofaStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
+			cs.GongAfterCommitOnce(visited)
+		}
+	}
 	if stage.StoolStage != nil {
 		if cs, ok := any(stage.StoolStage).(interface{ GongAfterCommitOnce(map[any]bool) }); ok {
 			cs.GongAfterCommitOnce(visited)
@@ -9433,6 +9673,9 @@ func (stage *Stage) ComputeInstancesNb() {
 	}
 	if stage.MusicStage != nil {
 		stage.MusicStage.ComputeInstancesNb()
+	}
+	if stage.SofaStage != nil {
+		stage.SofaStage.ComputeInstancesNb()
 	}
 	if stage.StoolStage != nil {
 		stage.StoolStage.ComputeInstancesNb()
@@ -9546,6 +9789,10 @@ func (stage *Stage) ComputeInstancesNb() {
 	stage.Map_GongStructName_InstancesNb["ShiftedRightGrowthCurve2DRibbon"] = len(stage.ShiftedRightGrowthCurve2DRibbons)
 	stage.Map_GongStructName_InstancesNb["ShiftedRightGrowthCurve2DRibbonEndShape"] = len(stage.ShiftedRightGrowthCurve2DRibbonEndShapes)
 	stage.Map_GongStructName_InstancesNb["ShiftedRightGrowthCurve2DRibbonStartShape"] = len(stage.ShiftedRightGrowthCurve2DRibbonStartShapes)
+	stage.Map_GongStructName_InstancesNb["Sofa3DDiagram"] = len(stage.Sofa3DDiagrams)
+	stage.Map_GongStructName_InstancesNb["SofaBody3DShape"] = len(stage.SofaBody3DShapes)
+	stage.Map_GongStructName_InstancesNb["SofaClassicalWireframe3DShape"] = len(stage.SofaClassicalWireframe3DShapes)
+	stage.Map_GongStructName_InstancesNb["SofaSpectatorRays3DShape"] = len(stage.SofaSpectatorRays3DShapes)
 	stage.Map_GongStructName_InstancesNb["StackGrowthCurve2DEndHalfwayArcShape"] = len(stage.StackGrowthCurve2DEndHalfwayArcShapes)
 	stage.Map_GongStructName_InstancesNb["StackGrowthCurve2DRibbonEndShape"] = len(stage.StackGrowthCurve2DRibbonEndShapes)
 	stage.Map_GongStructName_InstancesNb["StackGrowthCurve2DRibbonStartShape"] = len(stage.StackGrowthCurve2DRibbonStartShapes)
@@ -9647,6 +9894,13 @@ func (stage *Stage) GongCheckoutOnce(visited map[any]bool) {
 			cs.GongCheckoutOnce(visited)
 		} else {
 			stage.MusicStage.Checkout()
+		}
+	}
+	if stage.SofaStage != nil {
+		if cs, ok := any(stage.SofaStage).(interface{ GongCheckoutOnce(map[any]bool) }); ok {
+			cs.GongCheckoutOnce(visited)
+		} else {
+			stage.SofaStage.Checkout()
 		}
 	}
 	if stage.StoolStage != nil {
@@ -14337,6 +14591,178 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 	shiftedrightgrowthcurve2dribbonstartshape.Name = name
 }
 
+// Stage puts sofa3ddiagram to the model stage
+func (sofa3ddiagram *Sofa3DDiagram) Stage(stage *Stage) *Sofa3DDiagram {
+	__gong__stage(stage.Sofa3DDiagrams, stage.Sofa3DDiagram_stagedOrder, stage.Sofa3DDiagram_orderStaged, &stage.Sofa3DDiagramOrder, stage.Sofa3DDiagrams_mapString, sofa3ddiagram, sofa3ddiagram.Name)
+	return sofa3ddiagram
+}
+
+// StagePreserveOrder puts sofa3ddiagram to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.Sofa3DDiagramOrder
+// - update stage.Sofa3DDiagramOrder accordingly
+func (sofa3ddiagram *Sofa3DDiagram) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.Sofa3DDiagrams, stage.Sofa3DDiagram_stagedOrder, stage.Sofa3DDiagram_orderStaged, &stage.Sofa3DDiagramOrder, stage.Sofa3DDiagrams_mapString, sofa3ddiagram, order, sofa3ddiagram.Name)
+}
+
+// Unstage removes sofa3ddiagram off the model stage
+func (sofa3ddiagram *Sofa3DDiagram) Unstage(stage *Stage) *Sofa3DDiagram {
+	__gong__unstage(stage.Sofa3DDiagrams, stage.Sofa3DDiagrams_mapString, sofa3ddiagram, sofa3ddiagram.Name)
+	return sofa3ddiagram
+}
+
+// UnstageVoid removes sofa3ddiagram off the model stage
+func (sofa3ddiagram *Sofa3DDiagram) UnstageVoid(stage *Stage) {
+	sofa3ddiagram.Unstage(stage)
+}
+
+func (sofa3ddiagram *Sofa3DDiagram) StageVoid(stage *Stage) {
+	sofa3ddiagram.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (sofa3ddiagram *Sofa3DDiagram) GetName() (res string) {
+	if sofa3ddiagram == nil {
+		return ""
+	}
+	return sofa3ddiagram.Name
+}
+
+// for satisfaction of GongStruct interface
+func (sofa3ddiagram *Sofa3DDiagram) SetName(name string) {
+	sofa3ddiagram.Name = name
+}
+
+// Stage puts sofabody3dshape to the model stage
+func (sofabody3dshape *SofaBody3DShape) Stage(stage *Stage) *SofaBody3DShape {
+	__gong__stage(stage.SofaBody3DShapes, stage.SofaBody3DShape_stagedOrder, stage.SofaBody3DShape_orderStaged, &stage.SofaBody3DShapeOrder, stage.SofaBody3DShapes_mapString, sofabody3dshape, sofabody3dshape.Name)
+	return sofabody3dshape
+}
+
+// StagePreserveOrder puts sofabody3dshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.SofaBody3DShapeOrder
+// - update stage.SofaBody3DShapeOrder accordingly
+func (sofabody3dshape *SofaBody3DShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.SofaBody3DShapes, stage.SofaBody3DShape_stagedOrder, stage.SofaBody3DShape_orderStaged, &stage.SofaBody3DShapeOrder, stage.SofaBody3DShapes_mapString, sofabody3dshape, order, sofabody3dshape.Name)
+}
+
+// Unstage removes sofabody3dshape off the model stage
+func (sofabody3dshape *SofaBody3DShape) Unstage(stage *Stage) *SofaBody3DShape {
+	__gong__unstage(stage.SofaBody3DShapes, stage.SofaBody3DShapes_mapString, sofabody3dshape, sofabody3dshape.Name)
+	return sofabody3dshape
+}
+
+// UnstageVoid removes sofabody3dshape off the model stage
+func (sofabody3dshape *SofaBody3DShape) UnstageVoid(stage *Stage) {
+	sofabody3dshape.Unstage(stage)
+}
+
+func (sofabody3dshape *SofaBody3DShape) StageVoid(stage *Stage) {
+	sofabody3dshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (sofabody3dshape *SofaBody3DShape) GetName() (res string) {
+	if sofabody3dshape == nil {
+		return ""
+	}
+	return sofabody3dshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (sofabody3dshape *SofaBody3DShape) SetName(name string) {
+	sofabody3dshape.Name = name
+}
+
+// Stage puts sofaclassicalwireframe3dshape to the model stage
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) Stage(stage *Stage) *SofaClassicalWireframe3DShape {
+	__gong__stage(stage.SofaClassicalWireframe3DShapes, stage.SofaClassicalWireframe3DShape_stagedOrder, stage.SofaClassicalWireframe3DShape_orderStaged, &stage.SofaClassicalWireframe3DShapeOrder, stage.SofaClassicalWireframe3DShapes_mapString, sofaclassicalwireframe3dshape, sofaclassicalwireframe3dshape.Name)
+	return sofaclassicalwireframe3dshape
+}
+
+// StagePreserveOrder puts sofaclassicalwireframe3dshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.SofaClassicalWireframe3DShapeOrder
+// - update stage.SofaClassicalWireframe3DShapeOrder accordingly
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.SofaClassicalWireframe3DShapes, stage.SofaClassicalWireframe3DShape_stagedOrder, stage.SofaClassicalWireframe3DShape_orderStaged, &stage.SofaClassicalWireframe3DShapeOrder, stage.SofaClassicalWireframe3DShapes_mapString, sofaclassicalwireframe3dshape, order, sofaclassicalwireframe3dshape.Name)
+}
+
+// Unstage removes sofaclassicalwireframe3dshape off the model stage
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) Unstage(stage *Stage) *SofaClassicalWireframe3DShape {
+	__gong__unstage(stage.SofaClassicalWireframe3DShapes, stage.SofaClassicalWireframe3DShapes_mapString, sofaclassicalwireframe3dshape, sofaclassicalwireframe3dshape.Name)
+	return sofaclassicalwireframe3dshape
+}
+
+// UnstageVoid removes sofaclassicalwireframe3dshape off the model stage
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) UnstageVoid(stage *Stage) {
+	sofaclassicalwireframe3dshape.Unstage(stage)
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) StageVoid(stage *Stage) {
+	sofaclassicalwireframe3dshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GetName() (res string) {
+	if sofaclassicalwireframe3dshape == nil {
+		return ""
+	}
+	return sofaclassicalwireframe3dshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) SetName(name string) {
+	sofaclassicalwireframe3dshape.Name = name
+}
+
+// Stage puts sofaspectatorrays3dshape to the model stage
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) Stage(stage *Stage) *SofaSpectatorRays3DShape {
+	__gong__stage(stage.SofaSpectatorRays3DShapes, stage.SofaSpectatorRays3DShape_stagedOrder, stage.SofaSpectatorRays3DShape_orderStaged, &stage.SofaSpectatorRays3DShapeOrder, stage.SofaSpectatorRays3DShapes_mapString, sofaspectatorrays3dshape, sofaspectatorrays3dshape.Name)
+	return sofaspectatorrays3dshape
+}
+
+// StagePreserveOrder puts sofaspectatorrays3dshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.SofaSpectatorRays3DShapeOrder
+// - update stage.SofaSpectatorRays3DShapeOrder accordingly
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.SofaSpectatorRays3DShapes, stage.SofaSpectatorRays3DShape_stagedOrder, stage.SofaSpectatorRays3DShape_orderStaged, &stage.SofaSpectatorRays3DShapeOrder, stage.SofaSpectatorRays3DShapes_mapString, sofaspectatorrays3dshape, order, sofaspectatorrays3dshape.Name)
+}
+
+// Unstage removes sofaspectatorrays3dshape off the model stage
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) Unstage(stage *Stage) *SofaSpectatorRays3DShape {
+	__gong__unstage(stage.SofaSpectatorRays3DShapes, stage.SofaSpectatorRays3DShapes_mapString, sofaspectatorrays3dshape, sofaspectatorrays3dshape.Name)
+	return sofaspectatorrays3dshape
+}
+
+// UnstageVoid removes sofaspectatorrays3dshape off the model stage
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) UnstageVoid(stage *Stage) {
+	sofaspectatorrays3dshape.Unstage(stage)
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) StageVoid(stage *Stage) {
+	sofaspectatorrays3dshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GetName() (res string) {
+	if sofaspectatorrays3dshape == nil {
+		return ""
+	}
+	return sofaspectatorrays3dshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) SetName(name string) {
+	sofaspectatorrays3dshape.Name = name
+}
+
 // Stage puts stackgrowthcurve2dendhalfwayarcshape to the model stage
 func (stackgrowthcurve2dendhalfwayarcshape *StackGrowthCurve2DEndHalfwayArcShape) Stage(stage *Stage) *StackGrowthCurve2DEndHalfwayArcShape {
 	__gong__stage(stage.StackGrowthCurve2DEndHalfwayArcShapes, stage.StackGrowthCurve2DEndHalfwayArcShape_stagedOrder, stage.StackGrowthCurve2DEndHalfwayArcShape_orderStaged, &stage.StackGrowthCurve2DEndHalfwayArcShapeOrder, stage.StackGrowthCurve2DEndHalfwayArcShapes_mapString, stackgrowthcurve2dendhalfwayarcshape, stackgrowthcurve2dendhalfwayarcshape.Name)
@@ -17009,6 +17435,14 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 
 	__gong__resetStageType(&stage.ShiftedRightGrowthCurve2DRibbonStartShapes, &stage.ShiftedRightGrowthCurve2DRibbonStartShapes_mapString, &stage.ShiftedRightGrowthCurve2DRibbonStartShape_stagedOrder, &stage.ShiftedRightGrowthCurve2DRibbonStartShapeOrder)
 
+	__gong__resetStageType(&stage.Sofa3DDiagrams, &stage.Sofa3DDiagrams_mapString, &stage.Sofa3DDiagram_stagedOrder, &stage.Sofa3DDiagramOrder)
+
+	__gong__resetStageType(&stage.SofaBody3DShapes, &stage.SofaBody3DShapes_mapString, &stage.SofaBody3DShape_stagedOrder, &stage.SofaBody3DShapeOrder)
+
+	__gong__resetStageType(&stage.SofaClassicalWireframe3DShapes, &stage.SofaClassicalWireframe3DShapes_mapString, &stage.SofaClassicalWireframe3DShape_stagedOrder, &stage.SofaClassicalWireframe3DShapeOrder)
+
+	__gong__resetStageType(&stage.SofaSpectatorRays3DShapes, &stage.SofaSpectatorRays3DShapes_mapString, &stage.SofaSpectatorRays3DShape_stagedOrder, &stage.SofaSpectatorRays3DShapeOrder)
+
 	__gong__resetStageType(&stage.StackGrowthCurve2DEndHalfwayArcShapes, &stage.StackGrowthCurve2DEndHalfwayArcShapes_mapString, &stage.StackGrowthCurve2DEndHalfwayArcShape_stagedOrder, &stage.StackGrowthCurve2DEndHalfwayArcShapeOrder)
 
 	__gong__resetStageType(&stage.StackGrowthCurve2DRibbonEndShapes, &stage.StackGrowthCurve2DRibbonEndShapes_mapString, &stage.StackGrowthCurve2DRibbonEndShape_stagedOrder, &stage.StackGrowthCurve2DRibbonEndShapeOrder)
@@ -17161,6 +17595,13 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 			cs.GongResetOnce(visited)
 		} else {
 			stage.MusicStage.Reset()
+		}
+	}
+	if stage.SofaStage != nil {
+		if cs, ok := any(stage.SofaStage).(interface{ GongResetOnce(map[any]bool) }); ok {
+			cs.GongResetOnce(visited)
+		} else {
+			stage.SofaStage.Reset()
 		}
 	}
 	if stage.StoolStage != nil {
@@ -17774,6 +18215,26 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 		}
 		return inst, true
 	case *ShiftedRightGrowthCurve2DRibbonStartShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Sofa3DDiagram:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SofaBody3DShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SofaClassicalWireframe3DShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *SofaSpectatorRays3DShape:
 		if inst == nil {
 			return nil, false
 		}
@@ -18565,6 +19026,7 @@ func (PlantAbstract) GongGetAssociationName() any {
 			Clock3DDiagrams: []*Clock3DDiagram{{Name: "Clock3DDiagrams"}},
 			Mirror3DDiagrams: []*Mirror3DDiagram{{Name: "Mirror3DDiagrams"}},
 			Table3DDiagrams: []*Table3DDiagram{{Name: "Table3DDiagrams"}},
+			Sofa3DDiagrams: []*Sofa3DDiagram{{Name: "Sofa3DDiagrams"}},
 			AxesShape: &AxesShape{Name: "AxesShape"},
 			RhombusStuff: &RhombusStuff{Name: "RhombusStuff"},
 			GrowthVectorShape: &GrowthVectorShape{Name: "GrowthVectorShape"},
@@ -18752,6 +19214,31 @@ func (ShiftedRightGrowthCurve2DRibbonEndShape) GongGetAssociationName() any {
 
 func (ShiftedRightGrowthCurve2DRibbonStartShape) GongGetAssociationName() any {
 	return &ShiftedRightGrowthCurve2DRibbonStartShape{
+	}
+}
+
+func (Sofa3DDiagram) GongGetAssociationName() any {
+	return &Sofa3DDiagram{
+			SofaBody3DShape: &SofaBody3DShape{Name: "SofaBody3DShape"},
+			SofaSpectatorRays3DShape: &SofaSpectatorRays3DShape{Name: "SofaSpectatorRays3DShape"},
+			SofaClassicalWireframe3DShape: &SofaClassicalWireframe3DShape{Name: "SofaClassicalWireframe3DShape"},
+			TiledFloor3DShape: &TiledFloor3DShape{Name: "TiledFloor3DShape"},
+			Rendered3DShape: &Rendered3DShape{Name: "Rendered3DShape"},
+	}
+}
+
+func (SofaBody3DShape) GongGetAssociationName() any {
+	return &SofaBody3DShape{
+	}
+}
+
+func (SofaClassicalWireframe3DShape) GongGetAssociationName() any {
+	return &SofaClassicalWireframe3DShape{
+	}
+}
+
+func (SofaSpectatorRays3DShape) GongGetAssociationName() any {
+	return &SofaSpectatorRays3DShape{
 	}
 }
 
@@ -20478,6 +20965,111 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 		}
 	// reverse maps of direct associations of ShiftedRightGrowthCurve2DRibbonStartShape
 	case ShiftedRightGrowthCurve2DRibbonStartShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of Sofa3DDiagram
+	case Sofa3DDiagram:
+		switch fieldname {
+		// insertion point for per direct association field
+		case "SofaBody3DShape":
+			res := make(map[*SofaBody3DShape][]*Sofa3DDiagram)
+			for sofa3ddiagram := range stage.Sofa3DDiagrams {
+				if sofa3ddiagram.SofaBody3DShape != nil {
+					sofabody3dshape_ := sofa3ddiagram.SofaBody3DShape
+					var sofa3ddiagrams []*Sofa3DDiagram
+					_, ok := res[sofabody3dshape_]
+					if ok {
+						sofa3ddiagrams = res[sofabody3dshape_]
+					} else {
+						sofa3ddiagrams = make([]*Sofa3DDiagram, 0)
+					}
+					sofa3ddiagrams = append(sofa3ddiagrams, sofa3ddiagram)
+					res[sofabody3dshape_] = sofa3ddiagrams
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "SofaSpectatorRays3DShape":
+			res := make(map[*SofaSpectatorRays3DShape][]*Sofa3DDiagram)
+			for sofa3ddiagram := range stage.Sofa3DDiagrams {
+				if sofa3ddiagram.SofaSpectatorRays3DShape != nil {
+					sofaspectatorrays3dshape_ := sofa3ddiagram.SofaSpectatorRays3DShape
+					var sofa3ddiagrams []*Sofa3DDiagram
+					_, ok := res[sofaspectatorrays3dshape_]
+					if ok {
+						sofa3ddiagrams = res[sofaspectatorrays3dshape_]
+					} else {
+						sofa3ddiagrams = make([]*Sofa3DDiagram, 0)
+					}
+					sofa3ddiagrams = append(sofa3ddiagrams, sofa3ddiagram)
+					res[sofaspectatorrays3dshape_] = sofa3ddiagrams
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "SofaClassicalWireframe3DShape":
+			res := make(map[*SofaClassicalWireframe3DShape][]*Sofa3DDiagram)
+			for sofa3ddiagram := range stage.Sofa3DDiagrams {
+				if sofa3ddiagram.SofaClassicalWireframe3DShape != nil {
+					sofaclassicalwireframe3dshape_ := sofa3ddiagram.SofaClassicalWireframe3DShape
+					var sofa3ddiagrams []*Sofa3DDiagram
+					_, ok := res[sofaclassicalwireframe3dshape_]
+					if ok {
+						sofa3ddiagrams = res[sofaclassicalwireframe3dshape_]
+					} else {
+						sofa3ddiagrams = make([]*Sofa3DDiagram, 0)
+					}
+					sofa3ddiagrams = append(sofa3ddiagrams, sofa3ddiagram)
+					res[sofaclassicalwireframe3dshape_] = sofa3ddiagrams
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "TiledFloor3DShape":
+			res := make(map[*TiledFloor3DShape][]*Sofa3DDiagram)
+			for sofa3ddiagram := range stage.Sofa3DDiagrams {
+				if sofa3ddiagram.TiledFloor3DShape != nil {
+					tiledfloor3dshape_ := sofa3ddiagram.TiledFloor3DShape
+					var sofa3ddiagrams []*Sofa3DDiagram
+					_, ok := res[tiledfloor3dshape_]
+					if ok {
+						sofa3ddiagrams = res[tiledfloor3dshape_]
+					} else {
+						sofa3ddiagrams = make([]*Sofa3DDiagram, 0)
+					}
+					sofa3ddiagrams = append(sofa3ddiagrams, sofa3ddiagram)
+					res[tiledfloor3dshape_] = sofa3ddiagrams
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "Rendered3DShape":
+			res := make(map[*Rendered3DShape][]*Sofa3DDiagram)
+			for sofa3ddiagram := range stage.Sofa3DDiagrams {
+				if sofa3ddiagram.Rendered3DShape != nil {
+					rendered3dshape_ := sofa3ddiagram.Rendered3DShape
+					var sofa3ddiagrams []*Sofa3DDiagram
+					_, ok := res[rendered3dshape_]
+					if ok {
+						sofa3ddiagrams = res[rendered3dshape_]
+					} else {
+						sofa3ddiagrams = make([]*Sofa3DDiagram, 0)
+					}
+					sofa3ddiagrams = append(sofa3ddiagrams, sofa3ddiagram)
+					res[rendered3dshape_] = sofa3ddiagrams
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		}
+	// reverse maps of direct associations of SofaBody3DShape
+	case SofaBody3DShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of SofaClassicalWireframe3DShape
+	case SofaClassicalWireframe3DShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of SofaSpectatorRays3DShape
+	case SofaSpectatorRays3DShape:
 		switch fieldname {
 		// insertion point for per direct association field
 		}
@@ -22725,6 +23317,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "Sofa3DDiagrams":
+			res := make(map[*Sofa3DDiagram][]*PlantAbstract)
+			for plantabstract := range stage.PlantAbstracts {
+				for _, sofa3ddiagram_ := range plantabstract.Sofa3DDiagrams {
+					res[sofa3ddiagram_] = append(res[sofa3ddiagram_], plantabstract)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of PlantCircumferenceShape
 	case PlantCircumferenceShape:
@@ -22966,6 +23566,26 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 		}
 	// reverse maps of direct associations of ShiftedRightGrowthCurve2DRibbonStartShape
 	case ShiftedRightGrowthCurve2DRibbonStartShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of Sofa3DDiagram
+	case Sofa3DDiagram:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of SofaBody3DShape
+	case SofaBody3DShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of SofaClassicalWireframe3DShape
+	case SofaClassicalWireframe3DShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of SofaSpectatorRays3DShape
+	case SofaSpectatorRays3DShape:
 		switch fieldname {
 		// insertion point for per direct association field
 		}
@@ -24144,6 +24764,30 @@ func (*ShiftedRightGrowthCurve2DRibbonStartShape) GongGetReverseFields() []GongR
 			GongstructName: "ShiftedRightGrowthCurve2DRibbon",
 			Fieldname: "ShiftedRightGrowthCurve2DRibbonStartShapes",
 		},
+	}
+}
+
+func (*Sofa3DDiagram) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "PlantAbstract",
+			Fieldname: "Sofa3DDiagrams",
+		},
+	}
+}
+
+func (*SofaBody3DShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+	}
+}
+
+func (*SofaClassicalWireframe3DShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+	}
+}
+
+func (*SofaSpectatorRays3DShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
 	}
 }
 
@@ -25597,6 +26241,11 @@ func (library *Library) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
+			Name:                 "RenderingPrecision",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "RenderingPrecision",
+		},
+		{
 			Name:               "ComputedPrefix",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
@@ -26635,6 +27284,15 @@ func (plantabstract *PlantAbstract) GongGetFieldHeaders() (res []GongFieldHeader
 			Name:                 "Table3DDiagrams",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Table3DDiagram",
+		},
+		{
+			Name:               "IsSofa3DDiagramsNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "Sofa3DDiagrams",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Sofa3DDiagram",
 		},
 		{
 			Name:                 "AxesShape",
@@ -27752,6 +28410,103 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 		{
 			Name:               "TopSweepFlag",
 			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (sofa3ddiagram *Sofa3DDiagram) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsHiddenSofaBody3DShape",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "SofaBody3DShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "SofaBody3DShape",
+		},
+		{
+			Name:               "IsHiddenSofaSpectatorRays3DShape",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "SofaSpectatorRays3DShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "SofaSpectatorRays3DShape",
+		},
+		{
+			Name:               "IsHiddenSofaClassicalWireframe3DShape",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "SofaClassicalWireframe3DShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "SofaClassicalWireframe3DShape",
+		},
+		{
+			Name:               "IsHiddenTiledFloor3DShape",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "TiledFloor3DShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "TiledFloor3DShape",
+		},
+		{
+			Name:                 "Rendered3DShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Rendered3DShape",
+		},
+		{
+			Name:               "IsChecked",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "ComputedPrefix",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (sofabody3dshape *SofaBody3DShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+	}
+	return
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+	}
+	return
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
 		},
 	}
 	return
@@ -31348,6 +32103,9 @@ func (library *Library) GongGetFieldValue(fieldName string, stage *Stage) (res G
 		res.GongFieldValueType = GongFieldValueTypeFloat
 	case "LogoSVGFile":
 		res.valueString = library.LogoSVGFile
+	case "RenderingPrecision":
+		enum := library.RenderingPrecision
+		res.valueString = enum.ToCodeString()
 	case "ComputedPrefix":
 		res.valueString = library.ComputedPrefix
 	case "IsExpanded":
@@ -32432,6 +33190,20 @@ func (plantabstract *PlantAbstract) GongGetFieldValue(fieldName string, stage *S
 	case "Table3DDiagrams":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range plantabstract.Table3DDiagrams {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "IsSofa3DDiagramsNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", plantabstract.IsSofa3DDiagramsNodeExpanded)
+		res.valueBool = plantabstract.IsSofa3DDiagramsNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Sofa3DDiagrams":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range plantabstract.Sofa3DDiagrams {
 			if idx > 0 {
 				res.valueString += "\n"
 				res.ids += ";"
@@ -33570,6 +34342,98 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 		res.valueString = fmt.Sprintf("%t", shiftedrightgrowthcurve2dribbonstartshape.TopSweepFlag)
 		res.valueBool = shiftedrightgrowthcurve2dribbonstartshape.TopSweepFlag
 		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
+func (sofa3ddiagram *Sofa3DDiagram) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = sofa3ddiagram.Name
+	case "IsHiddenSofaBody3DShape":
+		res.valueString = fmt.Sprintf("%t", sofa3ddiagram.IsHiddenSofaBody3DShape)
+		res.valueBool = sofa3ddiagram.IsHiddenSofaBody3DShape
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "SofaBody3DShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if sofa3ddiagram.SofaBody3DShape != nil {
+			res.valueString = sofa3ddiagram.SofaBody3DShape.Name
+			res.ids = sofa3ddiagram.SofaBody3DShape.GongGetUUID(stage)
+		}
+	case "IsHiddenSofaSpectatorRays3DShape":
+		res.valueString = fmt.Sprintf("%t", sofa3ddiagram.IsHiddenSofaSpectatorRays3DShape)
+		res.valueBool = sofa3ddiagram.IsHiddenSofaSpectatorRays3DShape
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "SofaSpectatorRays3DShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if sofa3ddiagram.SofaSpectatorRays3DShape != nil {
+			res.valueString = sofa3ddiagram.SofaSpectatorRays3DShape.Name
+			res.ids = sofa3ddiagram.SofaSpectatorRays3DShape.GongGetUUID(stage)
+		}
+	case "IsHiddenSofaClassicalWireframe3DShape":
+		res.valueString = fmt.Sprintf("%t", sofa3ddiagram.IsHiddenSofaClassicalWireframe3DShape)
+		res.valueBool = sofa3ddiagram.IsHiddenSofaClassicalWireframe3DShape
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "SofaClassicalWireframe3DShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if sofa3ddiagram.SofaClassicalWireframe3DShape != nil {
+			res.valueString = sofa3ddiagram.SofaClassicalWireframe3DShape.Name
+			res.ids = sofa3ddiagram.SofaClassicalWireframe3DShape.GongGetUUID(stage)
+		}
+	case "IsHiddenTiledFloor3DShape":
+		res.valueString = fmt.Sprintf("%t", sofa3ddiagram.IsHiddenTiledFloor3DShape)
+		res.valueBool = sofa3ddiagram.IsHiddenTiledFloor3DShape
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "TiledFloor3DShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if sofa3ddiagram.TiledFloor3DShape != nil {
+			res.valueString = sofa3ddiagram.TiledFloor3DShape.Name
+			res.ids = sofa3ddiagram.TiledFloor3DShape.GongGetUUID(stage)
+		}
+	case "Rendered3DShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if sofa3ddiagram.Rendered3DShape != nil {
+			res.valueString = sofa3ddiagram.Rendered3DShape.Name
+			res.ids = sofa3ddiagram.Rendered3DShape.GongGetUUID(stage)
+		}
+	case "IsChecked":
+		res.valueString = fmt.Sprintf("%t", sofa3ddiagram.IsChecked)
+		res.valueBool = sofa3ddiagram.IsChecked
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "ComputedPrefix":
+		res.valueString = sofa3ddiagram.ComputedPrefix
+	case "IsExpanded":
+		res.valueString = fmt.Sprintf("%t", sofa3ddiagram.IsExpanded)
+		res.valueBool = sofa3ddiagram.IsExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
+func (sofabody3dshape *SofaBody3DShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = sofabody3dshape.Name
+	}
+	return
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = sofaclassicalwireframe3dshape.Name
+	}
+	return
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = sofaspectatorrays3dshape.Name
 	}
 	return
 }
@@ -36582,6 +37446,22 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 	return "ShiftedRightGrowthCurve2DRibbonStartShape"
 }
 
+func (sofa3ddiagram *Sofa3DDiagram) GongGetGongstructName() string {
+	return "Sofa3DDiagram"
+}
+
+func (sofabody3dshape *SofaBody3DShape) GongGetGongstructName() string {
+	return "SofaBody3DShape"
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongGetGongstructName() string {
+	return "SofaClassicalWireframe3DShape"
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongGetGongstructName() string {
+	return "SofaSpectatorRays3DShape"
+}
+
 func (stackgrowthcurve2dendhalfwayarcshape *StackGrowthCurve2DEndHalfwayArcShape) GongGetGongstructName() string {
 	return "StackGrowthCurve2DEndHalfwayArcShape"
 }
@@ -37036,6 +37916,14 @@ func (stage *Stage) ResetMapStrings() {
 	__gong__rebuildMapString(stage.ShiftedRightGrowthCurve2DRibbonEndShapes, &stage.ShiftedRightGrowthCurve2DRibbonEndShapes_mapString)
 
 	__gong__rebuildMapString(stage.ShiftedRightGrowthCurve2DRibbonStartShapes, &stage.ShiftedRightGrowthCurve2DRibbonStartShapes_mapString)
+
+	__gong__rebuildMapString(stage.Sofa3DDiagrams, &stage.Sofa3DDiagrams_mapString)
+
+	__gong__rebuildMapString(stage.SofaBody3DShapes, &stage.SofaBody3DShapes_mapString)
+
+	__gong__rebuildMapString(stage.SofaClassicalWireframe3DShapes, &stage.SofaClassicalWireframe3DShapes_mapString)
+
+	__gong__rebuildMapString(stage.SofaSpectatorRays3DShapes, &stage.SofaSpectatorRays3DShapes_mapString)
 
 	__gong__rebuildMapString(stage.StackGrowthCurve2DEndHalfwayArcShapes, &stage.StackGrowthCurve2DEndHalfwayArcShapes_mapString)
 

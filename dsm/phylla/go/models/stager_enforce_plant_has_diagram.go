@@ -153,6 +153,16 @@ func (stager *Stager) enforcePlantHasDiagram() (needCommit bool) {
 			stager.logAndNotify(fmt.Sprintf("Added default Table3DDiagram for plant %s", plant.Name))
 			needCommit = true
 		}
+
+		if plant.PlantType == Sofa && len(plant.Sofa3DDiagrams) == 0 {
+			sofa3DDiagram := new(Sofa3DDiagram).Stage(stage)
+			sofa3DDiagram.Name = plant.Name + "-Sofa3DDiagram"
+			sofa3DDiagram.IsExpanded = true
+			sofa3DDiagram.IsHiddenSofaClassicalWireframe3DShape = true
+			plant.Sofa3DDiagrams = append(plant.Sofa3DDiagrams, sofa3DDiagram)
+			stager.logAndNotify(fmt.Sprintf("Added default Sofa3DDiagram for plant %s", plant.Name))
+			needCommit = true
+		}
 	}
 
 	return

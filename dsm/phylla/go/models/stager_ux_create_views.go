@@ -101,9 +101,10 @@ func (stager *Stager) createViews() {
 	isClock := (plant != nil && plant.PlantType == Clock)
 	isMirror := (plant != nil && plant.PlantType == Mirror)
 	isTable := (plant != nil && plant.PlantType == Table)
+	isSofa := (plant != nil && plant.PlantType == Sofa)
 	isMusic := (plant != nil && plant.PlantType == Music)
 
-	var isPlant2DChecked, isPlant3DChecked, isVase2DChecked, isTubeVase3DChecked, isStool2DChecked, isStool3DChecked, isClockLegacy3DChecked, isClock2DChecked, isClock3DChecked, isMirror3DChecked, isTable3DChecked, isMusicScoreChecked bool
+	var isPlant2DChecked, isPlant3DChecked, isVase2DChecked, isTubeVase3DChecked, isStool2DChecked, isStool3DChecked, isClockLegacy3DChecked, isClock2DChecked, isClock3DChecked, isMirror3DChecked, isTable3DChecked, isSofa3DChecked, isMusicScoreChecked bool
 	if plant != nil {
 		for _, d := range plant.Plant2DDiagrams {
 			if d.IsChecked {
@@ -160,6 +161,11 @@ func (stager *Stager) createViews() {
 				isTable3DChecked = true
 			}
 		}
+		for _, d := range plant.Sofa3DDiagrams {
+			if d.IsChecked {
+				isSofa3DChecked = true
+			}
+		}
 		if plant.MusicAbstract != nil && plant.MusicAbstract.IsChecked {
 			isMusicScoreChecked = true
 		}
@@ -178,6 +184,8 @@ func (stager *Stager) createViews() {
 			plant.CurrentView = VIEW_PLANT_2D
 		} else if plant.PlantType == Table && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_TABLE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			plant.CurrentView = VIEW_PLANT_2D
+		} else if plant.PlantType == Sofa && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_SOFA_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+			plant.CurrentView = VIEW_SOFA_3D
 		} else if plant.PlantType == Music && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_MUSIC_SCORE && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			plant.CurrentView = VIEW_MUSIC_SCORE
 		} else if plant.PlantType == TubeVase && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_VASE_FORM && plant.CurrentView != VIEW_VASE_2D && plant.CurrentView != VIEW_TUBE_VASE_2D && plant.CurrentView != VIEW_TUBE_VASE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
@@ -211,6 +219,7 @@ func (stager *Stager) createViews() {
 	viewClock3DName := string(VIEW_CLOCK_3D)
 	viewMirror3DName := string(VIEW_MIRROR_3D)
 	viewTable3DName := string(VIEW_TABLE_3D)
+	viewSofa3DName := string(VIEW_SOFA_3D)
 	viewMusicScoreName := string(VIEW_MUSIC_SCORE)
 	viewAboutSpiralPlantsName := string(VIEW_ABOUT_SPIRAL_PLANTS)
 
@@ -230,6 +239,7 @@ func (stager *Stager) createViews() {
 	isViewClock3DSelected := (currentView == VIEW_CLOCK_3D)
 	isViewMirror3DSelected := (currentView == VIEW_MIRROR_3D)
 	isViewTable3DSelected := (currentView == VIEW_TABLE_3D)
+	isViewSofa3DSelected := (currentView == VIEW_SOFA_3D)
 	isViewMusicScoreSelected := (currentView == VIEW_MUSIC_SCORE)
 	isViewAboutSpiralPlantsSelected := (currentView == VIEW_ABOUT_SPIRAL_PLANTS)
 
@@ -237,9 +247,11 @@ func (stager *Stager) createViews() {
 		isViewMusicScoreSelected = true
 		isView0Selected = false
 		isViewPlant3DSelected = false
-	} else if !isView0Selected && !isViewPlant3DSelected && !isView1Selected && !isView2Selected && !isView3Selected && !isViewStool3DSelected && !isViewClockLegacy3DSelected && !isViewClock3DSelected && !isViewMirror3DSelected && !isViewTable3DSelected && !isViewMusicScoreSelected && !isViewAboutSpiralPlantsSelected {
+	} else if !isView0Selected && !isViewPlant3DSelected && !isView1Selected && !isView2Selected && !isView3Selected && !isViewStool3DSelected && !isViewClockLegacy3DSelected && !isViewClock3DSelected && !isViewMirror3DSelected && !isViewTable3DSelected && !isViewSofa3DSelected && !isViewMusicScoreSelected && !isViewAboutSpiralPlantsSelected {
 		if isMusic {
 			isViewMusicScoreSelected = true
+		} else if isSofa {
+			isViewSofa3DSelected = true
 		} else {
 			isView0Selected = true
 		}
@@ -254,7 +266,7 @@ func (stager *Stager) createViews() {
 			stager.BuildMainEditSplitArea(),
 		},
 	}
-	if isPlant2DChecked || isStool2DChecked || isClock2DChecked || isClockLegacy || isClock || isMirror || isTable || (!isVase2DChecked && !isTubeVase3DChecked && !isStool3DChecked && !isClock3DChecked) {
+	if isPlant2DChecked || isStool2DChecked || isClock2DChecked || isClockLegacy || isClock || isMirror || isTable || isSofa || (!isVase2DChecked && !isTubeVase3DChecked && !isStool3DChecked && !isClock3DChecked) {
 		stager.splitStage.StageBranch(v0)
 	}
 	v0.OnClick = func() {
@@ -352,6 +364,10 @@ func (stager *Stager) createViews() {
 	}
 
 	if isTubeVase || isTrapezeVase {
+		vaseFormStackName := stager.probeForm.GetFormStage().GetName()
+		if stager.selectedLibrary != nil {
+			vaseFormStackName = stager.sliderStage.GetName()
+		}
 		v1 := &split.View{
 			Name:           view1Name,
 			Direction:      split.Horizontal,
@@ -407,7 +423,7 @@ func (stager *Stager) createViews() {
 				{
 					Size: 525,
 					Form: &split.Form{
-						StackName: stager.probeForm.GetFormStage().GetName(),
+						StackName: vaseFormStackName,
 					},
 				},
 			},
@@ -793,6 +809,23 @@ func (stager *Stager) createViews() {
 		})
 	}
 
+	if isSofa {
+		addObject3DView(viewSofa3DName, isViewSofa3DSelected, stager.sofa3dStage.GetName(), stager.sliderSofaStage.GetName(), func() {
+			plant := stager.GetCurrentPlant()
+			if plant != nil {
+				plant.CurrentView = VIEW_SOFA_3D
+				if !isSofa3DChecked && len(plant.Sofa3DDiagrams) > 0 {
+					uncheckAllDiagrams(stager)
+					plant.Sofa3DDiagrams[0].IsChecked = true
+					plant.Sofa3DDiagrams[0].IsExpanded = true
+					plant.IsSofa3DDiagramsNodeExpanded = true
+				}
+				stager.stage.Commit()
+			}
+			stager.UpdateSofa3DStage()
+		})
+	}
+
 	if isMusic {
 		vMusicScore := &split.View{
 			Name:           viewMusicScoreName,
@@ -897,45 +930,39 @@ func (stager *Stager) createViews() {
 		}
 	}
 
-	vAbout := &split.View{
-		Name:           viewAboutSpiralPlantsName,
-		Direction:      split.Horizontal,
-		IsSizeInPixel:  true,
-		IsSelectedView: isViewAboutSpiralPlantsSelected,
-		RootAsSplitAreas: []*split.AsSplitArea{
-			{
-				Name:             "Sidebar with both trees",
-				ShowNameInHeader: false,
-				Size:             525,
-				AsSplit: &split.AsSplit{
-					Name:          "as split",
-					IsSizeInPixel: true,
-					Direction:     split.Horizontal,
-					AsSplitAreas: []*split.AsSplitArea{
-						{
-							Size: 525,
-							AsSplit: &split.AsSplit{
-								Direction: split.Vertical,
-								AsSplitAreas: []*split.AsSplitArea{
-									{
-										Name:             "Libraries",
-										Size:             80,
-										ShowNameInHeader: false,
-										Tree: &split.Tree{
-											StackName: stager.treeStage2D.GetName(),
-										},
+	aboutAreas := []*split.AsSplitArea{
+		{
+			Name:             "Sidebar with both trees",
+			ShowNameInHeader: false,
+			Size:             525,
+			AsSplit: &split.AsSplit{
+				Name:          "as split",
+				IsSizeInPixel: true,
+				Direction:     split.Horizontal,
+				AsSplitAreas: []*split.AsSplitArea{
+					{
+						Size: 525,
+						AsSplit: &split.AsSplit{
+							Direction: split.Vertical,
+							AsSplitAreas: []*split.AsSplitArea{
+								{
+									Name:             "Libraries",
+									Size:             80,
+									ShowNameInHeader: false,
+									Tree: &split.Tree{
+										StackName: stager.treeStage2D.GetName(),
 									},
-									{
-										Size: 10,
-										Load: &split.Load{
-											StackName: stager.loadStage.GetName(),
-										},
+								},
+								{
+									Size: 10,
+									Load: &split.Load{
+										StackName: stager.loadStage.GetName(),
 									},
-									{
-										Size: 10,
-										Button: &split.Button{
-											StackName: stager.buttonStage.GetName(),
-										},
+								},
+								{
+									Size: 10,
+									Button: &split.Button{
+										StackName: stager.buttonStage.GetName(),
 									},
 								},
 							},
@@ -943,13 +970,28 @@ func (stager *Stager) createViews() {
 					},
 				},
 			},
-			{
-				IsAny: true,
-				Markdown: &split.Markdown{
-					StackName: stager.markdownStage.GetName(),
-				},
+		},
+		{
+			IsAny: true,
+			Markdown: &split.Markdown{
+				StackName: stager.markdownStage.GetName(),
 			},
 		},
+	}
+	if stager.selectedLibrary != nil {
+		aboutAreas = append(aboutAreas, &split.AsSplitArea{
+			Size: 525,
+			Form: &split.Form{
+				StackName: stager.sliderStage.GetName(),
+			},
+		})
+	}
+	vAbout := &split.View{
+		Name:             viewAboutSpiralPlantsName,
+		Direction:        split.Horizontal,
+		IsSizeInPixel:    true,
+		IsSelectedView:   isViewAboutSpiralPlantsSelected,
+		RootAsSplitAreas: aboutAreas,
 	}
 	stager.splitStage.StageBranch(vAbout)
 	vAbout.OnClick = func() {

@@ -13,6 +13,7 @@ import (
 
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
@@ -89,6 +90,8 @@ func (probe *Probe) ux_table() {
 		updateStageSetTable_Rendered3DShape_Stage(probe)
 	case "models.SampledPoints3DShape", "SampledPoints3DShape":
 		updateStageSetTable_SampledPoints3DShape_Stage(probe)
+	case "models.Sofa3DDiagram", "Sofa3DDiagram":
+		updateStageSetTable_Sofa3DDiagram_Stage(probe)
 	case "models.StackOfRotatedCarvedOutVaseTrapezeRingsShape", "StackOfRotatedCarvedOutVaseTrapezeRingsShape":
 		updateStageSetTable_StackOfRotatedCarvedOutVaseTrapezeRingsShape_Stage(probe)
 	case "models.StemCylinder3DShape", "StemCylinder3DShape":
@@ -115,6 +118,8 @@ func (probe *Probe) ux_table() {
 		updateStageSetTable_VaseTrapezeRingShape_Stage(probe)
 	case "stool.StoolAbstract":
 		updateStageSetTable_StoolAbstract_StoolStage(probe)
+	case "sofa.SofaAbstract":
+		updateStageSetTable_SofaAbstract_SofaStage(probe)
 	case "music.MusicAbstract":
 		updateStageSetTable_MusicAbstract_MusicStage(probe)
 	case "mirror.MirrorAbstract":
@@ -1659,6 +1664,11 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "RenderingPrecision"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -1759,6 +1769,12 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "LogoSVGFile"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.LogoSVGFile)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RenderingPrecision"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.RenderingPrecision)}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -3076,6 +3092,11 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "SofaAbstract"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "MusicAbstract"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -3207,6 +3228,16 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "Table3DDiagrams"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSofa3DDiagramsNodeExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Sofa3DDiagrams"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -3354,6 +3385,16 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 			val := ""
 			if structInstance.TableAbstract != nil {
 				val = structInstance.TableAbstract.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "SofaAbstract"}
+			val := ""
+			if structInstance.SofaAbstract != nil {
+				val = structInstance.SofaAbstract.GetName()
 			}
 			cell.CellString = &table_models.CellString{Value: val}
 			row.Cells = append(row.Cells, cell)
@@ -3592,6 +3633,24 @@ func updateStageSetTable_PlantAbstract_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "IsSofa3DDiagramsNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSofa3DDiagramsNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Sofa3DDiagrams"}
+			var names []string
+			for _, elem := range structInstance.Sofa3DDiagrams {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "(models.Library) -> Plants"}
 			var refNames []string
 			for src := range probe.stageOfInterest.Librarys {
@@ -3689,6 +3748,11 @@ func updateStageSetTable_Rendered3DShape_Stage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.Plant3DDiagram) -> Rendered3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.Sofa3DDiagram) -> Rendered3DShape"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -3840,6 +3904,19 @@ func updateStageSetTable_Rendered3DShape_Stage(probe *Probe) {
 			cell := &table_models.Cell{Name: "(models.Plant3DDiagram) -> Rendered3DShape"}
 			var refNames []string
 			for src := range probe.stageOfInterest.Plant3DDiagrams {
+				if src.Rendered3DShape == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.Sofa3DDiagram) -> Rendered3DShape"}
+			var refNames []string
+			for src := range probe.stageOfInterest.Sofa3DDiagrams {
 				if src.Rendered3DShape == structInstance {
 					refNames = append(refNames, src.GetName())
 				}
@@ -4013,6 +4090,197 @@ func updateStageSetTable_SampledPoints3DShape_Stage(probe *Probe) {
 			for src := range probe.stageOfInterest.TubeVase3DDiagrams {
 				if src.SampledPoints3DShape == structInstance {
 					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		tbl.Rows = append(tbl.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(tbl)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_Sofa3DDiagram_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	tbl := new(table_models.Table)
+	tbl.Name = "models.Sofa3DDiagram"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenSofaBody3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenSofaSpectatorRays3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenSofaClassicalWireframe3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenTiledFloor3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Rendered3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsChecked"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ComputedPrefix"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.PlantAbstract) -> Sofa3DDiagrams"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.Sofa3DDiagram]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_Sofa3DDiagram_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenSofaBody3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenSofaBody3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenSofaSpectatorRays3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenSofaSpectatorRays3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenSofaClassicalWireframe3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenSofaClassicalWireframe3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenTiledFloor3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenTiledFloor3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Rendered3DShape"}
+			val := ""
+			if structInstance.Rendered3DShape != nil {
+				val = structInstance.Rendered3DShape.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsChecked"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsChecked}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ComputedPrefix"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.ComputedPrefix)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> Sofa3DDiagrams"}
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				for _, target := range src.Sofa3DDiagrams {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
 				}
 			}
 			sort.Strings(refNames)
@@ -7356,6 +7624,245 @@ func updateStageSetTable_StoolAbstract_StoolStage(probe *Probe) {
 			var refNames []string
 			for src := range probe.stageOfInterest.PlantAbstracts {
 				if src.StoolAbstract == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		tbl.Rows = append(tbl.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(tbl)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_SofaAbstract_SofaStage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	tbl := new(table_models.Table)
+	tbl.Name = "sofa.SofaAbstract"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Transparency"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Width"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Depth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "SeatHeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ArmrestHeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "BackrestHeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ArmrestWidth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "BackrestThickness"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "SpectatorDistance"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "SpectatorHeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Deformation"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RandomSeed"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsViewFromRightEye"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.PlantAbstract) -> SofaAbstract"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.SofaStage.GetInstancesByOrder[*sofa.SofaAbstract]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.SofaStage.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest.SofaStage)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_SofaAbstract_SofaStage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Transparency"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Transparency)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Width"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Width)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Depth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Depth)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "SeatHeight"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.SeatHeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ArmrestHeight"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ArmrestHeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "BackrestHeight"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.BackrestHeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ArmrestWidth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.ArmrestWidth)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "BackrestThickness"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.BackrestThickness)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "SpectatorDistance"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.SpectatorDistance)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "SpectatorHeight"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.SpectatorHeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Deformation"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Deformation)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RandomSeed"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.RandomSeed)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsViewFromRightEye"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsViewFromRightEye}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> SofaAbstract"}
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				if src.SofaAbstract == structInstance {
 					refNames = append(refNames, src.GetName())
 				}
 			}

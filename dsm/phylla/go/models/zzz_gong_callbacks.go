@@ -2835,6 +2835,110 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 	}
 }
 
+func (sofa3ddiagram *Sofa3DDiagram) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterSofa3DDiagramCreateCallback != nil {
+		stage.OnAfterSofa3DDiagramCreateCallback.OnAfterCreate(stage, sofa3ddiagram)
+	}
+}
+
+func (sofa3ddiagram *Sofa3DDiagram) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterSofa3DDiagramUpdateCallback != nil {
+		var frontSofa3DDiagram *Sofa3DDiagram
+		if front != nil {
+			frontSofa3DDiagram, _ = front.(*Sofa3DDiagram)
+		}
+		stage.OnAfterSofa3DDiagramUpdateCallback.OnAfterUpdate(stage, sofa3ddiagram, frontSofa3DDiagram)
+	}
+}
+
+func (sofa3ddiagram *Sofa3DDiagram) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterSofa3DDiagramDeleteCallback != nil {
+		var frontSofa3DDiagram *Sofa3DDiagram
+		if front != nil {
+			frontSofa3DDiagram, _ = front.(*Sofa3DDiagram)
+		}
+		stage.OnAfterSofa3DDiagramDeleteCallback.OnAfterDelete(stage, sofa3ddiagram, frontSofa3DDiagram)
+	}
+}
+
+func (sofabody3dshape *SofaBody3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterSofaBody3DShapeCreateCallback != nil {
+		stage.OnAfterSofaBody3DShapeCreateCallback.OnAfterCreate(stage, sofabody3dshape)
+	}
+}
+
+func (sofabody3dshape *SofaBody3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterSofaBody3DShapeUpdateCallback != nil {
+		var frontSofaBody3DShape *SofaBody3DShape
+		if front != nil {
+			frontSofaBody3DShape, _ = front.(*SofaBody3DShape)
+		}
+		stage.OnAfterSofaBody3DShapeUpdateCallback.OnAfterUpdate(stage, sofabody3dshape, frontSofaBody3DShape)
+	}
+}
+
+func (sofabody3dshape *SofaBody3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterSofaBody3DShapeDeleteCallback != nil {
+		var frontSofaBody3DShape *SofaBody3DShape
+		if front != nil {
+			frontSofaBody3DShape, _ = front.(*SofaBody3DShape)
+		}
+		stage.OnAfterSofaBody3DShapeDeleteCallback.OnAfterDelete(stage, sofabody3dshape, frontSofaBody3DShape)
+	}
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterSofaClassicalWireframe3DShapeCreateCallback != nil {
+		stage.OnAfterSofaClassicalWireframe3DShapeCreateCallback.OnAfterCreate(stage, sofaclassicalwireframe3dshape)
+	}
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterSofaClassicalWireframe3DShapeUpdateCallback != nil {
+		var frontSofaClassicalWireframe3DShape *SofaClassicalWireframe3DShape
+		if front != nil {
+			frontSofaClassicalWireframe3DShape, _ = front.(*SofaClassicalWireframe3DShape)
+		}
+		stage.OnAfterSofaClassicalWireframe3DShapeUpdateCallback.OnAfterUpdate(stage, sofaclassicalwireframe3dshape, frontSofaClassicalWireframe3DShape)
+	}
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterSofaClassicalWireframe3DShapeDeleteCallback != nil {
+		var frontSofaClassicalWireframe3DShape *SofaClassicalWireframe3DShape
+		if front != nil {
+			frontSofaClassicalWireframe3DShape, _ = front.(*SofaClassicalWireframe3DShape)
+		}
+		stage.OnAfterSofaClassicalWireframe3DShapeDeleteCallback.OnAfterDelete(stage, sofaclassicalwireframe3dshape, frontSofaClassicalWireframe3DShape)
+	}
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterSofaSpectatorRays3DShapeCreateCallback != nil {
+		stage.OnAfterSofaSpectatorRays3DShapeCreateCallback.OnAfterCreate(stage, sofaspectatorrays3dshape)
+	}
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterSofaSpectatorRays3DShapeUpdateCallback != nil {
+		var frontSofaSpectatorRays3DShape *SofaSpectatorRays3DShape
+		if front != nil {
+			frontSofaSpectatorRays3DShape, _ = front.(*SofaSpectatorRays3DShape)
+		}
+		stage.OnAfterSofaSpectatorRays3DShapeUpdateCallback.OnAfterUpdate(stage, sofaspectatorrays3dshape, frontSofaSpectatorRays3DShape)
+	}
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterSofaSpectatorRays3DShapeDeleteCallback != nil {
+		var frontSofaSpectatorRays3DShape *SofaSpectatorRays3DShape
+		if front != nil {
+			frontSofaSpectatorRays3DShape, _ = front.(*SofaSpectatorRays3DShape)
+		}
+		stage.OnAfterSofaSpectatorRays3DShapeDeleteCallback.OnAfterDelete(stage, sofaspectatorrays3dshape, frontSofaSpectatorRays3DShape)
+	}
+}
+
 func (stackgrowthcurve2dendhalfwayarcshape *StackGrowthCurve2DEndHalfwayArcShape) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterStackGrowthCurve2DEndHalfwayArcShapeCreateCallback != nil {
 		stage.OnAfterStackGrowthCurve2DEndHalfwayArcShapeCreateCallback.OnAfterCreate(stage, stackgrowthcurve2dendhalfwayarcshape)

@@ -10,6 +10,7 @@ import (
 
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
@@ -1462,6 +1463,67 @@ func (probe *Probe) ux_tree() {
 	}
 
 	{
+		count := len(probe.stageOfInterest.Sofa3DDiagrams)
+		nodeGongstruct := &tree_models.Node{
+			Name:            fmt.Sprintf("Sofa3DDiagram (%d)", count),
+			HasToolTip:      true,
+			ToolTipText:     "Display table of all Sofa3DDiagram instances",
+			ToolTipPosition: tree_models.Right,
+			IsExpanded:      true,
+			IsNodeClickable: true,
+		}
+		topNode.Children = append(topNode.Children, nodeGongstruct)
+
+		addButton := &tree_models.Button{
+			Name:            "Sofa3DDiagram " + string(tree_buttons.BUTTON_add),
+			Icon:            string(tree_buttons.BUTTON_add),
+			HasToolTip:      true,
+			ToolTipText:     "Add an instance of Sofa3DDiagram",
+			ToolTipPosition: tree_models.Right,
+			OnClick: func() {
+				StageSetNewInstance_Sofa3DDiagram_Stage(probe)
+			},
+		}
+		nodeGongstruct.Buttons = append(nodeGongstruct.Buttons, addButton)
+
+		nodeGongstruct.OnIsExpandedChange = func(isExpanded bool) {
+			nodeGongstruct.IsExpanded = isExpanded
+		}
+
+		nodeGongstruct.OnClick = func(frontNode *tree_models.Node) {
+			updateStageSetTable_Sofa3DDiagram_Stage(probe)
+			for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+				node.BackgroundColor = ""
+			}
+			nodeGongstruct.BackgroundColor = "lightgrey"
+			probe.treeStage.Commit()
+		}
+
+		instCount := 0
+		for _, _inst := range probe.stageOfInterest.GetInstancesByOrder[*models.Sofa3DDiagram]() {
+			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
+				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
+				break
+			}
+			instCount++
+			_captured := _inst
+			nodeInstance := &tree_models.Node{
+				Name:            _captured.GetName(),
+				IsNodeClickable: true,
+				OnClick: func(frontNode *tree_models.Node) {
+					FillUpFormFromGongstruct(_captured, probe)
+					for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+						node.BackgroundColor = ""
+					}
+					frontNode.BackgroundColor = "lightgrey"
+					probe.treeStage.Commit()
+				},
+			}
+			nodeGongstruct.Children = append(nodeGongstruct.Children, nodeInstance)
+		}
+	}
+
+	{
 		count := len(probe.stageOfInterest.StackOfRotatedCarvedOutVaseTrapezeRingsShapes)
 		nodeGongstruct := &tree_models.Node{
 			Name:            fmt.Sprintf("StackOfRotatedCarvedOutVaseTrapezeRingsShape (%d)", count),
@@ -2242,6 +2304,77 @@ func (probe *Probe) ux_tree() {
 
 		instCount := 0
 		for _, _inst := range probe.stageOfInterest.StoolStage.GetInstancesByOrder[*stool.StoolAbstract]() {
+			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
+				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
+				break
+			}
+			instCount++
+			_captured := _inst
+			nodeInstance := &tree_models.Node{
+				Name:            _captured.GetName(),
+				IsNodeClickable: true,
+				OnClick: func(frontNode *tree_models.Node) {
+					FillUpFormFromGongstruct(_captured, probe)
+					for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+						node.BackgroundColor = ""
+					}
+					frontNode.BackgroundColor = "lightgrey"
+					probe.treeStage.Commit()
+				},
+			}
+			nodeGongstruct.Children = append(nodeGongstruct.Children, nodeInstance)
+		}
+	}
+
+	// Package node: sofa
+	pkgNode_SofaStage := &tree_models.Node{
+		Name:       "sofa",
+		IsExpanded: true,
+	}
+	pkgNode_SofaStage.OnIsExpandedChange = func(isExpanded bool) {
+		pkgNode_SofaStage.IsExpanded = isExpanded
+	}
+	topNode.Children = append(topNode.Children, pkgNode_SofaStage)
+
+	{
+		count := len(probe.stageOfInterest.SofaStage.SofaAbstracts)
+		nodeGongstruct := &tree_models.Node{
+			Name:            fmt.Sprintf("SofaAbstract (%d)", count),
+			HasToolTip:      true,
+			ToolTipText:     "Display table of all SofaAbstract instances",
+			ToolTipPosition: tree_models.Right,
+			IsExpanded:      true,
+			IsNodeClickable: true,
+		}
+		pkgNode_SofaStage.Children = append(pkgNode_SofaStage.Children, nodeGongstruct)
+
+		addButton := &tree_models.Button{
+			Name:            "SofaAbstract " + string(tree_buttons.BUTTON_add),
+			Icon:            string(tree_buttons.BUTTON_add),
+			HasToolTip:      true,
+			ToolTipText:     "Add an instance of SofaAbstract",
+			ToolTipPosition: tree_models.Right,
+			OnClick: func() {
+				StageSetNewInstance_SofaAbstract_SofaStage(probe)
+			},
+		}
+		nodeGongstruct.Buttons = append(nodeGongstruct.Buttons, addButton)
+
+		nodeGongstruct.OnIsExpandedChange = func(isExpanded bool) {
+			nodeGongstruct.IsExpanded = isExpanded
+		}
+
+		nodeGongstruct.OnClick = func(frontNode *tree_models.Node) {
+			updateStageSetTable_SofaAbstract_SofaStage(probe)
+			for node := range *probe.treeStage.GetInstancesSet[*tree_models.Node]() {
+				node.BackgroundColor = ""
+			}
+			nodeGongstruct.BackgroundColor = "lightgrey"
+			probe.treeStage.Commit()
+		}
+
+		instCount := 0
+		for _, _inst := range probe.stageOfInterest.SofaStage.GetInstancesByOrder[*sofa.SofaAbstract]() {
 			if instCount >= probe.GetMaxElementsNbPerGongStructNode() {
 				nodeGongstruct.Children = append(nodeGongstruct.Children, &tree_models.Node{Name: "..."})
 				break

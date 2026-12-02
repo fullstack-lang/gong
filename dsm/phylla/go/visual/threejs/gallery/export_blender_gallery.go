@@ -11,6 +11,7 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/expogeom"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/lowtable"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/mirror"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/stool"
 	threejs "github.com/fullstack-lang/gong/lib/threejs/go/models"
 )
@@ -180,7 +181,7 @@ func GenerateGalleryMuseumBlenderPy(stager *models.Stager) string {
 	}
 
 	plants := collectAllLibraryPlants(stager)
-	var stoolPlant, tablePlant, mirrorPlant, clockPlant, tubeVasePlant *models.PlantAbstract
+	var stoolPlant, tablePlant, mirrorPlant, clockPlant, sofaPlant, tubeVasePlant *models.PlantAbstract
 	var vaseTrapezePlant, gueridonPlant *models.PlantAbstract
 	var allVaseTrapeze []*models.PlantAbstract
 
@@ -201,6 +202,10 @@ func GenerateGalleryMuseumBlenderPy(stager *models.Stager) string {
 		case models.Clock:
 			if clockPlant == nil && p.ClockAbstract != nil {
 				clockPlant = p
+			}
+		case models.Sofa:
+			if sofaPlant == nil && p.SofaAbstract != nil {
+				sofaPlant = p
 			}
 		case models.TubeVase:
 			if tubeVasePlant == nil && p.TubeVaseAbstract != nil {
@@ -256,6 +261,10 @@ func GenerateGalleryMuseumBlenderPy(stager *models.Stager) string {
 		libName = root.Name
 	}
 	slug := sanitizeGallerySlug(libName)
+	precision := stager.GetRenderingPrecision()
+	resX := precision.ScaleResolution(1920)
+	resY := precision.ScaleResolution(1200)
+	cyclesSamples := precision.ScaleSamples(192)
 
 	tmpStage := threejs.NewStage("export_blender_gallery")
 
@@ -354,6 +363,18 @@ func GenerateGalleryMuseumBlenderPy(stager *models.Stager) string {
 		}
 	}
 
+	// 5. Sofa (20-corner 2-seater gallery sofa with optional right-eye anamorphic perspective deformation, in meters)
+	var sofaRes *sofa.SofaMeshesResult
+	hasSofa := false
+	sofaDeformation := 0.0
+	if sofaPlant != nil {
+		sofaRes = sofa.ComputeSofaMeshes(tmpStage, sofaPlant)
+		if sofaRes != nil && sofaRes.WeldedGeom != nil && len(sofaRes.WeldedGeom.Vertices) >= 20 && len(sofaRes.WeldedGeom.Faces) > 0 {
+			hasSofa = true
+			sofaDeformation = sofaRes.Deformation
+		}
+	}
+
 	var sb strings.Builder
 	sb.Grow(640 * 1024)
 
@@ -437,10 +458,11 @@ ADD_VASE_WATER_AND_FLOWERS = False
 RANDOM_SEED = 42
 
 # Render settings (override via PHYLLA_* env vars for fast headless previews)
+RENDERING_PRECISION = %q
 AUTO_RENDER_IMAGE = os.environ.get("PHYLLA_NO_RENDER", "0") != "1"
-RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "1920"))
-RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "1200"))
-CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "192"))
+RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "%d"))
+RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "%d"))
+CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "%d"))
 
 # Object availability flags & metadata
 HAS_STOOL_DATA = %s
@@ -456,15 +478,20 @@ HAS_CLOCK_DATA = %s
 CLOCK_FRONT_DEPTH_M = %.6f
 CLOCK_SHAFT_RADIUS_M = %.6f
 
+HAS_SOFA_DATA = %s
+SOFA_DEFORMATION = %.6f
+
 `,
 		libName, slug,
 		libName, slug,
 		lowTableTargetHeightM, mirrorTargetSpanM, clockTargetSpanM,
 		tableVaseOffX, tableVaseOffY,
+		string(precision), resX, resY, cyclesSamples,
 		pyBoolLiteral(hasStool), stoolStackDZM, stoolStackDThetaRad, stoolHeroYawRad,
 		pyBoolLiteral(hasTable),
 		pyBoolLiteral(hasMirror), pyBoolLiteral(mirrorDistinctPetals),
 		pyBoolLiteral(hasClock), clockFrontDepthM, clockShaftRadiusM,
+		pyBoolLiteral(hasSofa), sofaDeformation,
 	))
 
 	// Emit Stool mesh
@@ -506,6 +533,13 @@ CLOCK_SHAFT_RADIUS_M = %.6f
 		writePyTransformedGeom(&sb, "CLOCK_HOURS", nil, 1, 0, 0, 0)
 	}
 
+	// Emit Sofa 20-corner mesh (mm -> meters via 0.001)
+	if hasSofa {
+		writePyTransformedGeom(&sb, "SOFA", sofaRes.WeldedGeom, 0.001, 0, 0, 0)
+	} else {
+		writePyTransformedGeom(&sb, "SOFA", nil, 1, 0, 0, 0)
+	}
+
 	// Emit Vase Trapeze (crystal vase on Low Table), Guéridon (3-ring black with on-border glass), & Tube Vase Suspension
 	models.WritePyGalleryCrystalVaseData(&sb, vaseTrapezePlant)
 	models.WritePyGalleryGueridonData(&sb, gueridonPlant, 3)
@@ -520,13 +554,6 @@ const blenderGalleryMuseumEngine = `# ==========================================
 # ==============================================================================
 
 GOLDEN_ANGLE = math.radians(137.507764)
-
-IRIS_CRYSTAL_SPEC = {
-    "name": "Bleu_Iris_Cristal",
-    "absorb_rgb": (0.265, 0.110, 0.960),
-    "shadow_rgb": (0.34, 0.24, 0.90),
-    "optical_depth": 1.88,
-}
 
 
 def ensure_node_tree(id_block):
@@ -1273,10 +1300,21 @@ def create_void_lamp_glass_material(name, intensity):
     return mat
 
 
-def create_iris_crystal_material(wall_thickness_m):
-    """Uniform French Iris lead crystal (Bleu-Violet d'Iris) for the Vase Trapeze base and rings."""
-    spec = IRIS_CRYSTAL_SPEC
-    mat = bpy.data.materials.new(f"Gallery_Crystal_Uniform_Iris_{spec['name']}")
+def create_vase_trapeze_material(palette_hex, wall_thickness_m):
+    """
+    Builds the Vase Trapeze material from the plant's ColorCombination / palette_hex and
+    Transparency parameters:
+      • ColorCombination == 2 ('#4a4e54', Anthracite Black): rich deep architectural obsidian
+        black with silky dual-lobe specular + clearcoat ribbons sculpting its curvy sides.
+      • Other palettes (1, 3..10): true-to-palette linear color per ring.
+      • Respects VASE_TRANSPARENCY (low/zero transmission when Transparency is low, preventing
+        background bleed-through while preserving deep glazed/crystal edge depth).
+    """
+    clean_hex = palette_hex.strip().lower()
+    tag = clean_hex.lstrip("#") or "default"
+    is_black_palette = (globals().get("VASE_COLOR_COMBINATION", 0) == 2) or (clean_hex == "#4a4e54")
+
+    mat = bpy.data.materials.new(f"Gallery_VaseTrapeze_Mat_{tag}")
     nt = ensure_node_tree(mat)
     nodes, links = nt.nodes, nt.links
     nodes.clear()
@@ -1284,38 +1322,87 @@ def create_iris_crystal_material(wall_thickness_m):
     out = nodes.new("ShaderNodeOutputMaterial")
     out.location = (620, 60)
 
-    absorb_rgb = spec["absorb_rgb"]
-    shadow_rgb = spec["shadow_rgb"]
+    if is_black_palette:
+        body_rgb = (0.0085, 0.0090, 0.0105)
+        absorb_rgb = (0.025, 0.027, 0.032)
+        shadow_rgb = (0.08, 0.08, 0.09)
+        sss_weight = 0.0
+        sss_radius = (0.20, 0.20, 0.22)
+        base_roughness = 0.036
+        coat_weight = 0.44
+        coat_roughness = 0.007
+        spec_min = 0.24
+    else:
+        r, g, b, _ = hex_to_linear_rgba(palette_hex)
+        body_rgb = (r, g, b)
+        absorb_rgb = (max(0.02, r), max(0.02, g), max(0.02, b))
+        shadow_rgb = (0.14 + 0.65 * r, 0.14 + 0.65 * g, 0.14 + 0.65 * b)
+        sss_weight = 0.06
+        sss_radius = (max(0.15, r), max(0.15, g), max(0.15, b))
+        base_roughness = 0.024
+        coat_weight = 0.38
+        coat_roughness = 0.006
+        spec_min = 0.28
+
+    tr = max(0.0, min(1.0, float(globals().get("VASE_TRANSPARENCY", 0.10))))
+    trans_weight = (tr ** 1.35) * 0.85 if tr > 1e-4 else 0.0
+    optical_depth = max(1.80, 9.00 * (1.0 - 0.72 * tr))
+
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.location = (60, 180)
-    set_socket(bsdf, "Base Color", (0.965 + 0.035 * absorb_rgb[0], 0.965 + 0.035 * absorb_rgb[1], 0.965 + 0.035 * absorb_rgb[2], 1.0))
-    set_socket(bsdf, "Roughness", 0.010)
-    set_socket(bsdf, "IOR", 1.575)
-    set_socket(bsdf, ("Transmission Weight", "Transmission"), 1.0)
-    set_socket(bsdf, ("Specular IOR Level", "Specular"), 0.62)
-    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.28)
-    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.006)
+    bsdf.location = (120, 180)
+    set_socket(bsdf, "Base Color", (*body_rgb, 1.0))
+    set_socket(bsdf, "Roughness", base_roughness)
+    set_socket(bsdf, "IOR", 1.56)
+    set_socket(bsdf, ("Transmission Weight", "Transmission"), trans_weight)
+    if sss_weight > 0.0:
+        set_socket(bsdf, ("Subsurface Weight", "Subsurface"), sss_weight)
+        set_socket(bsdf, "Subsurface Scale", 0.008)
+        set_socket(bsdf, "Subsurface Radius", sss_radius)
+    set_socket(bsdf, ("Specular Tint",), (0.95, 0.97, 1.0, 1.0))
+    set_socket(bsdf, ("Coat Weight", "Clearcoat"), coat_weight)
+    set_socket(bsdf, "Coat IOR", 1.56)
+    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), coat_roughness)
 
-    lp = nodes.new("ShaderNodeLightPath")
-    shadow_fac = nodes.new("ShaderNodeMath")
-    shadow_fac.operation = "MULTIPLY"
-    shadow_fac.inputs[1].default_value = 0.65
-    links.new(lp.outputs["Is Shadow Ray"], shadow_fac.inputs[0])
+    # Suppress flat normal-incidence tabletop glare while amplifying specular ribbons along curvy sides
+    lw = nodes.new("ShaderNodeLayerWeight")
+    lw.location = (-340, 120)
+    set_socket(lw, "Blend", 0.52)
+    spec_ramp = nodes.new("ShaderNodeMapRange")
+    spec_ramp.location = (-120, 120)
+    set_socket(spec_ramp, "From Min", 0.0)
+    set_socket(spec_ramp, "From Max", 0.72)
+    set_socket(spec_ramp, "To Min", spec_min)
+    set_socket(spec_ramp, "To Max", 1.00)
+    links.new(lw.outputs["Facing"], spec_ramp.inputs["Value"])
+    if "Specular IOR Level" in bsdf.inputs:
+        links.new(spec_ramp.outputs["Result"], bsdf.inputs["Specular IOR Level"])
+    elif "Specular" in bsdf.inputs:
+        links.new(spec_ramp.outputs["Result"], bsdf.inputs["Specular"])
 
-    transp = nodes.new("ShaderNodeBsdfTransparent")
-    set_socket(transp, "Color", (*shadow_rgb, 1.0))
+    if trans_weight > 1e-4:
+        lp = nodes.new("ShaderNodeLightPath")
+        shadow_fac = nodes.new("ShaderNodeMath")
+        shadow_fac.operation = "MULTIPLY"
+        shadow_fac.inputs[1].default_value = min(0.65, 0.55 * trans_weight)
+        links.new(lp.outputs["Is Shadow Ray"], shadow_fac.inputs[0])
 
-    mix_sh = nodes.new("ShaderNodeMixShader")
-    links.new(shadow_fac.outputs["Value"], mix_sh.inputs["Fac"])
-    links.new(bsdf.outputs["BSDF"], mix_sh.inputs[1])
-    links.new(transp.outputs["BSDF"], mix_sh.inputs[2])
-    links.new(mix_sh.outputs["Shader"], out.inputs["Surface"])
+        transp = nodes.new("ShaderNodeBsdfTransparent")
+        set_socket(transp, "Color", (*shadow_rgb, 1.0))
 
-    eff_wall = max(wall_thickness_m, 0.0026)
-    vol = nodes.new("ShaderNodeVolumeAbsorption")
-    set_socket(vol, "Color", (*absorb_rgb, 1.0))
-    set_socket(vol, "Density", spec["optical_depth"] / (2.0 * eff_wall))
-    links.new(vol.outputs["Volume"], out.inputs["Volume"])
+        mix_sh = nodes.new("ShaderNodeMixShader")
+        links.new(shadow_fac.outputs["Value"], mix_sh.inputs["Fac"])
+        links.new(bsdf.outputs["BSDF"], mix_sh.inputs[1])
+        links.new(transp.outputs["BSDF"], mix_sh.inputs[2])
+        links.new(mix_sh.outputs["Shader"], out.inputs["Surface"])
+
+        eff_wall = max(wall_thickness_m, 0.0026)
+        vol = nodes.new("ShaderNodeVolumeAbsorption")
+        set_socket(vol, "Color", (*absorb_rgb, 1.0))
+        set_socket(vol, "Density", optical_depth / (2.0 * eff_wall))
+        links.new(vol.outputs["Volume"], out.inputs["Volume"])
+    else:
+        links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
     return mat
 
 
@@ -1691,8 +1778,16 @@ def build_vase_trapeze_on_low_table(vase_origin_world, cam_xy, col_vase):
         else:
             base_mb.faces.append((c_pl_idx, ring_pl_base + ni, ring_pl_base + i))
 
-    iris_crystal_mat = create_iris_crystal_material(mean_wall_m)
-    base_mb.build_object("Phylla_VaseTrapeze_00_Base_25cm", col_vase, material=iris_crystal_mat, smooth=True)
+    vase_mat_cache = {}
+
+    def get_vase_ring_material(hex_code):
+        key = hex_code.strip().lower()
+        if key not in vase_mat_cache:
+            vase_mat_cache[key] = create_vase_trapeze_material(hex_code, mean_wall_m)
+        return vase_mat_cache[key]
+
+    base_hex = globals().get("VASE_BASE_COLOR_HEX", "#4a4e54")
+    base_mb.build_object("Phylla_VaseTrapeze_00_Base_25cm", col_vase, material=get_vase_ring_material(base_hex), smooth=True)
 
     optical_air_gap_m = 0.00018
     max_crystal_z_m = oz + VASE_BASE_TARGET_HEIGHT_M
@@ -1792,7 +1887,8 @@ def build_vase_trapeze_on_low_table(vase_origin_world, cam_xy, col_vase):
         flip_r = (pb - pa).cross(pc - pa).dot(Vector((pa.x - ox, pa.y - oy, 0.0))) < 0.0
         ring_mb = MeshBuilder()
         ring_mb.add_grid(world_ring_rows, cyclic_u=True, flip=flip_r)
-        ring_mb.build_object(f"Phylla_VaseTrapeze_{h_idx:02d}_CrystalRing", col_vase, material=iris_crystal_mat, smooth=True)
+        ring_hex = layer.get("palette_hex", base_hex)
+        ring_mb.build_object(f"Phylla_VaseTrapeze_{h_idx:02d}_CrystalRing", col_vase, material=get_vase_ring_material(ring_hex), smooth=True)
 
         for v in ring_mb.verts:
             max_crystal_z_m = max(max_crystal_z_m, v.z)
@@ -2899,14 +2995,45 @@ def build_tube_vase_suspension_in_gallery(cam_xy, col_susp, col_lights):
 # ==============================================================================
 
 def build_gallery_sofa(col_sofa):
-    """Curated low-slung contemporary French gallery sofa in warm ivory-oatmeal bouclé."""
+    """Phylla 20-corner 2-seater gallery sofa (with optional right-eye anamorphic deformation) in warm ivory-oatmeal bouclé."""
     sx, sy = SOFA_CENTER_XY
+    boucle_mat = create_boucle_textile_material("Gallery_Sofa_IvoryBoucle", (0.54, 0.49, 0.42), (0.68, 0.63, 0.55), scale=125.0)
+    foot_mat = create_simple_pbr_material("Sofa_Recessed_Walnut_Feet", (0.045, 0.024, 0.012, 1.0), roughness=0.52)
+
+    if HAS_SOFA_DATA and len(SOFA_VERTS) >= 20 and SOFA_FACES:
+        max_by = max(v[1] for v in SOFA_VERTS)
+        min_bz = min(v[2] for v in SOFA_VERTS)
+        place_y = min(sy, GALLERY_WALL_Y_M - 0.045 - max_by)
+        place_z = max(0.0, -min_bz)
+
+        sofa_obj = add_mesh_object("Phylla_Gallery_Sofa", SOFA_VERTS, SOFA_FACES, col_sofa, material=boucle_mat, smooth=False)
+        if sofa_obj is not None:
+            sofa_obj.location = Vector((sx, place_y, place_z))
+            try:
+                bev = sofa_obj.modifiers.new(name="SofaEdgeBevel", type="BEVEL")
+                bev.width = 0.008
+                bev.segments = 2
+                bev.limit_method = "ANGLE"
+                bev.angle_limit = math.radians(24.0)
+            except Exception:
+                pass
+
+        # Discreet museum armature support pins under the 4 bottom corners when anamorphic deformation lifts them off Z = 0
+        for b_idx in (0, 1, 16, 17):
+            bx, by, bz = SOFA_VERTS[b_idx]
+            wz = bz + place_z
+            if wz > 0.004:
+                wx = sx + bx
+                wy = place_y + by
+                in_x = wx + (sx - wx) * 0.08
+                in_y = wy + (place_y - wy) * 0.08
+                add_cylinder_rod(f"Phylla_Sofa_SupportPin_{b_idx}", (in_x, in_y, 0.0), (in_x, in_y, wz + 0.012), 0.010, 0.010, 16, col_sofa, foot_mat)
+        return
+
     half_w = 0.92
     half_d = 0.43
-    boucle_mat = create_boucle_textile_material("Gallery_Sofa_IvoryBoucle", (0.54, 0.49, 0.42), (0.68, 0.63, 0.55), scale=125.0)
     cushion_sage = create_boucle_textile_material("Gallery_Cushion_WarmUmber", (0.20, 0.14, 0.10), (0.30, 0.22, 0.16), scale=95.0)
     cushion_terracotta = create_boucle_textile_material("Gallery_Cushion_MutedOchre", (0.42, 0.24, 0.12), (0.56, 0.34, 0.18), scale=95.0)
-    foot_mat = create_simple_pbr_material("Sofa_Recessed_Walnut_Feet", (0.045, 0.024, 0.012, 1.0), roughness=0.52)
 
     # Recessed shadow plinth legs
     for fx in (sx - half_w + 0.14, sx + half_w - 0.14):
@@ -2950,11 +3077,7 @@ def build_museum_gallery_architecture(col_arch):
     wall_plaster = create_museum_stone_material("Museum_Chalk_Plaster_Wall", (0.33, 0.305, 0.275), (0.40, 0.37, 0.335), scale=1.8, roughness=0.88)
     rug_mat = create_boucle_textile_material("Museum_RawWool_Exhibition_Rug", (0.12, 0.105, 0.090), (0.175, 0.155, 0.135), scale=160.0)
     shadow_gap_mat = create_simple_pbr_material("Museum_Shadow_Gap_Reveal", (0.025, 0.025, 0.028, 1.0), roughness=0.75)
-    track_black = create_simple_pbr_material("Museum_Track_Rail_Black", (0.018, 0.018, 0.020, 1.0), roughness=0.36, metallic=0.65)
-    spot_emit = create_simple_pbr_material("Museum_Spot_Lens_Glow", (1.0, 0.94, 0.84, 1.0), roughness=0.15, emission_rgb=(1.0, 0.90, 0.72), emission_strength=4.5)
     mullion_mat = create_simple_pbr_material("Museum_Window_BronzeMullion", (0.04, 0.036, 0.032, 1.0), roughness=0.36, metallic=0.75)
-    cartel_card = create_simple_pbr_material("Museum_Cartel_Plaque", (0.72, 0.69, 0.64, 1.0), roughness=0.62)
-    cartel_ink = create_simple_pbr_material("Museum_Cartel_Typography", (0.06, 0.06, 0.065, 1.0), roughness=0.55)
 
     # 1. Honed limestone gallery slab floor (90 cm x 90 cm architectural museum grid)
     add_beveled_box("Museum_Subfloor", -4.4, 4.4, -4.8, wall_y + 0.25, -0.04, -0.002, 0.001, col_arch, grout_mat, smooth=False)
@@ -2988,14 +3111,6 @@ def build_museum_gallery_architecture(col_arch):
     add_beveled_box("Museum_BackWall_Main", -3.4, 3.4, wall_y, wall_y + 0.18, 0.048, ceil_z + 0.15, 0.003, col_arch, wall_plaster, smooth=False)
     add_beveled_box("Museum_Pilaster_Left", -2.22, -1.98, wall_y - 0.055, wall_y + 0.01, 0.048, ceil_z, 0.003, col_arch, wall_plaster, smooth=False)
     add_beveled_box("Museum_Pilaster_Right", 1.98, 2.22, wall_y - 0.055, wall_y + 0.01, 0.048, ceil_z, 0.003, col_arch, wall_plaster, smooth=False)
-
-    # Discreet museum exhibition cartel / label plaque beside the Clock
-    cx_c, cz_c = 1.38, 1.36
-    add_beveled_box("Museum_Wall_Cartel", cx_c - 0.095, cx_c + 0.095, wall_y - 0.006, wall_y, cz_c - 0.062, cz_c + 0.062, 0.001, col_arch, cartel_card, smooth=False)
-    add_beveled_box("Museum_Cartel_TitleLine", cx_c - 0.072, cx_c + 0.045, wall_y - 0.007, wall_y - 0.0055, cz_c + 0.032, cz_c + 0.040, 0.0003, col_arch, cartel_ink, smooth=False)
-    for li in range(4):
-        z_l = cz_c + 0.010 - li * 0.014
-        add_beveled_box(f"Museum_Cartel_Line_{li}", cx_c - 0.072, cx_c + 0.064, wall_y - 0.007, wall_y - 0.0055, z_l, z_l + 0.0038, 0.0002, col_arch, cartel_ink, smooth=False)
 
     # 5. Left Gallery Daylight Bay Window (X = -2.38 m) with architectural bronze mullions
     wx = -2.38
@@ -3093,7 +3208,6 @@ def setup_gallery_lighting_and_camera(col_lights):
     # 4. Aimed Warm 3300K Recessed Museum Ceiling Spotlights strictly below CEILING_Z_M
     spot_specs = [
         ("Museum_Spot_Mirror", (-0.98, 1.08, CEILING_Z_M - 0.05), (MIRROR_WALL_XZ[0], GALLERY_WALL_Y_M, MIRROR_WALL_XZ[1]), 48.0, 40.0),
-        ("Museum_Spot_Clock", (0.96, 1.08, CEILING_Z_M - 0.05), (CLOCK_WALL_XZ[0], GALLERY_WALL_Y_M, CLOCK_WALL_XZ[1]), 54.0, 36.0),
         ("Museum_Spot_Gueridon", (0.42, 0.88, CEILING_Z_M - 0.05), (GUERIDON_XY[0], GUERIDON_XY[1], 0.42), 62.0, 34.0),
         ("Museum_Spot_Vase_And_Stool", (-0.18, -0.40, CEILING_Z_M - 0.05), (0.05, 0.14, 0.35), 48.0, 48.0),
     ]
@@ -3110,8 +3224,8 @@ def setup_gallery_lighting_and_camera(col_lights):
         so.rotation_euler = (Vector(stgt) - Vector(sloc)).to_track_quat("-Z", "Y").to_euler()
         col_lights.objects.link(so)
 
-    # 5. Gentle front-right fill & rear-wall wash for Mirror reflection
-    add_area_light("Gallery_FrontRight_SoftFill", (2.10, -1.95, 1.48), (-0.10, 0.65, 0.75), 1.50, 1.50, 26.0, (1.0, 0.96, 0.91))
+    # 5. Gentle tall front-right gallery fill & rear-wall wash (sculpts continuous vertical reflections on right curvy lobes)
+    add_area_light("Gallery_FrontRight_SoftFill", (1.95, -1.55, 1.12), (-0.35, 0.35, 0.62), 0.95, 1.95, 30.0, (0.98, 0.97, 0.95))
     add_area_light("Gallery_RearWall_Wash", (0.0, -2.60, CEILING_Z_M - 0.12), (0.0, -4.50, 1.50), 2.80, 1.00, 52.0, (1.0, 0.95, 0.88))
 
     return cam_obj, world

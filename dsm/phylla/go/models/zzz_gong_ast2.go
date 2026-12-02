@@ -16,6 +16,7 @@ import (
 
 	gong_runtime "github.com/fullstack-lang/gong/pkg/runtime"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
@@ -152,6 +153,17 @@ func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string,
 		}
 		stage.MusicStage.RecomputeOrders()
 		stage.MusicStage.ResetMapStrings()
+	}
+	if tmpStage.SofaStage != nil && stage.SofaStage != nil {
+		for _, inst := range tmpStage.SofaStage.GetInstancesByOrder[*sofa.SofaAbstract]() {
+			if exp := tmpStage.SofaStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.SofaStage.IsExternalInstance(inst) {
+				ord := tmpStage.SofaStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage.SofaStage, 1000000+ord)
+				stage.SofaStage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		stage.SofaStage.RecomputeOrders()
+		stage.SofaStage.ResetMapStrings()
 	}
 	if tmpStage.StoolStage != nil && stage.StoolStage != nil {
 		for _, inst := range tmpStage.StoolStage.GetInstancesByOrder[*stool.StoolAbstract]() {
@@ -319,6 +331,13 @@ func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string,
 				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
 			}
 		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*Sofa3DDiagram]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
 		for _, inst := range tmpStage.GetInstancesByOrder[*StackOfRotatedCarvedOutVaseTrapezeRingsShape]() {
 			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
 				ord := tmpStage.GetOrder(inst)
@@ -419,6 +438,7 @@ func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error 
 		"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable": true,
 		"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror": true,
 		"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music": true,
+		"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa": true,
 		"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool": true,
 		"github.com/fullstack-lang/gong/dsm/phylla/go/models": true,
 	}
@@ -453,6 +473,11 @@ func (stage *Stage) ParseAstDirectory(dirPath string, preserveOrder bool) error 
 	}
 	if stage.MusicStage != nil {
 		if err := stage.MusicStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.SofaStage != nil {
+		if err := stage.SofaStage.ParseAstOwnDirectory(dirPath, preserveOrder); err != nil {
 			return err
 		}
 	}
@@ -492,6 +517,11 @@ func (stage *Stage) ParseAstDirectoryFiles(files map[string][]byte, preserveOrde
 	}
 	if stage.MusicStage != nil {
 		if err := stage.MusicStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
+			return err
+		}
+	}
+	if stage.SofaStage != nil {
+		if err := stage.SofaStage.ParseAstOwnDirectoryFiles(files, preserveOrder); err != nil {
 			return err
 		}
 	}
@@ -572,6 +602,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			aliasToCanonical[alias] = "mirror"
 		case "github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music":
 			aliasToCanonical[alias] = "music"
+		case "github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa":
+			aliasToCanonical[alias] = "sofa"
 		case "github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool":
 			aliasToCanonical[alias] = "stool"
 		case "github.com/fullstack-lang/gong/dsm/phylla/go/models":
@@ -653,6 +685,22 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 				identifierMap[expIdent] = instance
 			}
 			if extRef, isExt := stage.MusicStage.GetExternalExport(instance); isExt {
+				if extRef.Alias != "" {
+					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
+				}
+				if fileAlias, okAlias := importPathToFileAlias[extRef.ImportPath]; okAlias && fileAlias != "" {
+					identifierMap[fileAlias+"."+extRef.ExportIdent] = instance
+				}
+			}
+		}
+	}
+	if stage.SofaStage != nil {
+		for _, instance := range stage.SofaStage.GetInstances() {
+			identifierMap[instance.GongGetIdentifier(stage.SofaStage)] = instance
+			if expIdent := stage.SofaStage.GetInstanceExportIdent(instance); expIdent != "" {
+				identifierMap[expIdent] = instance
+			}
+			if extRef, isExt := stage.SofaStage.GetExternalExport(instance); isExt {
 				if extRef.Alias != "" {
 					identifierMap[extRef.Alias+"."+extRef.ExportIdent] = instance
 				}
@@ -811,6 +859,28 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					if stage.MusicStage != nil {
 						stage.MusicStage.SetInstanceExportIdent(ptr, ev.Ident)
 						stage.MusicStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			}
+		case "sofa":
+			switch ev.StructName {
+			case "SofaAbstract":
+				if ev.IsTombstone {
+					if stage.SofaStage != nil {
+						stage.SofaStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.SofaStage.SofaAbstractOrder {
+							stage.SofaStage.SofaAbstractOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(sofa.SofaAbstract)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage.SofaStage != nil {
+						stage.SofaStage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.SofaStage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
 					}
 				}
 			}
@@ -1256,6 +1326,25 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
 					}
 				}
+			case "Sofa3DDiagram":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.Sofa3DDiagramOrder {
+							stage.Sofa3DDiagramOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(Sofa3DDiagram)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
 			case "StackOfRotatedCarvedOutVaseTrapezeRingsShape":
 				if ev.IsTombstone {
 					if stage != nil {
@@ -1514,6 +1603,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			if stage.MusicStage != nil {
 				__gong__stageExportedInit(preInst, stage.MusicStage, localIdent, expIdent, preserveOrder)
 			}
+		case *sofa.SofaAbstract:
+			if stage.SofaStage != nil {
+				__gong__stageExportedInit(preInst, stage.SofaStage, localIdent, expIdent, preserveOrder)
+			}
 		case *stool.StoolAbstract:
 			if stage.StoolStage != nil {
 				__gong__stageExportedInit(preInst, stage.StoolStage, localIdent, expIdent, preserveOrder)
@@ -1603,6 +1696,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
 		case *SampledPoints3DShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *Sofa3DDiagram:
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
@@ -1742,6 +1839,11 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 				case "MusicAbstract":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(music.MusicAbstract), stage.MusicStage, ident.Name, instanceName, preserveOrder)
 				}
+			case "sofa":
+				switch typeName {
+				case "SofaAbstract":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(sofa.SofaAbstract), stage.SofaStage, ident.Name, instanceName, preserveOrder)
+				}
 			case "stool":
 				switch typeName {
 				case "StoolAbstract":
@@ -1793,6 +1895,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Rendered3DShape), stage, ident.Name, instanceName, preserveOrder)
 				case "SampledPoints3DShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(SampledPoints3DShape), stage, ident.Name, instanceName, preserveOrder)
+				case "Sofa3DDiagram":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(Sofa3DDiagram), stage, ident.Name, instanceName, preserveOrder)
 				case "StackOfRotatedCarvedOutVaseTrapezeRingsShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(StackOfRotatedCarvedOutVaseTrapezeRingsShape), stage, ident.Name, instanceName, preserveOrder)
 				case "StemCylinder3DShape":
@@ -2020,6 +2124,37 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					case "IsComposerNodeExpanded":
 						inst.IsComposerNodeExpanded = GongExtractBool(rhs)
 					}
+				case *sofa.SofaAbstract:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Transparency":
+						inst.Transparency = GongExtractFloat(rhs)
+					case "Width":
+						inst.Width = GongExtractFloat(rhs)
+					case "Depth":
+						inst.Depth = GongExtractFloat(rhs)
+					case "SeatHeight":
+						inst.SeatHeight = GongExtractFloat(rhs)
+					case "ArmrestHeight":
+						inst.ArmrestHeight = GongExtractFloat(rhs)
+					case "BackrestHeight":
+						inst.BackrestHeight = GongExtractFloat(rhs)
+					case "ArmrestWidth":
+						inst.ArmrestWidth = GongExtractFloat(rhs)
+					case "BackrestThickness":
+						inst.BackrestThickness = GongExtractFloat(rhs)
+					case "SpectatorDistance":
+						inst.SpectatorDistance = GongExtractFloat(rhs)
+					case "SpectatorHeight":
+						inst.SpectatorHeight = GongExtractFloat(rhs)
+					case "Deformation":
+						inst.Deformation = GongExtractFloat(rhs)
+					case "RandomSeed":
+						inst.RandomSeed = GongExtractInt(rhs)
+					case "IsViewFromRightEye":
+						inst.IsViewFromRightEye = GongExtractBool(rhs)
+					}
 				case *stool.StoolAbstract:
 					switch fieldName {
 					case "Name":
@@ -2171,6 +2306,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.NbPixPerCharacter = GongExtractFloat(rhs)
 					case "LogoSVGFile":
 						inst.LogoSVGFile = GongExtractString(rhs)
+					case "RenderingPrecision":
+						GongUnmarshallEnum(&inst.RenderingPrecision, rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
@@ -2340,6 +2477,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignPointer(&inst.MirrorAbstract, rhs, identifierMap)
 					case "TableAbstract":
 						__gong__assignPointer(&inst.TableAbstract, rhs, identifierMap)
+					case "SofaAbstract":
+						__gong__assignPointer(&inst.SofaAbstract, rhs, identifierMap)
 					case "MusicAbstract":
 						__gong__assignPointer(&inst.MusicAbstract, rhs, identifierMap)
 					case "CurrentView":
@@ -2394,6 +2533,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsTable3DDiagramsNodeExpanded = GongExtractBool(rhs)
 					case "Table3DDiagrams":
 						__gong__assignSliceOfPointers(&inst.Table3DDiagrams, rhs, identifierMap)
+					case "IsSofa3DDiagramsNodeExpanded":
+						inst.IsSofa3DDiagramsNodeExpanded = GongExtractBool(rhs)
+					case "Sofa3DDiagrams":
+						__gong__assignSliceOfPointers(&inst.Sofa3DDiagrams, rhs, identifierMap)
 					}
 				case *Rendered3DShape:
 					switch fieldName {
@@ -2418,6 +2561,27 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					switch fieldName {
 					case "Name":
 						inst.Name = GongExtractString(rhs)
+					}
+				case *Sofa3DDiagram:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "IsHiddenSofaBody3DShape":
+						inst.IsHiddenSofaBody3DShape = GongExtractBool(rhs)
+					case "IsHiddenSofaSpectatorRays3DShape":
+						inst.IsHiddenSofaSpectatorRays3DShape = GongExtractBool(rhs)
+					case "IsHiddenSofaClassicalWireframe3DShape":
+						inst.IsHiddenSofaClassicalWireframe3DShape = GongExtractBool(rhs)
+					case "IsHiddenTiledFloor3DShape":
+						inst.IsHiddenTiledFloor3DShape = GongExtractBool(rhs)
+					case "Rendered3DShape":
+						__gong__assignPointer(&inst.Rendered3DShape, rhs, identifierMap)
+					case "IsChecked":
+						inst.IsChecked = GongExtractBool(rhs)
+					case "ComputedPrefix":
+						inst.ComputedPrefix = GongExtractString(rhs)
+					case "IsExpanded":
+						inst.IsExpanded = GongExtractBool(rhs)
 					}
 				case *StackOfRotatedCarvedOutVaseTrapezeRingsShape:
 					switch fieldName {
@@ -2846,6 +3010,9 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 								if inst, ok := instance.(music.GongstructIF); ok && stage.MusicStage != nil {
 									inst.UnstageVoid(stage.MusicStage)
 								}
+								if inst, ok := instance.(sofa.GongstructIF); ok && stage.SofaStage != nil {
+									inst.UnstageVoid(stage.SofaStage)
+								}
 								if inst, ok := instance.(stool.GongstructIF); ok && stage.StoolStage != nil {
 									inst.UnstageVoid(stage.StoolStage)
 								}
@@ -2894,6 +3061,9 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 	}
 	if stage.MusicStage != nil {
 		stage.MusicStage.ResetMapStrings()
+	}
+	if stage.SofaStage != nil {
+		stage.SofaStage.ResetMapStrings()
 	}
 	if stage.StoolStage != nil {
 		stage.StoolStage.ResetMapStrings()
@@ -4089,6 +4259,8 @@ func (u *LibraryUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.NbPixPerCharacter = GongExtractFloat(valueExpr)
 	case "LogoSVGFile":
 		instance.LogoSVGFile = GongExtractString(valueExpr)
+	case "RenderingPrecision":
+		GongUnmarshallEnum(&instance.RenderingPrecision, valueExpr)
 	case "ComputedPrefix":
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
@@ -4924,6 +5096,10 @@ func (u *PlantAbstractUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 		instance.IsTable3DDiagramsNodeExpanded = GongExtractBool(valueExpr)
 	case "Table3DDiagrams":
 		GongUnmarshallSliceOfPointers(&instance.Table3DDiagrams, valueExpr, identifierMap)
+	case "IsSofa3DDiagramsNodeExpanded":
+		instance.IsSofa3DDiagramsNodeExpanded = GongExtractBool(valueExpr)
+	case "Sofa3DDiagrams":
+		GongUnmarshallSliceOfPointers(&instance.Sofa3DDiagrams, valueExpr, identifierMap)
 	case "AxesShape":
 		GongUnmarshallPointer(&instance.AxesShape, valueExpr, identifierMap)
 	case "RhombusStuff":
@@ -5823,6 +5999,98 @@ func (u *ShiftedRightGrowthCurve2DRibbonStartShapeUnmarshaller) UnmarshallField(
 		instance.TopLargeArcFlag = GongExtractBool(valueExpr)
 	case "TopSweepFlag":
 		instance.TopSweepFlag = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type Sofa3DDiagramUnmarshaller struct{}
+
+func (u *Sofa3DDiagramUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(Sofa3DDiagram), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *Sofa3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*Sofa3DDiagram)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "IsHiddenSofaBody3DShape":
+		instance.IsHiddenSofaBody3DShape = GongExtractBool(valueExpr)
+	case "SofaBody3DShape":
+		GongUnmarshallPointer(&instance.SofaBody3DShape, valueExpr, identifierMap)
+	case "IsHiddenSofaSpectatorRays3DShape":
+		instance.IsHiddenSofaSpectatorRays3DShape = GongExtractBool(valueExpr)
+	case "SofaSpectatorRays3DShape":
+		GongUnmarshallPointer(&instance.SofaSpectatorRays3DShape, valueExpr, identifierMap)
+	case "IsHiddenSofaClassicalWireframe3DShape":
+		instance.IsHiddenSofaClassicalWireframe3DShape = GongExtractBool(valueExpr)
+	case "SofaClassicalWireframe3DShape":
+		GongUnmarshallPointer(&instance.SofaClassicalWireframe3DShape, valueExpr, identifierMap)
+	case "IsHiddenTiledFloor3DShape":
+		instance.IsHiddenTiledFloor3DShape = GongExtractBool(valueExpr)
+	case "TiledFloor3DShape":
+		GongUnmarshallPointer(&instance.TiledFloor3DShape, valueExpr, identifierMap)
+	case "Rendered3DShape":
+		GongUnmarshallPointer(&instance.Rendered3DShape, valueExpr, identifierMap)
+	case "IsChecked":
+		instance.IsChecked = GongExtractBool(valueExpr)
+	case "ComputedPrefix":
+		instance.ComputedPrefix = GongExtractString(valueExpr)
+	case "IsExpanded":
+		instance.IsExpanded = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type SofaBody3DShapeUnmarshaller struct{}
+
+func (u *SofaBody3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(SofaBody3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *SofaBody3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*SofaBody3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type SofaClassicalWireframe3DShapeUnmarshaller struct{}
+
+func (u *SofaClassicalWireframe3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(SofaClassicalWireframe3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *SofaClassicalWireframe3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*SofaClassicalWireframe3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type SofaSpectatorRays3DShapeUnmarshaller struct{}
+
+func (u *SofaSpectatorRays3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(SofaSpectatorRays3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *SofaSpectatorRays3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*SofaSpectatorRays3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
 	}
 	return nil
 }

@@ -11,6 +11,7 @@ import (
 
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
@@ -24,6 +25,7 @@ var (
 
 	_ *models.Stage
 	_ *stool.Stage
+	_ *sofa.Stage
 	_ *music.Stage
 	_ *mirror.Stage
 	_ *lowtable.Stage
@@ -46,6 +48,8 @@ func _(stage *models.Stage) {
 	__mirror__MirrorAbstract__00000000_ := (&mirror.MirrorAbstract{Name: `Mirror-MirrorAbstract`}).Stage(stage.MirrorStage)
 
 	__music__MusicAbstract__00000000_ := (&music.MusicAbstract{Name: `Music-MusicAbstract`}).Stage(stage.MusicStage)
+
+	__sofa__SofaAbstract__00000000_ := (&sofa.SofaAbstract{Name: `Sofa-SofaAbstract`}).Stage(stage.SofaStage)
 
 	__stool__StoolAbstract__00000000_ := (&stool.StoolAbstract{Name: `Stool-StoolAbstract`}).Stage(stage.StoolStage)
 
@@ -77,6 +81,7 @@ func _(stage *models.Stage) {
 	__models__Circumference3DShape__00000007_ := (&models.Circumference3DShape{Name: `Table - 3D Diagram-Circumference3DShape`}).Stage(stage)
 	__models__Circumference3DShape__00000008_ := (&models.Circumference3DShape{Name: `Mirror - 3D Diagram-Circumference3DShape`}).Stage(stage)
 	__models__Circumference3DShape__00000009_ := (&models.Circumference3DShape{Name: `Vase Trapeze - 3D Diagram-Circumference3DShape`}).Stage(stage)
+	__models__Circumference3DShape__00000010_ := (&models.Circumference3DShape{Name: `Sofa - 3D Diagram-Circumference3DShape`}).Stage(stage)
 	__models__Clock2DDiagram__00000000_ := (&models.Clock2DDiagram{Name: `New Plant - Diagram-Clock2DDiagram`}).Stage(stage)
 	__models__Clock3DDiagram__00000000_ := (&models.Clock3DDiagram{Name: `Clock-Clock3DDiagram`}).Stage(stage)
 	__models__ClockLegacy3DDiagram__00000000_ := (&models.ClockLegacy3DDiagram{Name: `New Plant - Diagram-ClockLegacy3DDiagram`}).Stage(stage)
@@ -90,6 +95,7 @@ func _(stage *models.Stage) {
 	__models__CutLine3DShape__00000007_ := (&models.CutLine3DShape{Name: `Table - 3D Diagram-CutLine3DShape`}).Stage(stage)
 	__models__CutLine3DShape__00000008_ := (&models.CutLine3DShape{Name: `Mirror - 3D Diagram-CutLine3DShape`}).Stage(stage)
 	__models__CutLine3DShape__00000009_ := (&models.CutLine3DShape{Name: `Vase Trapeze - 3D Diagram-CutLine3DShape`}).Stage(stage)
+	__models__CutLine3DShape__00000010_ := (&models.CutLine3DShape{Name: `Sofa - 3D Diagram-CutLine3DShape`}).Stage(stage)
 	__models__Leaves3DShape__00000000_ := (&models.Leaves3DShape{Name: `Clock - 3D Diagram-Leaves3DShape`}).Stage(stage)
 	__models__Leaves3DShape__00000001_ := (&models.Leaves3DShape{Name: `Vase (2,1,104) - 3D Diagram-Leaves3DShape`}).Stage(stage)
 	__models__Leaves3DShape__00000002_ := (&models.Leaves3DShape{Name: `Plant (3, 5, 100) - 3D Diagram-Leaves3DShape`}).Stage(stage)
@@ -100,6 +106,7 @@ func _(stage *models.Stage) {
 	__models__Leaves3DShape__00000007_ := (&models.Leaves3DShape{Name: `Table - 3D Diagram-Leaves3DShape`}).Stage(stage)
 	__models__Leaves3DShape__00000008_ := (&models.Leaves3DShape{Name: `Mirror - 3D Diagram-Leaves3DShape`}).Stage(stage)
 	__models__Leaves3DShape__00000009_ := (&models.Leaves3DShape{Name: `Vase Trapeze - 3D Diagram-Leaves3DShape`}).Stage(stage)
+	__models__Leaves3DShape__00000010_ := (&models.Leaves3DShape{Name: `Sofa - 3D Diagram-Leaves3DShape`}).Stage(stage)
 	__models__Library__00000000_ := (&models.Library{Name: `Herbarium`}).Stage(stage)
 	__models__Mirror3DDiagram__00000000_ := (&models.Mirror3DDiagram{Name: `Mirror-Mirror3DDiagram`}).Stage(stage)
 	__models__OriginalPoints3DShape__00000000_ := (&models.OriginalPoints3DShape{Name: `Plant 1-TubeVase3DDiagram-OriginalPoints3DShape`}).Stage(stage)
@@ -115,6 +122,7 @@ func _(stage *models.Stage) {
 	__models__ParastichyMCurves3DShape__00000007_ := (&models.ParastichyMCurves3DShape{Name: `Table - 3D Diagram-ParastichyMCurves3DShape`}).Stage(stage)
 	__models__ParastichyMCurves3DShape__00000008_ := (&models.ParastichyMCurves3DShape{Name: `Mirror - 3D Diagram-ParastichyMCurves3DShape`}).Stage(stage)
 	__models__ParastichyMCurves3DShape__00000009_ := (&models.ParastichyMCurves3DShape{Name: `Vase Trapeze - 3D Diagram-ParastichyMCurves3DShape`}).Stage(stage)
+	__models__ParastichyMCurves3DShape__00000010_ := (&models.ParastichyMCurves3DShape{Name: `Sofa - 3D Diagram-ParastichyMCurves3DShape`}).Stage(stage)
 	__models__ParastichyNCurves3DShape__00000000_ := (&models.ParastichyNCurves3DShape{Name: `Clock - 3D Diagram-ParastichyNCurves3DShape`}).Stage(stage)
 	__models__ParastichyNCurves3DShape__00000001_ := (&models.ParastichyNCurves3DShape{Name: `Vase (2,1,104) - 3D Diagram-ParastichyNCurves3DShape`}).Stage(stage)
 	__models__ParastichyNCurves3DShape__00000002_ := (&models.ParastichyNCurves3DShape{Name: `Plant (3, 5, 100) - 3D Diagram-ParastichyNCurves3DShape`}).Stage(stage)
@@ -125,6 +133,7 @@ func _(stage *models.Stage) {
 	__models__ParastichyNCurves3DShape__00000007_ := (&models.ParastichyNCurves3DShape{Name: `Table - 3D Diagram-ParastichyNCurves3DShape`}).Stage(stage)
 	__models__ParastichyNCurves3DShape__00000008_ := (&models.ParastichyNCurves3DShape{Name: `Mirror - 3D Diagram-ParastichyNCurves3DShape`}).Stage(stage)
 	__models__ParastichyNCurves3DShape__00000009_ := (&models.ParastichyNCurves3DShape{Name: `Vase Trapeze - 3D Diagram-ParastichyNCurves3DShape`}).Stage(stage)
+	__models__ParastichyNCurves3DShape__00000010_ := (&models.ParastichyNCurves3DShape{Name: `Sofa - 3D Diagram-ParastichyNCurves3DShape`}).Stage(stage)
 	__models__Plant2DDiagram__00000002_ := (&models.Plant2DDiagram{Name: `New Plant - Diagram`}).Stage(stage)
 	__models__Plant2DDiagram__00000003_ := (&models.Plant2DDiagram{Name: `Vase arcs`}).Stage(stage)
 	__models__Plant2DDiagram__00000004_ := (&models.Plant2DDiagram{Name: `New Plant - Diagram`}).Stage(stage)
@@ -136,6 +145,7 @@ func _(stage *models.Stage) {
 	__models__Plant2DDiagram__00000010_ := (&models.Plant2DDiagram{Name: `Mirror - Diagram`}).Stage(stage)
 	__models__Plant2DDiagram__00000011_ := (&models.Plant2DDiagram{Name: `Table - Diagram`}).Stage(stage)
 	__models__Plant2DDiagram__00000012_ := (&models.Plant2DDiagram{Name: `Vase Trapeze`}).Stage(stage)
+	__models__Plant2DDiagram__00000013_ := (&models.Plant2DDiagram{Name: `Sofa - Diagram`}).Stage(stage)
 	__models__Plant3DDiagram__00000000_ := (&models.Plant3DDiagram{Name: `Plant (3, 5, 100) - 3D Diagram`}).Stage(stage)
 	__models__Plant3DDiagram__00000001_ := (&models.Plant3DDiagram{Name: `Stool - 3D Diagram`}).Stage(stage)
 	__models__Plant3DDiagram__00000002_ := (&models.Plant3DDiagram{Name: `Clock - 3D Diagram`}).Stage(stage)
@@ -146,6 +156,7 @@ func _(stage *models.Stage) {
 	__models__Plant3DDiagram__00000007_ := (&models.Plant3DDiagram{Name: `Mirror - 3D Diagram`}).Stage(stage)
 	__models__Plant3DDiagram__00000008_ := (&models.Plant3DDiagram{Name: `Table - 3D Diagram`}).Stage(stage)
 	__models__Plant3DDiagram__00000009_ := (&models.Plant3DDiagram{Name: `Vase Trapeze - 3D Diagram`}).Stage(stage)
+	__models__Plant3DDiagram__00000010_ := (&models.Plant3DDiagram{Name: `Sofa - 3D Diagram`}).Stage(stage)
 	__models__PlantAbstract__00000000_ := (&models.PlantAbstract{Name: `Tube Vase (2,1,104)`}).Stage(stage)
 	__models__PlantAbstract__00000001_ := (&models.PlantAbstract{Name: `Plant (3, 5, 100)`}).Stage(stage)
 	__models__PlantAbstract__00000002_ := (&models.PlantAbstract{Name: `Stool`}).Stage(stage)
@@ -156,6 +167,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000007_ := (&models.PlantAbstract{Name: `Mirror`}).Stage(stage)
 	__models__PlantAbstract__00000008_ := (&models.PlantAbstract{Name: `Table`}).Stage(stage)
 	__models__PlantAbstract__00000009_ := (&models.PlantAbstract{Name: `Vase Trapeze`}).Stage(stage)
+	__models__PlantAbstract__00000010_ := (&models.PlantAbstract{Name: `Sofa`}).Stage(stage)
 	__models__Rendered3DShape__00000000_ := (&models.Rendered3DShape{Name: `Plant 1-Rendered3DShape`}).Stage(stage)
 	__models__Rendered3DShape__00000002_ := (&models.Rendered3DShape{Name: `New Plant - Diagram-Rendered3DShape`}).Stage(stage)
 	__models__Rendered3DShape__00000003_ := (&models.Rendered3DShape{Name: `New Plant - Diagram-Clock3DDiagram-Rendered3DShape`}).Stage(stage)
@@ -174,11 +186,14 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000016_ := (&models.Rendered3DShape{Name: `Mirror - 3D Diagram-Rendered3DShape`}).Stage(stage)
 	__models__Rendered3DShape__00000017_ := (&models.Rendered3DShape{Name: `Vase Trapeze - 3D Diagram-Rendered3DShape`}).Stage(stage)
 	__models__Rendered3DShape__00000018_ := (&models.Rendered3DShape{Name: `Vase Trapeze-TubeVase3DDiagram-Rendered3DShape`}).Stage(stage)
+	__models__Rendered3DShape__00000019_ := (&models.Rendered3DShape{Name: `Sofa-Sofa3DDiagram-Rendered3DShape`}).Stage(stage)
+	__models__Rendered3DShape__00000020_ := (&models.Rendered3DShape{Name: `Sofa - 3D Diagram-Rendered3DShape`}).Stage(stage)
 	__models__SampledPoints3DShape__00000000_ := (&models.SampledPoints3DShape{Name: `New Plant - Diagram-SampledPoints3DShape`}).Stage(stage)
 	__models__SampledPoints3DShape__00000001_ := (&models.SampledPoints3DShape{Name: `New Plant - Diagram-SampledPoints3DShape`}).Stage(stage)
 	__models__SampledPoints3DShape__00000002_ := (&models.SampledPoints3DShape{Name: `Plant 1-TubeVase3DDiagram-SampledPoints3DShape`}).Stage(stage)
 	__models__SampledPoints3DShape__00000003_ := (&models.SampledPoints3DShape{Name: `Flower Pot-TubeVase3DDiagram-SampledPoints3DShape`}).Stage(stage)
 	__models__SampledPoints3DShape__00000004_ := (&models.SampledPoints3DShape{Name: `Vase Trapeze-TubeVase3DDiagram-SampledPoints3DShape`}).Stage(stage)
+	__models__Sofa3DDiagram__00000000_ := (&models.Sofa3DDiagram{Name: `Sofa-Sofa3DDiagram`}).Stage(stage)
 	__models__StackOfRotatedCarvedOutVaseTrapezeRingsShape__00000000_ := (&models.StackOfRotatedCarvedOutVaseTrapezeRingsShape{Name: `Plant 1-TubeVase3DDiagram-StackOfRotatedCarvedOutVaseTrapezeRingsShape`}).Stage(stage)
 	__models__StackOfRotatedCarvedOutVaseTrapezeRingsShape__00000001_ := (&models.StackOfRotatedCarvedOutVaseTrapezeRingsShape{Name: `Flower Pot-TubeVase3DDiagram-StackOfRotatedCarvedOutVaseTrapezeRingsShape`}).Stage(stage)
 	__models__StackOfRotatedCarvedOutVaseTrapezeRingsShape__00000002_ := (&models.StackOfRotatedCarvedOutVaseTrapezeRingsShape{Name: `Vase Trapeze-TubeVase3DDiagram-StackOfRotatedCarvedOutVaseTrapezeRingsShape`}).Stage(stage)
@@ -192,6 +207,7 @@ func _(stage *models.Stage) {
 	__models__StemCylinder3DShape__00000007_ := (&models.StemCylinder3DShape{Name: `Table - 3D Diagram-StemCylinder3DShape`}).Stage(stage)
 	__models__StemCylinder3DShape__00000008_ := (&models.StemCylinder3DShape{Name: `Mirror - 3D Diagram-StemCylinder3DShape`}).Stage(stage)
 	__models__StemCylinder3DShape__00000009_ := (&models.StemCylinder3DShape{Name: `Vase Trapeze - 3D Diagram-StemCylinder3DShape`}).Stage(stage)
+	__models__StemCylinder3DShape__00000010_ := (&models.StemCylinder3DShape{Name: `Sofa - 3D Diagram-StemCylinder3DShape`}).Stage(stage)
 	__models__Stool2DDiagram__00000000_ := (&models.Stool2DDiagram{Name: `New Plant - Diagram-Stool2DDiagram`}).Stage(stage)
 	__models__Stool3DDiagram__00000000_ := (&models.Stool3DDiagram{Name: `New Plant - Diagram-Stool3DDiagram`}).Stage(stage)
 	__models__Table3DDiagram__00000000_ := (&models.Table3DDiagram{Name: `Table-Table3DDiagram`}).Stage(stage)
@@ -312,6 +328,21 @@ func _(stage *models.Stage) {
 	__music__MusicAbstract__00000000_.ShowSecondVoiceNotesShiftRight = false
 	__music__MusicAbstract__00000000_.IsComposerNodeExpanded = true
 
+	__sofa__SofaAbstract__00000000_.Name = `Sofa-SofaAbstract`
+	__sofa__SofaAbstract__00000000_.Transparency = 0.000000
+	__sofa__SofaAbstract__00000000_.Width = 1.840000
+	__sofa__SofaAbstract__00000000_.Depth = 0.860000
+	__sofa__SofaAbstract__00000000_.SeatHeight = 0.400000
+	__sofa__SofaAbstract__00000000_.ArmrestHeight = 0.560000
+	__sofa__SofaAbstract__00000000_.BackrestHeight = 0.740000
+	__sofa__SofaAbstract__00000000_.ArmrestWidth = 0.200000
+	__sofa__SofaAbstract__00000000_.BackrestThickness = 0.220000
+	__sofa__SofaAbstract__00000000_.SpectatorDistance = 3.000000
+	__sofa__SofaAbstract__00000000_.SpectatorHeight = 1.720000
+	__sofa__SofaAbstract__00000000_.Deformation = 0.330000
+	__sofa__SofaAbstract__00000000_.RandomSeed = 16
+	__sofa__SofaAbstract__00000000_.IsViewFromRightEye = false
+
 	__stool__StoolAbstract__00000000_.Name = `Stool-StoolAbstract`
 	__stool__StoolAbstract__00000000_.RadialRepetitions = 3
 	__stool__StoolAbstract__00000000_.Transparency = 0.000000
@@ -357,6 +388,7 @@ func _(stage *models.Stage) {
 	__models__Circumference3DShape__00000007_.Name = `Table - 3D Diagram-Circumference3DShape`
 	__models__Circumference3DShape__00000008_.Name = `Mirror - 3D Diagram-Circumference3DShape`
 	__models__Circumference3DShape__00000009_.Name = `Vase Trapeze - 3D Diagram-Circumference3DShape`
+	__models__Circumference3DShape__00000010_.Name = `Sofa - 3D Diagram-Circumference3DShape`
 	__models__Clock2DDiagram__00000000_.Name = `New Plant - Diagram-Clock2DDiagram`
 	__models__Clock2DDiagram__00000000_.Zoom = 1.000000
 	__models__Clock2DDiagram__00000000_.IsHiddenAxesShape = false
@@ -368,7 +400,7 @@ func _(stage *models.Stage) {
 	__models__Clock3DDiagram__00000000_.IsHiddenClockHoursDisc3DShape = false
 	__models__Clock3DDiagram__00000000_.IsHiddenClockMinutesDisc3DShape = false
 	__models__Clock3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
-	__models__Clock3DDiagram__00000000_.IsChecked = true
+	__models__Clock3DDiagram__00000000_.IsChecked = false
 	__models__Clock3DDiagram__00000000_.ComputedPrefix = ``
 	__models__Clock3DDiagram__00000000_.IsExpanded = true
 	__models__ClockLegacy3DDiagram__00000000_.Name = `New Plant - Diagram-ClockLegacy3DDiagram`
@@ -389,6 +421,7 @@ func _(stage *models.Stage) {
 	__models__CutLine3DShape__00000007_.Name = `Table - 3D Diagram-CutLine3DShape`
 	__models__CutLine3DShape__00000008_.Name = `Mirror - 3D Diagram-CutLine3DShape`
 	__models__CutLine3DShape__00000009_.Name = `Vase Trapeze - 3D Diagram-CutLine3DShape`
+	__models__CutLine3DShape__00000010_.Name = `Sofa - 3D Diagram-CutLine3DShape`
 	__models__Leaves3DShape__00000000_.Name = `Clock - 3D Diagram-Leaves3DShape`
 	__models__Leaves3DShape__00000001_.Name = `Vase (2,1,104) - 3D Diagram-Leaves3DShape`
 	__models__Leaves3DShape__00000002_.Name = `Plant (3, 5, 100) - 3D Diagram-Leaves3DShape`
@@ -399,9 +432,11 @@ func _(stage *models.Stage) {
 	__models__Leaves3DShape__00000007_.Name = `Table - 3D Diagram-Leaves3DShape`
 	__models__Leaves3DShape__00000008_.Name = `Mirror - 3D Diagram-Leaves3DShape`
 	__models__Leaves3DShape__00000009_.Name = `Vase Trapeze - 3D Diagram-Leaves3DShape`
+	__models__Leaves3DShape__00000010_.Name = `Sofa - 3D Diagram-Leaves3DShape`
 	__models__Library__00000000_.Name = `Herbarium`
 	__models__Library__00000000_.NbPixPerCharacter = 8.000000
 	__models__Library__00000000_.LogoSVGFile = ``
+	__models__Library__00000000_.RenderingPrecision = models.RenderingPrecisionPreview
 	__models__Library__00000000_.ComputedPrefix = ``
 	__models__Library__00000000_.IsExpanded = true
 	__models__Library__00000000_.IsRootLibrary = true
@@ -425,6 +460,7 @@ func _(stage *models.Stage) {
 	__models__ParastichyMCurves3DShape__00000007_.Name = `Table - 3D Diagram-ParastichyMCurves3DShape`
 	__models__ParastichyMCurves3DShape__00000008_.Name = `Mirror - 3D Diagram-ParastichyMCurves3DShape`
 	__models__ParastichyMCurves3DShape__00000009_.Name = `Vase Trapeze - 3D Diagram-ParastichyMCurves3DShape`
+	__models__ParastichyMCurves3DShape__00000010_.Name = `Sofa - 3D Diagram-ParastichyMCurves3DShape`
 	__models__ParastichyNCurves3DShape__00000000_.Name = `Clock - 3D Diagram-ParastichyNCurves3DShape`
 	__models__ParastichyNCurves3DShape__00000001_.Name = `Vase (2,1,104) - 3D Diagram-ParastichyNCurves3DShape`
 	__models__ParastichyNCurves3DShape__00000002_.Name = `Plant (3, 5, 100) - 3D Diagram-ParastichyNCurves3DShape`
@@ -435,6 +471,7 @@ func _(stage *models.Stage) {
 	__models__ParastichyNCurves3DShape__00000007_.Name = `Table - 3D Diagram-ParastichyNCurves3DShape`
 	__models__ParastichyNCurves3DShape__00000008_.Name = `Mirror - 3D Diagram-ParastichyNCurves3DShape`
 	__models__ParastichyNCurves3DShape__00000009_.Name = `Vase Trapeze - 3D Diagram-ParastichyNCurves3DShape`
+	__models__ParastichyNCurves3DShape__00000010_.Name = `Sofa - 3D Diagram-ParastichyNCurves3DShape`
 	__models__Plant2DDiagram__00000002_.Name = `New Plant - Diagram`
 	__models__Plant2DDiagram__00000002_.OriginX = 50.000000
 	__models__Plant2DDiagram__00000002_.OriginY = 587.500000
@@ -754,6 +791,35 @@ func _(stage *models.Stage) {
 	__models__Plant2DDiagram__00000012_.IsChecked = false
 	__models__Plant2DDiagram__00000012_.ComputedPrefix = ``
 	__models__Plant2DDiagram__00000012_.IsExpanded = false
+	__models__Plant2DDiagram__00000013_.Name = `Sofa - Diagram`
+	__models__Plant2DDiagram__00000013_.OriginX = 280.000000
+	__models__Plant2DDiagram__00000013_.OriginY = 950.000000
+	__models__Plant2DDiagram__00000013_.Zoom = 1.000000
+	__models__Plant2DDiagram__00000013_.IsRhombusNodesExpanded = false
+	__models__Plant2DDiagram__00000013_.IsArcNodesExpanded = false
+	__models__Plant2DDiagram__00000013_.IsHiddenAxesShape = false
+	__models__Plant2DDiagram__00000013_.IsHiddenReferenceRhombus = false
+	__models__Plant2DDiagram__00000013_.IsHiddenPlantCircumferenceShape = false
+	__models__Plant2DDiagram__00000013_.IsHiddenGridPathShape = false
+	__models__Plant2DDiagram__00000013_.IsHiddenRhombusGridShape = false
+	__models__Plant2DDiagram__00000013_.IsHiddenExplanationTextShape = false
+	__models__Plant2DDiagram__00000013_.IsHiddenRotatedReferenceRhombus = false
+	__models__Plant2DDiagram__00000013_.IsHiddenRotatedPlantCircumferenceShape = false
+	__models__Plant2DDiagram__00000013_.IsHiddenRotatedGridPathShape = false
+	__models__Plant2DDiagram__00000013_.IsHiddenRotatedRhombusGridShape = false
+	__models__Plant2DDiagram__00000013_.IsHiddenGrowthPathRhombusGridShape = false
+	__models__Plant2DDiagram__00000013_.IsHiddenGrowthVectorShape = false
+	__models__Plant2DDiagram__00000013_.IsHiddenPerpendicularVectorGrid = false
+	__models__Plant2DDiagram__00000013_.IsHiddenBaseVectorShapeGrid = false
+	__models__Plant2DDiagram__00000013_.IsHiddenArcNormalVectorShapeGrid = false
+	__models__Plant2DDiagram__00000013_.IsHiddenStartArcShapeGrid = false
+	__models__Plant2DDiagram__00000013_.IsHiddenMidArcVectorShapeGrid = false
+	__models__Plant2DDiagram__00000013_.IsHiddenEndArcShapeGrid = false
+	__models__Plant2DDiagram__00000013_.IsHiddenGrowthCurve2D = false
+	__models__Plant2DDiagram__00000013_.IsHiddenStackOfGrowthCurve2DByGrowthVector = false
+	__models__Plant2DDiagram__00000013_.IsChecked = false
+	__models__Plant2DDiagram__00000013_.ComputedPrefix = ``
+	__models__Plant2DDiagram__00000013_.IsExpanded = false
 	__models__Plant3DDiagram__00000000_.Name = `Plant (3, 5, 100) - 3D Diagram`
 	__models__Plant3DDiagram__00000000_.IsHiddenStemCylinder3DShape = false
 	__models__Plant3DDiagram__00000000_.IsHiddenParastichyNCurves3DShape = false
@@ -864,6 +930,17 @@ func _(stage *models.Stage) {
 	__models__Plant3DDiagram__00000009_.IsChecked = false
 	__models__Plant3DDiagram__00000009_.ComputedPrefix = ``
 	__models__Plant3DDiagram__00000009_.IsExpanded = true
+	__models__Plant3DDiagram__00000010_.Name = `Sofa - 3D Diagram`
+	__models__Plant3DDiagram__00000010_.IsHiddenStemCylinder3DShape = false
+	__models__Plant3DDiagram__00000010_.IsHiddenParastichyNCurves3DShape = false
+	__models__Plant3DDiagram__00000010_.IsHiddenParastichyMCurves3DShape = false
+	__models__Plant3DDiagram__00000010_.IsHiddenCutLine3DShape = false
+	__models__Plant3DDiagram__00000010_.IsHiddenCircumference3DShape = false
+	__models__Plant3DDiagram__00000010_.IsHiddenTiledFloor3DShape = false
+	__models__Plant3DDiagram__00000010_.IsHiddenLeaves3DShape = false
+	__models__Plant3DDiagram__00000010_.IsChecked = false
+	__models__Plant3DDiagram__00000010_.ComputedPrefix = ``
+	__models__Plant3DDiagram__00000010_.IsExpanded = false
 	__models__PlantAbstract__00000000_.Name = `Tube Vase (2,1,104)`
 	__models__PlantAbstract__00000000_.N = 2
 	__models__PlantAbstract__00000000_.M = 3
@@ -886,6 +963,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000000_.IsClock3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000000_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000000_.IsTable3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000000_.IsSofa3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000001_.Name = `Plant (3, 5, 100)`
 	__models__PlantAbstract__00000001_.N = 2
 	__models__PlantAbstract__00000001_.M = 3
@@ -908,6 +986,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000001_.IsClock3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000001_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000001_.IsTable3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000001_.IsSofa3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000002_.Name = `Stool`
 	__models__PlantAbstract__00000002_.N = 2
 	__models__PlantAbstract__00000002_.M = 3
@@ -930,6 +1009,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000002_.IsClock3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000002_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000002_.IsTable3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000002_.IsSofa3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000003_.Name = `Clock Legacy`
 	__models__PlantAbstract__00000003_.N = 2
 	__models__PlantAbstract__00000003_.M = 3
@@ -952,6 +1032,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000003_.IsClock3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000003_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000003_.IsTable3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000003_.IsSofa3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000004_.Name = `Music`
 	__models__PlantAbstract__00000004_.N = 1
 	__models__PlantAbstract__00000004_.M = 2
@@ -974,6 +1055,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000004_.IsClock3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000004_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000004_.IsTable3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000004_.IsSofa3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000005_.Name = `Flower Pot`
 	__models__PlantAbstract__00000005_.N = 2
 	__models__PlantAbstract__00000005_.M = 3
@@ -996,6 +1078,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000005_.IsClock3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000005_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000005_.IsTable3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000005_.IsSofa3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000006_.Name = `Clock`
 	__models__PlantAbstract__00000006_.N = 1
 	__models__PlantAbstract__00000006_.M = 2
@@ -1006,7 +1089,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000006_.CurrentView = models.VIEW_CLOCK_3D
 	__models__PlantAbstract__00000006_.ComputedPrefix = ``
 	__models__PlantAbstract__00000006_.IsExpanded = true
-	__models__PlantAbstract__00000006_.IsSelected = true
+	__models__PlantAbstract__00000006_.IsSelected = false
 	__models__PlantAbstract__00000006_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000006_.IsPlant3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000006_.IsVase2DDiagramsNodeExpanded = false
@@ -1018,6 +1101,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000006_.IsClock3DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000006_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000006_.IsTable3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000006_.IsSofa3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000007_.Name = `Mirror`
 	__models__PlantAbstract__00000007_.N = 1
 	__models__PlantAbstract__00000007_.M = 2
@@ -1040,6 +1124,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000007_.IsClock3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000007_.IsMirror3DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000007_.IsTable3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000007_.IsSofa3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.Name = `Table`
 	__models__PlantAbstract__00000008_.N = 1
 	__models__PlantAbstract__00000008_.M = 2
@@ -1062,10 +1147,11 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000008_.IsClock3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.IsTable3DDiagramsNodeExpanded = true
+	__models__PlantAbstract__00000008_.IsSofa3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000009_.Name = `Vase Trapeze`
 	__models__PlantAbstract__00000009_.N = 1
 	__models__PlantAbstract__00000009_.M = 3
-	__models__PlantAbstract__00000009_.StackHeight = 5
+	__models__PlantAbstract__00000009_.StackHeight = 1
 	__models__PlantAbstract__00000009_.RhombusInsideAngle = 130.000000
 	__models__PlantAbstract__00000009_.RhombusSideLength = 100.000000
 	__models__PlantAbstract__00000009_.PlantType = models.VaseTrapeze
@@ -1084,6 +1170,30 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000009_.IsClock3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000009_.IsMirror3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000009_.IsTable3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000009_.IsSofa3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.Name = `Sofa`
+	__models__PlantAbstract__00000010_.N = 1
+	__models__PlantAbstract__00000010_.M = 2
+	__models__PlantAbstract__00000010_.StackHeight = 2
+	__models__PlantAbstract__00000010_.RhombusInsideAngle = 130.000000
+	__models__PlantAbstract__00000010_.RhombusSideLength = 100.000000
+	__models__PlantAbstract__00000010_.PlantType = models.Sofa
+	__models__PlantAbstract__00000010_.CurrentView = models.VIEW_SOFA_3D
+	__models__PlantAbstract__00000010_.ComputedPrefix = ``
+	__models__PlantAbstract__00000010_.IsExpanded = true
+	__models__PlantAbstract__00000010_.IsSelected = true
+	__models__PlantAbstract__00000010_.IsPlant2DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsPlant3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsVase2DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsTubeVase3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsStool2DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsStool3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsClockLegacy3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsClock2DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsClock3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsMirror3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsTable3DDiagramsNodeExpanded = false
+	__models__PlantAbstract__00000010_.IsSofa3DDiagramsNodeExpanded = true
 	__models__Rendered3DShape__00000000_.Name = `Plant 1-Rendered3DShape`
 	__models__Rendered3DShape__00000000_.ViewX = 248.507451
 	__models__Rendered3DShape__00000000_.ViewY = 384.791369
@@ -1228,11 +1338,35 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000018_.TargetY = 1050.000000
 	__models__Rendered3DShape__00000018_.TargetZ = -6.785737
 	__models__Rendered3DShape__00000018_.Fov = 50.000000
+	__models__Rendered3DShape__00000019_.Name = `Sofa-Sofa3DDiagram-Rendered3DShape`
+	__models__Rendered3DShape__00000019_.ViewX = 2761.489760
+	__models__Rendered3DShape__00000019_.ViewY = 1494.543896
+	__models__Rendered3DShape__00000019_.ViewZ = 3835.257067
+	__models__Rendered3DShape__00000019_.TargetX = 0.000000
+	__models__Rendered3DShape__00000019_.TargetY = 333.000000
+	__models__Rendered3DShape__00000019_.TargetZ = 0.000000
+	__models__Rendered3DShape__00000019_.Fov = 45.000000
+	__models__Rendered3DShape__00000020_.Name = `Sofa - 3D Diagram-Rendered3DShape`
+	__models__Rendered3DShape__00000020_.ViewX = 0.000000
+	__models__Rendered3DShape__00000020_.ViewY = 0.000000
+	__models__Rendered3DShape__00000020_.ViewZ = 0.000000
+	__models__Rendered3DShape__00000020_.TargetX = 0.000000
+	__models__Rendered3DShape__00000020_.TargetY = 0.000000
+	__models__Rendered3DShape__00000020_.TargetZ = 0.000000
+	__models__Rendered3DShape__00000020_.Fov = 0.000000
 	__models__SampledPoints3DShape__00000000_.Name = `New Plant - Diagram-SampledPoints3DShape`
 	__models__SampledPoints3DShape__00000001_.Name = `New Plant - Diagram-SampledPoints3DShape`
 	__models__SampledPoints3DShape__00000002_.Name = `Plant 1-TubeVase3DDiagram-SampledPoints3DShape`
 	__models__SampledPoints3DShape__00000003_.Name = `Flower Pot-TubeVase3DDiagram-SampledPoints3DShape`
 	__models__SampledPoints3DShape__00000004_.Name = `Vase Trapeze-TubeVase3DDiagram-SampledPoints3DShape`
+	__models__Sofa3DDiagram__00000000_.Name = `Sofa-Sofa3DDiagram`
+	__models__Sofa3DDiagram__00000000_.IsHiddenSofaBody3DShape = false
+	__models__Sofa3DDiagram__00000000_.IsHiddenSofaSpectatorRays3DShape = false
+	__models__Sofa3DDiagram__00000000_.IsHiddenSofaClassicalWireframe3DShape = true
+	__models__Sofa3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
+	__models__Sofa3DDiagram__00000000_.IsChecked = true
+	__models__Sofa3DDiagram__00000000_.ComputedPrefix = ``
+	__models__Sofa3DDiagram__00000000_.IsExpanded = true
 	__models__StackOfRotatedCarvedOutVaseTrapezeRingsShape__00000000_.Name = `Plant 1-TubeVase3DDiagram-StackOfRotatedCarvedOutVaseTrapezeRingsShape`
 	__models__StackOfRotatedCarvedOutVaseTrapezeRingsShape__00000001_.Name = `Flower Pot-TubeVase3DDiagram-StackOfRotatedCarvedOutVaseTrapezeRingsShape`
 	__models__StackOfRotatedCarvedOutVaseTrapezeRingsShape__00000002_.Name = `Vase Trapeze-TubeVase3DDiagram-StackOfRotatedCarvedOutVaseTrapezeRingsShape`
@@ -1256,6 +1390,8 @@ func _(stage *models.Stage) {
 	__models__StemCylinder3DShape__00000008_.Transparency = 0.350000
 	__models__StemCylinder3DShape__00000009_.Name = `Vase Trapeze - 3D Diagram-StemCylinder3DShape`
 	__models__StemCylinder3DShape__00000009_.Transparency = 0.350000
+	__models__StemCylinder3DShape__00000010_.Name = `Sofa - 3D Diagram-StemCylinder3DShape`
+	__models__StemCylinder3DShape__00000010_.Transparency = 0.350000
 	__models__Stool2DDiagram__00000000_.Name = `New Plant - Diagram-Stool2DDiagram`
 	__models__Stool2DDiagram__00000000_.Zoom = 1.000000
 	__models__Stool2DDiagram__00000000_.IsHiddenAxesShape = false
@@ -1681,6 +1817,7 @@ func _(stage *models.Stage) {
 	__models__Library__00000000_.Plants = append(__models__Library__00000000_.Plants, __models__PlantAbstract__00000006_)
 	__models__Library__00000000_.Plants = append(__models__Library__00000000_.Plants, __models__PlantAbstract__00000007_)
 	__models__Library__00000000_.Plants = append(__models__Library__00000000_.Plants, __models__PlantAbstract__00000008_)
+	__models__Library__00000000_.Plants = append(__models__Library__00000000_.Plants, __models__PlantAbstract__00000010_)
 	__models__Mirror3DDiagram__00000000_.Rendered3DShape = __models__Rendered3DShape__00000012_
 	__models__Plant3DDiagram__00000000_.StemCylinder3DShape = __models__StemCylinder3DShape__00000002_
 	__models__Plant3DDiagram__00000000_.ParastichyNCurves3DShape = __models__ParastichyNCurves3DShape__00000002_
@@ -1752,6 +1889,13 @@ func _(stage *models.Stage) {
 	__models__Plant3DDiagram__00000009_.Circumference3DShape = __models__Circumference3DShape__00000009_
 	__models__Plant3DDiagram__00000009_.Leaves3DShape = __models__Leaves3DShape__00000009_
 	__models__Plant3DDiagram__00000009_.Rendered3DShape = __models__Rendered3DShape__00000017_
+	__models__Plant3DDiagram__00000010_.StemCylinder3DShape = __models__StemCylinder3DShape__00000010_
+	__models__Plant3DDiagram__00000010_.ParastichyNCurves3DShape = __models__ParastichyNCurves3DShape__00000010_
+	__models__Plant3DDiagram__00000010_.ParastichyMCurves3DShape = __models__ParastichyMCurves3DShape__00000010_
+	__models__Plant3DDiagram__00000010_.CutLine3DShape = __models__CutLine3DShape__00000010_
+	__models__Plant3DDiagram__00000010_.Circumference3DShape = __models__Circumference3DShape__00000010_
+	__models__Plant3DDiagram__00000010_.Leaves3DShape = __models__Leaves3DShape__00000010_
+	__models__Plant3DDiagram__00000010_.Rendered3DShape = __models__Rendered3DShape__00000020_
 	__models__PlantAbstract__00000000_.TubeVaseAbstract = __models__TubeVaseAbstract__00000000_
 	__models__PlantAbstract__00000000_.Plant2DDiagrams = append(__models__PlantAbstract__00000000_.Plant2DDiagrams, __models__Plant2DDiagram__00000003_)
 	__models__PlantAbstract__00000000_.Plant3DDiagrams = append(__models__PlantAbstract__00000000_.Plant3DDiagrams, __models__Plant3DDiagram__00000003_)
@@ -1795,6 +1939,11 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000009_.Plant3DDiagrams = append(__models__PlantAbstract__00000009_.Plant3DDiagrams, __models__Plant3DDiagram__00000009_)
 	__models__PlantAbstract__00000009_.Vase2DDiagrams = append(__models__PlantAbstract__00000009_.Vase2DDiagrams, __models__Vase2DDiagram__00000002_)
 	__models__PlantAbstract__00000009_.TubeVase3DDiagrams = append(__models__PlantAbstract__00000009_.TubeVase3DDiagrams, __models__TubeVase3DDiagram__00000002_)
+	__models__PlantAbstract__00000010_.SofaAbstract = __sofa__SofaAbstract__00000000_
+	__models__PlantAbstract__00000010_.Plant2DDiagrams = append(__models__PlantAbstract__00000010_.Plant2DDiagrams, __models__Plant2DDiagram__00000013_)
+	__models__PlantAbstract__00000010_.Plant3DDiagrams = append(__models__PlantAbstract__00000010_.Plant3DDiagrams, __models__Plant3DDiagram__00000010_)
+	__models__PlantAbstract__00000010_.Sofa3DDiagrams = append(__models__PlantAbstract__00000010_.Sofa3DDiagrams, __models__Sofa3DDiagram__00000000_)
+	__models__Sofa3DDiagram__00000000_.Rendered3DShape = __models__Rendered3DShape__00000019_
 	__models__Stool3DDiagram__00000000_.SampledPoints3DShape = __models__SampledPoints3DShape__00000000_
 	__models__Stool3DDiagram__00000000_.Rendered3DShape = __models__Rendered3DShape__00000002_
 	__models__Table3DDiagram__00000000_.Rendered3DShape = __models__Rendered3DShape__00000013_

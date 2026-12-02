@@ -5,6 +5,10 @@ import (
 )
 
 func (stager *Stager) ux_slider_music() {
+	if stager.selectedLibrary != nil {
+		stager.populateLibraryControlsForm(stager.sliderMusicStage, stager.selectedLibrary)
+		return
+	}
 	plant := stager.selectedPlant
 	if plant == nil {
 		plant = stager.GetCurrentPlant()

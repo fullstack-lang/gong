@@ -1259,6 +1259,21 @@ type TableLegs3DShape struct {
 	Name string
 }
 
+// gong:omit
+type SofaBody3DShape struct {
+	Name string
+}
+
+// gong:omit
+type SofaSpectatorRays3DShape struct {
+	Name string
+}
+
+// gong:omit
+type SofaClassicalWireframe3DShape struct {
+	Name string
+}
+
 
 
 

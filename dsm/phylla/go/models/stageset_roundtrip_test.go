@@ -57,6 +57,11 @@ func TestStageSetUnmarshallStageFile(t *testing.T) {
 		t.Errorf("expected StoolAbstracts in StoolStage, got 0")
 	}
 
+	sofaCount := len(stage.SofaStage.SofaAbstracts)
+	if sofaCount == 0 {
+		t.Errorf("expected SofaAbstracts in SofaStage, got 0")
+	}
+
 	t.Logf("Successfully unmarshalled Stage: %d plants, %d clockLegacies, %d clocks, %d mirrors, %d tables, %d musics, %d stools",
 		plantCount, clockLegacyCount, clockCount, mirrorCount, tableCount, musicCount, stoolCount)
 
@@ -112,9 +117,12 @@ func TestStageSetUnmarshallStageFile(t *testing.T) {
 	if len(stage2.LowtableStage.TableAbstracts) == 0 {
 		t.Errorf("roundtrip lost TableAbstracts")
 	}
-	if len(stage2.ClockLegacy3DDiagrams) == 0 || len(stage2.Clock3DDiagrams) == 0 || len(stage2.Mirror3DDiagrams) == 0 || len(stage2.Table3DDiagrams) == 0 {
-		t.Errorf("roundtrip lost one or more 3D diagrams: legacy=%d clock=%d mirror=%d table=%d",
-			len(stage2.ClockLegacy3DDiagrams), len(stage2.Clock3DDiagrams), len(stage2.Mirror3DDiagrams), len(stage2.Table3DDiagrams))
+	if len(stage2.SofaStage.SofaAbstracts) == 0 {
+		t.Errorf("roundtrip lost SofaAbstracts")
+	}
+	if len(stage2.ClockLegacy3DDiagrams) == 0 || len(stage2.Clock3DDiagrams) == 0 || len(stage2.Mirror3DDiagrams) == 0 || len(stage2.Table3DDiagrams) == 0 || len(stage2.Sofa3DDiagrams) == 0 {
+		t.Errorf("roundtrip lost one or more 3D diagrams: legacy=%d clock=%d mirror=%d table=%d sofa=%d",
+			len(stage2.ClockLegacy3DDiagrams), len(stage2.Clock3DDiagrams), len(stage2.Mirror3DDiagrams), len(stage2.Table3DDiagrams), len(stage2.Sofa3DDiagrams))
 	}
 
 	carvedRingCount := len(stage2.CarvedOutVaseTrapezeRingShapes)

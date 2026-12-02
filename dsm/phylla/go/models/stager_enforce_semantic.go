@@ -15,6 +15,11 @@ func (stager *Stager) logAndNotify(message string) {
 
 func (stager *Stager) enforceSemantic() (needCommit bool) {
 	stage := stager.stage
+	if stager.selectedLibrary != nil {
+		if _, ok := stage.Librarys[stager.selectedLibrary]; !ok {
+			stager.selectedLibrary = nil
+		}
+	}
 	needCommit = stager.enforceThereIsARootLibrary() || needCommit
 
 	// computes fields that are not persisted
@@ -138,6 +143,8 @@ func (stager *Stager) enforceSemanticOnePass(needCommit bool, stage *Stage) bool
 		{"Enforce mirror abstract name", stager.enforceMirrorAbstractName, true},
 		{"Enforce plant has table abstract", stager.enforcePlantHasTableAbstract, true},
 		{"Enforce table abstract name", stager.enforceTableAbstractName, true},
+		{"Enforce plant has sofa abstract", stager.enforcePlantHasSofaAbstract, true},
+		{"Enforce sofa abstract name", stager.enforceSofaAbstractName, true},
 		{"Enforce plant has music abstract", stager.enforcePlantHasMusicAbstract, true},
 		{"Enforce music abstract name", stager.enforceMusicAbstractName, true},
 		{"Enforce plant has reference rhombus", stager.enforcePlantHasReferenceRhombus, true},
@@ -233,6 +240,11 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 			}
 		}
 		for _, d := range p.Table3DDiagrams {
+			if d.IsChecked {
+				return true
+			}
+		}
+		for _, d := range p.Sofa3DDiagrams {
 			if d.IsChecked {
 				return true
 			}
@@ -341,6 +353,12 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 						modified = true
 					}
 				}
+				for _, d := range plant.Sofa3DDiagrams {
+					if d.IsChecked {
+						d.IsChecked = false
+						modified = true
+					}
+				}
 				if plant.MusicAbstract != nil && plant.MusicAbstract.IsChecked {
 					plant.MusicAbstract.IsChecked = false
 					modified = true
@@ -416,6 +434,12 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 					p.Table3DDiagrams[0].IsExpanded = true
 					p.IsTable3DDiagramsNodeExpanded = true
 				}
+			} else if p.PlantType == Sofa {
+				if len(p.Sofa3DDiagrams) > 0 {
+					p.Sofa3DDiagrams[0].IsChecked = true
+					p.Sofa3DDiagrams[0].IsExpanded = true
+					p.IsSofa3DDiagramsNodeExpanded = true
+				}
 			} else {
 				if len(p.Plant2DDiagrams) > 0 {
 					p.Plant2DDiagrams[0].IsChecked = true
@@ -471,6 +495,10 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 			stager.selectedPlant.CurrentView = VIEW_PLANT_2D
 			modified = true
 			stager.logAndNotify(fmt.Sprintf("Plant %s: reset invalid CurrentView to VIEW_PLANT_2D", stager.selectedPlant.Name))
+		} else if stager.selectedPlant.PlantType == Sofa && stager.selectedPlant.CurrentView != VIEW_PLANT_2D && stager.selectedPlant.CurrentView != VIEW_PLANT_3D && stager.selectedPlant.CurrentView != VIEW_SOFA_3D && stager.selectedPlant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+			stager.selectedPlant.CurrentView = VIEW_SOFA_3D
+			modified = true
+			stager.logAndNotify(fmt.Sprintf("Plant %s: reset invalid CurrentView to VIEW_SOFA_3D", stager.selectedPlant.Name))
 		} else if stager.selectedPlant.PlantType == TubeVase && stager.selectedPlant.CurrentView != VIEW_PLANT_2D && stager.selectedPlant.CurrentView != VIEW_PLANT_3D && stager.selectedPlant.CurrentView != VIEW_VASE_FORM && stager.selectedPlant.CurrentView != VIEW_VASE_2D && stager.selectedPlant.CurrentView != VIEW_TUBE_VASE_2D && stager.selectedPlant.CurrentView != VIEW_TUBE_VASE_3D && stager.selectedPlant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			stager.selectedPlant.CurrentView = VIEW_PLANT_2D
 			modified = true

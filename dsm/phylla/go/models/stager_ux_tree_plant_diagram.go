@@ -47,6 +47,9 @@ func (stager *Stager) onToggleVisibility(isHidden *bool, btn *tree.Button) func(
 			if plant.CurrentView == VIEW_TABLE_3D {
 				stager.UpdateTable3DStage()
 			}
+			if plant.CurrentView == VIEW_SOFA_3D {
+				stager.UpdateSofa3DStage()
+			}
 			if plant.CurrentView == VIEW_PLANT_3D {
 				stager.UpdatePlant3DStage()
 			}
@@ -113,6 +116,7 @@ func (stager *Stager) handleDiagramCheck(diagramType any, plant *PlantAbstract, 
 	for p := range *stager.stage.GetInstancesSet[*PlantAbstract]() {
 		p.IsSelected = (p == plant)
 	}
+	stager.selectedLibrary = nil
 	stager.selectedPlant = plant
 	plant.CurrentView = view
 	plant.IsExpanded = true
@@ -875,6 +879,60 @@ func (stager *Stager) treeTable3DDiagram(plant *PlantAbstract, diagram *Table3DD
 		appendDiagramNode(stager, node, "Central Inner Tabletop", diagram.TableInner3DShape, &diagram.IsHiddenTableInner3DShape)
 		appendDiagramNode(stager, node, "Crescent Extension Tabletops", diagram.TableExtensions3DShape, &diagram.IsHiddenTableExtensions3DShape)
 		appendDiagramNode(stager, node, "Cylindrical Table Legs", diagram.TableLegs3DShape, &diagram.IsHiddenTableLegs3DShape)
+		appendDiagramNode(stager, node, "3D Tiled Floor", diagram.TiledFloor3DShape, &diagram.IsHiddenTiledFloor3DShape)
+	}
+}
+
+func (stager *Stager) treeSofa3DDiagram(plant *PlantAbstract, diagram *Sofa3DDiagram, parentNodes *[]*tree.Node, is3DView bool) {
+	node := &tree.Node{
+		Name: diagram.Name, IsExpanded: diagram.IsExpanded, IsNodeClickable: true,
+		HasCheckboxButton: true, IsChecked: diagram.IsChecked, IsInEditMode: diagram.isInRenameMode,
+		HasToolTip: true, ToolTipPosition: tree.Right, ToolTipText: "Check to select the diagram",
+	}
+	*parentNodes = append(*parentNodes, node)
+	addRenameButton(diagram, node, stager)
+
+	suppressBtn := &tree.Button{
+		Name:            "Suppress",
+		Icon:            string(buttons.BUTTON_delete),
+		ToolTipText:     "Suppress this diagram",
+		HasToolTip:      true,
+		ToolTipPosition: tree.Right,
+	}
+	suppressBtn.OnClick = func() {
+		for i, d := range plant.Sofa3DDiagrams {
+			if d == diagram {
+				plant.Sofa3DDiagrams = append(plant.Sofa3DDiagrams[:i], plant.Sofa3DDiagrams[i+1:]...)
+				break
+			}
+		}
+		diagram.Unstage(stager.stage)
+		stager.stage.Commit()
+	}
+	node.Buttons = append(node.Buttons, suppressBtn)
+	node.OnIsCheckedChanged = func(isChecked bool) {
+		if isChecked {
+			stager.handleDiagramCheck(diagram, plant, VIEW_SOFA_3D)
+			diagram.IsChecked = true
+			stager.stage.Commit()
+		} else {
+			diagram.IsChecked = false
+			stager.stage.Commit()
+		}
+	}
+	node.OnIsExpandedChange = stager.onIsExpandedChangeBool(&diagram.IsExpanded)
+	node.OnNameChange = stager.onNameChange(diagram)
+	node.OnClick = func(frontNode *tree.Node) {
+		stager.probeForm.FillUpFormFromGongstruct(diagram, GetPointerToGongstructName[*Sofa3DDiagram]())
+		stager.handleDiagramCheck(diagram, plant, VIEW_SOFA_3D)
+		diagram.IsChecked = true
+		stager.stage.Commit()
+	}
+
+	if is3DView {
+		appendDiagramNode(stager, node, "Sofa 20-Corner Body", diagram.SofaBody3DShape, &diagram.IsHiddenSofaBody3DShape)
+		appendDiagramNode(stager, node, "Spectator Right Eye & 20 Sightlines", diagram.SofaSpectatorRays3DShape, &diagram.IsHiddenSofaSpectatorRays3DShape)
+		appendDiagramNode(stager, node, "Classical Undeformed Wireframe", diagram.SofaClassicalWireframe3DShape, &diagram.IsHiddenSofaClassicalWireframe3DShape)
 		appendDiagramNode(stager, node, "3D Tiled Floor", diagram.TiledFloor3DShape, &diagram.IsHiddenTiledFloor3DShape)
 	}
 }

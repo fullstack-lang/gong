@@ -1128,6 +1128,46 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.Sofa3DDiagrams {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "Sofa3DDiagram", instances, (*Sofa3DDiagram)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.SofaBody3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "SofaBody3DShape", instances, (*SofaBody3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.SofaClassicalWireframe3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "SofaClassicalWireframe3DShape", instances, (*SofaClassicalWireframe3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.SofaSpectatorRays3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "SofaSpectatorRays3DShape", instances, (*SofaSpectatorRays3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.StackGrowthCurve2DEndHalfwayArcShapes {
 				instances = append(instances, instance)
 			}
@@ -2462,6 +2502,34 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 				instances = append(instances, instance)
 			}
 			stage.SerializeExcelize(f, "ShiftedRightGrowthCurve2DRibbonStartShape", instances, (*ShiftedRightGrowthCurve2DRibbonStartShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.Sofa3DDiagrams {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "Sofa3DDiagram", instances, (*Sofa3DDiagram)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.SofaBody3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "SofaBody3DShape", instances, (*SofaBody3DShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.SofaClassicalWireframe3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "SofaClassicalWireframe3DShape", instances, (*SofaClassicalWireframe3DShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.SofaSpectatorRays3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "SofaSpectatorRays3DShape", instances, (*SofaSpectatorRays3DShape)(nil).GongGetFieldHeaders(), addIDs)
 		}
 		{
 			var instances []GongstructIF

@@ -327,3 +327,53 @@ func TestGrasshopperModeManifoldAndDXFExports(t *testing.T) {
 		t.Errorf("PDF dossier must not assume dowel/domino assembly")
 	}
 }
+
+func TestStoolHaussmannBlenderPyRenderingPrecision(t *testing.T) {
+	stage := models.NewStage("test_stool_haussmann_precision")
+	lib := (&models.Library{
+		Name:               "Herbarium",
+		IsRootLibrary:      true,
+		RenderingPrecision: models.RenderingPrecisionDraft,
+	}).Stage(stage)
+
+	plant := (&models.PlantAbstract{
+		Name:               "Stool",
+		PlantType:          models.Stool,
+		N:                  1,
+		M:                  2,
+		StackHeight:        3,
+		RhombusInsideAngle: 90,
+		RhombusSideLength:  100,
+		IsSelected:         true,
+	}).Stage(stage)
+	lib.Plants = append(lib.Plants, plant)
+
+	stager := models.NewStagerForTest(stage)
+	stager.SetStool3DUpdater(NewStool3DStageUpdater())
+	stager.EnforceSemanticForTest()
+
+	blenderPyDraft := stager.GenerateStoolHaussmannBlenderPy(plant)
+	for _, want := range []string{
+		`RENDERING_PRECISION = "Draft"`,
+		`RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "800"))`,
+		`RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "500"))`,
+		`CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "44"))`,
+	} {
+		if !strings.Contains(blenderPyDraft, want) {
+			t.Errorf("Haussmann Draft Blender script missing %q", want)
+		}
+	}
+
+	lib.RenderingPrecision = models.RenderingPrecisionHigh
+	blenderPyHigh := stager.GenerateStoolHaussmannBlenderPy(plant)
+	for _, want := range []string{
+		`RENDERING_PRECISION = "High"`,
+		`RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "2400"))`,
+		`RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "1500"))`,
+		`CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "352"))`,
+	} {
+		if !strings.Contains(blenderPyHigh, want) {
+			t.Errorf("Haussmann High Blender script missing %q", want)
+		}
+	}
+}

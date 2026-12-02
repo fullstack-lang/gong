@@ -55,6 +55,8 @@ func FillUpFormFromGongstructName(
 		StageSetNewInstance_Rendered3DShape_Stage(probe)
 	case "SampledPoints3DShape", "models.SampledPoints3DShape":
 		StageSetNewInstance_SampledPoints3DShape_Stage(probe)
+	case "Sofa3DDiagram", "models.Sofa3DDiagram":
+		StageSetNewInstance_Sofa3DDiagram_Stage(probe)
 	case "StackOfRotatedCarvedOutVaseTrapezeRingsShape", "models.StackOfRotatedCarvedOutVaseTrapezeRingsShape":
 		StageSetNewInstance_StackOfRotatedCarvedOutVaseTrapezeRingsShape_Stage(probe)
 	case "StemCylinder3DShape", "models.StemCylinder3DShape":
@@ -81,6 +83,8 @@ func FillUpFormFromGongstructName(
 		StageSetNewInstance_VaseTrapezeRingShape_Stage(probe)
 	case "stool.StoolAbstract":
 		StageSetNewInstance_StoolAbstract_StoolStage(probe)
+	case "sofa.SofaAbstract":
+		StageSetNewInstance_SofaAbstract_SofaStage(probe)
 	case "music.MusicAbstract":
 		StageSetNewInstance_MusicAbstract_MusicStage(probe)
 	case "mirror.MirrorAbstract":

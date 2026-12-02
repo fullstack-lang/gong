@@ -4,11 +4,13 @@ import (
 	"embed"
 	"net/http"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/probe"
 	form "github.com/fullstack-lang/gong/lib/form/go/models"
+	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
 )
 
 func TestPhyllaMergedFormSlidersCheckboxesSelectAndAccordions(t *testing.T) {
@@ -306,6 +308,214 @@ func TestTubeVase3DCutoffSliderControlsAndRoundtrip(t *testing.T) {
 		if !d2.IsCutoffEnabled || !d2.IsCutoffHelperVisible || !d2.IsCutoffFlipped ||
 			d2.CutoffAxis != models.CutoffAxisY || d2.CutoffOffset != -0.35 || d2.AmbientLightLevel != 1.65 {
 			t.Fatalf("roundtrip lost cutoff or ambient light state: %+v", d2)
+		}
+	}
+}
+
+func TestLibraryNodeClickShowsLiveLibraryControlsAndScalesBlenderExports(t *testing.T) {
+	var emptyFS embed.FS
+	mux := http.NewServeMux()
+	stage := models.NewStage("phylla-lib-precision-test")
+	prb := probe.NewProbe(mux, emptyFS, emptyFS, true, stage)
+
+	lib := (&models.Library{
+		Name:          "Herbarium",
+		IsRootLibrary: true,
+		IsExpanded:    true,
+	}).Stage(stage)
+
+	vaseAbs := (&models.TubeVaseAbstract{
+		Name:                       "Vase Trapeze-TubeVaseAbstract",
+		Z_Ribbon:                   7.5,
+		RibbonVerticalScale:        6.0,
+		TopPlaneHeight:             0.58,
+		BottomPlaneHeight:          0.22,
+		BaseRingBottomPlaneHeight:  0.25,
+		ProjectionAngle:            -15.0,
+		BasePlateHeight:            0.24,
+		CarvedOutTopRingsParameter: 0.45,
+		RelativeVerticalThickness:  0.06,
+		RotationRatio:              1.0,
+		RadialRepetitions:          2,
+		ColorCombination:           4,
+	}).Stage(stage)
+
+	vasePlant := (&models.PlantAbstract{
+		Name:               "Vase Trapeze",
+		N:                  2,
+		M:                  3,
+		RhombusSideLength:  120,
+		RhombusInsideAngle: 130,
+		StackHeight:        4,
+		PlantType:          models.VaseTrapeze,
+		TubeVaseAbstract:   vaseAbs,
+		CurrentView:        models.VIEW_VASE_TRAPEZE_3D,
+		IsSelected:         true,
+	}).Stage(stage)
+	lib.Plants = append(lib.Plants, vasePlant)
+
+	tubePlant := (&models.PlantAbstract{
+		Name:               "Tube Vase",
+		N:                  8,
+		M:                  13,
+		RhombusSideLength:  95,
+		RhombusInsideAngle: 172,
+		StackHeight:        12,
+		PlantType:          models.TubeVase,
+		CurrentView:        models.VIEW_TUBE_VASE_3D,
+	}).Stage(stage)
+	lib.Plants = append(lib.Plants, tubePlant)
+
+	stoolPlant := (&models.PlantAbstract{
+		Name:               "Stool",
+		N:                  1,
+		M:                  2,
+		RhombusSideLength:  100,
+		RhombusInsideAngle: 90,
+		StackHeight:        3,
+		PlantType:          models.Stool,
+		CurrentView:        models.VIEW_STOOL_3D,
+	}).Stage(stage)
+	lib.Plants = append(lib.Plants, stoolPlant)
+
+	stager := models.NewStager(mux, stage, prb, "", nil, nil, nil, nil)
+
+	// 1. Default precision on Library should be Standard
+	if lib.RenderingPrecision != models.RenderingPrecisionStandard {
+		t.Fatalf("expected default RenderingPrecision=%q, got %q", models.RenderingPrecisionStandard, lib.RenderingPrecision)
+	}
+	if stager.GetSelectedLibrary() != nil {
+		t.Fatalf("expected selectedLibrary to be nil initially")
+	}
+
+	// Find Herbarium library node in treeStage2D and click it
+	var libNode *tree.Node
+	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
+		if n.Name == "Herbarium" {
+			libNode = n
+			break
+		}
+	}
+	if libNode == nil || libNode.OnClick == nil {
+		t.Fatalf("expected clickable 'Herbarium' library node in tree")
+	}
+
+	libNode.OnClick(libNode)
+
+	if stager.GetSelectedLibrary() != lib {
+		t.Fatalf("expected stager.GetSelectedLibrary() == Herbarium after clicking library node")
+	}
+
+	// 2. Verify both sliderStage and sliderStoolStage now display live "Library Controls"
+	for _, stg := range []*form.Stage{stager.GetSliderStage(), stager.GetSliderStoolStage()} {
+		fgs := stg.GetInstancesSorted[*form.FormGroup]()
+		if len(fgs) != 1 || fgs[0].Name != "Library Controls" || !fgs[0].HideSubmitButton {
+			t.Fatalf("expected live 'Library Controls' FormGroup in %s, got %+v", stg.GetName(), fgs)
+		}
+	}
+
+	fgLib := stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0]
+	var precisionSelect *form.FormFieldSelect
+	for _, div := range fgLib.FormDivs {
+		for _, ff := range div.FormFields {
+			if ff.Name == "RenderingPrecision" && ff.FormFieldSelect != nil {
+				precisionSelect = ff.FormFieldSelect
+			}
+		}
+	}
+	if precisionSelect == nil || precisionSelect.Value == nil || precisionSelect.Value.Name != "Standard" {
+		t.Fatalf("expected RenderingPrecision select initialized to 'Standard', got %+v", precisionSelect)
+	}
+
+	// 3. Simulate selecting "Draft" in the live Library Controls dropdown
+	var draftOpt *form.Option
+	for _, opt := range precisionSelect.Options {
+		if opt.Name == "Draft" {
+			draftOpt = opt
+			break
+		}
+	}
+	if draftOpt == nil {
+		t.Fatalf("expected 'Draft' option in RenderingPrecision select")
+	}
+	frontSelect := *precisionSelect
+	frontSelect.Value = draftOpt
+	stager.GetSliderStage().OnAfterUpdateFromFront(precisionSelect, &frontSelect)
+
+	if lib.RenderingPrecision != models.RenderingPrecisionDraft {
+		t.Fatalf("expected lib.RenderingPrecision='Draft' after live select update, got %q", lib.RenderingPrecision)
+	}
+
+	// Verify Crystal Vase, Terrace, and Suspension Blender .py exports scale resolution & samples to Draft
+	crystalDraft := models.GenerateVaseTrapezeCrystalTableBlenderPy(vasePlant)
+	for _, want := range []string{
+		`RENDERING_PRECISION = "Draft"`,
+		`RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "720"))`,
+		`RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "900"))`,
+		`CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "48"))`,
+	} {
+		if !strings.Contains(crystalDraft, want) {
+			t.Errorf("expected Crystal Vase Draft script to contain %q", want)
+		}
+	}
+
+	terraceDraft := models.GenerateVaseTrapezeTerraceBlenderPy(vasePlant)
+	for _, want := range []string{
+		`RENDERING_PRECISION = "Draft"`,
+		`RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "800"))`,
+		`RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "800"))`,
+		`CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "48"))`,
+	} {
+		if !strings.Contains(terraceDraft, want) {
+			t.Errorf("expected Terrace Draft script to contain %q", want)
+		}
+	}
+
+	suspDraft := models.GenerateTubeVaseSuspensionBlenderPy(tubePlant)
+	for _, want := range []string{
+		`RENDERING_PRECISION = "Draft"`,
+		`RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "800"))`,
+		`RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "800"))`,
+		`CYCLES_SAMPLES_PURE = int(os.environ.get("PHYLLA_SAMPLES_PURE", os.environ.get("PHYLLA_SAMPLES", "40")))`,
+		`CYCLES_SAMPLES_LAMPS = int(os.environ.get("PHYLLA_SAMPLES_LAMPS", os.environ.get("PHYLLA_SAMPLES", "56")))`,
+	} {
+		if !strings.Contains(suspDraft, want) {
+			t.Errorf("expected Suspension Draft script to contain %q", want)
+		}
+	}
+
+	// 4. Click a Plant node again -> right-hand form switches back to "Plant Controls"
+	var vaseNode *tree.Node
+	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
+		if n.Name == "Vase Trapeze" {
+			vaseNode = n
+			break
+		}
+	}
+	if vaseNode == nil || vaseNode.OnClick == nil {
+		t.Fatalf("expected clickable 'Vase Trapeze' plant node in tree")
+	}
+	vaseNode.OnClick(vaseNode)
+
+	if stager.GetSelectedLibrary() != nil {
+		t.Fatalf("expected selectedLibrary to clear to nil after clicking a plant node")
+	}
+	fgPlant := stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()
+	if len(fgPlant) != 1 || fgPlant[0].Name != "Plant Controls" {
+		t.Fatalf("expected 'Plant Controls' FormGroup after clicking plant node, got %+v", fgPlant)
+	}
+
+	// 5. Verify AST Marshall/Parse roundtrip preserves Library.RenderingPrecision
+	tmpPath := filepath.Join(t.TempDir(), "stage_lib_precision.go")
+	stage.MarshallFile(tmpPath, "main")
+
+	stage2 := models.NewStage("phylla-lib-precision-roundtrip")
+	if err := stage2.ParseAstFile(tmpPath, true); err != nil {
+		t.Fatalf("failed to parse marshalled stage: %v", err)
+	}
+	for l2 := range stage2.Librarys {
+		if l2.IsRootLibrary && l2.RenderingPrecision != models.RenderingPrecisionDraft {
+			t.Fatalf("roundtrip lost Library.RenderingPrecision: got %q, want %q", l2.RenderingPrecision, models.RenderingPrecisionDraft)
 		}
 	}
 }

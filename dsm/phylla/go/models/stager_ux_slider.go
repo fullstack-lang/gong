@@ -47,6 +47,8 @@ func appendPlantTypeSelect(stager *Stager, formGroup *form.FormGroup, plant *Pla
 						if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_TABLE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 							plant.CurrentView = VIEW_PLANT_2D
 						}
+					} else if newType == Sofa {
+						plant.CurrentView = VIEW_SOFA_3D
 					} else if newType != TubeVase && newType != TrapezeVase {
 						if plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 							plant.CurrentView = VIEW_PLANT_2D
@@ -59,7 +61,75 @@ func appendPlantTypeSelect(stager *Stager, formGroup *form.FormGroup, plant *Pla
 	)
 }
 
+func (stager *Stager) populateLibraryControlsForm(targetStage *form.Stage, library *Library) {
+	if targetStage == nil {
+		return
+	}
+	targetStage.Reset()
+
+	if library == nil {
+		targetStage.Commit()
+		return
+	}
+
+	formGroup := form.NewLiveFormGroup(targetStage, "Library Controls")
+	formGroup.Label = library.Name
+
+	form.StartAccordion(targetStage, formGroup, "Rendering", true)
+
+	precision := NormalizeRenderingPrecision(library.RenderingPrecision)
+	form.AppendSelect(
+		targetStage,
+		formGroup,
+		"RenderingPrecision",
+		"Rendering Precision",
+		precision.CodeValues(),
+		precision.ToString(),
+		func(selected string) {
+			var newPrecision RenderingPrecision
+			if err := (&newPrecision).FromString(selected); err == nil {
+				if library.RenderingPrecision != newPrecision {
+					library.RenderingPrecision = newPrecision
+					stager.onAfterUpdateLibraryControls(targetStage)
+				}
+			}
+		},
+	)
+
+	form.EndAccordion(targetStage, formGroup)
+	targetStage.Commit()
+}
+
+func (stager *Stager) onAfterUpdateLibraryControls(sourceStage *form.Stage) {
+	stager.enforceSemantic()
+	stager.ux_tree()
+	if stager.selectedLibrary != nil {
+		for _, s := range []*form.Stage{
+			stager.sliderStage,
+			stager.sliderStoolStage,
+			stager.sliderClockLegacyStage,
+			stager.sliderClockStage,
+			stager.sliderMirrorStage,
+			stager.sliderTableStage,
+			stager.sliderSofaStage,
+			stager.sliderMusicStage,
+		} {
+			if s != nil && s != sourceStage {
+				stager.populateLibraryControlsForm(s, stager.selectedLibrary)
+			}
+		}
+	}
+	stager.stage.CommitWithSuspendedCallbacks()
+	if !stager.IsEmbedded() {
+		stager.button()
+	}
+}
+
 func (stager *Stager) ux_slider() {
+	if stager.selectedLibrary != nil {
+		stager.populateLibraryControlsForm(stager.sliderStage, stager.selectedLibrary)
+		return
+	}
 
 	plant := stager.selectedPlant
 	if plant == nil {
@@ -253,6 +323,10 @@ func appendCommonCylinderSliders(
 }
 
 func (stager *Stager) ux_slider_stool() {
+	if stager.selectedLibrary != nil {
+		stager.populateLibraryControlsForm(stager.sliderStoolStage, stager.selectedLibrary)
+		return
+	}
 	plant := stager.selectedPlant
 	if plant == nil {
 		plant = stager.GetCurrentPlant()
@@ -310,6 +384,10 @@ func appendPlantLatticeSliders(stage *form.Stage, formGroup *form.FormGroup, pla
 }
 
 func (stager *Stager) ux_slider_clock_legacy() {
+	if stager.selectedLibrary != nil {
+		stager.populateLibraryControlsForm(stager.sliderClockLegacyStage, stager.selectedLibrary)
+		return
+	}
 	plant := stager.selectedPlant
 	if plant == nil {
 		plant = stager.GetCurrentPlant()
@@ -344,6 +422,10 @@ func (stager *Stager) ux_slider_clock_legacy() {
 }
 
 func (stager *Stager) ux_slider_clock() {
+	if stager.selectedLibrary != nil {
+		stager.populateLibraryControlsForm(stager.sliderClockStage, stager.selectedLibrary)
+		return
+	}
 	plant := stager.selectedPlant
 	if plant == nil {
 		plant = stager.GetCurrentPlant()
@@ -399,6 +481,10 @@ func (stager *Stager) ux_slider_clock() {
 }
 
 func (stager *Stager) ux_slider_mirror() {
+	if stager.selectedLibrary != nil {
+		stager.populateLibraryControlsForm(stager.sliderMirrorStage, stager.selectedLibrary)
+		return
+	}
 	plant := stager.selectedPlant
 	if plant == nil {
 		plant = stager.GetCurrentPlant()
@@ -436,6 +522,10 @@ func (stager *Stager) ux_slider_mirror() {
 }
 
 func (stager *Stager) ux_slider_table() {
+	if stager.selectedLibrary != nil {
+		stager.populateLibraryControlsForm(stager.sliderTableStage, stager.selectedLibrary)
+		return
+	}
 	plant := stager.selectedPlant
 	if plant == nil {
 		plant = stager.GetCurrentPlant()
@@ -477,6 +567,48 @@ func (stager *Stager) ux_slider_table() {
 	stager.sliderTableStage.Commit()
 }
 
+func (stager *Stager) ux_slider_sofa() {
+	if stager.selectedLibrary != nil {
+		stager.populateLibraryControlsForm(stager.sliderSofaStage, stager.selectedLibrary)
+		return
+	}
+	plant := stager.selectedPlant
+	if plant == nil {
+		plant = stager.GetCurrentPlant()
+	}
+
+	stager.sliderSofaStage.Reset()
+
+	if plant == nil || plant.PlantType != Sofa || plant.SofaAbstract == nil {
+		stager.sliderSofaStage.Commit()
+		return
+	}
+
+	sa := plant.SofaAbstract
+	onUpdate := stager.OnAfterUpdateSliderElement
+	formGroup := form.NewLiveFormGroup(stager.sliderSofaStage, "Sofa Controls")
+
+	form.StartAccordion(stager.sliderSofaStage, formGroup, "Anamorphic Perspective Illusion", true)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Deformation", 0.0, 1.0, 0.01, &sa.Deformation, onUpdate)
+	form.AppendCheckBox(stager.sliderSofaStage, formGroup, "View From Spectator Right Eye", &sa.IsViewFromRightEye, onUpdate)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Spectator Distance (m)", 1.0, 8.0, 0.05, &sa.SpectatorDistance, onUpdate)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Spectator Height (m)", 1.00, 2.20, 0.01, &sa.SpectatorHeight, onUpdate)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Random Seed", 1, 100, 1, &sa.RandomSeed, onUpdate)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Transparency", 0.0, 1.0, 0.05, &sa.Transparency, onUpdate)
+
+	form.StartAccordion(stager.sliderSofaStage, formGroup, "2-Seater Sofa Geometry (m)", true)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Width (m)", 1.10, 2.80, 0.02, &sa.Width, onUpdate)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Depth (m)", 0.55, 1.40, 0.02, &sa.Depth, onUpdate)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Seat Height (m)", 0.25, 0.55, 0.01, &sa.SeatHeight, onUpdate)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Armrest Height (m)", 0.40, 0.80, 0.01, &sa.ArmrestHeight, onUpdate)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Backrest Height (m)", 0.55, 1.15, 0.01, &sa.BackrestHeight, onUpdate)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Armrest Width (m)", 0.08, 0.40, 0.01, &sa.ArmrestWidth, onUpdate)
+	form.AppendSlider(stager.sliderSofaStage, formGroup, "Backrest Thickness (m)", 0.10, 0.40, 0.01, &sa.BackrestThickness, onUpdate)
+	form.EndAccordion(stager.sliderSofaStage, formGroup)
+
+	stager.sliderSofaStage.Commit()
+}
+
 func (stager *Stager) OnAfterUpdateSliderElement() {
 
 	stager.enforceSemantic()
@@ -491,6 +623,7 @@ func (stager *Stager) OnAfterUpdateSliderElement() {
 	stager.UpdateClock3DStage()
 	stager.UpdateMirror3DStage()
 	stager.UpdateTable3DStage()
+	stager.UpdateSofa3DStage()
 	stager.UpdatePlant3DStage()
 
 	stager.stage.CommitWithSuspendedCallbacks()

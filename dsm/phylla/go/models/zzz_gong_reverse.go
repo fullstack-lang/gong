@@ -960,6 +960,37 @@ func (inst *ShiftedRightGrowthCurve2DRibbonStartShape) GongGetReverseFieldOwnerN
 	return
 }
 
+func (inst *Sofa3DDiagram) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "PlantAbstract":
+		switch reverseField.Fieldname {
+		case "Sofa3DDiagrams":
+			if _plantabstract, ok := stage.PlantAbstract_Sofa3DDiagrams_reverseMap[inst]; ok {
+				res = _plantabstract.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *SofaBody3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
+func (inst *SofaClassicalWireframe3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
+func (inst *SofaSpectatorRays3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
 func (inst *StackGrowthCurve2DEndHalfwayArcShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 
 	res = ""

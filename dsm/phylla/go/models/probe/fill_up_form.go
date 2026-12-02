@@ -9,6 +9,7 @@ import (
 
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
@@ -186,6 +187,7 @@ func FillUpForm(
 		AssociationSliceToForm("SubLibraries", inst, &inst.SubLibraries, formGroup, probe)
 		StageSetBasicFieldtoForm("NbPixPerCharacter", inst.NbPixPerCharacter, probe.formStage, formGroup)
 		StageSetBasicFieldtoFormWithOptions("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup, false, true, 600, true, 300, false)
+		StageSetEnumStringFieldToForm("RenderingPrecision", inst.RenderingPrecision, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsRootLibrary", inst.IsRootLibrary, probe.formStage, formGroup)
@@ -308,6 +310,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("ClockAbstract", inst.ClockAbstract, formGroup, probe.stageOfInterest.ClockStage.GetInstancesSet[*clock.ClockAbstract](), probe.formStage)
 		StageSetAssociationFieldToForm("MirrorAbstract", inst.MirrorAbstract, formGroup, probe.stageOfInterest.MirrorStage.GetInstancesSet[*mirror.MirrorAbstract](), probe.formStage)
 		StageSetAssociationFieldToForm("TableAbstract", inst.TableAbstract, formGroup, probe.stageOfInterest.LowtableStage.GetInstancesSet[*lowtable.TableAbstract](), probe.formStage)
+		StageSetAssociationFieldToForm("SofaAbstract", inst.SofaAbstract, formGroup, probe.stageOfInterest.SofaStage.GetInstancesSet[*sofa.SofaAbstract](), probe.formStage)
 		StageSetAssociationFieldToForm("MusicAbstract", inst.MusicAbstract, formGroup, probe.stageOfInterest.MusicStage.GetInstancesSet[*music.MusicAbstract](), probe.formStage)
 		StageSetEnumStringFieldToForm("CurrentView", inst.CurrentView, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
@@ -335,6 +338,8 @@ func FillUpForm(
 		AssociationSliceToForm("Mirror3DDiagrams", inst, &inst.Mirror3DDiagrams, formGroup, probe)
 		StageSetBasicFieldtoForm("IsTable3DDiagramsNodeExpanded", inst.IsTable3DDiagramsNodeExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("Table3DDiagrams", inst, &inst.Table3DDiagrams, formGroup, probe)
+		StageSetBasicFieldtoForm("IsSofa3DDiagramsNodeExpanded", inst.IsSofa3DDiagramsNodeExpanded, probe.formStage, formGroup)
+		AssociationSliceToForm("Sofa3DDiagrams", inst, &inst.Sofa3DDiagrams, formGroup, probe)
 
 		StageSetAssociationReverseSliceToForm("models.Library", "Plants", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.PlantAbstract { return &owner.Plants }, formGroup, probe)
 	case *models.Rendered3DShape:
@@ -389,6 +394,17 @@ func FillUpForm(
 			}
 			sort.Strings(refNames)
 			StageSetAssociationReverseFieldToForm("models.Plant3DDiagram", "Rendered3DShape", refNames, formGroup, probe.formStage)
+		}
+
+		{
+			var refNames []string
+			for src := range probe.stageOfInterest.Sofa3DDiagrams {
+				if src.Rendered3DShape == inst {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.Sofa3DDiagram", "Rendered3DShape", refNames, formGroup, probe.formStage)
 		}
 
 		{
@@ -458,6 +474,18 @@ func FillUpForm(
 			sort.Strings(refNames)
 			StageSetAssociationReverseFieldToForm("models.TubeVase3DDiagram", "SampledPoints3DShape", refNames, formGroup, probe.formStage)
 		}
+	case *models.Sofa3DDiagram:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenSofaBody3DShape", inst.IsHiddenSofaBody3DShape, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenSofaSpectatorRays3DShape", inst.IsHiddenSofaSpectatorRays3DShape, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenSofaClassicalWireframe3DShape", inst.IsHiddenSofaClassicalWireframe3DShape, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenTiledFloor3DShape", inst.IsHiddenTiledFloor3DShape, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("Rendered3DShape", inst.Rendered3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), probe.formStage)
+		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
+
+		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Sofa3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Sofa3DDiagram { return &owner.Sofa3DDiagrams }, formGroup, probe)
 	case *models.StackOfRotatedCarvedOutVaseTrapezeRingsShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 
@@ -764,6 +792,32 @@ func FillUpForm(
 			}
 			sort.Strings(refNames)
 			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "StoolAbstract", refNames, formGroup, probe.formStage)
+		}
+	case *sofa.SofaAbstract:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Transparency", inst.Transparency, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Width", inst.Width, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Depth", inst.Depth, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("SeatHeight", inst.SeatHeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ArmrestHeight", inst.ArmrestHeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("BackrestHeight", inst.BackrestHeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ArmrestWidth", inst.ArmrestWidth, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("BackrestThickness", inst.BackrestThickness, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("SpectatorDistance", inst.SpectatorDistance, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("SpectatorHeight", inst.SpectatorHeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Deformation", inst.Deformation, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RandomSeed", inst.RandomSeed, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsViewFromRightEye", inst.IsViewFromRightEye, probe.formStage, formGroup)
+
+		{
+			var refNames []string
+			for src := range probe.stageOfInterest.PlantAbstracts {
+				if src.SofaAbstract == inst {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "SofaAbstract", refNames, formGroup, probe.formStage)
 		}
 	case *music.MusicAbstract:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)

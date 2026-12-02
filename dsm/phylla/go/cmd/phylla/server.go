@@ -15,6 +15,7 @@ import (
 	threejs_lowtable "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/lowtable"
 	threejs_mirror "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/mirror"
 	threejs_plant "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/plant"
+	threejs_sofa "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/sofa"
 	threejs_stool "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/stool"
 	threejs_vase "github.com/fullstack-lang/gong/dsm/phylla/go/visual/threejs/vase"
 )
@@ -47,6 +48,7 @@ func executeServer() {
 	stager.SetClockLegacy3DUpdater(threejs_clocklegacy.NewClockLegacy3DStageUpdater())
 	stager.SetMirror3DUpdater(threejs_mirror.NewMirror3DStageUpdater())
 	stager.SetTable3DUpdater(threejs_lowtable.NewTable3DStageUpdater())
+	stager.SetSofa3DUpdater(threejs_sofa.NewSofa3DStageUpdater())
 	stager.SetGalleryExporter(threejs_gallery.NewGalleryExporter())
 
 	log.Println("Server ready serve on localhost:" + strconv.Itoa(port))

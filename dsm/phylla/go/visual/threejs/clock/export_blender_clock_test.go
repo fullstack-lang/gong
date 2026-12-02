@@ -92,4 +92,19 @@ func TestGenerateClockMuseumBlenderPyFromStage(t *testing.T) {
 	if strings.Contains(pyWithShaft, "CLOCK_SHAFT_RADIUS_M = 0.000000") {
 		t.Errorf("expected positive CLOCK_SHAFT_RADIUS_M when ShaftRadius = 4.0")
 	}
+
+	if rootLib := stager.GetRootLibrary(); rootLib != nil {
+		rootLib.RenderingPrecision = models.RenderingPrecisionDraft
+		pyDraft := stager.GenerateClockMuseumBlenderPy(plant)
+		for _, want := range []string{
+			`RENDERING_PRECISION = "Draft"`,
+			`RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "800"))`,
+			`RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "800"))`,
+			`CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "48"))`,
+		} {
+			if !strings.Contains(pyDraft, want) {
+				t.Errorf("expected Clock Draft Blender script to contain %q", want)
+			}
+		}
+	}
 }

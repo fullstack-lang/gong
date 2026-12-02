@@ -231,11 +231,12 @@ VOID_LAMP_SPOT_SPREAD_DEG = 68.0                # Wide soft outward glow cone th
 VOID_LAMP_SEGMENTS = 28                         # Smooth longitude subdivisions per spherical white lamp
 
 # Render output settings
-AUTO_RENDER_BOTH_IMAGES = True
-RENDER_RESOLUTION_X = 1600
-RENDER_RESOLUTION_Y = 1600
-CYCLES_SAMPLES_PURE = 160
-CYCLES_SAMPLES_LAMPS = 224
+RENDERING_PRECISION = %q
+AUTO_RENDER_BOTH_IMAGES = os.environ.get("PHYLLA_NO_RENDER", "0") != "1"
+RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "%d"))
+RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "%d"))
+CYCLES_SAMPLES_PURE = int(os.environ.get("PHYLLA_SAMPLES_PURE", os.environ.get("PHYLLA_SAMPLES", "%d")))
+CYCLES_SAMPLES_LAMPS = int(os.environ.get("PHYLLA_SAMPLES_LAMPS", os.environ.get("PHYLLA_SAMPLES", "%d")))
 
 # ==============================================================================
 # PHYLLA GEOMETRY DATA (millimeters & radians)
@@ -253,6 +254,11 @@ REF_CAM_DZ = %.6f
 		plant.Name, plant.N, plant.M, stackHeight, plant.RhombusInsideAngle, sideLength, len(voidLamps),
 		plant.Name, slug,
 		voidLampIntensity, voidLampDiameter, voidLampDiameter,
+		string(ResolvePlantRenderingPrecision(plant)),
+		ResolvePlantRenderingPrecision(plant).ScaleResolution(1600),
+		ResolvePlantRenderingPrecision(plant).ScaleResolution(1600),
+		ResolvePlantRenderingPrecision(plant).ScaleSamples(160),
+		ResolvePlantRenderingPrecision(plant).ScaleSamples(224),
 		radialRepetitions, thickness, globalR, globalR+thickness, transparency,
 		pyBool(hasRefCamera), refCamDX, refCamDZ,
 	))

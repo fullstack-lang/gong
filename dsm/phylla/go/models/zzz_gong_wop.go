@@ -753,6 +753,8 @@ type Library_WOP struct {
 
 	LogoSVGFile string
 
+	RenderingPrecision RenderingPrecision
+
 	ComputedPrefix string
 
 	IsExpanded bool
@@ -765,6 +767,7 @@ func (from *Library) GongCopyBasicFields(to *Library) {
 	to.Name = from.Name
 	to.NbPixPerCharacter = from.NbPixPerCharacter
 	to.LogoSVGFile = from.LogoSVGFile
+	to.RenderingPrecision = from.RenderingPrecision
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 	to.IsRootLibrary = from.IsRootLibrary
@@ -1364,6 +1367,8 @@ type PlantAbstract_WOP struct {
 	IsMirror3DDiagramsNodeExpanded bool
 
 	IsTable3DDiagramsNodeExpanded bool
+
+	IsSofa3DDiagramsNodeExpanded bool
 }
 
 func (from *PlantAbstract) GongCopyBasicFields(to *PlantAbstract) {
@@ -1390,6 +1395,7 @@ func (from *PlantAbstract) GongCopyBasicFields(to *PlantAbstract) {
 	to.IsClock3DDiagramsNodeExpanded = from.IsClock3DDiagramsNodeExpanded
 	to.IsMirror3DDiagramsNodeExpanded = from.IsMirror3DDiagramsNodeExpanded
 	to.IsTable3DDiagramsNodeExpanded = from.IsTable3DDiagramsNodeExpanded
+	to.IsSofa3DDiagramsNodeExpanded = from.IsSofa3DDiagramsNodeExpanded
 }
 
 type PlantCircumferenceShape_WOP struct {
@@ -2037,6 +2043,71 @@ type ShiftedRightGrowthCurve2DRibbonStartShape_WOP struct {
 }
 
 func (from *ShiftedRightGrowthCurve2DRibbonStartShape) GongCopyBasicFields(to *ShiftedRightGrowthCurve2DRibbonStartShape) {
+	// insertion point
+	*to = *from
+}
+
+type Sofa3DDiagram_WOP struct {
+	// insertion point
+
+	Name string
+
+	IsHiddenSofaBody3DShape bool
+
+	IsHiddenSofaSpectatorRays3DShape bool
+
+	IsHiddenSofaClassicalWireframe3DShape bool
+
+	IsHiddenTiledFloor3DShape bool
+
+	IsChecked bool
+
+	ComputedPrefix string
+
+	IsExpanded bool
+}
+
+func (from *Sofa3DDiagram) GongCopyBasicFields(to *Sofa3DDiagram) {
+	// insertion point
+	to.Name = from.Name
+	to.IsHiddenSofaBody3DShape = from.IsHiddenSofaBody3DShape
+	to.IsHiddenSofaSpectatorRays3DShape = from.IsHiddenSofaSpectatorRays3DShape
+	to.IsHiddenSofaClassicalWireframe3DShape = from.IsHiddenSofaClassicalWireframe3DShape
+	to.IsHiddenTiledFloor3DShape = from.IsHiddenTiledFloor3DShape
+	to.IsChecked = from.IsChecked
+	to.ComputedPrefix = from.ComputedPrefix
+	to.IsExpanded = from.IsExpanded
+}
+
+type SofaBody3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *SofaBody3DShape) GongCopyBasicFields(to *SofaBody3DShape) {
+	// insertion point
+	*to = *from
+}
+
+type SofaClassicalWireframe3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *SofaClassicalWireframe3DShape) GongCopyBasicFields(to *SofaClassicalWireframe3DShape) {
+	// insertion point
+	*to = *from
+}
+
+type SofaSpectatorRays3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *SofaSpectatorRays3DShape) GongCopyBasicFields(to *SofaSpectatorRays3DShape) {
 	// insertion point
 	*to = *from
 }

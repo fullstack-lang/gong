@@ -96,6 +96,13 @@ func GenerateStoolHaussmannBlenderPy(stager *models.Stager, plant *models.PlantA
 
 	slug := sanitizeStoolSlug(plant.Name)
 	sa := plant.StoolAbstract
+	precision := models.ResolvePlantRenderingPrecision(plant)
+	if stager != nil {
+		precision = stager.ResolvePlantRenderingPrecision(plant)
+	}
+	resX := precision.ScaleResolution(1600)
+	resY := precision.ScaleResolution(1000)
+	cyclesSamples := precision.ScaleSamples(176)
 
 	stackDThetaRad := -res.GrowthThetaStep
 	stackDZM := res.GrowthYStep * normScaleMMToM
@@ -150,10 +157,11 @@ INCLUDE_COMPANION_STOOLS = True
 RANDOM_SEED = 42
 
 # Single-PNG Render settings (override via env vars for fast headless previews)
+RENDERING_PRECISION = %q
 AUTO_RENDER_IMAGE = os.environ.get("PHYLLA_NO_RENDER", "0") != "1"
-RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "1600"))
-RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "1000"))
-CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "176"))
+RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "%d"))
+RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "%d"))
+CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "%d"))
 
 # ==============================================================================
 # EMBEDDED MONOLITHIC STOOL GEOMETRY & STACKING PARAMETERS (meters & radians)
@@ -166,6 +174,7 @@ HERO_YAW_RAD = %.6f
 `,
 		plant.Name, sa.ProjectionAngle, sa.LegFilletRadius,
 		plant.Name, slug,
+		string(precision), resX, resY, cyclesSamples,
 		stackDZM, stackDThetaRad, heroYawRad,
 	))
 

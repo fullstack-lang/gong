@@ -544,10 +544,11 @@ ADD_GARDEN_BACKGROUND = True
 RANDOM_SEED = 42
 
 # Render output settings
-AUTO_RENDER_IMAGE = True
-RENDER_RESOLUTION_X = 1600
-RENDER_RESOLUTION_Y = 1600
-CYCLES_SAMPLES = 192
+RENDERING_PRECISION = %q
+AUTO_RENDER_IMAGE = os.environ.get("PHYLLA_NO_RENDER", "0") != "1"
+RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "%d"))
+RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "%d"))
+CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "%d"))
 
 # ==============================================================================
 # PHYLLA VASE TRAPEZE UPPER-RING GEOMETRY DATA (millimeters & radians)
@@ -575,6 +576,10 @@ REF_CAM_DZ = %.6f
 `,
 		plant.Name, plant.N, plant.M, len(upperLayers), plant.RhombusInsideAngle, sideLength,
 		plant.Name, slug,
+		string(ResolvePlantRenderingPrecision(plant)),
+		ResolvePlantRenderingPrecision(plant).ScaleResolution(1600),
+		ResolvePlantRenderingPrecision(plant).ScaleResolution(1600),
+		ResolvePlantRenderingPrecision(plant).ScaleSamples(192),
 		globalR, p1H, p2H, ringHeight, hRingBottom, deltaYContact, sWall,
 		pyBool(isCurvedWall), pyBool(hasLip),
 		pyBool(hasFillLine), yFillLocal,

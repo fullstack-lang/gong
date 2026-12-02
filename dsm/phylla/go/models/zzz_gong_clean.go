@@ -267,6 +267,7 @@ func (plantabstract *PlantAbstract) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&plantabstract.Clock3DDiagrams) || modified
 	modified = stage.CleanSlice(&plantabstract.Mirror3DDiagrams) || modified
 	modified = stage.CleanSlice(&plantabstract.Table3DDiagrams) || modified
+	modified = stage.CleanSlice(&plantabstract.Sofa3DDiagrams) || modified
 	// insertion point per field
 	modified = stage.CleanPointer(&plantabstract.TubeVaseAbstract) || modified
 	modified = stage.CleanPointer(&plantabstract.AxesShape) || modified
@@ -357,6 +358,18 @@ func (shiftedrightgrowthcurve2dribbon *ShiftedRightGrowthCurve2DRibbon) GongClea
 	modified = stage.CleanSlice(&shiftedrightgrowthcurve2dribbon.ShiftedRightGrowthCurve2DRibbonStartShapes) || modified
 	modified = stage.CleanSlice(&shiftedrightgrowthcurve2dribbon.ShiftedRightGrowthCurve2DRibbonEndShapes) || modified
 	// insertion point per field
+	return
+}
+
+// Clean garbage collect unstaged instances that are referenced by Sofa3DDiagram
+func (sofa3ddiagram *Sofa3DDiagram) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	// insertion point per field
+	modified = stage.CleanPointer(&sofa3ddiagram.SofaBody3DShape) || modified
+	modified = stage.CleanPointer(&sofa3ddiagram.SofaSpectatorRays3DShape) || modified
+	modified = stage.CleanPointer(&sofa3ddiagram.SofaClassicalWireframe3DShape) || modified
+	modified = stage.CleanPointer(&sofa3ddiagram.TiledFloor3DShape) || modified
+	modified = stage.CleanPointer(&sofa3ddiagram.Rendered3DShape) || modified
 	return
 }
 
@@ -627,6 +640,13 @@ func (stage *Stage) GongCleanOnce(visited map[any]bool) (modified bool) {
 			modified = stage.MusicStage.Clean() || modified
 		}
 	}
+	if stage.SofaStage != nil {
+		if cs, ok := any(stage.SofaStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
+			modified = cs.GongCleanOnce(visited) || modified
+		} else {
+			modified = stage.SofaStage.Clean() || modified
+		}
+	}
 	if stage.StoolStage != nil {
 		if cs, ok := any(stage.StoolStage).(interface{ GongCleanOnce(map[any]bool) bool }); ok {
 			modified = cs.GongCleanOnce(visited) || modified
@@ -649,6 +669,9 @@ func (stage *Stage) GongCleanOnce(visited map[any]bool) (modified bool) {
 		}
 		if stage.LowtableStage != nil {
 			modified = stage.LowtableStage.CleanPointer(&inst.TableAbstract) || modified
+		}
+		if stage.SofaStage != nil {
+			modified = stage.SofaStage.CleanPointer(&inst.SofaAbstract) || modified
 		}
 		if stage.MusicStage != nil {
 			modified = stage.MusicStage.CleanPointer(&inst.MusicAbstract) || modified

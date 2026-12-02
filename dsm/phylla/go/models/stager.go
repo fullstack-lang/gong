@@ -85,6 +85,13 @@ type Table3DStageUpdaterInterface interface {
 	GenerateTable2DDXF(stager *Stager, plant *PlantAbstract) string
 }
 
+type Sofa3DStageUpdaterInterface interface {
+	UpdateSofa3DStage(stager *Stager)
+	GenerateSofaOBJ(stager *Stager, plant *PlantAbstract) string
+	GenerateSofaSTL(stager *Stager, plant *PlantAbstract) string
+	GenerateSofa2DDXF(stager *Stager, plant *PlantAbstract) string
+}
+
 type Plant3DStageUpdaterInterface interface {
 	UpdatePlant3DStage(stager *Stager)
 }
@@ -103,6 +110,7 @@ type Stager struct {
 	clock3dStage        *threejs.Stage
 	mirror3dStage       *threejs.Stage
 	table3dStage        *threejs.Stage
+	sofa3dStage         *threejs.Stage
 	plant3dStage        *threejs.Stage
 
 	treeStage2D            *tree.Stage
@@ -113,6 +121,7 @@ type Stager struct {
 	sliderClockStage       *form.Stage
 	sliderMirrorStage      *form.Stage
 	sliderTableStage       *form.Stage
+	sliderSofaStage        *form.Stage
 	sliderMusicStage       *form.Stage
 	ssgStage               *ssg.Stage // mandatory
 	svgPlantStage          *svg.Stage
@@ -139,8 +148,9 @@ type Stager struct {
 	persistanceFile string
 
 	// DSM specific
-	// the plant that is currently selected for the form
-	selectedPlant *PlantAbstract
+	// the plant or library that is currently selected for the form
+	selectedPlant   *PlantAbstract
+	selectedLibrary *Library
 
 	threeJSUpdater       ThreeJSStageUpdaterInterface
 	stool3DUpdater       Stool3DStageUpdaterInterface
@@ -148,6 +158,7 @@ type Stager struct {
 	clock3DUpdater       Clock3DStageUpdaterInterface
 	mirror3DUpdater      Mirror3DStageUpdaterInterface
 	table3DUpdater       Table3DStageUpdaterInterface
+	sofa3DUpdater        Sofa3DStageUpdaterInterface
 	plant3DUpdater       Plant3DStageUpdaterInterface
 	galleryExporter      GalleryExporterInterface
 
@@ -213,6 +224,7 @@ func newStager(
 	stager.sliderClockStage = form_stack.NewStack(r, stager.SubStackName("sliderClockStage"), "", "", "", true, true).Stage
 	stager.sliderMirrorStage = form_stack.NewStack(r, stager.SubStackName("sliderMirrorStage"), "", "", "", true, true).Stage
 	stager.sliderTableStage = form_stack.NewStack(r, stager.SubStackName("sliderTableStage"), "", "", "", true, true).Stage
+	stager.sliderSofaStage = form_stack.NewStack(r, stager.SubStackName("sliderSofaStage"), "", "", "", true, true).Stage
 	stager.sliderMusicStage = form_stack.NewStack(r, stager.SubStackName("sliderMusicStage"), "", "", "", true, true).Stage
 	stager.splitStage = split_stack.NewStack(r, stager.RootOrEmbeddedSplitStackName(), "", "", "", false, false).Stage
 	stager.ssgStage = ssg_stack.NewLevel1Stack(stager.SubStackName("ssg"), "", "", true, true).Stage
@@ -229,6 +241,7 @@ func newStager(
 	stager.clock3dStage = threejs_stack.NewStack(r, stager.SubStackName("clock3d"), "", "", "", true, true).Stage
 	stager.mirror3dStage = threejs_stack.NewStack(r, stager.SubStackName("mirror3d"), "", "", "", true, true).Stage
 	stager.table3dStage = threejs_stack.NewStack(r, stager.SubStackName("table3d"), "", "", "", true, true).Stage
+	stager.sofa3dStage = threejs_stack.NewStack(r, stager.SubStackName("sofa3d"), "", "", "", true, true).Stage
 	stager.plant3dStage = threejs_stack.NewStack(r, stager.SubStackName("plant3d"), "", "", "", true, true).Stage
 	stager.markdownStage = markdown_stack.NewStack(r, stager.SubStackName("markdown"), "", "", "", true, true).Stage
 
@@ -280,6 +293,7 @@ func (stager *Stager) RefreshViews() {
 	stager.ux_slider_clock()
 	stager.ux_slider_mirror()
 	stager.ux_slider_table()
+	stager.ux_slider_sofa()
 	stager.ux_slider_music()
 	stager.ux_button_music()
 	stager.ux_svg_plant_diagram()
@@ -292,6 +306,7 @@ func (stager *Stager) RefreshViews() {
 	stager.UpdateClock3DStage()
 	stager.UpdateMirror3DStage()
 	stager.UpdateTable3DStage()
+	stager.UpdateSofa3DStage()
 	stager.UpdatePlant3DStage()
 	if stager.probeForm != nil {
 		stager.probeForm.Refresh()
@@ -446,6 +461,59 @@ func (stager *Stager) GetCurrentPlant() *PlantAbstract {
 
 func (stager *Stager) SetCurrentPlant(plant *PlantAbstract) {
 	stager.selectedPlant = plant
+	if plant != nil {
+		stager.selectedLibrary = nil
+	}
+}
+
+func (stager *Stager) GetSelectedLibrary() *Library {
+	return stager.selectedLibrary
+}
+
+func (stager *Stager) SetSelectedLibrary(library *Library) {
+	stager.selectedLibrary = library
+}
+
+func (stager *Stager) ResolveLibraryRenderingPrecision(library *Library) RenderingPrecision {
+	for lib := library; lib != nil; lib = lib.GetOwningLibrary() {
+		if lib.RenderingPrecision != "" {
+			return NormalizeRenderingPrecision(lib.RenderingPrecision)
+		}
+		if lib.IsRootLibrary {
+			break
+		}
+	}
+	if stager != nil && stager.stage != nil {
+		if root := stager.GetRootLibrary(); root != nil && root.RenderingPrecision != "" {
+			return NormalizeRenderingPrecision(root.RenderingPrecision)
+		}
+	}
+	return DefaultRenderingPrecision
+}
+
+func (stager *Stager) GetRenderingPrecision() RenderingPrecision {
+	if stager == nil || stager.stage == nil {
+		return DefaultRenderingPrecision
+	}
+	return stager.ResolveLibraryRenderingPrecision(stager.GetRootLibrary())
+}
+
+func (stager *Stager) ResolvePlantRenderingPrecision(plant *PlantAbstract) RenderingPrecision {
+	if plant != nil {
+		if lib := plant.GetOwningLibrary(); lib != nil {
+			return stager.ResolveLibraryRenderingPrecision(lib)
+		}
+		if stager != nil && stager.stage != nil {
+			for _, lib := range stager.stage.GetInstancesSorted[*Library]() {
+				for _, p := range lib.Plants {
+					if p == plant {
+						return stager.ResolveLibraryRenderingPrecision(lib)
+					}
+				}
+			}
+		}
+	}
+	return stager.GetRenderingPrecision()
 }
 
 func (stager *Stager) GetSliderStage() *form.Stage {
@@ -611,6 +679,46 @@ func (stager *Stager) GetTable3dStage() *threejs.Stage {
 
 func (stager *Stager) GetSliderTableStage() *form.Stage {
 	return stager.sliderTableStage
+}
+
+func (stager *Stager) SetSofa3DUpdater(updater Sofa3DStageUpdaterInterface) {
+	stager.sofa3DUpdater = updater
+	stager.UpdateSofa3DStage()
+}
+
+func (stager *Stager) UpdateSofa3DStage() {
+	if stager.sofa3DUpdater != nil {
+		stager.sofa3DUpdater.UpdateSofa3DStage(stager)
+	}
+}
+
+func (stager *Stager) GenerateSofaOBJ(plant *PlantAbstract) string {
+	if stager.sofa3DUpdater != nil {
+		return stager.sofa3DUpdater.GenerateSofaOBJ(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateSofaSTL(plant *PlantAbstract) string {
+	if stager.sofa3DUpdater != nil {
+		return stager.sofa3DUpdater.GenerateSofaSTL(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateSofa2DDXF(plant *PlantAbstract) string {
+	if stager.sofa3DUpdater != nil {
+		return stager.sofa3DUpdater.GenerateSofa2DDXF(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GetSofa3dStage() *threejs.Stage {
+	return stager.sofa3dStage
+}
+
+func (stager *Stager) GetSliderSofaStage() *form.Stage {
+	return stager.sliderSofaStage
 }
 
 func (stager *Stager) GetMarkdownStage() *markdown.Stage {

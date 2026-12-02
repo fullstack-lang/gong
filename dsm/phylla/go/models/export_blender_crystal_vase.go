@@ -555,10 +555,11 @@ ADD_SALON_TABLE_AND_ROOM = True
 RANDOM_SEED = 42
 
 # Render settings (override via PHYLLA_* env vars for quick headless previews)
+RENDERING_PRECISION = %q
 AUTO_RENDER_IMAGE = os.environ.get("PHYLLA_NO_RENDER", "0") != "1"
-RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "1440"))
-RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "1800"))
-CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "192"))
+RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "%d"))
+RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "%d"))
+CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "%d"))
 
 # ==============================================================================
 # PHYLLA VASE TRAPEZE GEOMETRY DATA (millimeters, degrees & radians)
@@ -587,6 +588,10 @@ REF_CAM_DZ = %.6f
 		len(upperLayers),
 		slug,
 		plant.Name, slug,
+		string(ResolvePlantRenderingPrecision(plant)),
+		ResolvePlantRenderingPrecision(plant).ScaleResolution(1440),
+		ResolvePlantRenderingPrecision(plant).ScaleResolution(1800),
+		ResolvePlantRenderingPrecision(plant).ScaleSamples(192),
 		globalR, p1H, p2H, p2HBase, ringHeight, baseRingSpan, hPlancher,
 		startMag, endAngleDeg, endMag, dBaseOutDyAtBottom,
 		sWall, pyBool(isCurvedWall), pyBool(hasLip), radialRepetitions,

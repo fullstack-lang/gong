@@ -6,6 +6,7 @@ import (
 
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
@@ -660,6 +661,35 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 			},
 		}
 		FillUpForm(inst, formGroup, probe)
+	case *models.Sofa3DDiagram:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "Sofa3DDiagram",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_Sofa3DDiagram_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
+				}
+				probe.stageOfInterest.SyncReverseInterfaces()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_Sofa3DDiagram_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
 	case *models.StackOfRotatedCarvedOutVaseTrapezeRingsShape:
 		formGroup := (&form.FormGroup{
 			Name:      formName,
@@ -1028,6 +1058,35 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.StoolStage.Commit()
 				updateStageSetTable_StoolAbstract_StoolStage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *sofa.SofaAbstract:
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "SofaAbstract",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.SofaStage.Lock()
+				defer probe.stageOfInterest.SofaStage.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_SofaAbstract_SofaStage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest.SofaStage)
+					probe.stageOfInterest.Clean()
+				}
+				probe.stageOfInterest.SyncReverseInterfaces()
+				probe.stageOfInterest.SofaStage.Commit()
+				updateStageSetTable_SofaAbstract_SofaStage(probe)
 				probe.ux_tree()
 				if probe.docStager != nil {
 					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())

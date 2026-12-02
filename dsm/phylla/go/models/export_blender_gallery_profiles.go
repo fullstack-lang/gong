@@ -229,10 +229,15 @@ func WritePyGalleryCrystalVaseData(sb *strings.Builder, plant *PlantAbstract) bo
 	isCurvedWall := IsVaseTrapezeCurvedWallActive(plant)
 	lipHeight, lipWidth, _, hasLip := VaseTrapezeLipDimensionsForMode(plant, hasTrapezeConstantThickness)
 
-	effectiveStackHeight := max(plant.StackHeight, 2)
+	if plant.StackHeight <= 0 {
+		sb.WriteString("VASE_HAS_DATA = False\n\n")
+		return false
+	}
+
+	effectiveStackHeight := plant.StackHeight
 	dxs := make([]float64, effectiveStackHeight)
 	dys := make([]float64, effectiveStackHeight)
-	{
+	if effectiveStackHeight > 1 {
 		var growthVectorX, growthVectorY float64
 		if plant.GrowthVectorShape != nil {
 			growthVectorX = plant.GrowthVectorShape.X
@@ -475,8 +480,15 @@ func WritePyGalleryCrystalVaseData(sb *strings.Builder, plant *PlantAbstract) bo
 		}
 	}
 
+	baseColorHex := GetVaseRingColor(vase.ColorCombination, 0)
+	vaseTransparency := math.Max(0.0, math.Min(1.0, vase.Transparency))
+
 	sb.WriteString(fmt.Sprintf(`VASE_HAS_DATA = True
 VASE_PLANT_NAME = %q
+VASE_STACK_HEIGHT = %d
+VASE_COLOR_COMBINATION = %d
+VASE_BASE_COLOR_HEX = %q
+VASE_TRANSPARENCY = %.6f
 VASE_GLOBAL_RADIUS_MM = %.6f
 VASE_P1_H_MM = %.6f
 VASE_P2_H_MM = %.6f
@@ -497,7 +509,8 @@ VASE_REF_CAM_DX = %.6f
 VASE_REF_CAM_DZ = %.6f
 
 `,
-		plant.Name, globalR, p1H, p2H, p2HBase, ringHeight, baseRingSpan, hPlancher,
+		plant.Name, effectiveStackHeight, vase.ColorCombination, baseColorHex, vaseTransparency,
+		globalR, p1H, p2H, p2HBase, ringHeight, baseRingSpan, hPlancher,
 		startMag, endAngleDeg, endMag, dBaseOutDyAtBottom,
 		sWall, pyBool(isCurvedWall), pyBool(hasLip), radialRepetitions,
 		pyBool(hasRefCamera), refCamDX, refCamDZ,

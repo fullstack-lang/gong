@@ -103,7 +103,7 @@ func pyClockBoolLiteral(b bool) string {
 //  1. 01_Clock_Front_View         — Straight-on frontal dial elevation (full face & time reading)
 //  2. 02_Clock_Three_Quarter_View — 3/4 oblique perspective view on the museum wall
 //  3. 03_Clock_Side_Profile_View  — Steep grazing side-profile & 3-disc layered relief view
-func GenerateClockMuseumBlenderPy(_ *models.Stager, plant *models.PlantAbstract) string {
+func GenerateClockMuseumBlenderPy(stager *models.Stager, plant *models.PlantAbstract) string {
 	if plant == nil || plant.PlantType != models.Clock || plant.ClockAbstract == nil {
 		return ""
 	}
@@ -137,6 +137,13 @@ func GenerateClockMuseumBlenderPy(_ *models.Stager, plant *models.PlantAbstract)
 
 	ca := plant.ClockAbstract
 	slug := sanitizeClockSlug(plant.Name)
+	precision := models.ResolvePlantRenderingPrecision(plant)
+	if stager != nil {
+		precision = stager.ResolvePlantRenderingPrecision(plant)
+	}
+	resX := precision.ScaleResolution(1600)
+	resY := precision.ScaleResolution(1600)
+	cyclesSamples := precision.ScaleSamples(192)
 
 	var sb strings.Builder
 	sb.Grow(256 * 1024)
@@ -195,10 +202,11 @@ CLOCK_MINUTE = %.4f
 HAS_CURVED_V_CUTOUT = %s
 
 # Render settings (override via PHYLLA_* env vars for fast headless previews)
+RENDERING_PRECISION = %q
 AUTO_RENDER_IMAGES = os.environ.get("PHYLLA_NO_RENDER", "0") != "1"
-RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "1600"))
-RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "1600"))
-CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "192"))
+RENDER_RESOLUTION_X = int(os.environ.get("PHYLLA_RES_X", "%d"))
+RENDER_RESOLUTION_Y = int(os.environ.get("PHYLLA_RES_Y", "%d"))
+CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "%d"))
 
 `,
 		plant.Name, ca.Hour, ca.Minute,
@@ -207,6 +215,7 @@ CYCLES_SAMPLES = int(os.environ.get("PHYLLA_SAMPLES", "192"))
 		clockTargetSpanM,
 		clockFrontDepthM, clockShaftRadiusM,
 		ca.Hour, ca.Minute, pyClockBoolLiteral(ca.HasCurvedVCutout),
+		string(precision), resX, resY, cyclesSamples,
 	))
 
 	writePyClockTransformedGeom(&sb, "CLOCK_OUTER", clockRes.OuterGeom, sClock, cOffX, cOffY, cOffZ)

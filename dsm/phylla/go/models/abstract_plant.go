@@ -5,6 +5,7 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/clocklegacy"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
 )
@@ -31,6 +32,7 @@ const (
 	VIEW_CLOCK_3D            ViewType = "Clock 3D"
 	VIEW_MIRROR_3D           ViewType = "Mirror 3D"
 	VIEW_TABLE_3D            ViewType = "Table 3D"
+	VIEW_SOFA_3D             ViewType = "Sofa 3D"
 	VIEW_ABOUT_SPIRAL_PLANTS ViewType = "About Spiral Plants"
 	VIEW_MUSIC_SCORE         ViewType = "Music Score"
 )
@@ -46,6 +48,7 @@ const (
 	Clock       PlantType = "Clock"
 	Mirror      PlantType = "Mirror"
 	Table       PlantType = "Table"
+	Sofa        PlantType = "Sofa"
 	Music       PlantType = "Music"
 )
 
@@ -80,6 +83,7 @@ type PlantAbstract struct {
 	ClockAbstract       *clock.ClockAbstract
 	MirrorAbstract      *mirror.MirrorAbstract
 	TableAbstract       *lowtable.TableAbstract
+	SofaAbstract        *sofa.SofaAbstract
 	MusicAbstract       *music.MusicAbstract
 
 	CurrentView ViewType
@@ -121,6 +125,9 @@ type PlantAbstract struct {
 
 	IsTable3DDiagramsNodeExpanded bool
 	Table3DDiagrams               []*Table3DDiagram
+
+	IsSofa3DDiagramsNodeExpanded bool
+	Sofa3DDiagrams               []*Sofa3DDiagram
 
 	AxesShape *AxesShape
 

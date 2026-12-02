@@ -20,6 +20,25 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 			fmt.Sprintf("Root: setting nbPixPerCharacter to %f", root.NbPixPerCharacter))
 	}
 
+	for _, lib := range stager.stage.GetInstancesSorted[*Library]() {
+		normalized := NormalizeRenderingPrecision(lib.RenderingPrecision)
+		if lib.RenderingPrecision != normalized {
+			lib.RenderingPrecision = normalized
+			needCommit = true
+			stager.logAndNotify(fmt.Sprintf("Library %s: default RenderingPrecision set to %s", lib.Name, normalized))
+		}
+		for _, sub := range lib.SubLibraries {
+			if sub != nil {
+				sub.SetOwningLibrary(lib)
+			}
+		}
+		for _, p := range lib.Plants {
+			if p != nil {
+				p.SetOwningLibrary(lib)
+			}
+		}
+	}
+
 	for _, plant := range stager.stage.GetInstancesSorted[*PlantAbstract]() {
 		if plant.N == 0 {
 			needCommit = true
@@ -341,6 +360,54 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 			if ta.Scale <= 0.0 {
 				needCommit = true
 				ta.Scale = 422.0
+			}
+		}
+
+		if plant.SofaAbstract != nil {
+			sa := plant.SofaAbstract
+			if sa.Width <= 0.0 {
+				needCommit = true
+				sa.Width = 1.84
+			}
+			if sa.Depth <= 0.0 {
+				needCommit = true
+				sa.Depth = 0.86
+			}
+			if sa.SeatHeight <= 0.0 {
+				needCommit = true
+				sa.SeatHeight = 0.40
+			}
+			if sa.ArmrestHeight <= 0.0 {
+				needCommit = true
+				sa.ArmrestHeight = 0.56
+			}
+			if sa.BackrestHeight <= 0.0 {
+				needCommit = true
+				sa.BackrestHeight = 0.74
+			}
+			if sa.ArmrestWidth <= 0.0 {
+				needCommit = true
+				sa.ArmrestWidth = 0.20
+			}
+			if sa.BackrestThickness <= 0.0 {
+				needCommit = true
+				sa.BackrestThickness = 0.22
+			}
+			if sa.SpectatorDistance <= 0.0 {
+				needCommit = true
+				sa.SpectatorDistance = 3.00
+			}
+			if sa.SpectatorHeight <= 0.0 {
+				needCommit = true
+				sa.SpectatorHeight = 1.72
+			}
+			if sa.Deformation < 0.0 {
+				needCommit = true
+				sa.Deformation = 0.0
+			}
+			if sa.RandomSeed <= 0 {
+				needCommit = true
+				sa.RandomSeed = 42
 			}
 		}
 	}

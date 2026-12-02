@@ -162,6 +162,7 @@ func NewProbe(
 	metaPackageImports := []*doc_models.MetaPackageImport{
 		{Alias: "ref_models", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models\""},
 		{Alias: "ref_stool", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool\""},
+		{Alias: "ref_sofa", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa\""},
 		{Alias: "ref_music", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music\""},
 		{Alias: "ref_mirror", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror\""},
 		{Alias: "ref_lowtable", Path: "\"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable\""},
@@ -259,6 +260,14 @@ func (probe *Probe) ComputeInstancesNb() map[string]int {
 				res[k] = v
 			}
 			res["stool."+k] = v
+		}
+	}
+	if probe.stageOfInterest.SofaStage != nil {
+		for k, v := range probe.stageOfInterest.SofaStage.Map_GongStructName_InstancesNb {
+			if _, exists := res[k]; !exists {
+				res[k] = v
+			}
+			res["sofa."+k] = v
 		}
 	}
 	if probe.stageOfInterest.MusicStage != nil {

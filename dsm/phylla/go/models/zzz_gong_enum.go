@@ -274,6 +274,8 @@ func (planttype PlantType) ToString() (res string) {
 		res = "Mirror"
 	case Table:
 		res = "Table"
+	case Sofa:
+		res = "Sofa"
 	case Music:
 		res = "Music"
 	}
@@ -308,6 +310,9 @@ func (planttype *PlantType) FromString(input string) (err error) {
 	case "Table":
 		*planttype = Table
 		return
+	case "Sofa":
+		*planttype = Sofa
+		return
 	case "Music":
 		*planttype = Music
 		return
@@ -336,6 +341,8 @@ func (planttype *PlantType) FromCodeString(input string) (err error) {
 		*planttype = Mirror
 	case "Table":
 		*planttype = Table
+	case "Sofa":
+		*planttype = Sofa
 	case "Music":
 		*planttype = Music
 	default:
@@ -364,6 +371,8 @@ func (planttype *PlantType) ToCodeString() (res string) {
 		res = "Mirror"
 	case Table:
 		res = "Table"
+	case Sofa:
+		res = "Sofa"
 	case Music:
 		res = "Music"
 	}
@@ -383,6 +392,7 @@ func (planttype PlantType) Codes() (res []string) {
 	res = append(res, "Clock")
 	res = append(res, "Mirror")
 	res = append(res, "Table")
+	res = append(res, "Sofa")
 	res = append(res, "Music")
 
 	return
@@ -401,7 +411,109 @@ func (planttype PlantType) CodeValues() (res []string) {
 	res = append(res, "Clock")
 	res = append(res, "Mirror")
 	res = append(res, "Table")
+	res = append(res, "Sofa")
 	res = append(res, "Music")
+
+	return
+}
+
+// Utility function for RenderingPrecision
+// if enum values are string, it is stored with the value
+// if enum values are int, they are stored with the code of the value
+func (renderingprecision RenderingPrecision) ToString() (res string) {
+
+	// migration of former implementation of enum
+	switch renderingprecision {
+	// insertion code per enum code
+	case RenderingPrecisionDraft:
+		res = "Draft"
+	case RenderingPrecisionPreview:
+		res = "Preview"
+	case RenderingPrecisionStandard:
+		res = "Standard"
+	case RenderingPrecisionHigh:
+		res = "High"
+	}
+	return
+}
+
+func (renderingprecision *RenderingPrecision) FromString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "Draft":
+		*renderingprecision = RenderingPrecisionDraft
+		return
+	case "Preview":
+		*renderingprecision = RenderingPrecisionPreview
+		return
+	case "Standard":
+		*renderingprecision = RenderingPrecisionStandard
+		return
+	case "High":
+		*renderingprecision = RenderingPrecisionHigh
+		return
+	default:
+		return errUnkownEnum
+	}
+}
+
+func (renderingprecision *RenderingPrecision) FromCodeString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "RenderingPrecisionDraft":
+		*renderingprecision = RenderingPrecisionDraft
+	case "RenderingPrecisionPreview":
+		*renderingprecision = RenderingPrecisionPreview
+	case "RenderingPrecisionStandard":
+		*renderingprecision = RenderingPrecisionStandard
+	case "RenderingPrecisionHigh":
+		*renderingprecision = RenderingPrecisionHigh
+	default:
+		err = errUnkownEnum
+	}
+	return
+}
+
+func (renderingprecision *RenderingPrecision) ToCodeString() (res string) {
+
+	switch *renderingprecision {
+	// insertion code per enum code
+	case RenderingPrecisionDraft:
+		res = "RenderingPrecisionDraft"
+	case RenderingPrecisionPreview:
+		res = "RenderingPrecisionPreview"
+	case RenderingPrecisionStandard:
+		res = "RenderingPrecisionStandard"
+	case RenderingPrecisionHigh:
+		res = "RenderingPrecisionHigh"
+	}
+	return
+}
+
+func (renderingprecision RenderingPrecision) Codes() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "RenderingPrecisionDraft")
+	res = append(res, "RenderingPrecisionPreview")
+	res = append(res, "RenderingPrecisionStandard")
+	res = append(res, "RenderingPrecisionHigh")
+
+	return
+}
+
+func (renderingprecision RenderingPrecision) CodeValues() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "Draft")
+	res = append(res, "Preview")
+	res = append(res, "Standard")
+	res = append(res, "High")
 
 	return
 }
@@ -552,6 +664,8 @@ func (viewtype ViewType) ToString() (res string) {
 		res = "Mirror 3D"
 	case VIEW_TABLE_3D:
 		res = "Table 3D"
+	case VIEW_SOFA_3D:
+		res = "Sofa 3D"
 	case VIEW_ABOUT_SPIRAL_PLANTS:
 		res = "About Spiral Plants"
 	case VIEW_MUSIC_SCORE:
@@ -603,6 +717,9 @@ func (viewtype *ViewType) FromString(input string) (err error) {
 	case "Table 3D":
 		*viewtype = VIEW_TABLE_3D
 		return
+	case "Sofa 3D":
+		*viewtype = VIEW_SOFA_3D
+		return
 	case "About Spiral Plants":
 		*viewtype = VIEW_ABOUT_SPIRAL_PLANTS
 		return
@@ -644,6 +761,8 @@ func (viewtype *ViewType) FromCodeString(input string) (err error) {
 		*viewtype = VIEW_MIRROR_3D
 	case "VIEW_TABLE_3D":
 		*viewtype = VIEW_TABLE_3D
+	case "VIEW_SOFA_3D":
+		*viewtype = VIEW_SOFA_3D
 	case "VIEW_ABOUT_SPIRAL_PLANTS":
 		*viewtype = VIEW_ABOUT_SPIRAL_PLANTS
 	case "VIEW_MUSIC_SCORE":
@@ -684,6 +803,8 @@ func (viewtype *ViewType) ToCodeString() (res string) {
 		res = "VIEW_MIRROR_3D"
 	case VIEW_TABLE_3D:
 		res = "VIEW_TABLE_3D"
+	case VIEW_SOFA_3D:
+		res = "VIEW_SOFA_3D"
 	case VIEW_ABOUT_SPIRAL_PLANTS:
 		res = "VIEW_ABOUT_SPIRAL_PLANTS"
 	case VIEW_MUSIC_SCORE:
@@ -710,6 +831,7 @@ func (viewtype ViewType) Codes() (res []string) {
 	res = append(res, "VIEW_CLOCK_3D")
 	res = append(res, "VIEW_MIRROR_3D")
 	res = append(res, "VIEW_TABLE_3D")
+	res = append(res, "VIEW_SOFA_3D")
 	res = append(res, "VIEW_ABOUT_SPIRAL_PLANTS")
 	res = append(res, "VIEW_MUSIC_SCORE")
 
@@ -734,6 +856,7 @@ func (viewtype ViewType) CodeValues() (res []string) {
 	res = append(res, "Clock 3D")
 	res = append(res, "Mirror 3D")
 	res = append(res, "Table 3D")
+	res = append(res, "Sofa 3D")
 	res = append(res, "About Spiral Plants")
 	res = append(res, "Music Score")
 

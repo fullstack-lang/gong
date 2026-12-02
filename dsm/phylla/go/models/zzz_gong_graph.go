@@ -555,6 +555,26 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 	return ok
 }
 
+func (sofa3ddiagram *Sofa3DDiagram) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.Sofa3DDiagrams[sofa3ddiagram]
+	return ok
+}
+
+func (sofabody3dshape *SofaBody3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.SofaBody3DShapes[sofabody3dshape]
+	return ok
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.SofaClassicalWireframe3DShapes[sofaclassicalwireframe3dshape]
+	return ok
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.SofaSpectatorRays3DShapes[sofaspectatorrays3dshape]
+	return ok
+}
+
 func (stackgrowthcurve2dendhalfwayarcshape *StackGrowthCurve2DEndHalfwayArcShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.StackGrowthCurve2DEndHalfwayArcShapes[stackgrowthcurve2dendhalfwayarcshape]
 	return ok
@@ -2075,6 +2095,9 @@ func (plantabstract *PlantAbstract) GongStageBranch(stage *Stage) {
 	for _, _table3ddiagram := range plantabstract.Table3DDiagrams {
 		stage.StageBranch(_table3ddiagram)
 	}
+	for _, _sofa3ddiagram := range plantabstract.Sofa3DDiagrams {
+		stage.StageBranch(_sofa3ddiagram)
+	}
 
 }
 
@@ -2536,6 +2559,69 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 	}
 
 	shiftedrightgrowthcurve2dribbonstartshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (sofa3ddiagram *Sofa3DDiagram) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(sofa3ddiagram) {
+		return
+	}
+
+	sofa3ddiagram.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if sofa3ddiagram.Rendered3DShape != nil {
+		stage.StageBranch(sofa3ddiagram.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (sofabody3dshape *SofaBody3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(sofabody3dshape) {
+		return
+	}
+
+	sofabody3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(sofaclassicalwireframe3dshape) {
+		return
+	}
+
+	sofaclassicalwireframe3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(sofaspectatorrays3dshape) {
+		return
+	}
+
+	sofaspectatorrays3dshape.Stage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
 
@@ -3890,6 +3976,22 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 
 	case *ShiftedRightGrowthCurve2DRibbonStartShape:
 		toT := GongCopyBranchShiftedRightGrowthCurve2DRibbonStartShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *Sofa3DDiagram:
+		toT := GongCopyBranchSofa3DDiagram(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *SofaBody3DShape:
+		toT := GongCopyBranchSofaBody3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *SofaClassicalWireframe3DShape:
+		toT := GongCopyBranchSofaClassicalWireframe3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *SofaSpectatorRays3DShape:
+		toT := GongCopyBranchSofaSpectatorRays3DShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	case *StackGrowthCurve2DEndHalfwayArcShape:
@@ -5353,6 +5455,9 @@ func GongCopyBranchPlantAbstract(mapOrigCopy map[any]any, plantabstractFrom *Pla
 	for _, _table3ddiagram := range plantabstractFrom.Table3DDiagrams {
 		plantabstractTo.Table3DDiagrams = append(plantabstractTo.Table3DDiagrams, GongCopyBranchTable3DDiagram(mapOrigCopy, _table3ddiagram))
 	}
+	for _, _sofa3ddiagram := range plantabstractFrom.Sofa3DDiagrams {
+		plantabstractTo.Sofa3DDiagrams = append(plantabstractTo.Sofa3DDiagrams, GongCopyBranchSofa3DDiagram(mapOrigCopy, _sofa3ddiagram))
+	}
 
 	return
 }
@@ -5814,6 +5919,69 @@ func GongCopyBranchShiftedRightGrowthCurve2DRibbonStartShape(mapOrigCopy map[any
 		return
 	}
 	shiftedrightgrowthcurve2dribbonstartshapeFrom.GongCopyBasicFields(shiftedrightgrowthcurve2dribbonstartshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchSofa3DDiagram(mapOrigCopy map[any]any, sofa3ddiagramFrom *Sofa3DDiagram) (sofa3ddiagramTo *Sofa3DDiagram) {
+	var alreadyCopied bool
+	sofa3ddiagramTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, sofa3ddiagramFrom)
+	if alreadyCopied {
+		return
+	}
+	sofa3ddiagramFrom.GongCopyBasicFields(sofa3ddiagramTo)
+
+	//insertion point for the staging of instances referenced by pointers
+	if sofa3ddiagramFrom.Rendered3DShape != nil {
+		sofa3ddiagramTo.Rendered3DShape = GongCopyBranchRendered3DShape(mapOrigCopy, sofa3ddiagramFrom.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchSofaBody3DShape(mapOrigCopy map[any]any, sofabody3dshapeFrom *SofaBody3DShape) (sofabody3dshapeTo *SofaBody3DShape) {
+	var alreadyCopied bool
+	sofabody3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, sofabody3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	sofabody3dshapeFrom.GongCopyBasicFields(sofabody3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchSofaClassicalWireframe3DShape(mapOrigCopy map[any]any, sofaclassicalwireframe3dshapeFrom *SofaClassicalWireframe3DShape) (sofaclassicalwireframe3dshapeTo *SofaClassicalWireframe3DShape) {
+	var alreadyCopied bool
+	sofaclassicalwireframe3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, sofaclassicalwireframe3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	sofaclassicalwireframe3dshapeFrom.GongCopyBasicFields(sofaclassicalwireframe3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchSofaSpectatorRays3DShape(mapOrigCopy map[any]any, sofaspectatorrays3dshapeFrom *SofaSpectatorRays3DShape) (sofaspectatorrays3dshapeTo *SofaSpectatorRays3DShape) {
+	var alreadyCopied bool
+	sofaspectatorrays3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, sofaspectatorrays3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	sofaspectatorrays3dshapeFrom.GongCopyBasicFields(sofaspectatorrays3dshapeTo)
 
 	//insertion point for the staging of instances referenced by pointers
 
@@ -7967,6 +8135,9 @@ func (plantabstract *PlantAbstract) GongUnstageBranch(stage *Stage) {
 	for _, _table3ddiagram := range plantabstract.Table3DDiagrams {
 		stage.UnstageBranch(_table3ddiagram)
 	}
+	for _, _sofa3ddiagram := range plantabstract.Sofa3DDiagrams {
+		stage.UnstageBranch(_sofa3ddiagram)
+	}
 
 }
 
@@ -8428,6 +8599,69 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 	}
 
 	shiftedrightgrowthcurve2dribbonstartshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (sofa3ddiagram *Sofa3DDiagram) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(sofa3ddiagram) {
+		return
+	}
+
+	sofa3ddiagram.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if sofa3ddiagram.Rendered3DShape != nil {
+		stage.UnstageBranch(sofa3ddiagram.Rendered3DShape)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (sofabody3dshape *SofaBody3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(sofabody3dshape) {
+		return
+	}
+
+	sofabody3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(sofaclassicalwireframe3dshape) {
+		return
+	}
+
+	sofaclassicalwireframe3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(sofaspectatorrays3dshape) {
+		return
+	}
+
+	sofaspectatorrays3dshape.Unstage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
 
@@ -9750,6 +9984,7 @@ func (reference *PlantAbstract) GongReconstructPointersFromReferences(stage *Sta
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Clock3DDiagrams, stage.Clock3DDiagrams_reference, instance.Clock3DDiagrams)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Mirror3DDiagrams, stage.Mirror3DDiagrams_reference, instance.Mirror3DDiagrams)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Table3DDiagrams, stage.Table3DDiagrams_reference, instance.Table3DDiagrams)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.Sofa3DDiagrams, stage.Sofa3DDiagrams_reference, instance.Sofa3DDiagrams)
 }
 
 func (reference *PlantCircumferenceShape) GongReconstructPointersFromReferences(stage *Stage, instance *PlantCircumferenceShape) {
@@ -9903,6 +10138,27 @@ func (reference *ShiftedRightGrowthCurve2DRibbonEndShape) GongReconstructPointer
 }
 
 func (reference *ShiftedRightGrowthCurve2DRibbonStartShape) GongReconstructPointersFromReferences(stage *Stage, instance *ShiftedRightGrowthCurve2DRibbonStartShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *Sofa3DDiagram) GongReconstructPointersFromReferences(stage *Stage, instance *Sofa3DDiagram) {
+	// insertion point for pointers field
+	__gong__reconstructPointer(&reference.Rendered3DShape, stage.Rendered3DShapes_reference, instance.Rendered3DShape)
+	// insertion point for slice of pointers field
+}
+
+func (reference *SofaBody3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *SofaBody3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *SofaClassicalWireframe3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *SofaClassicalWireframe3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *SofaSpectatorRays3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *SofaSpectatorRays3DShape) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
 }
@@ -10618,6 +10874,7 @@ func (reference *PlantAbstract) GongReconstructPointersFromInstances(stage *Stag
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Clock3DDiagrams, stage.Clock3DDiagrams_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Mirror3DDiagrams, stage.Mirror3DDiagrams_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Table3DDiagrams, stage.Table3DDiagrams_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.Sofa3DDiagrams, stage.Sofa3DDiagrams_instance)
 }
 
 func (reference *PlantCircumferenceShape) GongReconstructPointersFromInstances(stage *Stage) {
@@ -10771,6 +11028,27 @@ func (reference *ShiftedRightGrowthCurve2DRibbonEndShape) GongReconstructPointer
 }
 
 func (reference *ShiftedRightGrowthCurve2DRibbonStartShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *Sofa3DDiagram) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	__gong__reconstructPointerFromInstance(&reference.Rendered3DShape, stage.Rendered3DShapes_instance)
+	// insertion point for slice of pointers fields
+}
+
+func (reference *SofaBody3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *SofaClassicalWireframe3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *SofaSpectatorRays3DShape) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 }
@@ -11932,6 +12210,9 @@ func (library *Library) GongDiff(stage *Stage, libraryOther *Library) (diffs []s
 	if library.LogoSVGFile != libraryOther.LogoSVGFile {
 		diffs = append(diffs, library.GongMarshallField(stage, "LogoSVGFile"))
 	}
+	if library.RenderingPrecision != libraryOther.RenderingPrecision {
+		diffs = append(diffs, library.GongMarshallField(stage, "RenderingPrecision"))
+	}
 	if library.ComputedPrefix != libraryOther.ComputedPrefix {
 		diffs = append(diffs, library.GongMarshallField(stage, "ComputedPrefix"))
 	}
@@ -12717,6 +12998,12 @@ func (plantabstract *PlantAbstract) GongDiff(stage *Stage, plantabstractOther *P
 		diffs = append(diffs, plantabstract.GongMarshallField(stage, "IsTable3DDiagramsNodeExpanded"))
 	}
 	if ops := __gong__diffSliceOfPointers(stage, plantabstract, "Table3DDiagrams", plantabstractOther.Table3DDiagrams, plantabstract.Table3DDiagrams); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if plantabstract.IsSofa3DDiagramsNodeExpanded != plantabstractOther.IsSofa3DDiagramsNodeExpanded {
+		diffs = append(diffs, plantabstract.GongMarshallField(stage, "IsSofa3DDiagramsNodeExpanded"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, plantabstract, "Sofa3DDiagrams", plantabstractOther.Sofa3DDiagrams, plantabstract.Sofa3DDiagrams); ops != "" {
 		diffs = append(diffs, ops)
 	}
 
@@ -13521,6 +13808,74 @@ func (shiftedrightgrowthcurve2dribbonstartshape *ShiftedRightGrowthCurve2DRibbon
 	}
 	if shiftedrightgrowthcurve2dribbonstartshape.TopSweepFlag != shiftedrightgrowthcurve2dribbonstartshapeOther.TopSweepFlag {
 		diffs = append(diffs, shiftedrightgrowthcurve2dribbonstartshape.GongMarshallField(stage, "TopSweepFlag"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (sofa3ddiagram *Sofa3DDiagram) GongDiff(stage *Stage, sofa3ddiagramOther *Sofa3DDiagram) (diffs []string) {
+	// insertion point for field diffs
+	if sofa3ddiagram.Name != sofa3ddiagramOther.Name {
+		diffs = append(diffs, sofa3ddiagram.GongMarshallField(stage, "Name"))
+	}
+	if sofa3ddiagram.IsHiddenSofaBody3DShape != sofa3ddiagramOther.IsHiddenSofaBody3DShape {
+		diffs = append(diffs, sofa3ddiagram.GongMarshallField(stage, "IsHiddenSofaBody3DShape"))
+	}
+	if sofa3ddiagram.IsHiddenSofaSpectatorRays3DShape != sofa3ddiagramOther.IsHiddenSofaSpectatorRays3DShape {
+		diffs = append(diffs, sofa3ddiagram.GongMarshallField(stage, "IsHiddenSofaSpectatorRays3DShape"))
+	}
+	if sofa3ddiagram.IsHiddenSofaClassicalWireframe3DShape != sofa3ddiagramOther.IsHiddenSofaClassicalWireframe3DShape {
+		diffs = append(diffs, sofa3ddiagram.GongMarshallField(stage, "IsHiddenSofaClassicalWireframe3DShape"))
+	}
+	if sofa3ddiagram.IsHiddenTiledFloor3DShape != sofa3ddiagramOther.IsHiddenTiledFloor3DShape {
+		diffs = append(diffs, sofa3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
+	}
+	if sofa3ddiagram.Rendered3DShape != sofa3ddiagramOther.Rendered3DShape {
+		diffs = append(diffs, sofa3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
+	}
+	if sofa3ddiagram.IsChecked != sofa3ddiagramOther.IsChecked {
+		diffs = append(diffs, sofa3ddiagram.GongMarshallField(stage, "IsChecked"))
+	}
+	if sofa3ddiagram.ComputedPrefix != sofa3ddiagramOther.ComputedPrefix {
+		diffs = append(diffs, sofa3ddiagram.GongMarshallField(stage, "ComputedPrefix"))
+	}
+	if sofa3ddiagram.IsExpanded != sofa3ddiagramOther.IsExpanded {
+		diffs = append(diffs, sofa3ddiagram.GongMarshallField(stage, "IsExpanded"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (sofabody3dshape *SofaBody3DShape) GongDiff(stage *Stage, sofabody3dshapeOther *SofaBody3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if sofabody3dshape.Name != sofabody3dshapeOther.Name {
+		diffs = append(diffs, sofabody3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (sofaclassicalwireframe3dshape *SofaClassicalWireframe3DShape) GongDiff(stage *Stage, sofaclassicalwireframe3dshapeOther *SofaClassicalWireframe3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if sofaclassicalwireframe3dshape.Name != sofaclassicalwireframe3dshapeOther.Name {
+		diffs = append(diffs, sofaclassicalwireframe3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (sofaspectatorrays3dshape *SofaSpectatorRays3DShape) GongDiff(stage *Stage, sofaspectatorrays3dshapeOther *SofaSpectatorRays3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if sofaspectatorrays3dshape.Name != sofaspectatorrays3dshapeOther.Name {
+		diffs = append(diffs, sofaspectatorrays3dshape.GongMarshallField(stage, "Name"))
 	}
 
 	return
@@ -15845,6 +16200,22 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 		if inst != nil {
 			return stage.ShiftedRightGrowthCurve2DRibbonStartShapes_reference[inst]
 		}
+	case *Sofa3DDiagram:
+		if inst != nil {
+			return stage.Sofa3DDiagrams_reference[inst]
+		}
+	case *SofaBody3DShape:
+		if inst != nil {
+			return stage.SofaBody3DShapes_reference[inst]
+		}
+	case *SofaClassicalWireframe3DShape:
+		if inst != nil {
+			return stage.SofaClassicalWireframe3DShapes_reference[inst]
+		}
+	case *SofaSpectatorRays3DShape:
+		if inst != nil {
+			return stage.SofaSpectatorRays3DShapes_reference[inst]
+		}
 	case *StackGrowthCurve2DEndHalfwayArcShape:
 		if inst != nil {
 			return stage.StackGrowthCurve2DEndHalfwayArcShapes_reference[inst]
@@ -16726,6 +17097,30 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 	case *ShiftedRightGrowthCurve2DRibbonStartShape:
 		if ref != nil {
 			if inst, ok := stage.ShiftedRightGrowthCurve2DRibbonStartShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Sofa3DDiagram:
+		if ref != nil {
+			if inst, ok := stage.Sofa3DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SofaBody3DShape:
+		if ref != nil {
+			if inst, ok := stage.SofaBody3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SofaClassicalWireframe3DShape:
+		if ref != nil {
+			if inst, ok := stage.SofaClassicalWireframe3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *SofaSpectatorRays3DShape:
+		if ref != nil {
+			if inst, ok := stage.SofaSpectatorRays3DShapes_instance[ref]; ok {
 				return inst
 			}
 		}

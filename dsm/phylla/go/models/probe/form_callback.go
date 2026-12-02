@@ -7,6 +7,7 @@ import (
 
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/sofa"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/music"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/mirror"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/lowtable"
@@ -249,6 +250,8 @@ func saveStageSet_Library_Stage(
 			FormDivBasicFieldToField(&inst.NbPixPerCharacter, formDiv)
 		case "LogoSVGFile":
 			FormDivBasicFieldToField(&inst.LogoSVGFile, formDiv)
+		case "RenderingPrecision":
+			StageSetFormDivEnumStringFieldToField(&inst.RenderingPrecision, formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
@@ -482,6 +485,8 @@ func saveStageSet_PlantAbstract_Stage(
 			StageSetFormDivSelectFieldToField(&inst.MirrorAbstract, probe.stageOfInterest.MirrorStage.GetInstancesSet[*mirror.MirrorAbstract](), formDiv)
 		case "TableAbstract":
 			StageSetFormDivSelectFieldToField(&inst.TableAbstract, probe.stageOfInterest.LowtableStage.GetInstancesSet[*lowtable.TableAbstract](), formDiv)
+		case "SofaAbstract":
+			StageSetFormDivSelectFieldToField(&inst.SofaAbstract, probe.stageOfInterest.SofaStage.GetInstancesSet[*sofa.SofaAbstract](), formDiv)
 		case "MusicAbstract":
 			StageSetFormDivSelectFieldToField(&inst.MusicAbstract, probe.stageOfInterest.MusicStage.GetInstancesSet[*music.MusicAbstract](), formDiv)
 		case "CurrentView":
@@ -536,6 +541,10 @@ func saveStageSet_PlantAbstract_Stage(
 			FormDivBasicFieldToField(&inst.IsTable3DDiagramsNodeExpanded, formDiv)
 		case "Table3DDiagrams":
 			FormDivSliceOfPointersToField(inst, "Table3DDiagrams", &inst.Table3DDiagrams, formDiv, probe)
+		case "IsSofa3DDiagramsNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsSofa3DDiagramsNodeExpanded, formDiv)
+		case "Sofa3DDiagrams":
+			FormDivSliceOfPointersToField(inst, "Sofa3DDiagrams", &inst.Sofa3DDiagrams, formDiv, probe)
 		case "models.Library:Plants":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "Plants", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.PlantAbstract { return &owner.Plants }, formDiv, probe)
 		}
@@ -578,6 +587,37 @@ func saveStageSet_SampledPoints3DShape_Stage(
 		switch formDiv.Name {
 		case "Name":
 			FormDivBasicFieldToField(&inst.Name, formDiv)
+		}
+	}
+}
+
+func saveStageSet_Sofa3DDiagram_Stage(
+	inst *models.Sofa3DDiagram,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "IsHiddenSofaBody3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenSofaBody3DShape, formDiv)
+		case "IsHiddenSofaSpectatorRays3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenSofaSpectatorRays3DShape, formDiv)
+		case "IsHiddenSofaClassicalWireframe3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenSofaClassicalWireframe3DShape, formDiv)
+		case "IsHiddenTiledFloor3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
+		case "Rendered3DShape":
+			StageSetFormDivSelectFieldToField(&inst.Rendered3DShape, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), formDiv)
+		case "IsChecked":
+			FormDivBasicFieldToField(&inst.IsChecked, formDiv)
+		case "ComputedPrefix":
+			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
+		case "IsExpanded":
+			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.PlantAbstract:Sofa3DDiagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Sofa3DDiagrams", func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Sofa3DDiagram { return &owner.Sofa3DDiagrams }, formDiv, probe)
 		}
 	}
 }
@@ -1123,6 +1163,45 @@ func saveStageSet_StoolAbstract_StoolStage(
 			FormDivBasicFieldToField(&inst.SeatTopFilletRadius, formDiv)
 		case "IsLegsReachTop":
 			FormDivBasicFieldToField(&inst.IsLegsReachTop, formDiv)
+		}
+	}
+}
+
+func saveStageSet_SofaAbstract_SofaStage(
+	inst *sofa.SofaAbstract,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "Transparency":
+			FormDivBasicFieldToField(&inst.Transparency, formDiv)
+		case "Width":
+			FormDivBasicFieldToField(&inst.Width, formDiv)
+		case "Depth":
+			FormDivBasicFieldToField(&inst.Depth, formDiv)
+		case "SeatHeight":
+			FormDivBasicFieldToField(&inst.SeatHeight, formDiv)
+		case "ArmrestHeight":
+			FormDivBasicFieldToField(&inst.ArmrestHeight, formDiv)
+		case "BackrestHeight":
+			FormDivBasicFieldToField(&inst.BackrestHeight, formDiv)
+		case "ArmrestWidth":
+			FormDivBasicFieldToField(&inst.ArmrestWidth, formDiv)
+		case "BackrestThickness":
+			FormDivBasicFieldToField(&inst.BackrestThickness, formDiv)
+		case "SpectatorDistance":
+			FormDivBasicFieldToField(&inst.SpectatorDistance, formDiv)
+		case "SpectatorHeight":
+			FormDivBasicFieldToField(&inst.SpectatorHeight, formDiv)
+		case "Deformation":
+			FormDivBasicFieldToField(&inst.Deformation, formDiv)
+		case "RandomSeed":
+			FormDivBasicFieldToField(&inst.RandomSeed, formDiv)
+		case "IsViewFromRightEye":
+			FormDivBasicFieldToField(&inst.IsViewFromRightEye, formDiv)
 		}
 	}
 }
@@ -2039,6 +2118,37 @@ func StageSetNewInstance_SampledPoints3DShape_Stage(probe *Probe) {
 	probe.formStage.Commit()
 }
 
+func StageSetNewInstance_Sofa3DDiagram_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New Sofa3DDiagram",
+	}).Stage(probe.formStage)
+	inst := new(models.Sofa3DDiagram)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_Sofa3DDiagram_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_Sofa3DDiagram_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
 func StageSetNewInstance_StackOfRotatedCarvedOutVaseTrapezeRingsShape_Stage(probe *Probe) {
 	probe.formStage.Reset()
 	formGroup := (&form.FormGroup{
@@ -2429,6 +2539,37 @@ func StageSetNewInstance_StoolAbstract_StoolStage(probe *Probe) {
 			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.StoolStage.Commit()
 			updateStageSetTable_StoolAbstract_StoolStage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_SofaAbstract_SofaStage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New SofaAbstract",
+	}).Stage(probe.formStage)
+	inst := new(sofa.SofaAbstract)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.SofaStage.Lock()
+			defer probe.stageOfInterest.SofaStage.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest.SofaStage)
+			saveStageSet_SofaAbstract_SofaStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
+			probe.stageOfInterest.SofaStage.Commit()
+			updateStageSetTable_SofaAbstract_SofaStage(probe)
 			probe.ux_tree()
 			if probe.docStager != nil {
 				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
