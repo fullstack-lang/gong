@@ -3,6 +3,7 @@ package models
 import svg "github.com/fullstack-lang/gong/lib/svg/go/models"
 
 type Diagram struct {
+	//gong:text
 	Name string
 
 	LibraryAbstractFields

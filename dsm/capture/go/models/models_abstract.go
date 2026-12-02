@@ -1,6 +1,7 @@
 package models
 
 type Library struct {
+	//gong:text
 	Name string
 
 	IsRootLibrary bool
@@ -166,6 +167,7 @@ type Stakeholder struct {
 }
 
 type Requirement struct {
+	//gong:text
 	Name string
 
 	LibraryAbstractFields
@@ -178,11 +180,13 @@ type Requirement struct {
 }
 
 type SupportLevel struct {
+	//gong:text
 	Name string
 	Tool *Tool
 }
 
 type View struct {
+	//gong:text
 	Name string
 
 	LibraryAbstractFields
@@ -195,6 +199,7 @@ type View struct {
 }
 
 type Concept struct {
+	//gong:text
 	Name string
 
 	LibraryAbstractFields
@@ -204,6 +209,7 @@ type Concept struct {
 }
 
 type Tool struct {
+	//gong:text
 	Name string
 }
 
@@ -213,6 +219,7 @@ func (stakeholder *Stakeholder) GetIDAirbus() string {
 }
 
 type AnalysisNeed struct {
+	//gong:text
 	Name string
 
 	LibraryAbstractFields

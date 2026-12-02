@@ -194,6 +194,33 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 		newDiagram.IsChecked = true
 	}
 
+	exportPptx := func() {
+		stager.ExportPPTX(library)
+	}
+
+	exportPptxButton := &tree.Button{
+		Name:            "Export diagrams to PowerPoint (.pptx)",
+		Icon:            string(buttons.BUTTON_slideshow),
+		ToolTipText:     "Download all diagrams in a PowerPoint (.pptx)",
+		HasToolTip:      true,
+		ToolTipPosition: tree.Above,
+		OnClick:         exportPptx,
+	}
+	libraryNode.Buttons = append(libraryNode.Buttons, exportPptxButton)
+
+	if libraryNode.Menu == nil {
+		libraryNode.Menu = &tree.Menu{Name: "Add"}
+	}
+	exportPptxMenuButton := &tree.Button{
+		Name:            "Export diagrams to PowerPoint (.pptx)",
+		Icon:            string(buttons.BUTTON_slideshow),
+		ToolTipText:     "Download all diagrams in a PowerPoint (.pptx)",
+		HasToolTip:      true,
+		ToolTipPosition: tree.Right,
+		OnClick:         exportPptx,
+	}
+	libraryNode.Menu.Buttons = append(libraryNode.Menu.Buttons, exportPptxMenuButton)
+
 	for _, diagram := range library.Diagrams {
 		stager.treeDiagramCapture(library, diagram, libraryNode)
 	}
