@@ -610,6 +610,20 @@
             "args": [
                 "run",
                 ".",
+                "edit"
+            ],
+            "group": "build"
+        },
+                {
+            "label": "dsm - project: go run . edit data/stage.go",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/project/go/cmd/project"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
                 "edit",
                 "data/stage.go"
             ],

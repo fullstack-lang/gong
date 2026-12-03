@@ -403,6 +403,9 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsEditable_ = %t", diagramIdent, diagram.IsEditable_))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsShowPrefix = %t", diagramIdent, diagram.IsShowPrefix))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsInAutoLayoutMode = %t", diagramIdent, diagram.IsInAutoLayoutMode))
+			values.WriteString(fmt.Sprintf("\n\t%s.LayoutIgnoreTasks = %t", diagramIdent, diagram.LayoutIgnoreTasks))
+			values.WriteString(fmt.Sprintf("\n\t%s.LayoutIgnoreProducts = %t", diagramIdent, diagram.LayoutIgnoreProducts))
+			values.WriteString(fmt.Sprintf("\n\t%s.LayoutIgnoreResources = %t", diagramIdent, diagram.LayoutIgnoreResources))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsPBSNodeExpanded = %t", diagramIdent, diagram.IsPBSNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsWBSNodeExpanded = %t", diagramIdent, diagram.IsWBSNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsTaskGroupsNodeExpanded = %t", diagramIdent, diagram.IsTaskGroupsNodeExpanded))
@@ -2332,6 +2335,9 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsEditable_ = %t", diagramIdent, diagram.IsEditable_))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsShowPrefix = %t", diagramIdent, diagram.IsShowPrefix))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsInAutoLayoutMode = %t", diagramIdent, diagram.IsInAutoLayoutMode))
+			values.WriteString(fmt.Sprintf("\n\t%s.LayoutIgnoreTasks = %t", diagramIdent, diagram.LayoutIgnoreTasks))
+			values.WriteString(fmt.Sprintf("\n\t%s.LayoutIgnoreProducts = %t", diagramIdent, diagram.LayoutIgnoreProducts))
+			values.WriteString(fmt.Sprintf("\n\t%s.LayoutIgnoreResources = %t", diagramIdent, diagram.LayoutIgnoreResources))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsPBSNodeExpanded = %t", diagramIdent, diagram.IsPBSNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsWBSNodeExpanded = %t", diagramIdent, diagram.IsWBSNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsTaskGroupsNodeExpanded = %t", diagramIdent, diagram.IsTaskGroupsNodeExpanded))
@@ -4286,6 +4292,12 @@ func (diagram *Diagram) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = __gong__marshallBool(ident, "IsShowPrefix", diagram.IsShowPrefix)
 	case "IsInAutoLayoutMode":
 		res = __gong__marshallBool(ident, "IsInAutoLayoutMode", diagram.IsInAutoLayoutMode)
+	case "LayoutIgnoreTasks":
+		res = __gong__marshallBool(ident, "LayoutIgnoreTasks", diagram.LayoutIgnoreTasks)
+	case "LayoutIgnoreProducts":
+		res = __gong__marshallBool(ident, "LayoutIgnoreProducts", diagram.LayoutIgnoreProducts)
+	case "LayoutIgnoreResources":
+		res = __gong__marshallBool(ident, "LayoutIgnoreResources", diagram.LayoutIgnoreResources)
 	case "IsPBSNodeExpanded":
 		res = __gong__marshallBool(ident, "IsPBSNodeExpanded", diagram.IsPBSNodeExpanded)
 	case "IsWBSNodeExpanded":
@@ -5635,6 +5647,9 @@ func (diagram *Diagram) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsEditable_"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsShowPrefix"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsInAutoLayoutMode"))
+		initializerStatements.WriteString(diagram.GongMarshallField(stage, "LayoutIgnoreTasks"))
+		initializerStatements.WriteString(diagram.GongMarshallField(stage, "LayoutIgnoreProducts"))
+		initializerStatements.WriteString(diagram.GongMarshallField(stage, "LayoutIgnoreResources"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "Product_Shapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ProductsWhoseNodeIsExpanded"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsPBSNodeExpanded"))

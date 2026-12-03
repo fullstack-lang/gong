@@ -162,3 +162,103 @@ func TestAutoLayoutOnSubItemsReorder(t *testing.T) {
 	}
 }
 
+func TestAutoLayoutIgnoreFlags(t *testing.T) {
+	stack := level1stack.NewLevel1StackDelta("test_ignore", "", "", true, false, false)
+	stager := models.NewStager(
+		stack.R,
+		stack.Stage,
+		stack.Probe,
+		"",
+	)
+
+	stage := stack.Stage
+
+	lib := (&models.Library{
+		Name:          "RootLib",
+		IsRootLibrary: true,
+	}).Stage(stage)
+
+	pIn := (&models.Product{Name: "InputProduct"}).Stage(stage)
+	pOut := (&models.Product{Name: "OutputProduct"}).Stage(stage)
+	lib.RootProducts = []*models.Product{pIn, pOut}
+
+	tRoot := (&models.Task{
+		Name:    "WBS Root",
+		Inputs:  []*models.Product{pIn},
+		Outputs: []*models.Product{pOut},
+	}).Stage(stage)
+	tChild1 := (&models.Task{Name: "SubTask 1"}).Stage(stage)
+	tChild2 := (&models.Task{Name: "SubTask 2"}).Stage(stage)
+	tRoot.SubTasks = []*models.Task{tChild1, tChild2}
+	lib.RootTasks = []*models.Task{tRoot}
+
+	res := (&models.Resource{
+		Name:  "Lead Engineer",
+		Tasks: []*models.Task{tChild1},
+	}).Stage(stage)
+	lib.RootResources = []*models.Resource{res}
+
+	diag := (&models.Diagram{
+		Name:                  "WBSMixedDiagram",
+		IsInAutoLayoutMode:    true,
+		LayoutIgnoreProducts:  true,
+		LayoutIgnoreResources: true,
+		IsChecked:             true,
+		IsEditable_:           true,
+	}).Stage(stage)
+	lib.Diagrams = []*models.Diagram{diag}
+
+	pInShape := (&models.ProductShape{Name: "Shape-PIn", Product: pIn, X: 420, Y: 310, Width: 250, Height: 70}).Stage(stage)
+	pOutShape := (&models.ProductShape{Name: "Shape-POut", Product: pOut, X: 780, Y: 490, Width: 250, Height: 70}).Stage(stage)
+	diag.Product_Shapes = []*models.ProductShape{pInShape, pOutShape}
+
+	tRootShape := (&models.TaskShape{Name: "Shape-TRoot", Task: tRoot, Width: 250, Height: 70}).Stage(stage)
+	tChild1Shape := (&models.TaskShape{Name: "Shape-T1", Task: tChild1, Width: 250, Height: 70}).Stage(stage)
+	tChild2Shape := (&models.TaskShape{Name: "Shape-T2", Task: tChild2, Width: 250, Height: 70}).Stage(stage)
+	diag.Task_Shapes = []*models.TaskShape{tRootShape, tChild1Shape, tChild2Shape}
+
+	compT1 := (&models.TaskCompositionShape{Name: "Comp-T1", Task: tChild1}).Stage(stage)
+	compT2 := (&models.TaskCompositionShape{Name: "Comp-T2", Task: tChild2}).Stage(stage)
+	diag.TaskComposition_Shapes = []*models.TaskCompositionShape{compT1, compT2}
+
+	resShape := (&models.ResourceShape{Name: "Shape-Res", Resource: res, X: 600, Y: 650, Width: 250, Height: 70}).Stage(stage)
+	diag.Resource_Shapes = []*models.ResourceShape{resShape}
+
+	stage.Commit()
+
+	// Ignored Products and Resources keep their manual coordinates
+	if pInShape.X != 420 || pInShape.Y != 310 {
+		t.Errorf("Expected ignored InputProduct shape at (420, 310), got (%f, %f)", pInShape.X, pInShape.Y)
+	}
+	if pOutShape.X != 780 || pOutShape.Y != 490 {
+		t.Errorf("Expected ignored OutputProduct shape at (780, 490), got (%f, %f)", pOutShape.X, pOutShape.Y)
+	}
+	if resShape.X != 600 || resShape.Y != 650 {
+		t.Errorf("Expected ignored Resource shape at (600, 650), got (%f, %f)", resShape.X, resShape.Y)
+	}
+
+	// Non-ignored Tasks start at X=50 (not shifted right by ignored Product shapes)
+	if tRootShape.X != 50 || tRootShape.Y != 50 {
+		t.Errorf("Expected WBS root task shape at (50, 50), got (%f, %f)", tRootShape.X, tRootShape.Y)
+	}
+
+	// Explicit Layout() call also respects ignore flags
+	diag.Layout(stager)
+	if pInShape.X != 420 || pInShape.Y != 310 {
+		t.Errorf("Expected explicit Layout() to preserve ignored InputProduct at (420, 310), got (%f, %f)", pInShape.X, pInShape.Y)
+	}
+
+	// Test LayoutIgnoreTasks: lock tasks at manual position and enable product auto-layout
+	tRootShape.X, tRootShape.Y = 900, 220
+	diag.LayoutIgnoreTasks = true
+	diag.LayoutIgnoreProducts = false
+	stage.Commit()
+
+	if tRootShape.X != 900 || tRootShape.Y != 220 {
+		t.Errorf("Expected ignored Task shape to stay at (900, 220), got (%f, %f)", tRootShape.X, tRootShape.Y)
+	}
+	if pInShape.X != 50 || pInShape.Y != 50 {
+		t.Errorf("Expected un-ignored Product shape to be auto-laid out at (50, 50), got (%f, %f)", pInShape.X, pInShape.Y)
+	}
+}
+

@@ -1137,6 +1137,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsShowPrefix = GongExtractBool(rhs)
 					case "IsInAutoLayoutMode":
 						inst.IsInAutoLayoutMode = GongExtractBool(rhs)
+					case "LayoutIgnoreTasks":
+						inst.LayoutIgnoreTasks = GongExtractBool(rhs)
+					case "LayoutIgnoreProducts":
+						inst.LayoutIgnoreProducts = GongExtractBool(rhs)
+					case "LayoutIgnoreResources":
+						inst.LayoutIgnoreResources = GongExtractBool(rhs)
 					case "Product_Shapes":
 						__gong__assignSliceOfPointers(&inst.Product_Shapes, rhs, identifierMap)
 					case "ProductsWhoseNodeIsExpanded":
@@ -2241,6 +2247,12 @@ func (u *DiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.IsShowPrefix = GongExtractBool(valueExpr)
 	case "IsInAutoLayoutMode":
 		instance.IsInAutoLayoutMode = GongExtractBool(valueExpr)
+	case "LayoutIgnoreTasks":
+		instance.LayoutIgnoreTasks = GongExtractBool(valueExpr)
+	case "LayoutIgnoreProducts":
+		instance.LayoutIgnoreProducts = GongExtractBool(valueExpr)
+	case "LayoutIgnoreResources":
+		instance.LayoutIgnoreResources = GongExtractBool(valueExpr)
 	case "Product_Shapes":
 		GongUnmarshallSliceOfPointers(&instance.Product_Shapes, valueExpr, identifierMap)
 	case "ProductsWhoseNodeIsExpanded":

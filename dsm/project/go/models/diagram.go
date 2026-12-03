@@ -87,7 +87,12 @@ type Diagram struct {
 
 	IsShowPrefix bool // display shapes with their prefix
 
-	IsInAutoLayoutMode bool
+	//gong:accordion-start "Layout"
+	IsInAutoLayoutMode    bool
+	LayoutIgnoreTasks     bool
+	LayoutIgnoreProducts  bool
+	//gong:accordion-end
+	LayoutIgnoreResources bool
 
 	Product_Shapes              []*ProductShape
 	map_Product_ProductShape    map[*Product]*ProductShape

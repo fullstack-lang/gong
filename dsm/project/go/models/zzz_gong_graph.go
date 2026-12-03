@@ -2445,6 +2445,15 @@ func (diagram *Diagram) GongDiff(stage *Stage, diagramOther *Diagram) (diffs []s
 	if diagram.IsInAutoLayoutMode != diagramOther.IsInAutoLayoutMode {
 		diffs = append(diffs, diagram.GongMarshallField(stage, "IsInAutoLayoutMode"))
 	}
+	if diagram.LayoutIgnoreTasks != diagramOther.LayoutIgnoreTasks {
+		diffs = append(diffs, diagram.GongMarshallField(stage, "LayoutIgnoreTasks"))
+	}
+	if diagram.LayoutIgnoreProducts != diagramOther.LayoutIgnoreProducts {
+		diffs = append(diffs, diagram.GongMarshallField(stage, "LayoutIgnoreProducts"))
+	}
+	if diagram.LayoutIgnoreResources != diagramOther.LayoutIgnoreResources {
+		diffs = append(diffs, diagram.GongMarshallField(stage, "LayoutIgnoreResources"))
+	}
 	if ops := __gong__diffSliceOfPointers(stage, diagram, "Product_Shapes", diagramOther.Product_Shapes, diagram.Product_Shapes); ops != "" {
 		diffs = append(diffs, ops)
 	}

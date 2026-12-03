@@ -6,6 +6,9 @@ func onCopyDiagram(stager *Stager, diagram *Diagram) func() {
 		newDiagram.Name = diagram.Name + " copy"
 		newDiagram.IsEditable_ = true
 		newDiagram.IsInAutoLayoutMode = diagram.IsInAutoLayoutMode
+		newDiagram.LayoutIgnoreTasks = diagram.LayoutIgnoreTasks
+		newDiagram.LayoutIgnoreProducts = diagram.LayoutIgnoreProducts
+		newDiagram.LayoutIgnoreResources = diagram.LayoutIgnoreResources
 
 		library := stager.stage.Library_Diagrams_reverseMap[diagram]
 		Append(&library.Diagrams, newDiagram)

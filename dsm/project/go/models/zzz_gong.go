@@ -5096,6 +5096,18 @@ func (diagram *Diagram) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
+			Name:               "LayoutIgnoreTasks",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "LayoutIgnoreProducts",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "LayoutIgnoreResources",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:                 "Product_Shapes",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "ProductShape",
@@ -7135,6 +7147,18 @@ func (diagram *Diagram) GongGetFieldValue(fieldName string, stage *Stage) (res G
 	case "IsInAutoLayoutMode":
 		res.valueString = fmt.Sprintf("%t", diagram.IsInAutoLayoutMode)
 		res.valueBool = diagram.IsInAutoLayoutMode
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "LayoutIgnoreTasks":
+		res.valueString = fmt.Sprintf("%t", diagram.LayoutIgnoreTasks)
+		res.valueBool = diagram.LayoutIgnoreTasks
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "LayoutIgnoreProducts":
+		res.valueString = fmt.Sprintf("%t", diagram.LayoutIgnoreProducts)
+		res.valueBool = diagram.LayoutIgnoreProducts
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "LayoutIgnoreResources":
+		res.valueString = fmt.Sprintf("%t", diagram.LayoutIgnoreResources)
+		res.valueBool = diagram.LayoutIgnoreResources
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "Product_Shapes":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers

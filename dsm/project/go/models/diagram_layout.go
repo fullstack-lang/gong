@@ -277,72 +277,78 @@ func layoutDiagram(diagram *Diagram, stager *Stager) (hasChanged bool) {
 	}
 
 	// Layout Products
-	var productShapes []*ProductShape
-	for _, shape := range diagram.Product_Shapes {
-		productShapes = append(productShapes, shape)
-	}
-	var productLinks []*ProductCompositionShape
-	for _, link := range diagram.ProductComposition_Shapes {
-		productLinks = append(productLinks, link)
-	}
+	if !diagram.LayoutIgnoreProducts {
+		var productShapes []*ProductShape
+		for _, shape := range diagram.Product_Shapes {
+			productShapes = append(productShapes, shape)
+		}
+		var productLinks []*ProductCompositionShape
+		for _, link := range diagram.ProductComposition_Shapes {
+			productLinks = append(productLinks, link)
+		}
 
-	if layoutGenericShapes(
-		productShapes,
-		rootProducts,
-		func(p *Product) []*Product { return p.SubProducts },
-		func(p *Product) *Product { return p.parentProduct },
-		productLinks,
-		func(l *ProductCompositionShape) *Product { return l.Product },
-		func(p *Product) string { return p.Name },
-		&nextX, startY, margin,
-	) {
-		hasChanged = true
+		if layoutGenericShapes(
+			productShapes,
+			rootProducts,
+			func(p *Product) []*Product { return p.SubProducts },
+			func(p *Product) *Product { return p.parentProduct },
+			productLinks,
+			func(l *ProductCompositionShape) *Product { return l.Product },
+			func(p *Product) string { return p.Name },
+			&nextX, startY, margin,
+		) {
+			hasChanged = true
+		}
 	}
 
 	// Layout Tasks
-	var taskShapes []*TaskShape
-	for _, shape := range diagram.Task_Shapes {
-		taskShapes = append(taskShapes, shape)
-	}
-	var taskLinks []*TaskCompositionShape
-	for _, link := range diagram.TaskComposition_Shapes {
-		taskLinks = append(taskLinks, link)
-	}
+	if !diagram.LayoutIgnoreTasks {
+		var taskShapes []*TaskShape
+		for _, shape := range diagram.Task_Shapes {
+			taskShapes = append(taskShapes, shape)
+		}
+		var taskLinks []*TaskCompositionShape
+		for _, link := range diagram.TaskComposition_Shapes {
+			taskLinks = append(taskLinks, link)
+		}
 
-	if layoutGenericShapes(
-		taskShapes,
-		rootTasks,
-		func(t *Task) []*Task { return t.SubTasks },
-		func(t *Task) *Task { return t.parentTask },
-		taskLinks,
-		func(l *TaskCompositionShape) *Task { return l.Task },
-		func(t *Task) string { return t.Name },
-		&nextX, startY, margin,
-	) {
-		hasChanged = true
+		if layoutGenericShapes(
+			taskShapes,
+			rootTasks,
+			func(t *Task) []*Task { return t.SubTasks },
+			func(t *Task) *Task { return t.parentTask },
+			taskLinks,
+			func(l *TaskCompositionShape) *Task { return l.Task },
+			func(t *Task) string { return t.Name },
+			&nextX, startY, margin,
+		) {
+			hasChanged = true
+		}
 	}
 
 	// Layout Resources
-	var resourceShapes []*ResourceShape
-	for _, shape := range diagram.Resource_Shapes {
-		resourceShapes = append(resourceShapes, shape)
-	}
-	var resourceLinks []*ResourceCompositionShape
-	for _, link := range diagram.ResourceComposition_Shapes {
-		resourceLinks = append(resourceLinks, link)
-	}
+	if !diagram.LayoutIgnoreResources {
+		var resourceShapes []*ResourceShape
+		for _, shape := range diagram.Resource_Shapes {
+			resourceShapes = append(resourceShapes, shape)
+		}
+		var resourceLinks []*ResourceCompositionShape
+		for _, link := range diagram.ResourceComposition_Shapes {
+			resourceLinks = append(resourceLinks, link)
+		}
 
-	if layoutGenericShapes(
-		resourceShapes,
-		rootResources,
-		func(r *Resource) []*Resource { return r.SubResources },
-		func(r *Resource) *Resource { return r.parentResource },
-		resourceLinks,
-		func(l *ResourceCompositionShape) *Resource { return l.Resource },
-		func(r *Resource) string { return r.Name },
-		&nextX, startY, margin,
-	) {
-		hasChanged = true
+		if layoutGenericShapes(
+			resourceShapes,
+			rootResources,
+			func(r *Resource) []*Resource { return r.SubResources },
+			func(r *Resource) *Resource { return r.parentResource },
+			resourceLinks,
+			func(l *ResourceCompositionShape) *Resource { return l.Resource },
+			func(r *Resource) string { return r.Name },
+			&nextX, startY, margin,
+		) {
+			hasChanged = true
+		}
 	}
 
 	return hasChanged

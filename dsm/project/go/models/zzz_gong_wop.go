@@ -98,6 +98,12 @@ type Diagram_WOP struct {
 
 	IsInAutoLayoutMode bool
 
+	LayoutIgnoreTasks bool
+
+	LayoutIgnoreProducts bool
+
+	LayoutIgnoreResources bool
+
 	IsPBSNodeExpanded bool
 
 	IsWBSNodeExpanded bool
@@ -155,6 +161,9 @@ func (from *Diagram) GongCopyBasicFields(to *Diagram) {
 	to.IsEditable_ = from.IsEditable_
 	to.IsShowPrefix = from.IsShowPrefix
 	to.IsInAutoLayoutMode = from.IsInAutoLayoutMode
+	to.LayoutIgnoreTasks = from.LayoutIgnoreTasks
+	to.LayoutIgnoreProducts = from.LayoutIgnoreProducts
+	to.LayoutIgnoreResources = from.LayoutIgnoreResources
 	to.IsPBSNodeExpanded = from.IsPBSNodeExpanded
 	to.IsWBSNodeExpanded = from.IsWBSNodeExpanded
 	to.IsTaskGroupsNodeExpanded = from.IsTaskGroupsNodeExpanded

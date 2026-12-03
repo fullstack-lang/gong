@@ -201,6 +201,12 @@ func saveDiagramFields(
 			FormDivBasicFieldToField(&(_instance.IsShowPrefix), formDiv)
 		case "IsInAutoLayoutMode":
 			FormDivBasicFieldToField(&(_instance.IsInAutoLayoutMode), formDiv)
+		case "LayoutIgnoreTasks":
+			FormDivBasicFieldToField(&(_instance.LayoutIgnoreTasks), formDiv)
+		case "LayoutIgnoreProducts":
+			FormDivBasicFieldToField(&(_instance.LayoutIgnoreProducts), formDiv)
+		case "LayoutIgnoreResources":
+			FormDivBasicFieldToField(&(_instance.LayoutIgnoreResources), formDiv)
 		case "Product_Shapes":
 			FormDivSliceOfPointersToField(_instance, "Product_Shapes", &(_instance.Product_Shapes), formDiv, probe)
 		case "ProductsWhoseNodeIsExpanded":
