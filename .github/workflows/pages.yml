@@ -40,6 +40,20 @@ jobs:
           cp archi-app-portable.html ../../../../../public-site/
           zip ../../../../../public-site/archi-app-portable.zip archi-app-portable.html
 
+      - name: Build book portable app
+        run: |
+          cd dsm/book/go/cmd/book
+          gong portable
+          cp book-app-portable.html ../../../../../public-site/
+          zip ../../../../../public-site/book-app-portable.zip book-app-portable.html
+
+      - name: Build mmp portable app
+        run: |
+          cd dsm/mmp/go/cmd/mmp
+          gong portable
+          cp mmp-app-portable.html ../../../../../public-site/
+          zip ../../../../../public-site/mmp-app-portable.zip mmp-app-portable.html
+
       - name: Build req portable app
         run: |
           cd dsm/req/go/cmd/req

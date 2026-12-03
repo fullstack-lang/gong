@@ -489,6 +489,54 @@ func StageBook(stage *book.Stage) {
             stroke-width="0.000000"
             stroke-dasharray=""
             transform="" ><tspan x="155" text-anchor="middle">⇄ Authoritative Stakeholders & Concerns Matrix</tspan></text>
+	<line x1="614.7339048293051" y1="111.72192728559459" x2="675.2660951706949" y2="123.27807271440541"
+			fill=""
+            fill-opacity="0.000000"
+            stroke="#555555"
+            stroke-opacity="1.000000"
+            stroke-width="1.500000"
+            stroke-dasharray=""
+            transform="" />
+	<path d="M 674.645724 123.699546 L 663.568268 131.225452 M 674.844622 122.657702 L 667.318716 111.580245"
+			fill=""
+            fill-opacity="0.000000"
+            stroke="#555555"
+            stroke-opacity="1.000000"
+            stroke-width="1.500000"
+            stroke-dasharray=""
+            transform="" />
+	<line x1="285" y1="86" x2="345" y2="86"
+			fill=""
+            fill-opacity="0.000000"
+            stroke="#555555"
+            stroke-opacity="1.000000"
+            stroke-width="1.500000"
+            stroke-dasharray=""
+            transform="" />
+	<path d="M 344.469670 86.530330 L 335.000000 96.000000 M 344.469670 85.469670 L 335.000000 76.000000"
+			fill=""
+            fill-opacity="0.000000"
+            stroke="#555555"
+            stroke-opacity="1.000000"
+            stroke-width="1.500000"
+            stroke-dasharray=""
+            transform="" />
+	<line x1="285" y1="206" x2="345" y2="206"
+			fill=""
+            fill-opacity="0.000000"
+            stroke="#555555"
+            stroke-opacity="1.000000"
+            stroke-width="1.500000"
+            stroke-dasharray=""
+            transform="" />
+	<path d="M 344.469670 206.530330 L 335.000000 216.000000 M 344.469670 205.469670 L 335.000000 196.000000"
+			fill=""
+            fill-opacity="0.000000"
+            stroke="#555555"
+            stroke-opacity="1.000000"
+            stroke-width="1.500000"
+            stroke-dasharray=""
+            transform="" />
 </svg>`
 	__book__Image__00000000_.Base64Content = ``
 	__book__Image__00000000_.ComputedPrefix = `Fig 1.1`

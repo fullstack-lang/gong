@@ -70,7 +70,7 @@
         {
             "label": "gong generate --dsm go/models in all dsm projects but project",
             "type": "shell",
-            "command": "for p in archi barrgraph capture floss phylla process req scenario statemachines structure; do cd ${workspaceFolder}/dsm/$p/go/models && gong generate --dsm --skipGoModCommands; done",
+            "command": "for p in barrgraph book capture floss phylla process req scenario statemachines structure archi mmp; do cd ${workspaceFolder}/dsm/$p/go/models && gong generate --dsm --skipGoModCommands; done",
             "windows": {
                 "options": {
                     "shell": {
@@ -233,6 +233,44 @@
             "group": "build"
         },
         {
+            "label": "dsm - book: gong generate --dsm",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/dsm/book/go/models"
+            },
+            "command": "gong",
+            "group": "build",
+            "args": [
+                "generate",
+                "--skipGoModCommands",
+                "--dsm"
+            ]
+        },
+        {
+            "label": "dsm - book: gong portable",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/dsm/book"
+            },
+            "command": "gong portable go/cmd/book",
+            "group": "build"
+        },
+        {
+            "label": "dsm - book: go run . edit data/stage.go",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/book/go/cmd/book"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+                "data/stage.go"
+            ],
+            "group": "build"
+        },
+        {
             "label": "dsm - capture: gong generate --dsm",
             "type": "shell",
             "options": {
@@ -330,6 +368,61 @@
                 "cwd": "${workspaceFolder}/dsm/floss"
             },
             "command": "gong portable go/cmd/floss",
+            "group": "build"
+        },
+        {
+            "label": "dsm - mmp: gong generate --dsm",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/dsm/mmp/go/models"
+            },
+            "command": "gong",
+            "group": "build",
+            "args": [
+                "generate",
+                "--skipGoModCommands",
+                "--dsm"
+            ]
+        },
+        {
+            "label": "dsm - mmp: gong portable",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/dsm/mmp"
+            },
+            "command": "gong portable go/cmd/mmp",
+            "group": "build"
+        },
+        {
+            "label": "dsm - mmp: go run . edit --dir --skip-go-mod data/fcs_mmp",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/mmp/go/cmd/mmp"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+                "--dir",
+                "--skip-go-mod",
+                "data/fcs_mmp"
+            ],
+            "group": "build"
+        },
+        {
+            "label": "dsm - mmp: go run . edit data/stage.go",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/mmp/go/cmd/mmp"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+                "data/stage.go"
+            ],
             "group": "build"
         },
         {

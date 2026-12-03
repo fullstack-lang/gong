@@ -13,6 +13,9 @@ import (
 
 	book "github.com/fullstack-lang/gong/dsm/book/go/models"
 	capture "github.com/fullstack-lang/gong/dsm/capture/go/models"
+	svg "github.com/fullstack-lang/gong/lib/svg/go/models"
+	tree_buttons "github.com/fullstack-lang/gong/lib/tree/go/buttons"
+	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
 )
 
 func TestMMPMultiDSMCompositionPersistenceAndWebsiteExport(t *testing.T) {
@@ -185,4 +188,81 @@ func TestGenerateSampleDataFiles(t *testing.T) {
 		t.Fatalf("MarshallDirectory fcs_mmp: %v", err)
 	}
 }
+
+func TestSyncStageFromFCSDirectory(t *testing.T) {
+	if os.Getenv("SYNC_STAGE_FROM_FCS") != "1" {
+		t.Skip("set SYNC_STAGE_FROM_FCS=1 to sync data/stage.go from data/fcs_mmp")
+	}
+
+	mStage := NewStage("mmp")
+	if err := mStage.ParseAstFile("../cmd/mmp/data/fcs_mmp", true); err != nil {
+		t.Fatalf("ParseAstFile fcs_mmp: %v", err)
+	}
+	mStage.ComputeReverseMaps()
+	mStage.ComputeInstancesNb()
+	mStage.ComputeReferenceAndOrders()
+	mMux := http.NewServeMux()
+	_ = NewStager(mMux, mStage, nil)
+	mStage.MarshallFile("../cmd/mmp/data/stage.go", "main")
+}
+
+func captureSvgContainsCorrespondenceBadge(svgStage *svg.Stage) bool {
+	for txt := range *svgStage.GetInstancesSet[*svg.RectAnchoredText]() {
+		if strings.Contains(txt.Content, "⇄") {
+			return true
+		}
+	}
+	return false
+}
+
+func findCapturePivotCorrespondencesButton(treeStage *tree.Stage) *tree.Button {
+	for btn := range *treeStage.GetInstancesSet[*tree.Button]() {
+		if btn.Name == "Diagram Pivot Correspondences" {
+			return btn
+		}
+	}
+	return nil
+}
+
+func TestMMPCaptureTogglePivotCorrespondencesButton(t *testing.T) {
+	stage := NewStage("mmp")
+	SeedSampleMMP(stage)
+
+	mux := http.NewServeMux()
+	stager := NewStager(mux, stage, nil)
+	capStager := stager.GetCaptureStager()
+	if capStager == nil {
+		t.Fatal("expected embedded CaptureStager")
+	}
+
+	// Initially IsShowPivotCorrespondences is true in sample data: ⇄ badges are visible and icon is sync_disabled
+	if !captureSvgContainsCorrespondenceBadge(capStager.GetSvgStage()) {
+		t.Fatal("expected Capture SVG to show ⇄ correspondence badges initially")
+	}
+	btn := findCapturePivotCorrespondencesButton(capStager.GetTreeStage())
+	if btn == nil {
+		t.Fatal("expected 'Diagram Pivot Correspondences' button on Capture diagram tree node")
+	}
+	if btn.Icon != string(tree_buttons.BUTTON_sync_disabled) {
+		t.Fatalf("expected BUTTON_sync_disabled when correspondences are shown, got %q", btn.Icon)
+	}
+
+	// Click button -> hides ⇄ badges on Capture SVG and switches icon to BUTTON_compare_arrows
+	btn.OnClick()
+	if captureSvgContainsCorrespondenceBadge(capStager.GetSvgStage()) {
+		t.Fatal("expected Capture SVG to hide ⇄ correspondence badges after clicking toggle button")
+	}
+	btnAfterHide := findCapturePivotCorrespondencesButton(capStager.GetTreeStage())
+	if btnAfterHide == nil || btnAfterHide.Icon != string(tree_buttons.BUTTON_compare_arrows) {
+		t.Fatalf("expected BUTTON_compare_arrows when correspondences are hidden, got %+v", btnAfterHide)
+	}
+
+	// Click button again -> shows ⇄ badges on Capture SVG again
+	btnAfterHide.OnClick()
+	if !captureSvgContainsCorrespondenceBadge(capStager.GetSvgStage()) {
+		t.Fatal("expected Capture SVG to restore ⇄ correspondence badges after clicking toggle button again")
+	}
+}
+
+
 

@@ -72,6 +72,27 @@ func (stager *Stager) treeDiagramCapture(library *Library, diagram *Diagram, lib
 		}
 		diagramNode.Buttons = append(diagramNode.Buttons, editButton)
 	}
+	{
+		showCorrespondencesButton := &tree.Button{
+			Name:            "Diagram Pivot Correspondences",
+			Icon:            string(buttons.BUTTON_compare_arrows),
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+
+			OnClick: func() {
+				diagram.IsShowPivotCorrespondences = !diagram.IsShowPivotCorrespondences
+				stager.stage.Commit()
+			},
+		}
+		if !diagram.IsShowPivotCorrespondences {
+			showCorrespondencesButton.Icon = string(buttons.BUTTON_compare_arrows)
+			showCorrespondencesButton.ToolTipText = "Show Pivot Correspondences"
+		} else {
+			showCorrespondencesButton.Icon = string(buttons.BUTTON_sync_disabled)
+			showCorrespondencesButton.ToolTipText = "Hide Pivot Correspondences"
+		}
+		diagramNode.Buttons = append(diagramNode.Buttons, showCorrespondencesButton)
+	}
 	if diagramNode.Menu == nil {
 		diagramNode.Menu = &tree.Menu{Name: "Menu"}
 	}

@@ -11,7 +11,7 @@ import (
 	"github.com/fullstack-lang/gong/lib/wasmregistry"
 )
 
-//go:embed data/*
+//go:embed data/*.go
 var dataFS embed.FS
 
 func main() {

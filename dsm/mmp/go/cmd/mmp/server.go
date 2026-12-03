@@ -11,7 +11,7 @@ import (
 	"github.com/fullstack-lang/gong/dsm/mmp/go/models"
 )
 
-//go:embed data/*
+//go:embed data/*.go
 var dataFS embed.FS
 
 func executeServer() {

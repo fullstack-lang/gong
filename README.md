@@ -9,6 +9,10 @@
 
 - **Capture of stakeholder needs and the architecture viewpoints**: [Capture](https://fullstack-lang.github.io/gong/capture-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/capture-app-portable.zip)) enables capturing stakeholder needs, operational concerns, high-level requirements, analysis concepts, and required architecture views in accordance with ISO 42010. A reference model of ISO 15288 process modeling requirements is provided as an example.
 
+- **Structured technical publication authoring**: [Book](https://fullstack-lang.github.io/gong/book-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/book-app-portable.zip)) supports authoring structured publications with hierarchical chapters, narrative Markdown paragraphs, callouts, embedded SVG/raster figures, and static HTML website generation.
+
+- **Modelling Management Plan (capture-to-book correspondence)**: [MMP](https://fullstack-lang.github.io/gong/mmp-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/mmp-app-portable.zip)) composes stakeholder needs and architecture viewpoints (`Capture`) with structured publications (`Book`) in a unified multi-DSM workbench, weaving stakeholders, concerns, viewpoints, concepts, deliverables, and live SVG diagrams into an ISO/IEC/IEEE 42010 Modelling Management Plan website.
+
 - **Requirements engineering and traceability**: [Req](https://fullstack-lang.github.io/gong/req-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/req-app-portable.zip)) supports authoring structured specification hierarchies, typed requirement objects, traceability relations, and exporting specifications to the OMG Requirements Interchange Format (ReqIF 1.2).
 
 - **Stakeholder processes modeling**: [Process](https://fullstack-lang.github.io/gong/process-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/process-app-portable.zip)) facilitates the modeling of operational processes, participant swimlanes, tasks, data flows, and control flows, based on Business Process Model and Notation (BPMN) concepts.
