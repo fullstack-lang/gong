@@ -896,7 +896,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Coordinate", coordinate.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.Coordinate{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.Coordinate{Name: %s}", expIdent, __gong__toRawStringLiteral(coordinate.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", coordinateIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&maplibre.Coordinate{Name: %s}).Stage(stage)", coordinateIdent, __gong__toRawStringLiteral(coordinate.Name)))
@@ -919,7 +919,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Layer", layer.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.Layer{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.Layer{Name: %s}", expIdent, __gong__toRawStringLiteral(layer.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", layerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&maplibre.Layer{Name: %s}).Stage(stage)", layerIdent, __gong__toRawStringLiteral(layer.Name)))
@@ -982,7 +982,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "MapView", mapview.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.MapView{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.MapView{Name: %s}", expIdent, __gong__toRawStringLiteral(mapview.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", mapviewIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&maplibre.MapView{Name: %s}).Stage(stage)", mapviewIdent, __gong__toRawStringLiteral(mapview.Name)))
@@ -1022,7 +1022,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Marker", marker.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.Marker{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.Marker{Name: %s}", expIdent, __gong__toRawStringLiteral(marker.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", markerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&maplibre.Marker{Name: %s}).Stage(stage)", markerIdent, __gong__toRawStringLiteral(marker.Name)))
@@ -1067,7 +1067,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Polygon", polygon.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.Polygon{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.Polygon{Name: %s}", expIdent, __gong__toRawStringLiteral(polygon.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", polygonIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&maplibre.Polygon{Name: %s}).Stage(stage)", polygonIdent, __gong__toRawStringLiteral(polygon.Name)))
@@ -1111,7 +1111,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Polyline", polyline.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.Polyline{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &maplibre.Polyline{Name: %s}", expIdent, __gong__toRawStringLiteral(polyline.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", polylineIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&maplibre.Polyline{Name: %s}).Stage(stage)", polylineIdent, __gong__toRawStringLiteral(polyline.Name)))

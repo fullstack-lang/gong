@@ -747,7 +747,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Freqency", freqency.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &tone.Freqency{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &tone.Freqency{Name: %s}", expIdent, __gong__toRawStringLiteral(freqency.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", freqencyIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&tone.Freqency{Name: %s}).Stage(stage)", freqencyIdent, __gong__toRawStringLiteral(freqency.Name)))
@@ -767,7 +767,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Note", note.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &tone.Note{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &tone.Note{Name: %s}", expIdent, __gong__toRawStringLiteral(note.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&tone.Note{Name: %s}).Stage(stage)", noteIdent, __gong__toRawStringLiteral(note.Name)))
@@ -805,7 +805,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Player", player.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &tone.Player{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &tone.Player{Name: %s}", expIdent, __gong__toRawStringLiteral(player.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", playerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&tone.Player{Name: %s}).Stage(stage)", playerIdent, __gong__toRawStringLiteral(player.Name)))

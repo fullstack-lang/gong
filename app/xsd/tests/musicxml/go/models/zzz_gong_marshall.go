@@ -12782,7 +12782,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_directive", a_directive.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_directive{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_directive{Name: %s}", expIdent, __gong__toRawStringLiteral(a_directive.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_directiveIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_directive{Name: %s}).Stage(stage)", a_directiveIdent, __gong__toRawStringLiteral(a_directive.Name)))
@@ -12821,7 +12821,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_measure", a_measure.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_measure{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_measure{Name: %s}", expIdent, __gong__toRawStringLiteral(a_measure.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_measureIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_measure{Name: %s}).Stage(stage)", a_measureIdent, __gong__toRawStringLiteral(a_measure.Name)))
@@ -13051,7 +13051,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_measure_1", a_measure_1.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_measure_1{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_measure_1{Name: %s}", expIdent, __gong__toRawStringLiteral(a_measure_1.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_measure_1Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_measure_1{Name: %s}).Stage(stage)", a_measure_1Ident, __gong__toRawStringLiteral(a_measure_1.Name)))
@@ -13099,7 +13099,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_part", a_part.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_part{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_part{Name: %s}", expIdent, __gong__toRawStringLiteral(a_part.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_partIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_part{Name: %s}).Stage(stage)", a_partIdent, __gong__toRawStringLiteral(a_part.Name)))
@@ -13134,7 +13134,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_part_1", a_part_1.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_part_1{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.A_part_1{Name: %s}", expIdent, __gong__toRawStringLiteral(a_part_1.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_part_1Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.A_part_1{Name: %s}).Stage(stage)", a_part_1Ident, __gong__toRawStringLiteral(a_part_1.Name)))
@@ -13351,7 +13351,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Accidental", accidental.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accidental{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accidental{Name: %s}", expIdent, __gong__toRawStringLiteral(accidental.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", accidentalIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accidental{Name: %s}).Stage(stage)", accidentalIdent, __gong__toRawStringLiteral(accidental.Name)))
@@ -13419,7 +13419,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Accidental_mark", accidental_mark.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accidental_mark{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accidental_mark{Name: %s}", expIdent, __gong__toRawStringLiteral(accidental_mark.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", accidental_markIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accidental_mark{Name: %s}).Stage(stage)", accidental_markIdent, __gong__toRawStringLiteral(accidental_mark.Name)))
@@ -13483,7 +13483,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Accidental_text", accidental_text.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accidental_text{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accidental_text{Name: %s}", expIdent, __gong__toRawStringLiteral(accidental_text.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", accidental_textIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accidental_text{Name: %s}).Stage(stage)", accidental_textIdent, __gong__toRawStringLiteral(accidental_text.Name)))
@@ -13559,7 +13559,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Accord", accord.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accord{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accord{Name: %s}", expIdent, __gong__toRawStringLiteral(accord.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", accordIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accord{Name: %s}).Stage(stage)", accordIdent, __gong__toRawStringLiteral(accord.Name)))
@@ -13587,7 +13587,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Accordion_registration", accordion_registration.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accordion_registration{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Accordion_registration{Name: %s}", expIdent, __gong__toRawStringLiteral(accordion_registration.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", accordion_registrationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Accordion_registration{Name: %s}).Stage(stage)", accordion_registrationIdent, __gong__toRawStringLiteral(accordion_registration.Name)))
@@ -13638,7 +13638,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Appearance", appearance.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Appearance{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Appearance{Name: %s}", expIdent, __gong__toRawStringLiteral(appearance.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", appearanceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Appearance{Name: %s}).Stage(stage)", appearanceIdent, __gong__toRawStringLiteral(appearance.Name)))
@@ -13728,7 +13728,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Arpeggiate", arpeggiate.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Arpeggiate{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Arpeggiate{Name: %s}", expIdent, __gong__toRawStringLiteral(arpeggiate.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", arpeggiateIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Arpeggiate{Name: %s}).Stage(stage)", arpeggiateIdent, __gong__toRawStringLiteral(arpeggiate.Name)))
@@ -13770,7 +13770,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Arrow", arrow.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Arrow{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Arrow{Name: %s}", expIdent, __gong__toRawStringLiteral(arrow.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", arrowIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Arrow{Name: %s}).Stage(stage)", arrowIdent, __gong__toRawStringLiteral(arrow.Name)))
@@ -13829,7 +13829,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Articulations", articulations.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Articulations{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Articulations{Name: %s}", expIdent, __gong__toRawStringLiteral(articulations.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", articulationsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Articulations{Name: %s}).Stage(stage)", articulationsIdent, __gong__toRawStringLiteral(articulations.Name)))
@@ -14088,7 +14088,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Assess", assess.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Assess{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Assess{Name: %s}", expIdent, __gong__toRawStringLiteral(assess.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", assessIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Assess{Name: %s}).Stage(stage)", assessIdent, __gong__toRawStringLiteral(assess.Name)))
@@ -14115,7 +14115,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Attributes", attributes.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Attributes{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Attributes{Name: %s}", expIdent, __gong__toRawStringLiteral(attributes.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attributesIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Attributes{Name: %s}).Stage(stage)", attributesIdent, __gong__toRawStringLiteral(attributes.Name)))
@@ -14270,7 +14270,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Backup", backup.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Backup{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Backup{Name: %s}", expIdent, __gong__toRawStringLiteral(backup.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", backupIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Backup{Name: %s}).Stage(stage)", backupIdent, __gong__toRawStringLiteral(backup.Name)))
@@ -14312,7 +14312,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Bar_style_color", bar_style_color.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bar_style_color{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bar_style_color{Name: %s}", expIdent, __gong__toRawStringLiteral(bar_style_color.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bar_style_colorIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bar_style_color{Name: %s}).Stage(stage)", bar_style_colorIdent, __gong__toRawStringLiteral(bar_style_color.Name)))
@@ -14338,7 +14338,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Barline", barline.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Barline{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Barline{Name: %s}", expIdent, __gong__toRawStringLiteral(barline.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", barlineIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Barline{Name: %s}).Stage(stage)", barlineIdent, __gong__toRawStringLiteral(barline.Name)))
@@ -14466,7 +14466,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Barre", barre.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Barre{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Barre{Name: %s}", expIdent, __gong__toRawStringLiteral(barre.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", barreIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Barre{Name: %s}).Stage(stage)", barreIdent, __gong__toRawStringLiteral(barre.Name)))
@@ -14492,7 +14492,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Bass", bass.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bass{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bass{Name: %s}", expIdent, __gong__toRawStringLiteral(bass.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bassIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bass{Name: %s}).Stage(stage)", bassIdent, __gong__toRawStringLiteral(bass.Name)))
@@ -14550,7 +14550,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Bass_step", bass_step.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bass_step{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bass_step{Name: %s}", expIdent, __gong__toRawStringLiteral(bass_step.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bass_stepIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bass_step{Name: %s}).Stage(stage)", bass_stepIdent, __gong__toRawStringLiteral(bass_step.Name)))
@@ -14593,7 +14593,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Beam", beam.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beam{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beam{Name: %s}", expIdent, __gong__toRawStringLiteral(beam.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", beamIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beam{Name: %s}).Stage(stage)", beamIdent, __gong__toRawStringLiteral(beam.Name)))
@@ -14631,7 +14631,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Beat_repeat", beat_repeat.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beat_repeat{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beat_repeat{Name: %s}", expIdent, __gong__toRawStringLiteral(beat_repeat.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", beat_repeatIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beat_repeat{Name: %s}).Stage(stage)", beat_repeatIdent, __gong__toRawStringLiteral(beat_repeat.Name)))
@@ -14669,7 +14669,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Beat_unit_tied", beat_unit_tied.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beat_unit_tied{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beat_unit_tied{Name: %s}", expIdent, __gong__toRawStringLiteral(beat_unit_tied.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", beat_unit_tiedIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beat_unit_tied{Name: %s}).Stage(stage)", beat_unit_tiedIdent, __gong__toRawStringLiteral(beat_unit_tied.Name)))
@@ -14695,7 +14695,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Beater", beater.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beater{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Beater{Name: %s}", expIdent, __gong__toRawStringLiteral(beater.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", beaterIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Beater{Name: %s}).Stage(stage)", beaterIdent, __gong__toRawStringLiteral(beater.Name)))
@@ -14725,7 +14725,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Bend", bend.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bend{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bend{Name: %s}", expIdent, __gong__toRawStringLiteral(bend.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bendIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bend{Name: %s}).Stage(stage)", bendIdent, __gong__toRawStringLiteral(bend.Name)))
@@ -14799,7 +14799,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Bookmark", bookmark.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bookmark{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bookmark{Name: %s}", expIdent, __gong__toRawStringLiteral(bookmark.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bookmarkIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bookmark{Name: %s}).Stage(stage)", bookmarkIdent, __gong__toRawStringLiteral(bookmark.Name)))
@@ -14823,7 +14823,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Bracket", bracket.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bracket{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Bracket{Name: %s}", expIdent, __gong__toRawStringLiteral(bracket.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", bracketIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Bracket{Name: %s}).Stage(stage)", bracketIdent, __gong__toRawStringLiteral(bracket.Name)))
@@ -14868,7 +14868,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Breath_mark", breath_mark.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Breath_mark{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Breath_mark{Name: %s}", expIdent, __gong__toRawStringLiteral(breath_mark.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", breath_markIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Breath_mark{Name: %s}).Stage(stage)", breath_markIdent, __gong__toRawStringLiteral(breath_mark.Name)))
@@ -14915,7 +14915,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Caesura", caesura.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Caesura{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Caesura{Name: %s}", expIdent, __gong__toRawStringLiteral(caesura.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", caesuraIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Caesura{Name: %s}).Stage(stage)", caesuraIdent, __gong__toRawStringLiteral(caesura.Name)))
@@ -14962,7 +14962,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Cancel", cancel.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Cancel{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Cancel{Name: %s}", expIdent, __gong__toRawStringLiteral(cancel.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", cancelIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Cancel{Name: %s}).Stage(stage)", cancelIdent, __gong__toRawStringLiteral(cancel.Name)))
@@ -14988,7 +14988,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Clef", clef.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Clef{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Clef{Name: %s}", expIdent, __gong__toRawStringLiteral(clef.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", clefIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Clef{Name: %s}).Stage(stage)", clefIdent, __gong__toRawStringLiteral(clef.Name)))
@@ -15054,7 +15054,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Coda", coda.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Coda{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Coda{Name: %s}", expIdent, __gong__toRawStringLiteral(coda.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", codaIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Coda{Name: %s}).Stage(stage)", codaIdent, __gong__toRawStringLiteral(coda.Name)))
@@ -15103,7 +15103,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Credit", credit.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Credit{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Credit{Name: %s}", expIdent, __gong__toRawStringLiteral(credit.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", creditIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Credit{Name: %s}).Stage(stage)", creditIdent, __gong__toRawStringLiteral(credit.Name)))
@@ -15187,7 +15187,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Dashes", dashes.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Dashes{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Dashes{Name: %s}", expIdent, __gong__toRawStringLiteral(dashes.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dashesIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Dashes{Name: %s}).Stage(stage)", dashesIdent, __gong__toRawStringLiteral(dashes.Name)))
@@ -15221,7 +15221,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Defaults", defaults.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Defaults{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Defaults{Name: %s}", expIdent, __gong__toRawStringLiteral(defaults.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", defaultsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Defaults{Name: %s}).Stage(stage)", defaultsIdent, __gong__toRawStringLiteral(defaults.Name)))
@@ -15350,7 +15350,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Degree", degree.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree{Name: %s}", expIdent, __gong__toRawStringLiteral(degree.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", degreeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree{Name: %s}).Stage(stage)", degreeIdent, __gong__toRawStringLiteral(degree.Name)))
@@ -15408,7 +15408,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Degree_alter", degree_alter.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree_alter{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree_alter{Name: %s}", expIdent, __gong__toRawStringLiteral(degree_alter.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", degree_alterIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree_alter{Name: %s}).Stage(stage)", degree_alterIdent, __gong__toRawStringLiteral(degree_alter.Name)))
@@ -15451,7 +15451,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Degree_type", degree_type.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree_type{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree_type{Name: %s}", expIdent, __gong__toRawStringLiteral(degree_type.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", degree_typeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree_type{Name: %s}).Stage(stage)", degree_typeIdent, __gong__toRawStringLiteral(degree_type.Name)))
@@ -15494,7 +15494,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Degree_value", degree_value.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree_value{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Degree_value{Name: %s}", expIdent, __gong__toRawStringLiteral(degree_value.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", degree_valueIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Degree_value{Name: %s}).Stage(stage)", degree_valueIdent, __gong__toRawStringLiteral(degree_value.Name)))
@@ -15538,7 +15538,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Direction", direction.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Direction{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Direction{Name: %s}", expIdent, __gong__toRawStringLiteral(direction.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", directionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Direction{Name: %s}).Stage(stage)", directionIdent, __gong__toRawStringLiteral(direction.Name)))
@@ -15641,7 +15641,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Direction_type", direction_type.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Direction_type{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Direction_type{Name: %s}", expIdent, __gong__toRawStringLiteral(direction_type.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", direction_typeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Direction_type{Name: %s}).Stage(stage)", direction_typeIdent, __gong__toRawStringLiteral(direction_type.Name)))
@@ -15947,7 +15947,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Distance", distance.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Distance{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Distance{Name: %s}", expIdent, __gong__toRawStringLiteral(distance.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", distanceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Distance{Name: %s}).Stage(stage)", distanceIdent, __gong__toRawStringLiteral(distance.Name)))
@@ -15969,7 +15969,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Double", double.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Double{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Double{Name: %s}", expIdent, __gong__toRawStringLiteral(double.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", doubleIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Double{Name: %s}).Stage(stage)", doubleIdent, __gong__toRawStringLiteral(double.Name)))
@@ -15994,7 +15994,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Dynamics", dynamics.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Dynamics{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Dynamics{Name: %s}", expIdent, __gong__toRawStringLiteral(dynamics.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dynamicsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Dynamics{Name: %s}).Stage(stage)", dynamicsIdent, __gong__toRawStringLiteral(dynamics.Name)))
@@ -16095,7 +16095,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Effect", effect.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Effect{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Effect{Name: %s}", expIdent, __gong__toRawStringLiteral(effect.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", effectIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Effect{Name: %s}).Stage(stage)", effectIdent, __gong__toRawStringLiteral(effect.Name)))
@@ -16121,7 +16121,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Elision", elision.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Elision{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Elision{Name: %s}", expIdent, __gong__toRawStringLiteral(elision.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", elisionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Elision{Name: %s}).Stage(stage)", elisionIdent, __gong__toRawStringLiteral(elision.Name)))
@@ -16156,7 +16156,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Empty", empty.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty{Name: %s}", expIdent, __gong__toRawStringLiteral(empty.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", emptyIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty{Name: %s}).Stage(stage)", emptyIdent, __gong__toRawStringLiteral(empty.Name)))
@@ -16176,7 +16176,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Empty_font", empty_font.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_font{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_font{Name: %s}", expIdent, __gong__toRawStringLiteral(empty_font.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_fontIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_font{Name: %s}).Stage(stage)", empty_fontIdent, __gong__toRawStringLiteral(empty_font.Name)))
@@ -16208,7 +16208,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Empty_line", empty_line.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_line{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_line{Name: %s}", expIdent, __gong__toRawStringLiteral(empty_line.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_lineIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_line{Name: %s}).Stage(stage)", empty_lineIdent, __gong__toRawStringLiteral(empty_line.Name)))
@@ -16267,7 +16267,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Empty_placement", empty_placement.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_placement{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_placement{Name: %s}", expIdent, __gong__toRawStringLiteral(empty_placement.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_placementIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_placement{Name: %s}).Stage(stage)", empty_placementIdent, __gong__toRawStringLiteral(empty_placement.Name)))
@@ -16309,7 +16309,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Empty_placement_smufl", empty_placement_smufl.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_placement_smufl{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_placement_smufl{Name: %s}", expIdent, __gong__toRawStringLiteral(empty_placement_smufl.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_placement_smuflIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_placement_smufl{Name: %s}).Stage(stage)", empty_placement_smuflIdent, __gong__toRawStringLiteral(empty_placement_smufl.Name)))
@@ -16352,7 +16352,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Empty_print_object_style_align", empty_print_object_style_align.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_object_style_align{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_object_style_align{Name: %s}", expIdent, __gong__toRawStringLiteral(empty_print_object_style_align.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_print_object_style_alignIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_object_style_align{Name: %s}).Stage(stage)", empty_print_object_style_alignIdent, __gong__toRawStringLiteral(empty_print_object_style_align.Name)))
@@ -16404,7 +16404,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Empty_print_style", empty_print_style.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_style{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_style{Name: %s}", expIdent, __gong__toRawStringLiteral(empty_print_style.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_print_styleIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_style{Name: %s}).Stage(stage)", empty_print_styleIdent, __gong__toRawStringLiteral(empty_print_style.Name)))
@@ -16441,7 +16441,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Empty_print_style_align", empty_print_style_align.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_style_align{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_style_align{Name: %s}", expIdent, __gong__toRawStringLiteral(empty_print_style_align.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_print_style_alignIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_style_align{Name: %s}).Stage(stage)", empty_print_style_alignIdent, __gong__toRawStringLiteral(empty_print_style_align.Name)))
@@ -16488,7 +16488,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Empty_print_style_align_id", empty_print_style_align_id.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_style_align_id{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_print_style_align_id{Name: %s}", expIdent, __gong__toRawStringLiteral(empty_print_style_align_id.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_print_style_align_idIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_print_style_align_id{Name: %s}).Stage(stage)", empty_print_style_align_idIdent, __gong__toRawStringLiteral(empty_print_style_align_id.Name)))
@@ -16536,7 +16536,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Empty_trill_sound", empty_trill_sound.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_trill_sound{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Empty_trill_sound{Name: %s}", expIdent, __gong__toRawStringLiteral(empty_trill_sound.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", empty_trill_soundIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Empty_trill_sound{Name: %s}).Stage(stage)", empty_trill_soundIdent, __gong__toRawStringLiteral(empty_trill_sound.Name)))
@@ -16601,7 +16601,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Encoding", encoding.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Encoding{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Encoding{Name: %s}", expIdent, __gong__toRawStringLiteral(encoding.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", encodingIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Encoding{Name: %s}).Stage(stage)", encodingIdent, __gong__toRawStringLiteral(encoding.Name)))
@@ -16652,7 +16652,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Ending", ending.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Ending{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Ending{Name: %s}", expIdent, __gong__toRawStringLiteral(ending.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", endingIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Ending{Name: %s}).Stage(stage)", endingIdent, __gong__toRawStringLiteral(ending.Name)))
@@ -16705,7 +16705,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Extend", extend.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Extend{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Extend{Name: %s}", expIdent, __gong__toRawStringLiteral(extend.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", extendIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Extend{Name: %s}).Stage(stage)", extendIdent, __gong__toRawStringLiteral(extend.Name)))
@@ -16735,7 +16735,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Feature", feature.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Feature{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Feature{Name: %s}", expIdent, __gong__toRawStringLiteral(feature.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", featureIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Feature{Name: %s}).Stage(stage)", featureIdent, __gong__toRawStringLiteral(feature.Name)))
@@ -16757,7 +16757,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Fermata", fermata.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Fermata{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Fermata{Name: %s}", expIdent, __gong__toRawStringLiteral(fermata.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", fermataIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Fermata{Name: %s}).Stage(stage)", fermataIdent, __gong__toRawStringLiteral(fermata.Name)))
@@ -16805,7 +16805,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Figure", figure.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Figure{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Figure{Name: %s}", expIdent, __gong__toRawStringLiteral(figure.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", figureIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Figure{Name: %s}).Stage(stage)", figureIdent, __gong__toRawStringLiteral(figure.Name)))
@@ -16891,7 +16891,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Figured_bass", figured_bass.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Figured_bass{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Figured_bass{Name: %s}", expIdent, __gong__toRawStringLiteral(figured_bass.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", figured_bassIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Figured_bass{Name: %s}).Stage(stage)", figured_bassIdent, __gong__toRawStringLiteral(figured_bass.Name)))
@@ -17005,7 +17005,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Fingering", fingering.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Fingering{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Fingering{Name: %s}", expIdent, __gong__toRawStringLiteral(fingering.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", fingeringIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Fingering{Name: %s}).Stage(stage)", fingeringIdent, __gong__toRawStringLiteral(fingering.Name)))
@@ -17058,7 +17058,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "First_fret", first_fret.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.First_fret{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.First_fret{Name: %s}", expIdent, __gong__toRawStringLiteral(first_fret.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", first_fretIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.First_fret{Name: %s}).Stage(stage)", first_fretIdent, __gong__toRawStringLiteral(first_fret.Name)))
@@ -17085,7 +17085,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "For_part", for_part.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.For_part{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.For_part{Name: %s}", expIdent, __gong__toRawStringLiteral(for_part.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", for_partIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.For_part{Name: %s}).Stage(stage)", for_partIdent, __gong__toRawStringLiteral(for_part.Name)))
@@ -17129,7 +17129,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Formatted_symbol", formatted_symbol.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_symbol{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_symbol{Name: %s}", expIdent, __gong__toRawStringLiteral(formatted_symbol.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formatted_symbolIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_symbol{Name: %s}).Stage(stage)", formatted_symbolIdent, __gong__toRawStringLiteral(formatted_symbol.Name)))
@@ -17198,7 +17198,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Formatted_symbol_id", formatted_symbol_id.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_symbol_id{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_symbol_id{Name: %s}", expIdent, __gong__toRawStringLiteral(formatted_symbol_id.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formatted_symbol_idIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_symbol_id{Name: %s}).Stage(stage)", formatted_symbol_idIdent, __gong__toRawStringLiteral(formatted_symbol_id.Name)))
@@ -17268,7 +17268,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Formatted_text", formatted_text.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_text{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_text{Name: %s}", expIdent, __gong__toRawStringLiteral(formatted_text.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formatted_textIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_text{Name: %s}).Stage(stage)", formatted_textIdent, __gong__toRawStringLiteral(formatted_text.Name)))
@@ -17339,7 +17339,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Formatted_text_id", formatted_text_id.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_text_id{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Formatted_text_id{Name: %s}", expIdent, __gong__toRawStringLiteral(formatted_text_id.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", formatted_text_idIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Formatted_text_id{Name: %s}).Stage(stage)", formatted_text_idIdent, __gong__toRawStringLiteral(formatted_text_id.Name)))
@@ -17411,7 +17411,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Forward", forward.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Forward{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Forward{Name: %s}", expIdent, __gong__toRawStringLiteral(forward.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", forwardIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Forward{Name: %s}).Stage(stage)", forwardIdent, __gong__toRawStringLiteral(forward.Name)))
@@ -17455,7 +17455,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Frame", frame.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Frame{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Frame{Name: %s}", expIdent, __gong__toRawStringLiteral(frame.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", frameIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Frame{Name: %s}).Stage(stage)", frameIdent, __gong__toRawStringLiteral(frame.Name)))
@@ -17521,7 +17521,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Frame_note", frame_note.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Frame_note{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Frame_note{Name: %s}", expIdent, __gong__toRawStringLiteral(frame_note.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", frame_noteIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Frame_note{Name: %s}).Stage(stage)", frame_noteIdent, __gong__toRawStringLiteral(frame_note.Name)))
@@ -17585,7 +17585,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Fret", fret.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Fret{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Fret{Name: %s}", expIdent, __gong__toRawStringLiteral(fret.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", fretIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Fret{Name: %s}).Stage(stage)", fretIdent, __gong__toRawStringLiteral(fret.Name)))
@@ -17619,7 +17619,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Glass", glass.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Glass{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Glass{Name: %s}", expIdent, __gong__toRawStringLiteral(glass.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", glassIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Glass{Name: %s}).Stage(stage)", glassIdent, __gong__toRawStringLiteral(glass.Name)))
@@ -17645,7 +17645,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Glissando", glissando.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Glissando{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Glissando{Name: %s}", expIdent, __gong__toRawStringLiteral(glissando.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", glissandoIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Glissando{Name: %s}).Stage(stage)", glissandoIdent, __gong__toRawStringLiteral(glissando.Name)))
@@ -17697,7 +17697,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Glyph", glyph.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Glyph{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Glyph{Name: %s}", expIdent, __gong__toRawStringLiteral(glyph.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", glyphIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Glyph{Name: %s}).Stage(stage)", glyphIdent, __gong__toRawStringLiteral(glyph.Name)))
@@ -17719,7 +17719,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Grace", grace.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Grace{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Grace{Name: %s}", expIdent, __gong__toRawStringLiteral(grace.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", graceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Grace{Name: %s}).Stage(stage)", graceIdent, __gong__toRawStringLiteral(grace.Name)))
@@ -17747,7 +17747,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Group_barline", group_barline.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Group_barline{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Group_barline{Name: %s}", expIdent, __gong__toRawStringLiteral(group_barline.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", group_barlineIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Group_barline{Name: %s}).Stage(stage)", group_barlineIdent, __gong__toRawStringLiteral(group_barline.Name)))
@@ -17773,7 +17773,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Group_name", group_name.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Group_name{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Group_name{Name: %s}", expIdent, __gong__toRawStringLiteral(group_name.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", group_nameIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Group_name{Name: %s}).Stage(stage)", group_nameIdent, __gong__toRawStringLiteral(group_name.Name)))
@@ -17816,7 +17816,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Group_symbol", group_symbol.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Group_symbol{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Group_symbol{Name: %s}", expIdent, __gong__toRawStringLiteral(group_symbol.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", group_symbolIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Group_symbol{Name: %s}).Stage(stage)", group_symbolIdent, __gong__toRawStringLiteral(group_symbol.Name)))
@@ -17846,7 +17846,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Grouping", grouping.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Grouping{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Grouping{Name: %s}", expIdent, __gong__toRawStringLiteral(grouping.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", groupingIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Grouping{Name: %s}).Stage(stage)", groupingIdent, __gong__toRawStringLiteral(grouping.Name)))
@@ -17888,7 +17888,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Hammer_on_pull_off", hammer_on_pull_off.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Hammer_on_pull_off{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Hammer_on_pull_off{Name: %s}", expIdent, __gong__toRawStringLiteral(hammer_on_pull_off.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", hammer_on_pull_offIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Hammer_on_pull_off{Name: %s}).Stage(stage)", hammer_on_pull_offIdent, __gong__toRawStringLiteral(hammer_on_pull_off.Name)))
@@ -17937,7 +17937,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Handbell", handbell.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Handbell{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Handbell{Name: %s}", expIdent, __gong__toRawStringLiteral(handbell.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", handbellIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Handbell{Name: %s}).Stage(stage)", handbellIdent, __gong__toRawStringLiteral(handbell.Name)))
@@ -17984,7 +17984,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Harmon_closed", harmon_closed.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmon_closed{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmon_closed{Name: %s}", expIdent, __gong__toRawStringLiteral(harmon_closed.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harmon_closedIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmon_closed{Name: %s}).Stage(stage)", harmon_closedIdent, __gong__toRawStringLiteral(harmon_closed.Name)))
@@ -18014,7 +18014,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Harmon_mute", harmon_mute.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmon_mute{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmon_mute{Name: %s}", expIdent, __gong__toRawStringLiteral(harmon_mute.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harmon_muteIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmon_mute{Name: %s}).Stage(stage)", harmon_muteIdent, __gong__toRawStringLiteral(harmon_mute.Name)))
@@ -18067,7 +18067,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Harmonic", harmonic.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmonic{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmonic{Name: %s}", expIdent, __gong__toRawStringLiteral(harmonic.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harmonicIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmonic{Name: %s}).Stage(stage)", harmonicIdent, __gong__toRawStringLiteral(harmonic.Name)))
@@ -18119,7 +18119,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Harmony", harmony.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmony{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmony{Name: %s}", expIdent, __gong__toRawStringLiteral(harmony.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harmonyIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmony{Name: %s}).Stage(stage)", harmonyIdent, __gong__toRawStringLiteral(harmony.Name)))
@@ -18308,7 +18308,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Harmony_alter", harmony_alter.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmony_alter{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harmony_alter{Name: %s}", expIdent, __gong__toRawStringLiteral(harmony_alter.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harmony_alterIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harmony_alter{Name: %s}).Stage(stage)", harmony_alterIdent, __gong__toRawStringLiteral(harmony_alter.Name)))
@@ -18356,7 +18356,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Harp_pedals", harp_pedals.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harp_pedals{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Harp_pedals{Name: %s}", expIdent, __gong__toRawStringLiteral(harp_pedals.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", harp_pedalsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Harp_pedals{Name: %s}).Stage(stage)", harp_pedalsIdent, __gong__toRawStringLiteral(harp_pedals.Name)))
@@ -18418,7 +18418,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Heel_toe", heel_toe.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Heel_toe{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Heel_toe{Name: %s}", expIdent, __gong__toRawStringLiteral(heel_toe.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", heel_toeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Heel_toe{Name: %s}).Stage(stage)", heel_toeIdent, __gong__toRawStringLiteral(heel_toe.Name)))
@@ -18465,7 +18465,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Hole", hole.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Hole{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Hole{Name: %s}", expIdent, __gong__toRawStringLiteral(hole.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", holeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Hole{Name: %s}).Stage(stage)", holeIdent, __gong__toRawStringLiteral(hole.Name)))
@@ -18520,7 +18520,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Hole_closed", hole_closed.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Hole_closed{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Hole_closed{Name: %s}", expIdent, __gong__toRawStringLiteral(hole_closed.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", hole_closedIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Hole_closed{Name: %s}).Stage(stage)", hole_closedIdent, __gong__toRawStringLiteral(hole_closed.Name)))
@@ -18550,7 +18550,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Horizontal_turn", horizontal_turn.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Horizontal_turn{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Horizontal_turn{Name: %s}", expIdent, __gong__toRawStringLiteral(horizontal_turn.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", horizontal_turnIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Horizontal_turn{Name: %s}).Stage(stage)", horizontal_turnIdent, __gong__toRawStringLiteral(horizontal_turn.Name)))
@@ -18620,7 +18620,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Identification", identification.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Identification{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Identification{Name: %s}", expIdent, __gong__toRawStringLiteral(identification.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", identificationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Identification{Name: %s}).Stage(stage)", identificationIdent, __gong__toRawStringLiteral(identification.Name)))
@@ -18705,7 +18705,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Image", image.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Image{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Image{Name: %s}", expIdent, __gong__toRawStringLiteral(image.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", imageIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Image{Name: %s}).Stage(stage)", imageIdent, __gong__toRawStringLiteral(image.Name)))
@@ -18744,7 +18744,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Instrument", instrument.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Instrument{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Instrument{Name: %s}", expIdent, __gong__toRawStringLiteral(instrument.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", instrumentIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Instrument{Name: %s}).Stage(stage)", instrumentIdent, __gong__toRawStringLiteral(instrument.Name)))
@@ -18765,7 +18765,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Instrument_change", instrument_change.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Instrument_change{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Instrument_change{Name: %s}", expIdent, __gong__toRawStringLiteral(instrument_change.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", instrument_changeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Instrument_change{Name: %s}).Stage(stage)", instrument_changeIdent, __gong__toRawStringLiteral(instrument_change.Name)))
@@ -18800,7 +18800,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Instrument_link", instrument_link.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Instrument_link{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Instrument_link{Name: %s}", expIdent, __gong__toRawStringLiteral(instrument_link.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", instrument_linkIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Instrument_link{Name: %s}).Stage(stage)", instrument_linkIdent, __gong__toRawStringLiteral(instrument_link.Name)))
@@ -18821,7 +18821,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Interchangeable", interchangeable.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Interchangeable{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Interchangeable{Name: %s}", expIdent, __gong__toRawStringLiteral(interchangeable.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", interchangeableIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Interchangeable{Name: %s}).Stage(stage)", interchangeableIdent, __gong__toRawStringLiteral(interchangeable.Name)))
@@ -18858,7 +18858,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Inversion", inversion.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Inversion{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Inversion{Name: %s}", expIdent, __gong__toRawStringLiteral(inversion.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", inversionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Inversion{Name: %s}).Stage(stage)", inversionIdent, __gong__toRawStringLiteral(inversion.Name)))
@@ -18897,7 +18897,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Key", key.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Key{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Key{Name: %s}", expIdent, __gong__toRawStringLiteral(key.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", keyIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Key{Name: %s}).Stage(stage)", keyIdent, __gong__toRawStringLiteral(key.Name)))
@@ -18985,7 +18985,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Key_accidental", key_accidental.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Key_accidental{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Key_accidental{Name: %s}", expIdent, __gong__toRawStringLiteral(key_accidental.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", key_accidentalIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Key_accidental{Name: %s}).Stage(stage)", key_accidentalIdent, __gong__toRawStringLiteral(key_accidental.Name)))
@@ -19011,7 +19011,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Key_octave", key_octave.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Key_octave{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Key_octave{Name: %s}", expIdent, __gong__toRawStringLiteral(key_octave.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", key_octaveIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Key_octave{Name: %s}).Stage(stage)", key_octaveIdent, __gong__toRawStringLiteral(key_octave.Name)))
@@ -19038,7 +19038,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Kind", kind.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Kind{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Kind{Name: %s}", expIdent, __gong__toRawStringLiteral(kind.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", kindIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Kind{Name: %s}).Stage(stage)", kindIdent, __gong__toRawStringLiteral(kind.Name)))
@@ -19111,7 +19111,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Level", level.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Level{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Level{Name: %s}", expIdent, __gong__toRawStringLiteral(level.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", levelIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Level{Name: %s}).Stage(stage)", levelIdent, __gong__toRawStringLiteral(level.Name)))
@@ -19157,7 +19157,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Line_detail", line_detail.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Line_detail{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Line_detail{Name: %s}", expIdent, __gong__toRawStringLiteral(line_detail.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", line_detailIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Line_detail{Name: %s}).Stage(stage)", line_detailIdent, __gong__toRawStringLiteral(line_detail.Name)))
@@ -19190,7 +19190,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Line_width", line_width.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Line_width{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Line_width{Name: %s}", expIdent, __gong__toRawStringLiteral(line_width.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", line_widthIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Line_width{Name: %s}).Stage(stage)", line_widthIdent, __gong__toRawStringLiteral(line_width.Name)))
@@ -19212,7 +19212,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Link", link.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Link{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Link{Name: %s}", expIdent, __gong__toRawStringLiteral(link.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", linkIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Link{Name: %s}).Stage(stage)", linkIdent, __gong__toRawStringLiteral(link.Name)))
@@ -19245,7 +19245,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Listen", listen.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Listen{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Listen{Name: %s}", expIdent, __gong__toRawStringLiteral(listen.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", listenIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Listen{Name: %s}).Stage(stage)", listenIdent, __gong__toRawStringLiteral(listen.Name)))
@@ -19307,7 +19307,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Listening", listening.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Listening{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Listening{Name: %s}", expIdent, __gong__toRawStringLiteral(listening.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", listeningIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Listening{Name: %s}).Stage(stage)", listeningIdent, __gong__toRawStringLiteral(listening.Name)))
@@ -19366,7 +19366,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Lyric", lyric.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Lyric{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Lyric{Name: %s}", expIdent, __gong__toRawStringLiteral(lyric.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", lyricIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Lyric{Name: %s}).Stage(stage)", lyricIdent, __gong__toRawStringLiteral(lyric.Name)))
@@ -19477,7 +19477,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Lyric_font", lyric_font.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Lyric_font{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Lyric_font{Name: %s}", expIdent, __gong__toRawStringLiteral(lyric_font.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", lyric_fontIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Lyric_font{Name: %s}).Stage(stage)", lyric_fontIdent, __gong__toRawStringLiteral(lyric_font.Name)))
@@ -19511,7 +19511,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Lyric_language", lyric_language.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Lyric_language{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Lyric_language{Name: %s}", expIdent, __gong__toRawStringLiteral(lyric_language.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", lyric_languageIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Lyric_language{Name: %s}).Stage(stage)", lyric_languageIdent, __gong__toRawStringLiteral(lyric_language.Name)))
@@ -19534,7 +19534,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Measure_layout", measure_layout.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_layout{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_layout{Name: %s}", expIdent, __gong__toRawStringLiteral(measure_layout.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", measure_layoutIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_layout{Name: %s}).Stage(stage)", measure_layoutIdent, __gong__toRawStringLiteral(measure_layout.Name)))
@@ -19555,7 +19555,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Measure_numbering", measure_numbering.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_numbering{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_numbering{Name: %s}", expIdent, __gong__toRawStringLiteral(measure_numbering.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", measure_numberingIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_numbering{Name: %s}).Stage(stage)", measure_numberingIdent, __gong__toRawStringLiteral(measure_numbering.Name)))
@@ -19623,7 +19623,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Measure_repeat", measure_repeat.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_repeat{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_repeat{Name: %s}", expIdent, __gong__toRawStringLiteral(measure_repeat.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", measure_repeatIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_repeat{Name: %s}).Stage(stage)", measure_repeatIdent, __gong__toRawStringLiteral(measure_repeat.Name)))
@@ -19650,7 +19650,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Measure_style", measure_style.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_style{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Measure_style{Name: %s}", expIdent, __gong__toRawStringLiteral(measure_style.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", measure_styleIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Measure_style{Name: %s}).Stage(stage)", measure_styleIdent, __gong__toRawStringLiteral(measure_style.Name)))
@@ -19729,7 +19729,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Membrane", membrane.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Membrane{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Membrane{Name: %s}", expIdent, __gong__toRawStringLiteral(membrane.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", membraneIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Membrane{Name: %s}).Stage(stage)", membraneIdent, __gong__toRawStringLiteral(membrane.Name)))
@@ -19755,7 +19755,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Metal", metal.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metal{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metal{Name: %s}", expIdent, __gong__toRawStringLiteral(metal.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metalIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metal{Name: %s}).Stage(stage)", metalIdent, __gong__toRawStringLiteral(metal.Name)))
@@ -19781,7 +19781,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Metronome", metronome.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome{Name: %s}", expIdent, __gong__toRawStringLiteral(metronome.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metronomeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome{Name: %s}).Stage(stage)", metronomeIdent, __gong__toRawStringLiteral(metronome.Name)))
@@ -19891,7 +19891,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Metronome_beam", metronome_beam.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_beam{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_beam{Name: %s}", expIdent, __gong__toRawStringLiteral(metronome_beam.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metronome_beamIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_beam{Name: %s}).Stage(stage)", metronome_beamIdent, __gong__toRawStringLiteral(metronome_beam.Name)))
@@ -19917,7 +19917,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Metronome_note", metronome_note.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_note{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_note{Name: %s}", expIdent, __gong__toRawStringLiteral(metronome_note.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metronome_noteIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_note{Name: %s}).Stage(stage)", metronome_noteIdent, __gong__toRawStringLiteral(metronome_note.Name)))
@@ -19979,7 +19979,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Metronome_tied", metronome_tied.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_tied{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_tied{Name: %s}", expIdent, __gong__toRawStringLiteral(metronome_tied.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metronome_tiedIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_tied{Name: %s}).Stage(stage)", metronome_tiedIdent, __gong__toRawStringLiteral(metronome_tied.Name)))
@@ -20004,7 +20004,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Metronome_tuplet", metronome_tuplet.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_tuplet{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Metronome_tuplet{Name: %s}", expIdent, __gong__toRawStringLiteral(metronome_tuplet.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", metronome_tupletIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Metronome_tuplet{Name: %s}).Stage(stage)", metronome_tupletIdent, __gong__toRawStringLiteral(metronome_tuplet.Name)))
@@ -20047,7 +20047,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Midi_device", midi_device.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Midi_device{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Midi_device{Name: %s}", expIdent, __gong__toRawStringLiteral(midi_device.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", midi_deviceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Midi_device{Name: %s}).Stage(stage)", midi_deviceIdent, __gong__toRawStringLiteral(midi_device.Name)))
@@ -20070,7 +20070,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Midi_instrument", midi_instrument.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Midi_instrument{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Midi_instrument{Name: %s}", expIdent, __gong__toRawStringLiteral(midi_instrument.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", midi_instrumentIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Midi_instrument{Name: %s}).Stage(stage)", midi_instrumentIdent, __gong__toRawStringLiteral(midi_instrument.Name)))
@@ -20099,7 +20099,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Miscellaneous", miscellaneous.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Miscellaneous{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Miscellaneous{Name: %s}", expIdent, __gong__toRawStringLiteral(miscellaneous.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", miscellaneousIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Miscellaneous{Name: %s}).Stage(stage)", miscellaneousIdent, __gong__toRawStringLiteral(miscellaneous.Name)))
@@ -20133,7 +20133,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Miscellaneous_field", miscellaneous_field.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Miscellaneous_field{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Miscellaneous_field{Name: %s}", expIdent, __gong__toRawStringLiteral(miscellaneous_field.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", miscellaneous_fieldIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Miscellaneous_field{Name: %s}).Stage(stage)", miscellaneous_fieldIdent, __gong__toRawStringLiteral(miscellaneous_field.Name)))
@@ -20155,7 +20155,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Mordent", mordent.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Mordent{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Mordent{Name: %s}", expIdent, __gong__toRawStringLiteral(mordent.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", mordentIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Mordent{Name: %s}).Stage(stage)", mordentIdent, __gong__toRawStringLiteral(mordent.Name)))
@@ -20235,7 +20235,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Multiple_rest", multiple_rest.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Multiple_rest{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Multiple_rest{Name: %s}", expIdent, __gong__toRawStringLiteral(multiple_rest.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", multiple_restIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Multiple_rest{Name: %s}).Stage(stage)", multiple_restIdent, __gong__toRawStringLiteral(multiple_rest.Name)))
@@ -20261,7 +20261,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Name_display", name_display.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Name_display{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Name_display{Name: %s}", expIdent, __gong__toRawStringLiteral(name_display.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", name_displayIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Name_display{Name: %s}).Stage(stage)", name_displayIdent, __gong__toRawStringLiteral(name_display.Name)))
@@ -20314,7 +20314,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Non_arpeggiate", non_arpeggiate.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Non_arpeggiate{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Non_arpeggiate{Name: %s}", expIdent, __gong__toRawStringLiteral(non_arpeggiate.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", non_arpeggiateIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Non_arpeggiate{Name: %s}).Stage(stage)", non_arpeggiateIdent, __gong__toRawStringLiteral(non_arpeggiate.Name)))
@@ -20351,7 +20351,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Notations", notations.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Notations{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Notations{Name: %s}", expIdent, __gong__toRawStringLiteral(notations.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notationsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Notations{Name: %s}).Stage(stage)", notationsIdent, __gong__toRawStringLiteral(notations.Name)))
@@ -20595,7 +20595,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Note", note.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Note{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Note{Name: %s}", expIdent, __gong__toRawStringLiteral(note.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Note{Name: %s}).Stage(stage)", noteIdent, __gong__toRawStringLiteral(note.Name)))
@@ -20904,7 +20904,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Note_size", note_size.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Note_size{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Note_size{Name: %s}", expIdent, __gong__toRawStringLiteral(note_size.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", note_sizeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Note_size{Name: %s}).Stage(stage)", note_sizeIdent, __gong__toRawStringLiteral(note_size.Name)))
@@ -20930,7 +20930,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Note_type", note_type.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Note_type{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Note_type{Name: %s}", expIdent, __gong__toRawStringLiteral(note_type.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", note_typeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Note_type{Name: %s}).Stage(stage)", note_typeIdent, __gong__toRawStringLiteral(note_type.Name)))
@@ -20960,7 +20960,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Notehead", notehead.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Notehead{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Notehead{Name: %s}", expIdent, __gong__toRawStringLiteral(notehead.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", noteheadIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Notehead{Name: %s}).Stage(stage)", noteheadIdent, __gong__toRawStringLiteral(notehead.Name)))
@@ -21009,7 +21009,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Notehead_text", notehead_text.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Notehead_text{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Notehead_text{Name: %s}", expIdent, __gong__toRawStringLiteral(notehead_text.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notehead_textIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Notehead_text{Name: %s}).Stage(stage)", notehead_textIdent, __gong__toRawStringLiteral(notehead_text.Name)))
@@ -21057,7 +21057,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Numeral", numeral.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Numeral{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Numeral{Name: %s}", expIdent, __gong__toRawStringLiteral(numeral.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", numeralIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Numeral{Name: %s}).Stage(stage)", numeralIdent, __gong__toRawStringLiteral(numeral.Name)))
@@ -21110,7 +21110,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Numeral_key", numeral_key.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Numeral_key{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Numeral_key{Name: %s}", expIdent, __gong__toRawStringLiteral(numeral_key.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", numeral_keyIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Numeral_key{Name: %s}).Stage(stage)", numeral_keyIdent, __gong__toRawStringLiteral(numeral_key.Name)))
@@ -21141,7 +21141,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Numeral_root", numeral_root.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Numeral_root{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Numeral_root{Name: %s}", expIdent, __gong__toRawStringLiteral(numeral_root.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", numeral_rootIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Numeral_root{Name: %s}).Stage(stage)", numeral_rootIdent, __gong__toRawStringLiteral(numeral_root.Name)))
@@ -21180,7 +21180,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Octave_shift", octave_shift.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Octave_shift{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Octave_shift{Name: %s}", expIdent, __gong__toRawStringLiteral(octave_shift.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", octave_shiftIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Octave_shift{Name: %s}).Stage(stage)", octave_shiftIdent, __gong__toRawStringLiteral(octave_shift.Name)))
@@ -21227,7 +21227,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Offset", offset.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Offset{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Offset{Name: %s}", expIdent, __gong__toRawStringLiteral(offset.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", offsetIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Offset{Name: %s}).Stage(stage)", offsetIdent, __gong__toRawStringLiteral(offset.Name)))
@@ -21253,7 +21253,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Opus", opus.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Opus{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Opus{Name: %s}", expIdent, __gong__toRawStringLiteral(opus.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", opusIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Opus{Name: %s}).Stage(stage)", opusIdent, __gong__toRawStringLiteral(opus.Name)))
@@ -21279,7 +21279,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Ornaments", ornaments.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Ornaments{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Ornaments{Name: %s}", expIdent, __gong__toRawStringLiteral(ornaments.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", ornamentsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Ornaments{Name: %s}).Stage(stage)", ornamentsIdent, __gong__toRawStringLiteral(ornaments.Name)))
@@ -21524,7 +21524,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Other_appearance", other_appearance.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_appearance{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_appearance{Name: %s}", expIdent, __gong__toRawStringLiteral(other_appearance.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_appearanceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_appearance{Name: %s}).Stage(stage)", other_appearanceIdent, __gong__toRawStringLiteral(other_appearance.Name)))
@@ -21546,7 +21546,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Other_direction", other_direction.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_direction{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_direction{Name: %s}", expIdent, __gong__toRawStringLiteral(other_direction.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_directionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_direction{Name: %s}).Stage(stage)", other_directionIdent, __gong__toRawStringLiteral(other_direction.Name)))
@@ -21601,7 +21601,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Other_listening", other_listening.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_listening{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_listening{Name: %s}", expIdent, __gong__toRawStringLiteral(other_listening.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_listeningIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_listening{Name: %s}).Stage(stage)", other_listeningIdent, __gong__toRawStringLiteral(other_listening.Name)))
@@ -21625,7 +21625,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Other_notation", other_notation.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_notation{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_notation{Name: %s}", expIdent, __gong__toRawStringLiteral(other_notation.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_notationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_notation{Name: %s}).Stage(stage)", other_notationIdent, __gong__toRawStringLiteral(other_notation.Name)))
@@ -21681,7 +21681,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Other_placement_text", other_placement_text.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_placement_text{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_placement_text{Name: %s}", expIdent, __gong__toRawStringLiteral(other_placement_text.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_placement_textIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_placement_text{Name: %s}).Stage(stage)", other_placement_textIdent, __gong__toRawStringLiteral(other_placement_text.Name)))
@@ -21725,7 +21725,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Other_play", other_play.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_play{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_play{Name: %s}", expIdent, __gong__toRawStringLiteral(other_play.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_playIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_play{Name: %s}).Stage(stage)", other_playIdent, __gong__toRawStringLiteral(other_play.Name)))
@@ -21747,7 +21747,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Other_text", other_text.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_text{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Other_text{Name: %s}", expIdent, __gong__toRawStringLiteral(other_text.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", other_textIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Other_text{Name: %s}).Stage(stage)", other_textIdent, __gong__toRawStringLiteral(other_text.Name)))
@@ -21769,7 +21769,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Page_layout", page_layout.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Page_layout{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Page_layout{Name: %s}", expIdent, __gong__toRawStringLiteral(page_layout.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", page_layoutIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Page_layout{Name: %s}).Stage(stage)", page_layoutIdent, __gong__toRawStringLiteral(page_layout.Name)))
@@ -21802,7 +21802,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Page_margins", page_margins.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Page_margins{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Page_margins{Name: %s}", expIdent, __gong__toRawStringLiteral(page_margins.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", page_marginsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Page_margins{Name: %s}).Stage(stage)", page_marginsIdent, __gong__toRawStringLiteral(page_margins.Name)))
@@ -21831,7 +21831,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Part_clef", part_clef.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_clef{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_clef{Name: %s}", expIdent, __gong__toRawStringLiteral(part_clef.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_clefIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_clef{Name: %s}).Stage(stage)", part_clefIdent, __gong__toRawStringLiteral(part_clef.Name)))
@@ -21858,7 +21858,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Part_group", part_group.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_group{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_group{Name: %s}", expIdent, __gong__toRawStringLiteral(part_group.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_groupIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_group{Name: %s}).Stage(stage)", part_groupIdent, __gong__toRawStringLiteral(part_group.Name)))
@@ -21973,7 +21973,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Part_link", part_link.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_link{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_link{Name: %s}", expIdent, __gong__toRawStringLiteral(part_link.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_linkIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_link{Name: %s}).Stage(stage)", part_linkIdent, __gong__toRawStringLiteral(part_link.Name)))
@@ -22014,7 +22014,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Part_list", part_list.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_list{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_list{Name: %s}", expIdent, __gong__toRawStringLiteral(part_list.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_listIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_list{Name: %s}).Stage(stage)", part_listIdent, __gong__toRawStringLiteral(part_list.Name)))
@@ -22056,7 +22056,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Part_name", part_name.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_name{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_name{Name: %s}", expIdent, __gong__toRawStringLiteral(part_name.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_nameIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_name{Name: %s}).Stage(stage)", part_nameIdent, __gong__toRawStringLiteral(part_name.Name)))
@@ -22104,7 +22104,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Part_symbol", part_symbol.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_symbol{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_symbol{Name: %s}", expIdent, __gong__toRawStringLiteral(part_symbol.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_symbolIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_symbol{Name: %s}).Stage(stage)", part_symbolIdent, __gong__toRawStringLiteral(part_symbol.Name)))
@@ -22136,7 +22136,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Part_transpose", part_transpose.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_transpose{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Part_transpose{Name: %s}", expIdent, __gong__toRawStringLiteral(part_transpose.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", part_transposeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Part_transpose{Name: %s}).Stage(stage)", part_transposeIdent, __gong__toRawStringLiteral(part_transpose.Name)))
@@ -22160,7 +22160,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Pedal", pedal.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pedal{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pedal{Name: %s}", expIdent, __gong__toRawStringLiteral(pedal.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pedalIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pedal{Name: %s}).Stage(stage)", pedalIdent, __gong__toRawStringLiteral(pedal.Name)))
@@ -22229,7 +22229,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Pedal_tuning", pedal_tuning.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pedal_tuning{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pedal_tuning{Name: %s}", expIdent, __gong__toRawStringLiteral(pedal_tuning.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pedal_tuningIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pedal_tuning{Name: %s}).Stage(stage)", pedal_tuningIdent, __gong__toRawStringLiteral(pedal_tuning.Name)))
@@ -22255,7 +22255,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Per_minute", per_minute.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Per_minute{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Per_minute{Name: %s}", expIdent, __gong__toRawStringLiteral(per_minute.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", per_minuteIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Per_minute{Name: %s}).Stage(stage)", per_minuteIdent, __gong__toRawStringLiteral(per_minute.Name)))
@@ -22288,7 +22288,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Percussion", percussion.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Percussion{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Percussion{Name: %s}", expIdent, __gong__toRawStringLiteral(percussion.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", percussionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Percussion{Name: %s}).Stage(stage)", percussionIdent, __gong__toRawStringLiteral(percussion.Name)))
@@ -22456,7 +22456,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Pitch", pitch.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pitch{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pitch{Name: %s}", expIdent, __gong__toRawStringLiteral(pitch.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pitchIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pitch{Name: %s}).Stage(stage)", pitchIdent, __gong__toRawStringLiteral(pitch.Name)))
@@ -22483,7 +22483,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Pitched", pitched.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pitched{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Pitched{Name: %s}", expIdent, __gong__toRawStringLiteral(pitched.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pitchedIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Pitched{Name: %s}).Stage(stage)", pitchedIdent, __gong__toRawStringLiteral(pitched.Name)))
@@ -22509,7 +22509,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Placement_text", placement_text.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Placement_text{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Placement_text{Name: %s}", expIdent, __gong__toRawStringLiteral(placement_text.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", placement_textIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Placement_text{Name: %s}).Stage(stage)", placement_textIdent, __gong__toRawStringLiteral(placement_text.Name)))
@@ -22552,7 +22552,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Play", play.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Play{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Play{Name: %s}", expIdent, __gong__toRawStringLiteral(play.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", playIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Play{Name: %s}).Stage(stage)", playIdent, __gong__toRawStringLiteral(play.Name)))
@@ -22598,7 +22598,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Player", player.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Player{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Player{Name: %s}", expIdent, __gong__toRawStringLiteral(player.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", playerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Player{Name: %s}).Stage(stage)", playerIdent, __gong__toRawStringLiteral(player.Name)))
@@ -22620,7 +22620,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Principal_voice", principal_voice.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Principal_voice{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Principal_voice{Name: %s}", expIdent, __gong__toRawStringLiteral(principal_voice.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", principal_voiceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Principal_voice{Name: %s}).Stage(stage)", principal_voiceIdent, __gong__toRawStringLiteral(principal_voice.Name)))
@@ -22679,7 +22679,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Print_XSD", print_xsd.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Print_XSD{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Print_XSD{Name: %s}", expIdent, __gong__toRawStringLiteral(print_xsd.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", print_xsdIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Print_XSD{Name: %s}).Stage(stage)", print_xsdIdent, __gong__toRawStringLiteral(print_xsd.Name)))
@@ -22793,7 +22793,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Release", release.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Release{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Release{Name: %s}", expIdent, __gong__toRawStringLiteral(release.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", releaseIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Release{Name: %s}).Stage(stage)", releaseIdent, __gong__toRawStringLiteral(release.Name)))
@@ -22814,7 +22814,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Repeat", repeat.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Repeat{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Repeat{Name: %s}", expIdent, __gong__toRawStringLiteral(repeat.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", repeatIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Repeat{Name: %s}).Stage(stage)", repeatIdent, __gong__toRawStringLiteral(repeat.Name)))
@@ -22850,7 +22850,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Rest", rest.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Rest{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Rest{Name: %s}", expIdent, __gong__toRawStringLiteral(rest.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", restIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Rest{Name: %s}).Stage(stage)", restIdent, __gong__toRawStringLiteral(rest.Name)))
@@ -22881,7 +22881,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Root", root.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Root{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Root{Name: %s}", expIdent, __gong__toRawStringLiteral(root.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", rootIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Root{Name: %s}).Stage(stage)", rootIdent, __gong__toRawStringLiteral(root.Name)))
@@ -22923,7 +22923,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Root_step", root_step.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Root_step{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Root_step{Name: %s}", expIdent, __gong__toRawStringLiteral(root_step.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", root_stepIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Root_step{Name: %s}).Stage(stage)", root_stepIdent, __gong__toRawStringLiteral(root_step.Name)))
@@ -22966,7 +22966,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Scaling", scaling.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Scaling{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Scaling{Name: %s}", expIdent, __gong__toRawStringLiteral(scaling.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", scalingIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Scaling{Name: %s}).Stage(stage)", scalingIdent, __gong__toRawStringLiteral(scaling.Name)))
@@ -22988,7 +22988,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Scordatura", scordatura.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Scordatura{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Scordatura{Name: %s}", expIdent, __gong__toRawStringLiteral(scordatura.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", scordaturaIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Scordatura{Name: %s}).Stage(stage)", scordaturaIdent, __gong__toRawStringLiteral(scordatura.Name)))
@@ -23023,7 +23023,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Score_instrument", score_instrument.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_instrument{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_instrument{Name: %s}", expIdent, __gong__toRawStringLiteral(score_instrument.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", score_instrumentIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_instrument{Name: %s}).Stage(stage)", score_instrumentIdent, __gong__toRawStringLiteral(score_instrument.Name)))
@@ -23060,7 +23060,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Score_part", score_part.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_part{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_part{Name: %s}", expIdent, __gong__toRawStringLiteral(score_part.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", score_partIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_part{Name: %s}).Stage(stage)", score_partIdent, __gong__toRawStringLiteral(score_part.Name)))
@@ -23207,7 +23207,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Score_partwise", score_partwise.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_partwise{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_partwise{Name: %s}", expIdent, __gong__toRawStringLiteral(score_partwise.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", score_partwiseIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_partwise{Name: %s}).Stage(stage)", score_partwiseIdent, __gong__toRawStringLiteral(score_partwise.Name)))
@@ -23302,7 +23302,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Score_timewise", score_timewise.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_timewise{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Score_timewise{Name: %s}", expIdent, __gong__toRawStringLiteral(score_timewise.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", score_timewiseIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Score_timewise{Name: %s}).Stage(stage)", score_timewiseIdent, __gong__toRawStringLiteral(score_timewise.Name)))
@@ -23397,7 +23397,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Segno", segno.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Segno{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Segno{Name: %s}", expIdent, __gong__toRawStringLiteral(segno.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", segnoIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Segno{Name: %s}).Stage(stage)", segnoIdent, __gong__toRawStringLiteral(segno.Name)))
@@ -23446,7 +23446,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Slash", slash.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Slash{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Slash{Name: %s}", expIdent, __gong__toRawStringLiteral(slash.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", slashIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Slash{Name: %s}).Stage(stage)", slashIdent, __gong__toRawStringLiteral(slash.Name)))
@@ -23488,7 +23488,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Slide", slide.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Slide{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Slide{Name: %s}", expIdent, __gong__toRawStringLiteral(slide.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", slideIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Slide{Name: %s}).Stage(stage)", slideIdent, __gong__toRawStringLiteral(slide.Name)))
@@ -23548,7 +23548,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Slur", slur.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Slur{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Slur{Name: %s}", expIdent, __gong__toRawStringLiteral(slur.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", slurIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Slur{Name: %s}).Stage(stage)", slurIdent, __gong__toRawStringLiteral(slur.Name)))
@@ -23603,7 +23603,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Sound", sound.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Sound{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Sound{Name: %s}", expIdent, __gong__toRawStringLiteral(sound.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", soundIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Sound{Name: %s}).Stage(stage)", soundIdent, __gong__toRawStringLiteral(sound.Name)))
@@ -23731,7 +23731,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Staff_details", staff_details.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_details{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_details{Name: %s}", expIdent, __gong__toRawStringLiteral(staff_details.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", staff_detailsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_details{Name: %s}).Stage(stage)", staff_detailsIdent, __gong__toRawStringLiteral(staff_details.Name)))
@@ -23813,7 +23813,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Staff_divide", staff_divide.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_divide{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_divide{Name: %s}", expIdent, __gong__toRawStringLiteral(staff_divide.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", staff_divideIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_divide{Name: %s}).Stage(stage)", staff_divideIdent, __gong__toRawStringLiteral(staff_divide.Name)))
@@ -23866,7 +23866,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Staff_layout", staff_layout.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_layout{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_layout{Name: %s}", expIdent, __gong__toRawStringLiteral(staff_layout.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", staff_layoutIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_layout{Name: %s}).Stage(stage)", staff_layoutIdent, __gong__toRawStringLiteral(staff_layout.Name)))
@@ -23888,7 +23888,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Staff_size", staff_size.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_size{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_size{Name: %s}", expIdent, __gong__toRawStringLiteral(staff_size.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", staff_sizeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_size{Name: %s}).Stage(stage)", staff_sizeIdent, __gong__toRawStringLiteral(staff_size.Name)))
@@ -23910,7 +23910,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Staff_tuning", staff_tuning.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_tuning{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Staff_tuning{Name: %s}", expIdent, __gong__toRawStringLiteral(staff_tuning.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", staff_tuningIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Staff_tuning{Name: %s}).Stage(stage)", staff_tuningIdent, __gong__toRawStringLiteral(staff_tuning.Name)))
@@ -23938,7 +23938,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Stem", stem.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Stem{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Stem{Name: %s}", expIdent, __gong__toRawStringLiteral(stem.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stemIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Stem{Name: %s}).Stage(stage)", stemIdent, __gong__toRawStringLiteral(stem.Name)))
@@ -23968,7 +23968,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Stick", stick.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Stick{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Stick{Name: %s}", expIdent, __gong__toRawStringLiteral(stick.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", stickIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Stick{Name: %s}).Stage(stage)", stickIdent, __gong__toRawStringLiteral(stick.Name)))
@@ -24013,7 +24013,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "String_mute", string_mute.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.String_mute{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.String_mute{Name: %s}", expIdent, __gong__toRawStringLiteral(string_mute.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", string_muteIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.String_mute{Name: %s}).Stage(stage)", string_muteIdent, __gong__toRawStringLiteral(string_mute.Name)))
@@ -24066,7 +24066,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "String_type", string_type.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.String_type{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.String_type{Name: %s}", expIdent, __gong__toRawStringLiteral(string_type.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", string_typeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.String_type{Name: %s}).Stage(stage)", string_typeIdent, __gong__toRawStringLiteral(string_type.Name)))
@@ -24109,7 +24109,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Strong_accent", strong_accent.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Strong_accent{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Strong_accent{Name: %s}", expIdent, __gong__toRawStringLiteral(strong_accent.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", strong_accentIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Strong_accent{Name: %s}).Stage(stage)", strong_accentIdent, __gong__toRawStringLiteral(strong_accent.Name)))
@@ -24156,7 +24156,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Style_text", style_text.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Style_text{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Style_text{Name: %s}", expIdent, __gong__toRawStringLiteral(style_text.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", style_textIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Style_text{Name: %s}).Stage(stage)", style_textIdent, __gong__toRawStringLiteral(style_text.Name)))
@@ -24194,7 +24194,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Supports", supports.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Supports{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Supports{Name: %s}", expIdent, __gong__toRawStringLiteral(supports.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", supportsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Supports{Name: %s}).Stage(stage)", supportsIdent, __gong__toRawStringLiteral(supports.Name)))
@@ -24222,7 +24222,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Swing", swing.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Swing{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Swing{Name: %s}", expIdent, __gong__toRawStringLiteral(swing.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", swingIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Swing{Name: %s}).Stage(stage)", swingIdent, __gong__toRawStringLiteral(swing.Name)))
@@ -24247,7 +24247,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Sync", sync.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Sync{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Sync{Name: %s}", expIdent, __gong__toRawStringLiteral(sync.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", syncIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Sync{Name: %s}).Stage(stage)", syncIdent, __gong__toRawStringLiteral(sync.Name)))
@@ -24275,7 +24275,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "System_dividers", system_dividers.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.System_dividers{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.System_dividers{Name: %s}", expIdent, __gong__toRawStringLiteral(system_dividers.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", system_dividersIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.System_dividers{Name: %s}).Stage(stage)", system_dividersIdent, __gong__toRawStringLiteral(system_dividers.Name)))
@@ -24317,7 +24317,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "System_layout", system_layout.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.System_layout{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.System_layout{Name: %s}", expIdent, __gong__toRawStringLiteral(system_layout.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", system_layoutIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.System_layout{Name: %s}).Stage(stage)", system_layoutIdent, __gong__toRawStringLiteral(system_layout.Name)))
@@ -24361,7 +24361,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "System_margins", system_margins.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.System_margins{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.System_margins{Name: %s}", expIdent, __gong__toRawStringLiteral(system_margins.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", system_marginsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.System_margins{Name: %s}).Stage(stage)", system_marginsIdent, __gong__toRawStringLiteral(system_margins.Name)))
@@ -24383,7 +24383,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Tap", tap.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tap{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tap{Name: %s}", expIdent, __gong__toRawStringLiteral(tap.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tapIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tap{Name: %s}).Stage(stage)", tapIdent, __gong__toRawStringLiteral(tap.Name)))
@@ -24431,7 +24431,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Technical", technical.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Technical{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Technical{Name: %s}", expIdent, __gong__toRawStringLiteral(technical.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", technicalIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Technical{Name: %s}).Stage(stage)", technicalIdent, __gong__toRawStringLiteral(technical.Name)))
@@ -24886,7 +24886,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Text_element_data", text_element_data.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Text_element_data{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Text_element_data{Name: %s}", expIdent, __gong__toRawStringLiteral(text_element_data.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", text_element_dataIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Text_element_data{Name: %s}).Stage(stage)", text_element_dataIdent, __gong__toRawStringLiteral(text_element_data.Name)))
@@ -24931,7 +24931,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Tie", tie.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tie{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tie{Name: %s}", expIdent, __gong__toRawStringLiteral(tie.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tieIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tie{Name: %s}).Stage(stage)", tieIdent, __gong__toRawStringLiteral(tie.Name)))
@@ -24957,7 +24957,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Tied", tied.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tied{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tied{Name: %s}", expIdent, __gong__toRawStringLiteral(tied.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tiedIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tied{Name: %s}).Stage(stage)", tiedIdent, __gong__toRawStringLiteral(tied.Name)))
@@ -25012,7 +25012,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Time", time.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Time{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Time{Name: %s}", expIdent, __gong__toRawStringLiteral(time.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Time{Name: %s}).Stage(stage)", timeIdent, __gong__toRawStringLiteral(time.Name)))
@@ -25090,7 +25090,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Time_modification", time_modification.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Time_modification{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Time_modification{Name: %s}", expIdent, __gong__toRawStringLiteral(time_modification.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", time_modificationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Time_modification{Name: %s}).Stage(stage)", time_modificationIdent, __gong__toRawStringLiteral(time_modification.Name)))
@@ -25118,7 +25118,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Timpani", timpani.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Timpani{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Timpani{Name: %s}", expIdent, __gong__toRawStringLiteral(timpani.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timpaniIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Timpani{Name: %s}).Stage(stage)", timpaniIdent, __gong__toRawStringLiteral(timpani.Name)))
@@ -25139,7 +25139,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Transpose", transpose.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Transpose{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Transpose{Name: %s}", expIdent, __gong__toRawStringLiteral(transpose.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", transposeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Transpose{Name: %s}).Stage(stage)", transposeIdent, __gong__toRawStringLiteral(transpose.Name)))
@@ -25165,7 +25165,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Tremolo", tremolo.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tremolo{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tremolo{Name: %s}", expIdent, __gong__toRawStringLiteral(tremolo.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tremoloIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tremolo{Name: %s}).Stage(stage)", tremoloIdent, __gong__toRawStringLiteral(tremolo.Name)))
@@ -25214,7 +25214,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Tuplet", tuplet.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet{Name: %s}", expIdent, __gong__toRawStringLiteral(tuplet.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tupletIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet{Name: %s}).Stage(stage)", tupletIdent, __gong__toRawStringLiteral(tuplet.Name)))
@@ -25292,7 +25292,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Tuplet_dot", tuplet_dot.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_dot{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_dot{Name: %s}", expIdent, __gong__toRawStringLiteral(tuplet_dot.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tuplet_dotIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_dot{Name: %s}).Stage(stage)", tuplet_dotIdent, __gong__toRawStringLiteral(tuplet_dot.Name)))
@@ -25325,7 +25325,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Tuplet_number", tuplet_number.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_number{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_number{Name: %s}", expIdent, __gong__toRawStringLiteral(tuplet_number.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tuplet_numberIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_number{Name: %s}).Stage(stage)", tuplet_numberIdent, __gong__toRawStringLiteral(tuplet_number.Name)))
@@ -25359,7 +25359,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Tuplet_portion", tuplet_portion.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_portion{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_portion{Name: %s}", expIdent, __gong__toRawStringLiteral(tuplet_portion.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tuplet_portionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_portion{Name: %s}).Stage(stage)", tuplet_portionIdent, __gong__toRawStringLiteral(tuplet_portion.Name)))
@@ -25415,7 +25415,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Tuplet_type", tuplet_type.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_type{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Tuplet_type{Name: %s}", expIdent, __gong__toRawStringLiteral(tuplet_type.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tuplet_typeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Tuplet_type{Name: %s}).Stage(stage)", tuplet_typeIdent, __gong__toRawStringLiteral(tuplet_type.Name)))
@@ -25453,7 +25453,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Typed_text", typed_text.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Typed_text{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Typed_text{Name: %s}", expIdent, __gong__toRawStringLiteral(typed_text.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", typed_textIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Typed_text{Name: %s}).Stage(stage)", typed_textIdent, __gong__toRawStringLiteral(typed_text.Name)))
@@ -25475,7 +25475,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Unpitched", unpitched.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Unpitched{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Unpitched{Name: %s}", expIdent, __gong__toRawStringLiteral(unpitched.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", unpitchedIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Unpitched{Name: %s}).Stage(stage)", unpitchedIdent, __gong__toRawStringLiteral(unpitched.Name)))
@@ -25501,7 +25501,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Virtual_instrument", virtual_instrument.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Virtual_instrument{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Virtual_instrument{Name: %s}", expIdent, __gong__toRawStringLiteral(virtual_instrument.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", virtual_instrumentIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Virtual_instrument{Name: %s}).Stage(stage)", virtual_instrumentIdent, __gong__toRawStringLiteral(virtual_instrument.Name)))
@@ -25523,7 +25523,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Wait", wait.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wait{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wait{Name: %s}", expIdent, __gong__toRawStringLiteral(wait.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", waitIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wait{Name: %s}).Stage(stage)", waitIdent, __gong__toRawStringLiteral(wait.Name)))
@@ -25545,7 +25545,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Wavy_line", wavy_line.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wavy_line{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wavy_line{Name: %s}", expIdent, __gong__toRawStringLiteral(wavy_line.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", wavy_lineIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wavy_line{Name: %s}).Stage(stage)", wavy_lineIdent, __gong__toRawStringLiteral(wavy_line.Name)))
@@ -25605,7 +25605,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Wedge", wedge.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wedge{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wedge{Name: %s}", expIdent, __gong__toRawStringLiteral(wedge.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", wedgeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wedge{Name: %s}).Stage(stage)", wedgeIdent, __gong__toRawStringLiteral(wedge.Name)))
@@ -25650,7 +25650,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Wood", wood.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wood{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Wood{Name: %s}", expIdent, __gong__toRawStringLiteral(wood.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", woodIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Wood{Name: %s}).Stage(stage)", woodIdent, __gong__toRawStringLiteral(wood.Name)))
@@ -25676,7 +25676,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Work", work.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Work{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &musicxml.Work{Name: %s}", expIdent, __gong__toRawStringLiteral(work.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", workIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&musicxml.Work{Name: %s}).Stage(stage)", workIdent, __gong__toRawStringLiteral(work.Name)))

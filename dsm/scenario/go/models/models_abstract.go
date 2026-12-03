@@ -24,6 +24,7 @@ type ActorState struct {
 
 // --- from actor_state_transition.go ---
 type ActorStateTransition struct {
+	//gong:text
 	Name string
 
 	StartState *ActorState
@@ -38,6 +39,7 @@ type ActorStateTransition struct {
 // --- from analysis.go ---
 // Analysis is a first rank element
 type Analysis struct {
+	//gong:text
 	Name string
 
 	//gong:text gong:width 500 gong:height 500
@@ -87,6 +89,7 @@ func (analysis *Analysis) Sanitize() {
 
 // --- from document.go ---
 type Document struct {
+	//gong:text
 	Name string
 
 	// GeoObjectUse provides link to geo objects
@@ -102,6 +105,7 @@ type DocumentUse struct {
 
 // --- from evolution_direction.go ---
 type EvolutionDirection struct {
+	//gong:text
 	Name        string
 	Description string
 
@@ -111,6 +115,7 @@ type EvolutionDirection struct {
 
 // --- from geo_object.go ---
 type GeoObject struct {
+	//gong:text
 	Name string
 	LibraryAbstractFields
 	AbstractTypeFields
@@ -123,6 +128,7 @@ type GeoObjectUse struct {
 
 // --- from group.go ---
 type Group struct {
+	//gong:text
 	Name    string
 	UserUse []*UserUse
 	LibraryAbstractFields
@@ -136,6 +142,7 @@ type GroupUse struct {
 
 // --- from library.go ---
 type Library struct {
+	//gong:text
 	Name string
 
 	//gong:text width:300 height:300
@@ -167,6 +174,7 @@ type Library struct {
 
 // --- from map_object.go ---
 type MapObject struct {
+	//gong:text
 	Name string
 	LibraryAbstractFields
 	AbstractTypeFields
@@ -179,6 +187,7 @@ type MapObjectUse struct {
 
 // --- from parameter.go ---
 type Parameter struct {
+	//gong:text
 	Name string
 
 	// Description provides a longer account than the name of the parameter
@@ -212,6 +221,7 @@ type Parameter struct {
 
 // --- from parameter_category.go ---
 type ParameterCategory struct {
+	//gong:text
 	Name         string
 	ParameterUse []*ParameterShape
 	LibraryAbstractFields
@@ -225,6 +235,7 @@ type ParameterCategoryUse struct {
 
 // --- from parameters_aggregate.go ---
 type ParametersAggregate struct {
+	//gong:text
 	Name string
 
 	// Tag is used for labelling a given version of a parameter
@@ -247,6 +258,7 @@ type ParametersAggregate struct {
 
 // --- from position.go ---
 type Position struct {
+	//gong:text
 	Name string
 
 	Date time.Time
@@ -332,6 +344,7 @@ func (workspace *Workspace) GetCurrentScenario(stage *Stage) (scenario *Scenario
 
 // --- from user.go ---
 type User struct {
+	//gong:text
 	Name string
 	LibraryAbstractFields
 	AbstractTypeFields

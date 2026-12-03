@@ -8,6 +8,7 @@ type ArtElement interface {
 }
 
 type Place struct {
+	//gong:text
 	Name string
 }
 
@@ -17,6 +18,7 @@ type Desk struct {
 }
 
 type Movement struct {
+	//gong:text
 	Name string
 
 	AbstractTypeFields
@@ -59,6 +61,7 @@ func (*Movement) IsArtElement() {
 }
 
 type Artist struct {
+	//gong:text
 	Name string
 
 	AbstractTypeFields
@@ -72,6 +75,7 @@ func (*Artist) IsArtElement() {
 }
 
 type ArtefactType struct {
+	//gong:text
 	Name string
 
 	AbstractTypeFields
@@ -82,6 +86,7 @@ func (*ArtefactType) IsArtElement() {
 
 // An Influence is between one Artist/Movement/ArtefactType and another
 type Influence struct {
+	//gong:text
 	Name string
 
 	AbstractTypeFields

@@ -34,7 +34,9 @@
     "three-stdlib": "^2.36.1",
     "tone": "^15.0.4",
     "tslib": "^2.3.0",
-    "zone.js": "~0.15.0"
+    "zone.js": "~0.15.0",
+    "@cesium/engine": "^26.5.0",
+    "maplibre-gl": "^6.17.0"
   },
   "devDependencies": {
     "@angular/build": "^22.1.4",
@@ -43,5 +45,15 @@
     "@types/three": "^0.182.0",
     "ng-packagr": "^22.1.1",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "angular-three": {
+      "@angular/common": "^22.0.0",
+      "@angular/core": "^22.0.0"
+    },
+    "angular-three-soba": {
+      "@angular/common": "^22.0.0",
+      "@angular/core": "^22.0.0"
+    }
   }
 }

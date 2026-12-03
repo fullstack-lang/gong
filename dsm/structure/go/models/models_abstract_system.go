@@ -9,6 +9,7 @@ type IF_to_allocation interface {
 
 // gong:export
 type System struct {
+	//gong:text
 	Name string
 
 	//gong:text width:300 height:300

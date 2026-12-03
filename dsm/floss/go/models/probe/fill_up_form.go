@@ -24,7 +24,7 @@ func FillUpForm(
 	case *models.CompareAnalysis:
 		// insertion point
 		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
-			false, false, 0, false, 0, false)
+			true, false, 0, false, 0, false)
 		AssociationFieldToForm("FromSystem", instanceWithInferedType.FromSystem, formGroup, probe)
 		AssociationFieldToForm("ToSystem", instanceWithInferedType.ToSystem, formGroup, probe)
 		BasicFieldtoForm("Mu", instanceWithInferedType.Mu, instanceWithInferedType, probe.formStage, formGroup,
@@ -64,7 +64,7 @@ func FillUpForm(
 	case *models.Complexity:
 		// insertion point
 		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
-			false, false, 0, false, 0, false)
+			true, false, 0, false, 0, false)
 		BasicFieldtoForm("Strength", instanceWithInferedType.Strength, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
@@ -136,7 +136,7 @@ func FillUpForm(
 	case *models.DiagramFlossEquation:
 		// insertion point
 		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
-			false, false, 0, false, 0, false)
+			true, false, 0, false, 0, false)
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
 		BasicFieldtoForm("Scale", instanceWithInferedType.Scale, instanceWithInferedType, probe.formStage, formGroup,
@@ -231,7 +231,7 @@ func FillUpForm(
 	case *models.Effort:
 		// insertion point
 		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
-			false, false, 0, false, 0, false)
+			true, false, 0, false, 0, false)
 		BasicFieldtoForm("Strength", instanceWithInferedType.Strength, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
@@ -303,7 +303,7 @@ func FillUpForm(
 	case *models.Library:
 		// insertion point
 		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
-			false, false, 0, false, 0, false)
+			true, false, 0, false, 0, false)
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
 		BasicFieldtoForm("ComputedPrefix", instanceWithInferedType.ComputedPrefix, instanceWithInferedType, probe.formStage, formGroup,
@@ -612,7 +612,7 @@ func FillUpForm(
 	case *models.Performance:
 		// insertion point
 		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
-			false, false, 0, false, 0, false)
+			true, false, 0, false, 0, false)
 		BasicFieldtoForm("Strength", instanceWithInferedType.Strength, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
@@ -684,7 +684,7 @@ func FillUpForm(
 	case *models.System:
 		// insertion point
 		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
-			false, false, 0, false, 0, false)
+			true, false, 0, false, 0, false)
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
 		AssociationSliceToForm("Complexities", instanceWithInferedType, &instanceWithInferedType.Complexities, formGroup, probe)

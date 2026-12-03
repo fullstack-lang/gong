@@ -839,7 +839,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Button", button.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &button.Button{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &button.Button{Name: %s}", expIdent, __gong__toRawStringLiteral(button.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", buttonIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&button.Button{Name: %s}).Stage(stage)", buttonIdent, __gong__toRawStringLiteral(button.Name)))
@@ -884,7 +884,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ButtonToggle", buttontoggle.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &button.ButtonToggle{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &button.ButtonToggle{Name: %s}", expIdent, __gong__toRawStringLiteral(buttontoggle.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", buttontoggleIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&button.ButtonToggle{Name: %s}).Stage(stage)", buttontoggleIdent, __gong__toRawStringLiteral(buttontoggle.Name)))
@@ -908,7 +908,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Group", group.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &button.Group{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &button.Group{Name: %s}", expIdent, __gong__toRawStringLiteral(group.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", groupIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&button.Group{Name: %s}).Stage(stage)", groupIdent, __gong__toRawStringLiteral(group.Name)))
@@ -944,7 +944,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GroupToogle", grouptoogle.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &button.GroupToogle{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &button.GroupToogle{Name: %s}", expIdent, __gong__toRawStringLiteral(grouptoogle.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", grouptoogleIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&button.GroupToogle{Name: %s}).Stage(stage)", grouptoogleIdent, __gong__toRawStringLiteral(grouptoogle.Name)))
@@ -980,7 +980,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Layout", layout.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &button.Layout{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &button.Layout{Name: %s}", expIdent, __gong__toRawStringLiteral(layout.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", layoutIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&button.Layout{Name: %s}).Stage(stage)", layoutIdent, __gong__toRawStringLiteral(layout.Name)))

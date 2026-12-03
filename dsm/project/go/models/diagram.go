@@ -7,6 +7,7 @@ import (
 )
 
 type Diagram struct {
+	//gong:text
 	Name string
 
 	DefaultBoxWidth  float64

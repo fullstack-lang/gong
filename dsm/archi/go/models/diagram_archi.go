@@ -3,6 +3,7 @@ package models
 // DiagramArchi is a concrete Multi-DSM correspondence diagram (stage-local, not // gong:export)
 // visualizing ResourceAllocations and DataCorrespondences alongside their Process and Structure endpoints.
 type DiagramArchi struct {
+	//gong:text
 	Name string
 
 	//gong:text width:350 height:100

@@ -53,6 +53,8 @@ func saveStageSet_A_directive_Stage(
 			FormDivBasicFieldToField(&inst.Color, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Attributes:Directive":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Directive", func() []*models.Attributes { return probe.stageOfInterest.GetInstancesByOrder[*models.Attributes]() }, func(owner *models.Attributes) *[]*models.A_directive { return &owner.Directive }, formDiv, probe)
 		}
 	}
 }
@@ -106,6 +108,8 @@ func saveStageSet_A_measure_Stage(
 			FormDivSliceOfPointersToField(inst, "Link", &inst.Link, formDiv, probe)
 		case "Bookmark":
 			FormDivSliceOfPointersToField(inst, "Bookmark", &inst.Bookmark, formDiv, probe)
+		case "models.A_part:Measure":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Measure", func() []*models.A_part { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part]() }, func(owner *models.A_part) *[]*models.A_measure { return &owner.Measure }, formDiv, probe)
 		}
 	}
 }
@@ -133,6 +137,8 @@ func saveStageSet_A_measure_1_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "Part":
 			FormDivSliceOfPointersToField(inst, "Part", &inst.Part, formDiv, probe)
+		case "models.Score_timewise:Measure":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Measure", func() []*models.Score_timewise { return probe.stageOfInterest.GetInstancesByOrder[*models.Score_timewise]() }, func(owner *models.Score_timewise) *[]*models.A_measure_1 { return &owner.Measure }, formDiv, probe)
 		}
 	}
 }
@@ -150,6 +156,8 @@ func saveStageSet_A_part_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "Measure":
 			FormDivSliceOfPointersToField(inst, "Measure", &inst.Measure, formDiv, probe)
+		case "models.Score_partwise:Part":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Part", func() []*models.Score_partwise { return probe.stageOfInterest.GetInstancesByOrder[*models.Score_partwise]() }, func(owner *models.Score_partwise) *[]*models.A_part { return &owner.Part }, formDiv, probe)
 		}
 	}
 }
@@ -193,6 +201,8 @@ func saveStageSet_A_part_1_Stage(
 			FormDivSliceOfPointersToField(inst, "Link", &inst.Link, formDiv, probe)
 		case "Bookmark":
 			FormDivSliceOfPointersToField(inst, "Bookmark", &inst.Bookmark, formDiv, probe)
+		case "models.A_measure_1:Part":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Part", func() []*models.A_measure_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure_1]() }, func(owner *models.A_measure_1) *[]*models.A_part_1 { return &owner.Part }, formDiv, probe)
 		}
 	}
 }
@@ -283,6 +293,10 @@ func saveStageSet_Accidental_mark_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "EnclosedText":
 			StageSetFormDivEnumStringFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Notations:Accidental_mark":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Accidental_mark", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Accidental_mark { return &owner.Accidental_mark }, formDiv, probe)
+		case "models.Ornaments:Accidental_mark":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Accidental_mark", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Accidental_mark { return &owner.Accidental_mark }, formDiv, probe)
 		}
 	}
 }
@@ -344,6 +358,10 @@ func saveStageSet_Accidental_text_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Enclosure, formDiv)
 		case "EnclosedText":
 			StageSetFormDivEnumStringFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Name_display:Accidental_text":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Accidental_text", func() []*models.Name_display { return probe.stageOfInterest.GetInstancesByOrder[*models.Name_display]() }, func(owner *models.Name_display) *[]*models.Accidental_text { return &owner.Accidental_text }, formDiv, probe)
+		case "models.Notehead_text:Accidental_text":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Accidental_text", func() []*models.Notehead_text { return probe.stageOfInterest.GetInstancesByOrder[*models.Notehead_text]() }, func(owner *models.Notehead_text) *[]*models.Accidental_text { return &owner.Accidental_text }, formDiv, probe)
 		}
 	}
 }
@@ -365,6 +383,8 @@ func saveStageSet_Accord_Stage(
 			FormDivBasicFieldToField(&inst.Tuning_alter, formDiv)
 		case "Tuning_octave":
 			FormDivBasicFieldToField(&inst.Tuning_octave, formDiv)
+		case "models.Scordatura:Accord":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Accord", func() []*models.Scordatura { return probe.stageOfInterest.GetInstancesByOrder[*models.Scordatura]() }, func(owner *models.Scordatura) *[]*models.Accord { return &owner.Accord }, formDiv, probe)
 		}
 	}
 }
@@ -464,6 +484,8 @@ func saveStageSet_Arpeggiate_Stage(
 			FormDivBasicFieldToField(&inst.Color, formDiv)
 		case "Id":
 			FormDivBasicFieldToField(&inst.Id, formDiv)
+		case "models.Notations:Arpeggiate":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Arpeggiate", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Arpeggiate { return &owner.Arpeggiate }, formDiv, probe)
 		}
 	}
 }
@@ -507,6 +529,8 @@ func saveStageSet_Arrow_Stage(
 			FormDivBasicFieldToField(&inst.Arrowhead, formDiv)
 		case "Circular_arrow":
 			StageSetFormDivEnumStringFieldToField(&inst.Circular_arrow, formDiv)
+		case "models.Technical:Arrow":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Arrow", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Arrow { return &owner.Arrow }, formDiv, probe)
 		}
 	}
 }
@@ -556,6 +580,8 @@ func saveStageSet_Articulations_Stage(
 			FormDivSliceOfPointersToField(inst, "Soft_accent", &inst.Soft_accent, formDiv, probe)
 		case "Other_articulation":
 			FormDivSliceOfPointersToField(inst, "Other_articulation", &inst.Other_articulation, formDiv, probe)
+		case "models.Notations:Articulations":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Articulations", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Articulations { return &owner.Articulations }, formDiv, probe)
 		}
 	}
 }
@@ -575,6 +601,8 @@ func saveStageSet_Assess_Stage(
 			FormDivBasicFieldToField(&inst.Player, formDiv)
 		case "Time_only":
 			FormDivBasicFieldToField(&inst.Time_only, formDiv)
+		case "models.Listen:Assess":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Assess", func() []*models.Listen { return probe.stageOfInterest.GetInstancesByOrder[*models.Listen]() }, func(owner *models.Listen) *[]*models.Assess { return &owner.Assess }, formDiv, probe)
 		}
 	}
 }
@@ -616,6 +644,10 @@ func saveStageSet_Attributes_Stage(
 			FormDivSliceOfPointersToField(inst, "Directive", &inst.Directive, formDiv, probe)
 		case "Measure_style":
 			FormDivSliceOfPointersToField(inst, "Measure_style", &inst.Measure_style, formDiv, probe)
+		case "models.A_measure:Attributes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Attributes", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Attributes { return &owner.Attributes }, formDiv, probe)
+		case "models.A_part_1:Attributes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Attributes", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Attributes { return &owner.Attributes }, formDiv, probe)
 		}
 	}
 }
@@ -633,6 +665,10 @@ func saveStageSet_Backup_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Footnote, probe.stageOfInterest.GetInstancesSet[*models.Formatted_text](), formDiv)
 		case "Level":
 			StageSetFormDivSelectFieldToField(&inst.Level, probe.stageOfInterest.GetInstancesSet[*models.Level](), formDiv)
+		case "models.A_measure:Backup":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Backup", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Backup { return &owner.Backup }, formDiv, probe)
+		case "models.A_part_1:Backup":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Backup", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Backup { return &owner.Backup }, formDiv, probe)
 		}
 	}
 }
@@ -691,6 +727,10 @@ func saveStageSet_Barline_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Ending, probe.stageOfInterest.GetInstancesSet[*models.Ending](), formDiv)
 		case "Repeat":
 			StageSetFormDivSelectFieldToField(&inst.Repeat, probe.stageOfInterest.GetInstancesSet[*models.Repeat](), formDiv)
+		case "models.A_measure:Barline":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Barline", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Barline { return &owner.Barline }, formDiv, probe)
+		case "models.A_part_1:Barline":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Barline", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Barline { return &owner.Barline }, formDiv, probe)
 		}
 	}
 }
@@ -831,6 +871,8 @@ func saveStageSet_Beat_unit_tied_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Beat_unit, formDiv)
 		case "Beat_unit_dot":
 			FormDivBasicFieldToField(&inst.Beat_unit_dot, formDiv)
+		case "models.Metronome:Beat_unit_tied":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Beat_unit_tied", func() []*models.Metronome { return probe.stageOfInterest.GetInstancesByOrder[*models.Metronome]() }, func(owner *models.Metronome) *[]*models.Beat_unit_tied { return &owner.Beat_unit_tied }, formDiv, probe)
 		}
 	}
 }
@@ -897,6 +939,8 @@ func saveStageSet_Bend_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Release, probe.stageOfInterest.GetInstancesSet[*models.Release](), formDiv)
 		case "With_bar":
 			StageSetFormDivSelectFieldToField(&inst.With_bar, probe.stageOfInterest.GetInstancesSet[*models.Placement_text](), formDiv)
+		case "models.Technical:Bend":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Bend", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Bend { return &owner.Bend }, formDiv, probe)
 		}
 	}
 }
@@ -918,6 +962,12 @@ func saveStageSet_Bookmark_Stage(
 			FormDivBasicFieldToField(&inst.Element, formDiv)
 		case "Position":
 			FormDivBasicFieldToField(&inst.Position, formDiv)
+		case "models.A_measure:Bookmark":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Bookmark", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Bookmark { return &owner.Bookmark }, formDiv, probe)
+		case "models.A_part_1:Bookmark":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Bookmark", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Bookmark { return &owner.Bookmark }, formDiv, probe)
+		case "models.Credit:Bookmark":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Bookmark", func() []*models.Credit { return probe.stageOfInterest.GetInstancesByOrder[*models.Credit]() }, func(owner *models.Credit) *[]*models.Bookmark { return &owner.Bookmark }, formDiv, probe)
 		}
 	}
 }
@@ -992,6 +1042,8 @@ func saveStageSet_Breath_mark_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "EnclosedText":
 			StageSetFormDivEnumStringFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Articulations:Breath_mark":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Breath_mark", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Breath_mark { return &owner.Breath_mark }, formDiv, probe)
 		}
 	}
 }
@@ -1027,6 +1079,8 @@ func saveStageSet_Caesura_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "EnclosedText":
 			StageSetFormDivEnumStringFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Articulations:Caesura":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Caesura", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Caesura { return &owner.Caesura }, formDiv, probe)
 		}
 	}
 }
@@ -1093,6 +1147,8 @@ func saveStageSet_Clef_Stage(
 			FormDivBasicFieldToField(&inst.Line, formDiv)
 		case "Clef_octave_change":
 			FormDivBasicFieldToField(&inst.Clef_octave_change, formDiv)
+		case "models.Attributes:Clef":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Clef", func() []*models.Attributes { return probe.stageOfInterest.GetInstancesByOrder[*models.Attributes]() }, func(owner *models.Attributes) *[]*models.Clef { return &owner.Clef }, formDiv, probe)
 		}
 	}
 }
@@ -1132,6 +1188,8 @@ func saveStageSet_Coda_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Valign, formDiv)
 		case "Id":
 			FormDivBasicFieldToField(&inst.Id, formDiv)
+		case "models.Direction_type:Coda":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Coda", func() []*models.Direction_type { return probe.stageOfInterest.GetInstancesByOrder[*models.Direction_type]() }, func(owner *models.Direction_type) *[]*models.Coda { return &owner.Coda }, formDiv, probe)
 		}
 	}
 }
@@ -1161,6 +1219,10 @@ func saveStageSet_Credit_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Credit_words, probe.stageOfInterest.GetInstancesSet[*models.Formatted_text_id](), formDiv)
 		case "Credit_symbol":
 			StageSetFormDivSelectFieldToField(&inst.Credit_symbol, probe.stageOfInterest.GetInstancesSet[*models.Formatted_symbol_id](), formDiv)
+		case "models.Score_partwise:Credit":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Credit", func() []*models.Score_partwise { return probe.stageOfInterest.GetInstancesByOrder[*models.Score_partwise]() }, func(owner *models.Score_partwise) *[]*models.Credit { return &owner.Credit }, formDiv, probe)
+		case "models.Score_timewise:Credit":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Credit", func() []*models.Score_timewise { return probe.stageOfInterest.GetInstancesByOrder[*models.Score_timewise]() }, func(owner *models.Score_timewise) *[]*models.Credit { return &owner.Credit }, formDiv, probe)
 		}
 	}
 }
@@ -1248,6 +1310,8 @@ func saveStageSet_Degree_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Degree_alter, probe.stageOfInterest.GetInstancesSet[*models.Degree_alter](), formDiv)
 		case "Degree_type":
 			StageSetFormDivSelectFieldToField(&inst.Degree_type, probe.stageOfInterest.GetInstancesSet[*models.Degree_type](), formDiv)
+		case "models.Harmony:Degree":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Degree", func() []*models.Harmony { return probe.stageOfInterest.GetInstancesByOrder[*models.Harmony]() }, func(owner *models.Harmony) *[]*models.Degree { return &owner.Degree }, formDiv, probe)
 		}
 	}
 }
@@ -1392,6 +1456,10 @@ func saveStageSet_Direction_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Sound, probe.stageOfInterest.GetInstancesSet[*models.Sound](), formDiv)
 		case "Listening":
 			StageSetFormDivSelectFieldToField(&inst.Listening, probe.stageOfInterest.GetInstancesSet[*models.Listening](), formDiv)
+		case "models.A_measure:Direction":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Direction", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Direction { return &owner.Direction }, formDiv, probe)
+		case "models.A_part_1:Direction":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Direction", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Direction { return &owner.Direction }, formDiv, probe)
 		}
 	}
 }
@@ -1455,6 +1523,8 @@ func saveStageSet_Direction_type_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Staff_divide, probe.stageOfInterest.GetInstancesSet[*models.Staff_divide](), formDiv)
 		case "Other_direction":
 			StageSetFormDivSelectFieldToField(&inst.Other_direction, probe.stageOfInterest.GetInstancesSet[*models.Other_direction](), formDiv)
+		case "models.Direction:Direction_type":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Direction_type", func() []*models.Direction { return probe.stageOfInterest.GetInstancesByOrder[*models.Direction]() }, func(owner *models.Direction) *[]*models.Direction_type { return &owner.Direction_type }, formDiv, probe)
 		}
 	}
 }
@@ -1472,6 +1542,8 @@ func saveStageSet_Distance_Stage(
 			FormDivBasicFieldToField(&inst.Type_XSD, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Appearance:Distance":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Distance", func() []*models.Appearance { return probe.stageOfInterest.GetInstancesByOrder[*models.Appearance]() }, func(owner *models.Appearance) *[]*models.Distance { return &owner.Distance }, formDiv, probe)
 		}
 	}
 }
@@ -1588,6 +1660,10 @@ func saveStageSet_Dynamics_Stage(
 			FormDivBasicFieldToField(&inst.Sfzp, formDiv)
 		case "Other_dynamics":
 			FormDivSliceOfPointersToField(inst, "Other_dynamics", &inst.Other_dynamics, formDiv, probe)
+		case "models.Direction_type:Dynamics":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Dynamics", func() []*models.Direction_type { return probe.stageOfInterest.GetInstancesByOrder[*models.Direction_type]() }, func(owner *models.Direction_type) *[]*models.Dynamics { return &owner.Dynamics }, formDiv, probe)
+		case "models.Notations:Dynamics":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Dynamics", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Dynamics { return &owner.Dynamics }, formDiv, probe)
 		}
 	}
 }
@@ -1632,6 +1708,8 @@ func saveStageSet_Elision_Stage(
 			FormDivBasicFieldToField(&inst.Color, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Lyric:Elision":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Elision", func() []*models.Lyric { return probe.stageOfInterest.GetInstancesByOrder[*models.Lyric]() }, func(owner *models.Lyric) *[]*models.Elision { return &owner.Elision }, formDiv, probe)
 		}
 	}
 }
@@ -1709,6 +1787,14 @@ func saveStageSet_Empty_line_Stage(
 			FormDivBasicFieldToField(&inst.Color, formDiv)
 		case "Placement":
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
+		case "models.Articulations:Scoop":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Scoop", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_line { return &owner.Scoop }, formDiv, probe)
+		case "models.Articulations:Plop":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Plop", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_line { return &owner.Plop }, formDiv, probe)
+		case "models.Articulations:Doit":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Doit", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_line { return &owner.Doit }, formDiv, probe)
+		case "models.Articulations:Falloff":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Falloff", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_line { return &owner.Falloff }, formDiv, probe)
 		}
 	}
 }
@@ -1742,6 +1828,52 @@ func saveStageSet_Empty_placement_Stage(
 			FormDivBasicFieldToField(&inst.Color, formDiv)
 		case "Placement":
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
+		case "models.Articulations:Accent":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Accent", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_placement { return &owner.Accent }, formDiv, probe)
+		case "models.Articulations:Staccato":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Staccato", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_placement { return &owner.Staccato }, formDiv, probe)
+		case "models.Articulations:Tenuto":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Tenuto", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_placement { return &owner.Tenuto }, formDiv, probe)
+		case "models.Articulations:Detached_legato":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Detached_legato", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_placement { return &owner.Detached_legato }, formDiv, probe)
+		case "models.Articulations:Staccatissimo":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Staccatissimo", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_placement { return &owner.Staccatissimo }, formDiv, probe)
+		case "models.Articulations:Spiccato":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Spiccato", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_placement { return &owner.Spiccato }, formDiv, probe)
+		case "models.Articulations:Stress":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Stress", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_placement { return &owner.Stress }, formDiv, probe)
+		case "models.Articulations:Unstress":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Unstress", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_placement { return &owner.Unstress }, formDiv, probe)
+		case "models.Articulations:Soft_accent":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Soft_accent", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Empty_placement { return &owner.Soft_accent }, formDiv, probe)
+		case "models.Note:Dot":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Dot", func() []*models.Note { return probe.stageOfInterest.GetInstancesByOrder[*models.Note]() }, func(owner *models.Note) *[]*models.Empty_placement { return &owner.Dot }, formDiv, probe)
+		case "models.Ornaments:Schleifer":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Schleifer", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Empty_placement { return &owner.Schleifer }, formDiv, probe)
+		case "models.Technical:Up_bow":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Up_bow", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Up_bow }, formDiv, probe)
+		case "models.Technical:Down_bow":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Down_bow", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Down_bow }, formDiv, probe)
+		case "models.Technical:Open_string":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Open_string", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Open_string }, formDiv, probe)
+		case "models.Technical:Thumb_position":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Thumb_position", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Thumb_position }, formDiv, probe)
+		case "models.Technical:Double_tongue":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Double_tongue", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Double_tongue }, formDiv, probe)
+		case "models.Technical:Triple_tongue":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Triple_tongue", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Triple_tongue }, formDiv, probe)
+		case "models.Technical:Snap_pizzicato":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Snap_pizzicato", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Snap_pizzicato }, formDiv, probe)
+		case "models.Technical:Fingernails":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Fingernails", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Fingernails }, formDiv, probe)
+		case "models.Technical:Brass_bend":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Brass_bend", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Brass_bend }, formDiv, probe)
+		case "models.Technical:Flip":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Flip", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Flip }, formDiv, probe)
+		case "models.Technical:Smear":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Smear", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Smear }, formDiv, probe)
+		case "models.Technical:Golpe":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Golpe", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement { return &owner.Golpe }, formDiv, probe)
 		}
 	}
 }
@@ -1777,6 +1909,12 @@ func saveStageSet_Empty_placement_smufl_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "Smufl":
 			FormDivBasicFieldToField(&inst.Smufl, formDiv)
+		case "models.Technical:Stopped":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Stopped", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement_smufl { return &owner.Stopped }, formDiv, probe)
+		case "models.Technical:Open":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Open", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement_smufl { return &owner.Open }, formDiv, probe)
+		case "models.Technical:Half_muted":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Half_muted", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Empty_placement_smufl { return &owner.Half_muted }, formDiv, probe)
 		}
 	}
 }
@@ -1964,6 +2102,16 @@ func saveStageSet_Empty_trill_sound_Stage(
 			FormDivBasicFieldToField(&inst.Second_beat, formDiv)
 		case "Last_beat":
 			FormDivBasicFieldToField(&inst.Last_beat, formDiv)
+		case "models.Ornaments:Trill_mark":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Trill_mark", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Empty_trill_sound { return &owner.Trill_mark }, formDiv, probe)
+		case "models.Ornaments:Vertical_turn":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Vertical_turn", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Empty_trill_sound { return &owner.Vertical_turn }, formDiv, probe)
+		case "models.Ornaments:Inverted_vertical_turn":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Inverted_vertical_turn", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Empty_trill_sound { return &owner.Inverted_vertical_turn }, formDiv, probe)
+		case "models.Ornaments:Shake":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Shake", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Empty_trill_sound { return &owner.Shake }, formDiv, probe)
+		case "models.Ornaments:Haydn":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Haydn", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Empty_trill_sound { return &owner.Haydn }, formDiv, probe)
 		}
 	}
 }
@@ -2076,6 +2224,8 @@ func saveStageSet_Feature_Stage(
 			FormDivBasicFieldToField(&inst.Type_XSD, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Grouping:Feature":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Feature", func() []*models.Grouping { return probe.stageOfInterest.GetInstancesByOrder[*models.Grouping]() }, func(owner *models.Grouping) *[]*models.Feature { return &owner.Feature }, formDiv, probe)
 		}
 	}
 }
@@ -2113,6 +2263,8 @@ func saveStageSet_Fermata_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "EnclosedText":
 			StageSetFormDivEnumStringFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Notations:Fermata":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Fermata", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Fermata { return &owner.Fermata }, formDiv, probe)
 		}
 	}
 }
@@ -2138,6 +2290,8 @@ func saveStageSet_Figure_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Footnote, probe.stageOfInterest.GetInstancesSet[*models.Formatted_text](), formDiv)
 		case "Level":
 			StageSetFormDivSelectFieldToField(&inst.Level, probe.stageOfInterest.GetInstancesSet[*models.Level](), formDiv)
+		case "models.Figured_bass:Figure":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Figure", func() []*models.Figured_bass { return probe.stageOfInterest.GetInstancesByOrder[*models.Figured_bass]() }, func(owner *models.Figured_bass) *[]*models.Figure { return &owner.Figure }, formDiv, probe)
 		}
 	}
 }
@@ -2193,6 +2347,10 @@ func saveStageSet_Figured_bass_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Footnote, probe.stageOfInterest.GetInstancesSet[*models.Formatted_text](), formDiv)
 		case "Level":
 			StageSetFormDivSelectFieldToField(&inst.Level, probe.stageOfInterest.GetInstancesSet[*models.Level](), formDiv)
+		case "models.A_measure:Figured_bass":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Figured_bass", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Figured_bass { return &owner.Figured_bass }, formDiv, probe)
+		case "models.A_part_1:Figured_bass":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Figured_bass", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Figured_bass { return &owner.Figured_bass }, formDiv, probe)
 		}
 	}
 }
@@ -2232,6 +2390,8 @@ func saveStageSet_Fingering_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Technical:Fingering":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Fingering", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Fingering { return &owner.Fingering }, formDiv, probe)
 		}
 	}
 }
@@ -2272,6 +2432,8 @@ func saveStageSet_For_part_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Part_clef, probe.stageOfInterest.GetInstancesSet[*models.Part_clef](), formDiv)
 		case "Part_transpose":
 			StageSetFormDivSelectFieldToField(&inst.Part_transpose, probe.stageOfInterest.GetInstancesSet[*models.Part_transpose](), formDiv)
+		case "models.Attributes:For_part":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "For_part", func() []*models.Attributes { return probe.stageOfInterest.GetInstancesByOrder[*models.Attributes]() }, func(owner *models.Attributes) *[]*models.For_part { return &owner.For_part }, formDiv, probe)
 		}
 	}
 }
@@ -2384,6 +2546,8 @@ func saveStageSet_Formatted_symbol_id_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Direction_type:Symbol":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Symbol", func() []*models.Direction_type { return probe.stageOfInterest.GetInstancesByOrder[*models.Direction_type]() }, func(owner *models.Direction_type) *[]*models.Formatted_symbol_id { return &owner.Symbol }, formDiv, probe)
 		}
 	}
 }
@@ -2443,6 +2607,10 @@ func saveStageSet_Formatted_text_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Enclosure, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Name_display:Display_text":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Display_text", func() []*models.Name_display { return probe.stageOfInterest.GetInstancesByOrder[*models.Name_display]() }, func(owner *models.Name_display) *[]*models.Formatted_text { return &owner.Display_text }, formDiv, probe)
+		case "models.Notehead_text:Display_text":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Display_text", func() []*models.Notehead_text { return probe.stageOfInterest.GetInstancesByOrder[*models.Notehead_text]() }, func(owner *models.Notehead_text) *[]*models.Formatted_text { return &owner.Display_text }, formDiv, probe)
 		}
 	}
 }
@@ -2504,6 +2672,10 @@ func saveStageSet_Formatted_text_id_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Direction_type:Rehearsal":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Rehearsal", func() []*models.Direction_type { return probe.stageOfInterest.GetInstancesByOrder[*models.Direction_type]() }, func(owner *models.Direction_type) *[]*models.Formatted_text_id { return &owner.Rehearsal }, formDiv, probe)
+		case "models.Direction_type:Words":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Words", func() []*models.Direction_type { return probe.stageOfInterest.GetInstancesByOrder[*models.Direction_type]() }, func(owner *models.Direction_type) *[]*models.Formatted_text_id { return &owner.Words }, formDiv, probe)
 		}
 	}
 }
@@ -2525,6 +2697,10 @@ func saveStageSet_Forward_Stage(
 			FormDivBasicFieldToField(&inst.Voice, formDiv)
 		case "Staff":
 			FormDivBasicFieldToField(&inst.Staff, formDiv)
+		case "models.A_measure:Forward":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Forward", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Forward { return &owner.Forward }, formDiv, probe)
+		case "models.A_part_1:Forward":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Forward", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Forward { return &owner.Forward }, formDiv, probe)
 		}
 	}
 }
@@ -2589,6 +2765,8 @@ func saveStageSet_Frame_note_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Fingering, probe.stageOfInterest.GetInstancesSet[*models.Fingering](), formDiv)
 		case "Barre":
 			StageSetFormDivSelectFieldToField(&inst.Barre, probe.stageOfInterest.GetInstancesSet[*models.Barre](), formDiv)
+		case "models.Frame:Frame_note":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Frame_note", func() []*models.Frame { return probe.stageOfInterest.GetInstancesByOrder[*models.Frame]() }, func(owner *models.Frame) *[]*models.Frame_note { return &owner.Frame_note }, formDiv, probe)
 		}
 	}
 }
@@ -2614,6 +2792,8 @@ func saveStageSet_Fret_Stage(
 			FormDivBasicFieldToField(&inst.Color, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Technical:Fret":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Fret", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Fret { return &owner.Fret }, formDiv, probe)
 		}
 	}
 }
@@ -2676,6 +2856,8 @@ func saveStageSet_Glissando_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Notations:Glissando":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Glissando", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Glissando { return &owner.Glissando }, formDiv, probe)
 		}
 	}
 }
@@ -2693,6 +2875,8 @@ func saveStageSet_Glyph_Stage(
 			FormDivBasicFieldToField(&inst.Type_XSD, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Appearance:Glyph":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Glyph", func() []*models.Appearance { return probe.stageOfInterest.GetInstancesByOrder[*models.Appearance]() }, func(owner *models.Appearance) *[]*models.Glyph { return &owner.Glyph }, formDiv, probe)
 		}
 	}
 }
@@ -2814,6 +2998,10 @@ func saveStageSet_Grouping_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "Feature":
 			FormDivSliceOfPointersToField(inst, "Feature", &inst.Feature, formDiv, probe)
+		case "models.A_measure:Grouping":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Grouping", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Grouping { return &owner.Grouping }, formDiv, probe)
+		case "models.A_part_1:Grouping":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Grouping", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Grouping { return &owner.Grouping }, formDiv, probe)
 		}
 	}
 }
@@ -2853,6 +3041,10 @@ func saveStageSet_Hammer_on_pull_off_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Technical:Hammer_on":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Hammer_on", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Hammer_on_pull_off { return &owner.Hammer_on }, formDiv, probe)
+		case "models.Technical:Pull_off":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Pull_off", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Hammer_on_pull_off { return &owner.Pull_off }, formDiv, probe)
 		}
 	}
 }
@@ -2888,6 +3080,8 @@ func saveStageSet_Handbell_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "EnclosedText":
 			StageSetFormDivEnumStringFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Technical:Handbell":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Handbell", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Handbell { return &owner.Handbell }, formDiv, probe)
 		}
 	}
 }
@@ -2940,6 +3134,8 @@ func saveStageSet_Harmon_mute_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "Harmon_closed":
 			StageSetFormDivSelectFieldToField(&inst.Harmon_closed, probe.stageOfInterest.GetInstancesSet[*models.Harmon_closed](), formDiv)
+		case "models.Technical:Harmon_mute":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Harmon_mute", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Harmon_mute { return &owner.Harmon_mute }, formDiv, probe)
 		}
 	}
 }
@@ -2985,6 +3181,8 @@ func saveStageSet_Harmonic_Stage(
 			FormDivBasicFieldToField(&inst.Touching_pitch, formDiv)
 		case "Sounding_pitch":
 			FormDivBasicFieldToField(&inst.Sounding_pitch, formDiv)
+		case "models.Technical:Harmonic":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Harmonic", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Harmonic { return &owner.Harmonic }, formDiv, probe)
 		}
 	}
 }
@@ -3054,6 +3252,10 @@ func saveStageSet_Harmony_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Level, probe.stageOfInterest.GetInstancesSet[*models.Level](), formDiv)
 		case "Staff":
 			FormDivBasicFieldToField(&inst.Staff, formDiv)
+		case "models.A_measure:Harmony":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Harmony", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Harmony { return &owner.Harmony }, formDiv, probe)
+		case "models.A_part_1:Harmony":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Harmony", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Harmony { return &owner.Harmony }, formDiv, probe)
 		}
 	}
 }
@@ -3165,6 +3367,10 @@ func saveStageSet_Heel_toe_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "Substitution":
 			StageSetFormDivEnumStringFieldToField(&inst.Substitution, formDiv)
+		case "models.Technical:Heel":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Heel", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Heel_toe { return &owner.Heel }, formDiv, probe)
+		case "models.Technical:Toe":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Toe", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Heel_toe { return &owner.Toe }, formDiv, probe)
 		}
 	}
 }
@@ -3204,6 +3410,8 @@ func saveStageSet_Hole_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Hole_closed, probe.stageOfInterest.GetInstancesSet[*models.Hole_closed](), formDiv)
 		case "Hole_shape":
 			FormDivBasicFieldToField(&inst.Hole_shape, formDiv)
+		case "models.Technical:Hole":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Hole", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Hole { return &owner.Hole }, formDiv, probe)
 		}
 	}
 }
@@ -3270,6 +3478,14 @@ func saveStageSet_Horizontal_turn_Stage(
 			FormDivBasicFieldToField(&inst.Second_beat, formDiv)
 		case "Last_beat":
 			FormDivBasicFieldToField(&inst.Last_beat, formDiv)
+		case "models.Ornaments:Turn":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Turn", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Horizontal_turn { return &owner.Turn }, formDiv, probe)
+		case "models.Ornaments:Delayed_turn":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Delayed_turn", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Horizontal_turn { return &owner.Delayed_turn }, formDiv, probe)
+		case "models.Ornaments:Inverted_turn":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Inverted_turn", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Horizontal_turn { return &owner.Inverted_turn }, formDiv, probe)
+		case "models.Ornaments:Delayed_inverted_turn":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Delayed_inverted_turn", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Horizontal_turn { return &owner.Delayed_inverted_turn }, formDiv, probe)
 		}
 	}
 }
@@ -3345,6 +3561,8 @@ func saveStageSet_Instrument_Stage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Id":
 			FormDivBasicFieldToField(&inst.Id, formDiv)
+		case "models.Note:Instrument":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Instrument", func() []*models.Note { return probe.stageOfInterest.GetInstancesByOrder[*models.Note]() }, func(owner *models.Note) *[]*models.Instrument { return &owner.Instrument }, formDiv, probe)
 		}
 	}
 }
@@ -3368,6 +3586,8 @@ func saveStageSet_Instrument_change_Stage(
 			FormDivBasicFieldToField(&inst.Ensemble, formDiv)
 		case "Virtual_instrument":
 			StageSetFormDivSelectFieldToField(&inst.Virtual_instrument, probe.stageOfInterest.GetInstancesSet[*models.Virtual_instrument](), formDiv)
+		case "models.Sound:Instrument_change":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Instrument_change", func() []*models.Sound { return probe.stageOfInterest.GetInstancesByOrder[*models.Sound]() }, func(owner *models.Sound) *[]*models.Instrument_change { return &owner.Instrument_change }, formDiv, probe)
 		}
 	}
 }
@@ -3383,6 +3603,8 @@ func saveStageSet_Instrument_link_Stage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Id":
 			FormDivBasicFieldToField(&inst.Id, formDiv)
+		case "models.Part_link:Instrument_link":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Instrument_link", func() []*models.Part_link { return probe.stageOfInterest.GetInstancesByOrder[*models.Part_link]() }, func(owner *models.Part_link) *[]*models.Instrument_link { return &owner.Instrument_link }, formDiv, probe)
 		}
 	}
 }
@@ -3492,6 +3714,8 @@ func saveStageSet_Key_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Key_accidental, probe.stageOfInterest.GetInstancesSet[*models.Key_accidental](), formDiv)
 		case "Key_octave":
 			FormDivSliceOfPointersToField(inst, "Key_octave", &inst.Key_octave, formDiv, probe)
+		case "models.Attributes:Key":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Key", func() []*models.Attributes { return probe.stageOfInterest.GetInstancesByOrder[*models.Attributes]() }, func(owner *models.Attributes) *[]*models.Key { return &owner.Key }, formDiv, probe)
 		}
 	}
 }
@@ -3528,6 +3752,8 @@ func saveStageSet_Key_octave_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Cancel, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Key:Key_octave":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Key_octave", func() []*models.Key { return probe.stageOfInterest.GetInstancesByOrder[*models.Key]() }, func(owner *models.Key) *[]*models.Key_octave { return &owner.Key_octave }, formDiv, probe)
 		}
 	}
 }
@@ -3623,6 +3849,8 @@ func saveStageSet_Line_detail_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Line_type, formDiv)
 		case "Print_object":
 			StageSetFormDivEnumStringFieldToField(&inst.Print_object, formDiv)
+		case "models.Staff_details:Line_detail":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Line_detail", func() []*models.Staff_details { return probe.stageOfInterest.GetInstancesByOrder[*models.Staff_details]() }, func(owner *models.Staff_details) *[]*models.Line_detail { return &owner.Line_detail }, formDiv, probe)
 		}
 	}
 }
@@ -3640,6 +3868,8 @@ func saveStageSet_Line_width_Stage(
 			FormDivBasicFieldToField(&inst.Type_XSD, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Appearance:Line_width":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Line_width", func() []*models.Appearance { return probe.stageOfInterest.GetInstancesByOrder[*models.Appearance]() }, func(owner *models.Appearance) *[]*models.Line_width { return &owner.Line_width }, formDiv, probe)
 		}
 	}
 }
@@ -3679,6 +3909,12 @@ func saveStageSet_Link_Stage(
 			FormDivBasicFieldToField(&inst.Relative_x, formDiv)
 		case "Relative_y":
 			FormDivBasicFieldToField(&inst.Relative_y, formDiv)
+		case "models.A_measure:Link":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Link", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Link { return &owner.Link }, formDiv, probe)
+		case "models.A_part_1:Link":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Link", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Link { return &owner.Link }, formDiv, probe)
+		case "models.Credit:Link":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Link", func() []*models.Credit { return probe.stageOfInterest.GetInstancesByOrder[*models.Credit]() }, func(owner *models.Credit) *[]*models.Link { return &owner.Link }, formDiv, probe)
 		}
 	}
 }
@@ -3717,6 +3953,10 @@ func saveStageSet_Listening_Stage(
 			FormDivSliceOfPointersToField(inst, "Other_listening", &inst.Other_listening, formDiv, probe)
 		case "Offset":
 			StageSetFormDivSelectFieldToField(&inst.Offset, probe.stageOfInterest.GetInstancesSet[*models.Offset](), formDiv)
+		case "models.A_measure:Listening":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Listening", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Listening { return &owner.Listening }, formDiv, probe)
+		case "models.A_part_1:Listening":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Listening", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Listening { return &owner.Listening }, formDiv, probe)
 		}
 	}
 }
@@ -3774,6 +4014,8 @@ func saveStageSet_Lyric_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Footnote, probe.stageOfInterest.GetInstancesSet[*models.Formatted_text](), formDiv)
 		case "Level":
 			StageSetFormDivSelectFieldToField(&inst.Level, probe.stageOfInterest.GetInstancesSet[*models.Level](), formDiv)
+		case "models.Note:Lyric":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Lyric", func() []*models.Note { return probe.stageOfInterest.GetInstancesByOrder[*models.Note]() }, func(owner *models.Note) *[]*models.Lyric { return &owner.Lyric }, formDiv, probe)
 		}
 	}
 }
@@ -3799,6 +4041,8 @@ func saveStageSet_Lyric_font_Stage(
 			FormDivBasicFieldToField(&inst.Font_size, formDiv)
 		case "Font_weight":
 			StageSetFormDivEnumStringFieldToField(&inst.Font_weight, formDiv)
+		case "models.Defaults:Lyric_font":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Lyric_font", func() []*models.Defaults { return probe.stageOfInterest.GetInstancesByOrder[*models.Defaults]() }, func(owner *models.Defaults) *[]*models.Lyric_font { return &owner.Lyric_font }, formDiv, probe)
 		}
 	}
 }
@@ -3818,6 +4062,8 @@ func saveStageSet_Lyric_language_Stage(
 			FormDivBasicFieldToField(&inst.NameXSD, formDiv)
 		case "Lang":
 			FormDivBasicFieldToField(&inst.Lang, formDiv)
+		case "models.Defaults:Lyric_language":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Lyric_language", func() []*models.Defaults { return probe.stageOfInterest.GetInstancesByOrder[*models.Defaults]() }, func(owner *models.Defaults) *[]*models.Lyric_language { return &owner.Lyric_language }, formDiv, probe)
 		}
 	}
 }
@@ -3932,6 +4178,8 @@ func saveStageSet_Measure_style_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Beat_repeat, probe.stageOfInterest.GetInstancesSet[*models.Beat_repeat](), formDiv)
 		case "Slash":
 			StageSetFormDivSelectFieldToField(&inst.Slash, probe.stageOfInterest.GetInstancesSet[*models.Slash](), formDiv)
+		case "models.Attributes:Measure_style":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Measure_style", func() []*models.Attributes { return probe.stageOfInterest.GetInstancesByOrder[*models.Attributes]() }, func(owner *models.Attributes) *[]*models.Measure_style { return &owner.Measure_style }, formDiv, probe)
 		}
 	}
 }
@@ -4040,6 +4288,8 @@ func saveStageSet_Metronome_beam_Stage(
 			FormDivBasicFieldToField(&inst.Number, formDiv)
 		case "EnclosedText":
 			StageSetFormDivEnumStringFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Metronome_note:Metronome_beam":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Metronome_beam", func() []*models.Metronome_note { return probe.stageOfInterest.GetInstancesByOrder[*models.Metronome_note]() }, func(owner *models.Metronome_note) *[]*models.Metronome_beam { return &owner.Metronome_beam }, formDiv, probe)
 		}
 	}
 }
@@ -4063,6 +4313,8 @@ func saveStageSet_Metronome_note_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Metronome_tied, probe.stageOfInterest.GetInstancesSet[*models.Metronome_tied](), formDiv)
 		case "Metronome_tuplet":
 			StageSetFormDivSelectFieldToField(&inst.Metronome_tuplet, probe.stageOfInterest.GetInstancesSet[*models.Metronome_tuplet](), formDiv)
+		case "models.Metronome:Metronome_note":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Metronome_note", func() []*models.Metronome { return probe.stageOfInterest.GetInstancesByOrder[*models.Metronome]() }, func(owner *models.Metronome) *[]*models.Metronome_note { return &owner.Metronome_note }, formDiv, probe)
 		}
 	}
 }
@@ -4124,6 +4376,10 @@ func saveStageSet_Midi_device_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Score_part:Midi_device":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Midi_device", func() []*models.Score_part { return probe.stageOfInterest.GetInstancesByOrder[*models.Score_part]() }, func(owner *models.Score_part) *[]*models.Midi_device { return &owner.Midi_device }, formDiv, probe)
+		case "models.Sound:Midi_device":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Midi_device", func() []*models.Sound { return probe.stageOfInterest.GetInstancesByOrder[*models.Sound]() }, func(owner *models.Sound) *[]*models.Midi_device { return &owner.Midi_device }, formDiv, probe)
 		}
 	}
 }
@@ -4155,6 +4411,10 @@ func saveStageSet_Midi_instrument_Stage(
 			FormDivBasicFieldToField(&inst.Pan, formDiv)
 		case "Elevation":
 			FormDivBasicFieldToField(&inst.Elevation, formDiv)
+		case "models.Score_part:Midi_instrument":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Midi_instrument", func() []*models.Score_part { return probe.stageOfInterest.GetInstancesByOrder[*models.Score_part]() }, func(owner *models.Score_part) *[]*models.Midi_instrument { return &owner.Midi_instrument }, formDiv, probe)
+		case "models.Sound:Midi_instrument":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Midi_instrument", func() []*models.Sound { return probe.stageOfInterest.GetInstancesByOrder[*models.Sound]() }, func(owner *models.Sound) *[]*models.Midi_instrument { return &owner.Midi_instrument }, formDiv, probe)
 		}
 	}
 }
@@ -4187,6 +4447,8 @@ func saveStageSet_Miscellaneous_field_Stage(
 			FormDivBasicFieldToField(&inst.NameXSD, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Miscellaneous:Miscellaneous_field":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Miscellaneous_field", func() []*models.Miscellaneous { return probe.stageOfInterest.GetInstancesByOrder[*models.Miscellaneous]() }, func(owner *models.Miscellaneous) *[]*models.Miscellaneous_field { return &owner.Miscellaneous_field }, formDiv, probe)
 		}
 	}
 }
@@ -4240,6 +4502,10 @@ func saveStageSet_Mordent_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Approach, formDiv)
 		case "Departure":
 			StageSetFormDivEnumStringFieldToField(&inst.Departure, formDiv)
+		case "models.Ornaments:Mordent":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Mordent", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Mordent { return &owner.Mordent }, formDiv, probe)
+		case "models.Ornaments:Inverted_mordent":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Inverted_mordent", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Mordent { return &owner.Inverted_mordent }, formDiv, probe)
 		}
 	}
 }
@@ -4307,6 +4573,8 @@ func saveStageSet_Non_arpeggiate_Stage(
 			FormDivBasicFieldToField(&inst.Color, formDiv)
 		case "Id":
 			FormDivBasicFieldToField(&inst.Id, formDiv)
+		case "models.Notations:Non_arpeggiate":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Non_arpeggiate", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Non_arpeggiate { return &owner.Non_arpeggiate }, formDiv, probe)
 		}
 	}
 }
@@ -4356,6 +4624,8 @@ func saveStageSet_Notations_Stage(
 			FormDivSliceOfPointersToField(inst, "Accidental_mark", &inst.Accidental_mark, formDiv, probe)
 		case "Other_notation":
 			FormDivSliceOfPointersToField(inst, "Other_notation", &inst.Other_notation, formDiv, probe)
+		case "models.Note:Notations":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Notations", func() []*models.Note { return probe.stageOfInterest.GetInstancesByOrder[*models.Note]() }, func(owner *models.Note) *[]*models.Notations { return &owner.Notations }, formDiv, probe)
 		}
 	}
 }
@@ -4459,6 +4729,10 @@ func saveStageSet_Note_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Play, probe.stageOfInterest.GetInstancesSet[*models.Play](), formDiv)
 		case "Listen":
 			StageSetFormDivSelectFieldToField(&inst.Listen, probe.stageOfInterest.GetInstancesSet[*models.Listen](), formDiv)
+		case "models.A_measure:Note":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Note", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Note { return &owner.Note }, formDiv, probe)
+		case "models.A_part_1:Note":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Note", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Note { return &owner.Note }, formDiv, probe)
 		}
 	}
 }
@@ -4476,6 +4750,8 @@ func saveStageSet_Note_size_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Type_XSD, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Appearance:Note_size":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Note_size", func() []*models.Appearance { return probe.stageOfInterest.GetInstancesByOrder[*models.Appearance]() }, func(owner *models.Appearance) *[]*models.Note_size { return &owner.Note_size }, formDiv, probe)
 		}
 	}
 }
@@ -4746,6 +5022,8 @@ func saveStageSet_Ornaments_Stage(
 			FormDivSliceOfPointersToField(inst, "Other_ornament", &inst.Other_ornament, formDiv, probe)
 		case "Accidental_mark":
 			FormDivSliceOfPointersToField(inst, "Accidental_mark", &inst.Accidental_mark, formDiv, probe)
+		case "models.Notations:Ornaments":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Ornaments", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Ornaments { return &owner.Ornaments }, formDiv, probe)
 		}
 	}
 }
@@ -4763,6 +5041,8 @@ func saveStageSet_Other_appearance_Stage(
 			FormDivBasicFieldToField(&inst.Type_XSD, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Appearance:Other_appearance":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Other_appearance", func() []*models.Appearance { return probe.stageOfInterest.GetInstancesByOrder[*models.Appearance]() }, func(owner *models.Appearance) *[]*models.Other_appearance { return &owner.Other_appearance }, formDiv, probe)
 		}
 	}
 }
@@ -4827,6 +5107,10 @@ func saveStageSet_Other_listening_Stage(
 			FormDivBasicFieldToField(&inst.Time_only, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Listen:Other_listen":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Other_listen", func() []*models.Listen { return probe.stageOfInterest.GetInstancesByOrder[*models.Listen]() }, func(owner *models.Listen) *[]*models.Other_listening { return &owner.Other_listen }, formDiv, probe)
+		case "models.Listening:Other_listening":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Other_listening", func() []*models.Listening { return probe.stageOfInterest.GetInstancesByOrder[*models.Listening]() }, func(owner *models.Listening) *[]*models.Other_listening { return &owner.Other_listening }, formDiv, probe)
 		}
 	}
 }
@@ -4872,6 +5156,8 @@ func saveStageSet_Other_notation_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Notations:Other_notation":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Other_notation", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Other_notation { return &owner.Other_notation }, formDiv, probe)
 		}
 	}
 }
@@ -4909,6 +5195,12 @@ func saveStageSet_Other_placement_text_Stage(
 			FormDivBasicFieldToField(&inst.Smufl, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Articulations:Other_articulation":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Other_articulation", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Other_placement_text { return &owner.Other_articulation }, formDiv, probe)
+		case "models.Ornaments:Other_ornament":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Other_ornament", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Other_placement_text { return &owner.Other_ornament }, formDiv, probe)
+		case "models.Technical:Other_technical":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Other_technical", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Other_placement_text { return &owner.Other_technical }, formDiv, probe)
 		}
 	}
 }
@@ -4926,6 +5218,8 @@ func saveStageSet_Other_play_Stage(
 			FormDivBasicFieldToField(&inst.Type_XSD, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Play:Other_play":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Other_play", func() []*models.Play { return probe.stageOfInterest.GetInstancesByOrder[*models.Play]() }, func(owner *models.Play) *[]*models.Other_play { return &owner.Other_play }, formDiv, probe)
 		}
 	}
 }
@@ -4943,6 +5237,8 @@ func saveStageSet_Other_text_Stage(
 			FormDivBasicFieldToField(&inst.Smufl, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Dynamics:Other_dynamics":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Other_dynamics", func() []*models.Dynamics { return probe.stageOfInterest.GetInstancesByOrder[*models.Dynamics]() }, func(owner *models.Dynamics) *[]*models.Other_text { return &owner.Other_dynamics }, formDiv, probe)
 		}
 	}
 }
@@ -5068,6 +5364,8 @@ func saveStageSet_Part_link_Stage(
 			FormDivSliceOfPointersToField(inst, "Instrument_link", &inst.Instrument_link, formDiv, probe)
 		case "Group_link":
 			FormDivBasicFieldToField(&inst.Group_link, formDiv)
+		case "models.Score_part:Part_link":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Part_link", func() []*models.Score_part { return probe.stageOfInterest.GetInstancesByOrder[*models.Score_part]() }, func(owner *models.Score_part) *[]*models.Part_link { return &owner.Part_link }, formDiv, probe)
 		}
 	}
 }
@@ -5236,6 +5534,8 @@ func saveStageSet_Pedal_tuning_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Pedal_step, formDiv)
 		case "Pedal_alter":
 			FormDivBasicFieldToField(&inst.Pedal_alter, formDiv)
+		case "models.Harp_pedals:Pedal_tuning":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Pedal_tuning", func() []*models.Harp_pedals { return probe.stageOfInterest.GetInstancesByOrder[*models.Harp_pedals]() }, func(owner *models.Harp_pedals) *[]*models.Pedal_tuning { return &owner.Pedal_tuning }, formDiv, probe)
 		}
 	}
 }
@@ -5320,6 +5620,8 @@ func saveStageSet_Percussion_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Stick_location, formDiv)
 		case "Other_percussion":
 			StageSetFormDivSelectFieldToField(&inst.Other_percussion, probe.stageOfInterest.GetInstancesSet[*models.Other_text](), formDiv)
+		case "models.Direction_type:Percussion":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Percussion", func() []*models.Direction_type { return probe.stageOfInterest.GetInstancesByOrder[*models.Direction_type]() }, func(owner *models.Direction_type) *[]*models.Percussion { return &owner.Percussion }, formDiv, probe)
 		}
 	}
 }
@@ -5391,6 +5693,8 @@ func saveStageSet_Placement_text_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Technical:Pluck":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Pluck", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Placement_text { return &owner.Pluck }, formDiv, probe)
 		}
 	}
 }
@@ -5414,6 +5718,8 @@ func saveStageSet_Play_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Semi_pitched, formDiv)
 		case "Other_play":
 			FormDivSliceOfPointersToField(inst, "Other_play", &inst.Other_play, formDiv, probe)
+		case "models.Sound:Play":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Play", func() []*models.Sound { return probe.stageOfInterest.GetInstancesByOrder[*models.Sound]() }, func(owner *models.Sound) *[]*models.Play { return &owner.Play }, formDiv, probe)
 		}
 	}
 }
@@ -5431,6 +5737,8 @@ func saveStageSet_Player_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "Player_name":
 			FormDivBasicFieldToField(&inst.Player_name, formDiv)
+		case "models.Score_part:Player":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Player", func() []*models.Score_part { return probe.stageOfInterest.GetInstancesByOrder[*models.Score_part]() }, func(owner *models.Score_part) *[]*models.Player { return &owner.Player }, formDiv, probe)
 		}
 	}
 }
@@ -5513,6 +5821,10 @@ func saveStageSet_Print_XSD_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Part_name_display, probe.stageOfInterest.GetInstancesSet[*models.Name_display](), formDiv)
 		case "Part_abbreviation_display":
 			StageSetFormDivSelectFieldToField(&inst.Part_abbreviation_display, probe.stageOfInterest.GetInstancesSet[*models.Name_display](), formDiv)
+		case "models.A_measure:Print_XSD":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Print_XSD", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Print_XSD { return &owner.Print_XSD }, formDiv, probe)
+		case "models.A_part_1:Print_XSD":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Print_XSD", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Print_XSD { return &owner.Print_XSD }, formDiv, probe)
 		}
 	}
 }
@@ -5681,6 +5993,8 @@ func saveStageSet_Score_instrument_Stage(
 			FormDivBasicFieldToField(&inst.Ensemble, formDiv)
 		case "Virtual_instrument":
 			StageSetFormDivSelectFieldToField(&inst.Virtual_instrument, probe.stageOfInterest.GetInstancesSet[*models.Virtual_instrument](), formDiv)
+		case "models.Score_part:Score_instrument":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Score_instrument", func() []*models.Score_part { return probe.stageOfInterest.GetInstancesByOrder[*models.Score_part]() }, func(owner *models.Score_part) *[]*models.Score_instrument { return &owner.Score_instrument }, formDiv, probe)
 		}
 	}
 }
@@ -5819,6 +6133,8 @@ func saveStageSet_Segno_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Valign, formDiv)
 		case "Id":
 			FormDivBasicFieldToField(&inst.Id, formDiv)
+		case "models.Direction_type:Segno":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Segno", func() []*models.Direction_type { return probe.stageOfInterest.GetInstancesByOrder[*models.Direction_type]() }, func(owner *models.Direction_type) *[]*models.Segno { return &owner.Segno }, formDiv, probe)
 		}
 	}
 }
@@ -5897,6 +6213,8 @@ func saveStageSet_Slide_Stage(
 			FormDivBasicFieldToField(&inst.Id, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Notations:Slide":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Slide", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Slide { return &owner.Slide }, formDiv, probe)
 		}
 	}
 }
@@ -5948,6 +6266,8 @@ func saveStageSet_Slur_Stage(
 			FormDivBasicFieldToField(&inst.Color, formDiv)
 		case "Id":
 			FormDivBasicFieldToField(&inst.Id, formDiv)
+		case "models.Notations:Slur":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Slur", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Slur { return &owner.Slur }, formDiv, probe)
 		}
 	}
 }
@@ -6009,6 +6329,10 @@ func saveStageSet_Sound_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Swing, probe.stageOfInterest.GetInstancesSet[*models.Swing](), formDiv)
 		case "Offset":
 			StageSetFormDivSelectFieldToField(&inst.Offset, probe.stageOfInterest.GetInstancesSet[*models.Offset](), formDiv)
+		case "models.A_measure:Sound":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Sound", func() []*models.A_measure { return probe.stageOfInterest.GetInstancesByOrder[*models.A_measure]() }, func(owner *models.A_measure) *[]*models.Sound { return &owner.Sound }, formDiv, probe)
+		case "models.A_part_1:Sound":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Sound", func() []*models.A_part_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_part_1]() }, func(owner *models.A_part_1) *[]*models.Sound { return &owner.Sound }, formDiv, probe)
 		}
 	}
 }
@@ -6042,6 +6366,8 @@ func saveStageSet_Staff_details_Stage(
 			FormDivBasicFieldToField(&inst.Capo, formDiv)
 		case "Staff_size":
 			StageSetFormDivSelectFieldToField(&inst.Staff_size, probe.stageOfInterest.GetInstancesSet[*models.Staff_size](), formDiv)
+		case "models.Attributes:Staff_details":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Staff_details", func() []*models.Attributes { return probe.stageOfInterest.GetInstancesByOrder[*models.Attributes]() }, func(owner *models.Attributes) *[]*models.Staff_details { return &owner.Staff_details }, formDiv, probe)
 		}
 	}
 }
@@ -6098,6 +6424,10 @@ func saveStageSet_Staff_layout_Stage(
 			FormDivBasicFieldToField(&inst.Number, formDiv)
 		case "Staff_distance":
 			FormDivBasicFieldToField(&inst.Staff_distance, formDiv)
+		case "models.Defaults:Staff_layout":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Staff_layout", func() []*models.Defaults { return probe.stageOfInterest.GetInstancesByOrder[*models.Defaults]() }, func(owner *models.Defaults) *[]*models.Staff_layout { return &owner.Staff_layout }, formDiv, probe)
+		case "models.Print_XSD:Staff_layout":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Staff_layout", func() []*models.Print_XSD { return probe.stageOfInterest.GetInstancesByOrder[*models.Print_XSD]() }, func(owner *models.Print_XSD) *[]*models.Staff_layout { return &owner.Staff_layout }, formDiv, probe)
 		}
 	}
 }
@@ -6136,6 +6466,8 @@ func saveStageSet_Staff_tuning_Stage(
 			FormDivBasicFieldToField(&inst.Tuning_alter, formDiv)
 		case "Tuning_octave":
 			FormDivBasicFieldToField(&inst.Tuning_octave, formDiv)
+		case "models.Staff_details:Staff_tuning":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Staff_tuning", func() []*models.Staff_details { return probe.stageOfInterest.GetInstancesByOrder[*models.Staff_details]() }, func(owner *models.Staff_details) *[]*models.Staff_tuning { return &owner.Staff_tuning }, formDiv, probe)
 		}
 	}
 }
@@ -6258,6 +6590,8 @@ func saveStageSet_String_type_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Technical:String_XSD":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "String_XSD", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.String_type { return &owner.String_XSD }, formDiv, probe)
 		}
 	}
 }
@@ -6293,6 +6627,8 @@ func saveStageSet_Strong_accent_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "Type_XSD":
 			StageSetFormDivEnumStringFieldToField(&inst.Type_XSD, formDiv)
+		case "models.Articulations:Strong_accent":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Strong_accent", func() []*models.Articulations { return probe.stageOfInterest.GetInstancesByOrder[*models.Articulations]() }, func(owner *models.Articulations) *[]*models.Strong_accent { return &owner.Strong_accent }, formDiv, probe)
 		}
 	}
 }
@@ -6347,6 +6683,8 @@ func saveStageSet_Supports_Stage(
 			FormDivBasicFieldToField(&inst.Attribute, formDiv)
 		case "Value":
 			FormDivBasicFieldToField(&inst.Value, formDiv)
+		case "models.Encoding:Supports":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Supports", func() []*models.Encoding { return probe.stageOfInterest.GetInstancesByOrder[*models.Encoding]() }, func(owner *models.Encoding) *[]*models.Supports { return &owner.Supports }, formDiv, probe)
 		}
 	}
 }
@@ -6391,6 +6729,8 @@ func saveStageSet_Sync_Stage(
 			FormDivBasicFieldToField(&inst.Player, formDiv)
 		case "Time_only":
 			FormDivBasicFieldToField(&inst.Time_only, formDiv)
+		case "models.Listening:Sync":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Sync", func() []*models.Listening { return probe.stageOfInterest.GetInstancesByOrder[*models.Listening]() }, func(owner *models.Listening) *[]*models.Sync { return &owner.Sync }, formDiv, probe)
 		}
 	}
 }
@@ -6483,6 +6823,8 @@ func saveStageSet_Tap_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Placement, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Technical:Tap":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Tap", func() []*models.Technical { return probe.stageOfInterest.GetInstancesByOrder[*models.Technical]() }, func(owner *models.Technical) *[]*models.Tap { return &owner.Tap }, formDiv, probe)
 		}
 	}
 }
@@ -6560,6 +6902,8 @@ func saveStageSet_Technical_Stage(
 			FormDivSliceOfPointersToField(inst, "Golpe", &inst.Golpe, formDiv, probe)
 		case "Other_technical":
 			FormDivSliceOfPointersToField(inst, "Other_technical", &inst.Other_technical, formDiv, probe)
+		case "models.Notations:Technical":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Technical", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Technical { return &owner.Technical }, formDiv, probe)
 		}
 	}
 }
@@ -6667,6 +7011,8 @@ func saveStageSet_Tied_Stage(
 			FormDivBasicFieldToField(&inst.Color, formDiv)
 		case "Id":
 			FormDivBasicFieldToField(&inst.Id, formDiv)
+		case "models.Notations:Tied":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Tied", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Tied { return &owner.Tied }, formDiv, probe)
 		}
 	}
 }
@@ -6781,6 +7127,8 @@ func saveStageSet_Transpose_Stage(
 			FormDivBasicFieldToField(&inst.Octave_change, formDiv)
 		case "Double":
 			FormDivBasicFieldToField(&inst.Double, formDiv)
+		case "models.Attributes:Transpose":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Transpose", func() []*models.Attributes { return probe.stageOfInterest.GetInstancesByOrder[*models.Attributes]() }, func(owner *models.Attributes) *[]*models.Transpose { return &owner.Transpose }, formDiv, probe)
 		}
 	}
 }
@@ -6820,6 +7168,8 @@ func saveStageSet_Tremolo_Stage(
 			FormDivBasicFieldToField(&inst.Smufl, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Ornaments:Tremolo":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Tremolo", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Tremolo { return &owner.Tremolo }, formDiv, probe)
 		}
 	}
 }
@@ -6861,6 +7211,8 @@ func saveStageSet_Tuplet_Stage(
 			StageSetFormDivSelectFieldToField(&inst.Tuplet_actual, probe.stageOfInterest.GetInstancesSet[*models.Tuplet_portion](), formDiv)
 		case "Tuplet_normal":
 			StageSetFormDivSelectFieldToField(&inst.Tuplet_normal, probe.stageOfInterest.GetInstancesSet[*models.Tuplet_portion](), formDiv)
+		case "models.Notations:Tuplet":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Tuplet", func() []*models.Notations { return probe.stageOfInterest.GetInstancesByOrder[*models.Notations]() }, func(owner *models.Notations) *[]*models.Tuplet { return &owner.Tuplet }, formDiv, probe)
 		}
 	}
 }
@@ -6884,6 +7236,8 @@ func saveStageSet_Tuplet_dot_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Font_weight, formDiv)
 		case "Color":
 			FormDivBasicFieldToField(&inst.Color, formDiv)
+		case "models.Tuplet_portion:Tuplet_dot":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Tuplet_dot", func() []*models.Tuplet_portion { return probe.stageOfInterest.GetInstancesByOrder[*models.Tuplet_portion]() }, func(owner *models.Tuplet_portion) *[]*models.Tuplet_dot { return &owner.Tuplet_dot }, formDiv, probe)
 		}
 	}
 }
@@ -6970,6 +7324,14 @@ func saveStageSet_Typed_text_Stage(
 			FormDivBasicFieldToField(&inst.Type_XSD, formDiv)
 		case "EnclosedText":
 			FormDivBasicFieldToField(&inst.EnclosedText, formDiv)
+		case "models.Encoding:Encoder":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Encoder", func() []*models.Encoding { return probe.stageOfInterest.GetInstancesByOrder[*models.Encoding]() }, func(owner *models.Encoding) *[]*models.Typed_text { return &owner.Encoder }, formDiv, probe)
+		case "models.Identification:Creator":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Creator", func() []*models.Identification { return probe.stageOfInterest.GetInstancesByOrder[*models.Identification]() }, func(owner *models.Identification) *[]*models.Typed_text { return &owner.Creator }, formDiv, probe)
+		case "models.Identification:Rights":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Rights", func() []*models.Identification { return probe.stageOfInterest.GetInstancesByOrder[*models.Identification]() }, func(owner *models.Identification) *[]*models.Typed_text { return &owner.Rights }, formDiv, probe)
+		case "models.Identification:Relation":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Relation", func() []*models.Identification { return probe.stageOfInterest.GetInstancesByOrder[*models.Identification]() }, func(owner *models.Identification) *[]*models.Typed_text { return &owner.Relation }, formDiv, probe)
 		}
 	}
 }
@@ -7021,6 +7383,8 @@ func saveStageSet_Wait_Stage(
 			FormDivBasicFieldToField(&inst.Player, formDiv)
 		case "Time_only":
 			FormDivBasicFieldToField(&inst.Time_only, formDiv)
+		case "models.Listen:Wait":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Wait", func() []*models.Listen { return probe.stageOfInterest.GetInstancesByOrder[*models.Listen]() }, func(owner *models.Listen) *[]*models.Wait { return &owner.Wait }, formDiv, probe)
 		}
 	}
 }
@@ -7066,6 +7430,8 @@ func saveStageSet_Wavy_line_Stage(
 			FormDivBasicFieldToField(&inst.Second_beat, formDiv)
 		case "Last_beat":
 			FormDivBasicFieldToField(&inst.Last_beat, formDiv)
+		case "models.Ornaments:Wavy_line":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Wavy_line", func() []*models.Ornaments { return probe.stageOfInterest.GetInstancesByOrder[*models.Ornaments]() }, func(owner *models.Ornaments) *[]*models.Wavy_line { return &owner.Wavy_line }, formDiv, probe)
 		}
 	}
 }
@@ -7287,6 +7653,10 @@ func saveStageSet_TitleEltType_XlinkStage(
 			FormDivBasicFieldToField(&inst.Type_XSD, formDiv)
 		case "Lang":
 			FormDivBasicFieldToField(&inst.Lang, formDiv)
+		case "xlink.ArcType:Title_1":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Title_1", func() []*xlink.ArcType { return probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.ArcType]() }, func(owner *xlink.ArcType) *[]*xlink.TitleEltType { return &owner.Title_1 }, formDiv, probe)
+		case "xlink.LocatorType:Title_1":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Title_1", func() []*xlink.LocatorType { return probe.stageOfInterest.XlinkStage.GetInstancesByOrder[*xlink.LocatorType]() }, func(owner *xlink.LocatorType) *[]*xlink.TitleEltType { return &owner.Title_1 }, formDiv, probe)
 		}
 	}
 }
@@ -7320,6 +7690,7 @@ func StageSetNewInstance_A_directive_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_directive_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_directive_Stage(probe)
 			probe.ux_tree()
@@ -7350,6 +7721,7 @@ func StageSetNewInstance_A_measure_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_measure_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_measure_Stage(probe)
 			probe.ux_tree()
@@ -7380,6 +7752,7 @@ func StageSetNewInstance_A_measure_1_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_measure_1_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_measure_1_Stage(probe)
 			probe.ux_tree()
@@ -7410,6 +7783,7 @@ func StageSetNewInstance_A_part_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_part_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_part_Stage(probe)
 			probe.ux_tree()
@@ -7440,6 +7814,7 @@ func StageSetNewInstance_A_part_1_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_part_1_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_part_1_Stage(probe)
 			probe.ux_tree()
@@ -7470,6 +7845,7 @@ func StageSetNewInstance_Accidental_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Accidental_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Accidental_Stage(probe)
 			probe.ux_tree()
@@ -7500,6 +7876,7 @@ func StageSetNewInstance_Accidental_mark_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Accidental_mark_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Accidental_mark_Stage(probe)
 			probe.ux_tree()
@@ -7530,6 +7907,7 @@ func StageSetNewInstance_Accidental_text_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Accidental_text_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Accidental_text_Stage(probe)
 			probe.ux_tree()
@@ -7560,6 +7938,7 @@ func StageSetNewInstance_Accord_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Accord_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Accord_Stage(probe)
 			probe.ux_tree()
@@ -7590,6 +7969,7 @@ func StageSetNewInstance_Accordion_registration_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Accordion_registration_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Accordion_registration_Stage(probe)
 			probe.ux_tree()
@@ -7620,6 +8000,7 @@ func StageSetNewInstance_Appearance_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Appearance_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Appearance_Stage(probe)
 			probe.ux_tree()
@@ -7650,6 +8031,7 @@ func StageSetNewInstance_Arpeggiate_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Arpeggiate_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Arpeggiate_Stage(probe)
 			probe.ux_tree()
@@ -7680,6 +8062,7 @@ func StageSetNewInstance_Arrow_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Arrow_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Arrow_Stage(probe)
 			probe.ux_tree()
@@ -7710,6 +8093,7 @@ func StageSetNewInstance_Articulations_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Articulations_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Articulations_Stage(probe)
 			probe.ux_tree()
@@ -7740,6 +8124,7 @@ func StageSetNewInstance_Assess_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Assess_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Assess_Stage(probe)
 			probe.ux_tree()
@@ -7770,6 +8155,7 @@ func StageSetNewInstance_Attributes_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Attributes_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Attributes_Stage(probe)
 			probe.ux_tree()
@@ -7800,6 +8186,7 @@ func StageSetNewInstance_Backup_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Backup_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Backup_Stage(probe)
 			probe.ux_tree()
@@ -7830,6 +8217,7 @@ func StageSetNewInstance_Bar_style_color_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Bar_style_color_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Bar_style_color_Stage(probe)
 			probe.ux_tree()
@@ -7860,6 +8248,7 @@ func StageSetNewInstance_Barline_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Barline_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Barline_Stage(probe)
 			probe.ux_tree()
@@ -7890,6 +8279,7 @@ func StageSetNewInstance_Barre_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Barre_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Barre_Stage(probe)
 			probe.ux_tree()
@@ -7920,6 +8310,7 @@ func StageSetNewInstance_Bass_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Bass_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Bass_Stage(probe)
 			probe.ux_tree()
@@ -7950,6 +8341,7 @@ func StageSetNewInstance_Bass_step_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Bass_step_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Bass_step_Stage(probe)
 			probe.ux_tree()
@@ -7980,6 +8372,7 @@ func StageSetNewInstance_Beam_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Beam_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Beam_Stage(probe)
 			probe.ux_tree()
@@ -8010,6 +8403,7 @@ func StageSetNewInstance_Beat_repeat_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Beat_repeat_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Beat_repeat_Stage(probe)
 			probe.ux_tree()
@@ -8040,6 +8434,7 @@ func StageSetNewInstance_Beat_unit_tied_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Beat_unit_tied_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Beat_unit_tied_Stage(probe)
 			probe.ux_tree()
@@ -8070,6 +8465,7 @@ func StageSetNewInstance_Beater_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Beater_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Beater_Stage(probe)
 			probe.ux_tree()
@@ -8100,6 +8496,7 @@ func StageSetNewInstance_Bend_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Bend_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Bend_Stage(probe)
 			probe.ux_tree()
@@ -8130,6 +8527,7 @@ func StageSetNewInstance_Bookmark_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Bookmark_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Bookmark_Stage(probe)
 			probe.ux_tree()
@@ -8160,6 +8558,7 @@ func StageSetNewInstance_Bracket_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Bracket_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Bracket_Stage(probe)
 			probe.ux_tree()
@@ -8190,6 +8589,7 @@ func StageSetNewInstance_Breath_mark_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Breath_mark_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Breath_mark_Stage(probe)
 			probe.ux_tree()
@@ -8220,6 +8620,7 @@ func StageSetNewInstance_Caesura_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Caesura_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Caesura_Stage(probe)
 			probe.ux_tree()
@@ -8250,6 +8651,7 @@ func StageSetNewInstance_Cancel_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Cancel_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Cancel_Stage(probe)
 			probe.ux_tree()
@@ -8280,6 +8682,7 @@ func StageSetNewInstance_Clef_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Clef_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Clef_Stage(probe)
 			probe.ux_tree()
@@ -8310,6 +8713,7 @@ func StageSetNewInstance_Coda_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Coda_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Coda_Stage(probe)
 			probe.ux_tree()
@@ -8340,6 +8744,7 @@ func StageSetNewInstance_Credit_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Credit_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Credit_Stage(probe)
 			probe.ux_tree()
@@ -8370,6 +8775,7 @@ func StageSetNewInstance_Dashes_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Dashes_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Dashes_Stage(probe)
 			probe.ux_tree()
@@ -8400,6 +8806,7 @@ func StageSetNewInstance_Defaults_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Defaults_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Defaults_Stage(probe)
 			probe.ux_tree()
@@ -8430,6 +8837,7 @@ func StageSetNewInstance_Degree_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Degree_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Degree_Stage(probe)
 			probe.ux_tree()
@@ -8460,6 +8868,7 @@ func StageSetNewInstance_Degree_alter_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Degree_alter_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Degree_alter_Stage(probe)
 			probe.ux_tree()
@@ -8490,6 +8899,7 @@ func StageSetNewInstance_Degree_type_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Degree_type_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Degree_type_Stage(probe)
 			probe.ux_tree()
@@ -8520,6 +8930,7 @@ func StageSetNewInstance_Degree_value_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Degree_value_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Degree_value_Stage(probe)
 			probe.ux_tree()
@@ -8550,6 +8961,7 @@ func StageSetNewInstance_Direction_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Direction_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Direction_Stage(probe)
 			probe.ux_tree()
@@ -8580,6 +8992,7 @@ func StageSetNewInstance_Direction_type_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Direction_type_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Direction_type_Stage(probe)
 			probe.ux_tree()
@@ -8610,6 +9023,7 @@ func StageSetNewInstance_Distance_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Distance_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Distance_Stage(probe)
 			probe.ux_tree()
@@ -8640,6 +9054,7 @@ func StageSetNewInstance_Double_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Double_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Double_Stage(probe)
 			probe.ux_tree()
@@ -8670,6 +9085,7 @@ func StageSetNewInstance_Dynamics_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Dynamics_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Dynamics_Stage(probe)
 			probe.ux_tree()
@@ -8700,6 +9116,7 @@ func StageSetNewInstance_Effect_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Effect_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Effect_Stage(probe)
 			probe.ux_tree()
@@ -8730,6 +9147,7 @@ func StageSetNewInstance_Elision_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Elision_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Elision_Stage(probe)
 			probe.ux_tree()
@@ -8760,6 +9178,7 @@ func StageSetNewInstance_Empty_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Empty_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Empty_Stage(probe)
 			probe.ux_tree()
@@ -8790,6 +9209,7 @@ func StageSetNewInstance_Empty_font_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Empty_font_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Empty_font_Stage(probe)
 			probe.ux_tree()
@@ -8820,6 +9240,7 @@ func StageSetNewInstance_Empty_line_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Empty_line_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Empty_line_Stage(probe)
 			probe.ux_tree()
@@ -8850,6 +9271,7 @@ func StageSetNewInstance_Empty_placement_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Empty_placement_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Empty_placement_Stage(probe)
 			probe.ux_tree()
@@ -8880,6 +9302,7 @@ func StageSetNewInstance_Empty_placement_smufl_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Empty_placement_smufl_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Empty_placement_smufl_Stage(probe)
 			probe.ux_tree()
@@ -8910,6 +9333,7 @@ func StageSetNewInstance_Empty_print_object_style_align_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Empty_print_object_style_align_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Empty_print_object_style_align_Stage(probe)
 			probe.ux_tree()
@@ -8940,6 +9364,7 @@ func StageSetNewInstance_Empty_print_style_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Empty_print_style_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Empty_print_style_Stage(probe)
 			probe.ux_tree()
@@ -8970,6 +9395,7 @@ func StageSetNewInstance_Empty_print_style_align_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Empty_print_style_align_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Empty_print_style_align_Stage(probe)
 			probe.ux_tree()
@@ -9000,6 +9426,7 @@ func StageSetNewInstance_Empty_print_style_align_id_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Empty_print_style_align_id_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Empty_print_style_align_id_Stage(probe)
 			probe.ux_tree()
@@ -9030,6 +9457,7 @@ func StageSetNewInstance_Empty_trill_sound_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Empty_trill_sound_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Empty_trill_sound_Stage(probe)
 			probe.ux_tree()
@@ -9060,6 +9488,7 @@ func StageSetNewInstance_Encoding_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Encoding_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Encoding_Stage(probe)
 			probe.ux_tree()
@@ -9090,6 +9519,7 @@ func StageSetNewInstance_Ending_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Ending_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Ending_Stage(probe)
 			probe.ux_tree()
@@ -9120,6 +9550,7 @@ func StageSetNewInstance_Extend_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Extend_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Extend_Stage(probe)
 			probe.ux_tree()
@@ -9150,6 +9581,7 @@ func StageSetNewInstance_Feature_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Feature_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Feature_Stage(probe)
 			probe.ux_tree()
@@ -9180,6 +9612,7 @@ func StageSetNewInstance_Fermata_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Fermata_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Fermata_Stage(probe)
 			probe.ux_tree()
@@ -9210,6 +9643,7 @@ func StageSetNewInstance_Figure_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Figure_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Figure_Stage(probe)
 			probe.ux_tree()
@@ -9240,6 +9674,7 @@ func StageSetNewInstance_Figured_bass_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Figured_bass_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Figured_bass_Stage(probe)
 			probe.ux_tree()
@@ -9270,6 +9705,7 @@ func StageSetNewInstance_Fingering_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Fingering_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Fingering_Stage(probe)
 			probe.ux_tree()
@@ -9300,6 +9736,7 @@ func StageSetNewInstance_First_fret_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_First_fret_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_First_fret_Stage(probe)
 			probe.ux_tree()
@@ -9330,6 +9767,7 @@ func StageSetNewInstance_For_part_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_For_part_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_For_part_Stage(probe)
 			probe.ux_tree()
@@ -9360,6 +9798,7 @@ func StageSetNewInstance_Formatted_symbol_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Formatted_symbol_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Formatted_symbol_Stage(probe)
 			probe.ux_tree()
@@ -9390,6 +9829,7 @@ func StageSetNewInstance_Formatted_symbol_id_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Formatted_symbol_id_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Formatted_symbol_id_Stage(probe)
 			probe.ux_tree()
@@ -9420,6 +9860,7 @@ func StageSetNewInstance_Formatted_text_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Formatted_text_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Formatted_text_Stage(probe)
 			probe.ux_tree()
@@ -9450,6 +9891,7 @@ func StageSetNewInstance_Formatted_text_id_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Formatted_text_id_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Formatted_text_id_Stage(probe)
 			probe.ux_tree()
@@ -9480,6 +9922,7 @@ func StageSetNewInstance_Forward_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Forward_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Forward_Stage(probe)
 			probe.ux_tree()
@@ -9510,6 +9953,7 @@ func StageSetNewInstance_Frame_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Frame_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Frame_Stage(probe)
 			probe.ux_tree()
@@ -9540,6 +9984,7 @@ func StageSetNewInstance_Frame_note_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Frame_note_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Frame_note_Stage(probe)
 			probe.ux_tree()
@@ -9570,6 +10015,7 @@ func StageSetNewInstance_Fret_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Fret_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Fret_Stage(probe)
 			probe.ux_tree()
@@ -9600,6 +10046,7 @@ func StageSetNewInstance_Glass_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Glass_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Glass_Stage(probe)
 			probe.ux_tree()
@@ -9630,6 +10077,7 @@ func StageSetNewInstance_Glissando_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Glissando_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Glissando_Stage(probe)
 			probe.ux_tree()
@@ -9660,6 +10108,7 @@ func StageSetNewInstance_Glyph_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Glyph_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Glyph_Stage(probe)
 			probe.ux_tree()
@@ -9690,6 +10139,7 @@ func StageSetNewInstance_Grace_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Grace_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Grace_Stage(probe)
 			probe.ux_tree()
@@ -9720,6 +10170,7 @@ func StageSetNewInstance_Group_barline_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Group_barline_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Group_barline_Stage(probe)
 			probe.ux_tree()
@@ -9750,6 +10201,7 @@ func StageSetNewInstance_Group_name_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Group_name_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Group_name_Stage(probe)
 			probe.ux_tree()
@@ -9780,6 +10232,7 @@ func StageSetNewInstance_Group_symbol_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Group_symbol_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Group_symbol_Stage(probe)
 			probe.ux_tree()
@@ -9810,6 +10263,7 @@ func StageSetNewInstance_Grouping_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Grouping_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Grouping_Stage(probe)
 			probe.ux_tree()
@@ -9840,6 +10294,7 @@ func StageSetNewInstance_Hammer_on_pull_off_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Hammer_on_pull_off_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Hammer_on_pull_off_Stage(probe)
 			probe.ux_tree()
@@ -9870,6 +10325,7 @@ func StageSetNewInstance_Handbell_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Handbell_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Handbell_Stage(probe)
 			probe.ux_tree()
@@ -9900,6 +10356,7 @@ func StageSetNewInstance_Harmon_closed_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Harmon_closed_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Harmon_closed_Stage(probe)
 			probe.ux_tree()
@@ -9930,6 +10387,7 @@ func StageSetNewInstance_Harmon_mute_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Harmon_mute_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Harmon_mute_Stage(probe)
 			probe.ux_tree()
@@ -9960,6 +10418,7 @@ func StageSetNewInstance_Harmonic_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Harmonic_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Harmonic_Stage(probe)
 			probe.ux_tree()
@@ -9990,6 +10449,7 @@ func StageSetNewInstance_Harmony_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Harmony_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Harmony_Stage(probe)
 			probe.ux_tree()
@@ -10020,6 +10480,7 @@ func StageSetNewInstance_Harmony_alter_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Harmony_alter_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Harmony_alter_Stage(probe)
 			probe.ux_tree()
@@ -10050,6 +10511,7 @@ func StageSetNewInstance_Harp_pedals_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Harp_pedals_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Harp_pedals_Stage(probe)
 			probe.ux_tree()
@@ -10080,6 +10542,7 @@ func StageSetNewInstance_Heel_toe_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Heel_toe_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Heel_toe_Stage(probe)
 			probe.ux_tree()
@@ -10110,6 +10573,7 @@ func StageSetNewInstance_Hole_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Hole_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Hole_Stage(probe)
 			probe.ux_tree()
@@ -10140,6 +10604,7 @@ func StageSetNewInstance_Hole_closed_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Hole_closed_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Hole_closed_Stage(probe)
 			probe.ux_tree()
@@ -10170,6 +10635,7 @@ func StageSetNewInstance_Horizontal_turn_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Horizontal_turn_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Horizontal_turn_Stage(probe)
 			probe.ux_tree()
@@ -10200,6 +10666,7 @@ func StageSetNewInstance_Identification_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Identification_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Identification_Stage(probe)
 			probe.ux_tree()
@@ -10230,6 +10697,7 @@ func StageSetNewInstance_Image_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Image_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Image_Stage(probe)
 			probe.ux_tree()
@@ -10260,6 +10728,7 @@ func StageSetNewInstance_Instrument_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Instrument_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Instrument_Stage(probe)
 			probe.ux_tree()
@@ -10290,6 +10759,7 @@ func StageSetNewInstance_Instrument_change_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Instrument_change_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Instrument_change_Stage(probe)
 			probe.ux_tree()
@@ -10320,6 +10790,7 @@ func StageSetNewInstance_Instrument_link_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Instrument_link_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Instrument_link_Stage(probe)
 			probe.ux_tree()
@@ -10350,6 +10821,7 @@ func StageSetNewInstance_Interchangeable_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Interchangeable_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Interchangeable_Stage(probe)
 			probe.ux_tree()
@@ -10380,6 +10852,7 @@ func StageSetNewInstance_Inversion_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Inversion_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Inversion_Stage(probe)
 			probe.ux_tree()
@@ -10410,6 +10883,7 @@ func StageSetNewInstance_Key_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Key_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Key_Stage(probe)
 			probe.ux_tree()
@@ -10440,6 +10914,7 @@ func StageSetNewInstance_Key_accidental_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Key_accidental_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Key_accidental_Stage(probe)
 			probe.ux_tree()
@@ -10470,6 +10945,7 @@ func StageSetNewInstance_Key_octave_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Key_octave_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Key_octave_Stage(probe)
 			probe.ux_tree()
@@ -10500,6 +10976,7 @@ func StageSetNewInstance_Kind_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Kind_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Kind_Stage(probe)
 			probe.ux_tree()
@@ -10530,6 +11007,7 @@ func StageSetNewInstance_Level_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Level_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Level_Stage(probe)
 			probe.ux_tree()
@@ -10560,6 +11038,7 @@ func StageSetNewInstance_Line_detail_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Line_detail_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Line_detail_Stage(probe)
 			probe.ux_tree()
@@ -10590,6 +11069,7 @@ func StageSetNewInstance_Line_width_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Line_width_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Line_width_Stage(probe)
 			probe.ux_tree()
@@ -10620,6 +11100,7 @@ func StageSetNewInstance_Link_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Link_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Link_Stage(probe)
 			probe.ux_tree()
@@ -10650,6 +11131,7 @@ func StageSetNewInstance_Listen_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Listen_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Listen_Stage(probe)
 			probe.ux_tree()
@@ -10680,6 +11162,7 @@ func StageSetNewInstance_Listening_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Listening_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Listening_Stage(probe)
 			probe.ux_tree()
@@ -10710,6 +11193,7 @@ func StageSetNewInstance_Lyric_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Lyric_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Lyric_Stage(probe)
 			probe.ux_tree()
@@ -10740,6 +11224,7 @@ func StageSetNewInstance_Lyric_font_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Lyric_font_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Lyric_font_Stage(probe)
 			probe.ux_tree()
@@ -10770,6 +11255,7 @@ func StageSetNewInstance_Lyric_language_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Lyric_language_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Lyric_language_Stage(probe)
 			probe.ux_tree()
@@ -10800,6 +11286,7 @@ func StageSetNewInstance_Measure_layout_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Measure_layout_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Measure_layout_Stage(probe)
 			probe.ux_tree()
@@ -10830,6 +11317,7 @@ func StageSetNewInstance_Measure_numbering_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Measure_numbering_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Measure_numbering_Stage(probe)
 			probe.ux_tree()
@@ -10860,6 +11348,7 @@ func StageSetNewInstance_Measure_repeat_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Measure_repeat_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Measure_repeat_Stage(probe)
 			probe.ux_tree()
@@ -10890,6 +11379,7 @@ func StageSetNewInstance_Measure_style_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Measure_style_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Measure_style_Stage(probe)
 			probe.ux_tree()
@@ -10920,6 +11410,7 @@ func StageSetNewInstance_Membrane_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Membrane_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Membrane_Stage(probe)
 			probe.ux_tree()
@@ -10950,6 +11441,7 @@ func StageSetNewInstance_Metal_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Metal_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Metal_Stage(probe)
 			probe.ux_tree()
@@ -10980,6 +11472,7 @@ func StageSetNewInstance_Metronome_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Metronome_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Metronome_Stage(probe)
 			probe.ux_tree()
@@ -11010,6 +11503,7 @@ func StageSetNewInstance_Metronome_beam_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Metronome_beam_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Metronome_beam_Stage(probe)
 			probe.ux_tree()
@@ -11040,6 +11534,7 @@ func StageSetNewInstance_Metronome_note_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Metronome_note_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Metronome_note_Stage(probe)
 			probe.ux_tree()
@@ -11070,6 +11565,7 @@ func StageSetNewInstance_Metronome_tied_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Metronome_tied_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Metronome_tied_Stage(probe)
 			probe.ux_tree()
@@ -11100,6 +11596,7 @@ func StageSetNewInstance_Metronome_tuplet_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Metronome_tuplet_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Metronome_tuplet_Stage(probe)
 			probe.ux_tree()
@@ -11130,6 +11627,7 @@ func StageSetNewInstance_Midi_device_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Midi_device_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Midi_device_Stage(probe)
 			probe.ux_tree()
@@ -11160,6 +11658,7 @@ func StageSetNewInstance_Midi_instrument_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Midi_instrument_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Midi_instrument_Stage(probe)
 			probe.ux_tree()
@@ -11190,6 +11689,7 @@ func StageSetNewInstance_Miscellaneous_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Miscellaneous_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Miscellaneous_Stage(probe)
 			probe.ux_tree()
@@ -11220,6 +11720,7 @@ func StageSetNewInstance_Miscellaneous_field_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Miscellaneous_field_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Miscellaneous_field_Stage(probe)
 			probe.ux_tree()
@@ -11250,6 +11751,7 @@ func StageSetNewInstance_Mordent_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Mordent_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Mordent_Stage(probe)
 			probe.ux_tree()
@@ -11280,6 +11782,7 @@ func StageSetNewInstance_Multiple_rest_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Multiple_rest_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Multiple_rest_Stage(probe)
 			probe.ux_tree()
@@ -11310,6 +11813,7 @@ func StageSetNewInstance_Name_display_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Name_display_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Name_display_Stage(probe)
 			probe.ux_tree()
@@ -11340,6 +11844,7 @@ func StageSetNewInstance_Non_arpeggiate_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Non_arpeggiate_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Non_arpeggiate_Stage(probe)
 			probe.ux_tree()
@@ -11370,6 +11875,7 @@ func StageSetNewInstance_Notations_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Notations_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Notations_Stage(probe)
 			probe.ux_tree()
@@ -11400,6 +11906,7 @@ func StageSetNewInstance_Note_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Note_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Note_Stage(probe)
 			probe.ux_tree()
@@ -11430,6 +11937,7 @@ func StageSetNewInstance_Note_size_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Note_size_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Note_size_Stage(probe)
 			probe.ux_tree()
@@ -11460,6 +11968,7 @@ func StageSetNewInstance_Note_type_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Note_type_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Note_type_Stage(probe)
 			probe.ux_tree()
@@ -11490,6 +11999,7 @@ func StageSetNewInstance_Notehead_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Notehead_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Notehead_Stage(probe)
 			probe.ux_tree()
@@ -11520,6 +12030,7 @@ func StageSetNewInstance_Notehead_text_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Notehead_text_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Notehead_text_Stage(probe)
 			probe.ux_tree()
@@ -11550,6 +12061,7 @@ func StageSetNewInstance_Numeral_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Numeral_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Numeral_Stage(probe)
 			probe.ux_tree()
@@ -11580,6 +12092,7 @@ func StageSetNewInstance_Numeral_key_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Numeral_key_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Numeral_key_Stage(probe)
 			probe.ux_tree()
@@ -11610,6 +12123,7 @@ func StageSetNewInstance_Numeral_root_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Numeral_root_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Numeral_root_Stage(probe)
 			probe.ux_tree()
@@ -11640,6 +12154,7 @@ func StageSetNewInstance_Octave_shift_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Octave_shift_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Octave_shift_Stage(probe)
 			probe.ux_tree()
@@ -11670,6 +12185,7 @@ func StageSetNewInstance_Offset_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Offset_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Offset_Stage(probe)
 			probe.ux_tree()
@@ -11700,6 +12216,7 @@ func StageSetNewInstance_Opus_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Opus_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Opus_Stage(probe)
 			probe.ux_tree()
@@ -11730,6 +12247,7 @@ func StageSetNewInstance_Ornaments_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Ornaments_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Ornaments_Stage(probe)
 			probe.ux_tree()
@@ -11760,6 +12278,7 @@ func StageSetNewInstance_Other_appearance_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Other_appearance_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Other_appearance_Stage(probe)
 			probe.ux_tree()
@@ -11790,6 +12309,7 @@ func StageSetNewInstance_Other_direction_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Other_direction_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Other_direction_Stage(probe)
 			probe.ux_tree()
@@ -11820,6 +12340,7 @@ func StageSetNewInstance_Other_listening_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Other_listening_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Other_listening_Stage(probe)
 			probe.ux_tree()
@@ -11850,6 +12371,7 @@ func StageSetNewInstance_Other_notation_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Other_notation_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Other_notation_Stage(probe)
 			probe.ux_tree()
@@ -11880,6 +12402,7 @@ func StageSetNewInstance_Other_placement_text_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Other_placement_text_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Other_placement_text_Stage(probe)
 			probe.ux_tree()
@@ -11910,6 +12433,7 @@ func StageSetNewInstance_Other_play_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Other_play_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Other_play_Stage(probe)
 			probe.ux_tree()
@@ -11940,6 +12464,7 @@ func StageSetNewInstance_Other_text_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Other_text_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Other_text_Stage(probe)
 			probe.ux_tree()
@@ -11970,6 +12495,7 @@ func StageSetNewInstance_Page_layout_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Page_layout_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Page_layout_Stage(probe)
 			probe.ux_tree()
@@ -12000,6 +12526,7 @@ func StageSetNewInstance_Page_margins_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Page_margins_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Page_margins_Stage(probe)
 			probe.ux_tree()
@@ -12030,6 +12557,7 @@ func StageSetNewInstance_Part_clef_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Part_clef_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Part_clef_Stage(probe)
 			probe.ux_tree()
@@ -12060,6 +12588,7 @@ func StageSetNewInstance_Part_group_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Part_group_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Part_group_Stage(probe)
 			probe.ux_tree()
@@ -12090,6 +12619,7 @@ func StageSetNewInstance_Part_link_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Part_link_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Part_link_Stage(probe)
 			probe.ux_tree()
@@ -12120,6 +12650,7 @@ func StageSetNewInstance_Part_list_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Part_list_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Part_list_Stage(probe)
 			probe.ux_tree()
@@ -12150,6 +12681,7 @@ func StageSetNewInstance_Part_name_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Part_name_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Part_name_Stage(probe)
 			probe.ux_tree()
@@ -12180,6 +12712,7 @@ func StageSetNewInstance_Part_symbol_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Part_symbol_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Part_symbol_Stage(probe)
 			probe.ux_tree()
@@ -12210,6 +12743,7 @@ func StageSetNewInstance_Part_transpose_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Part_transpose_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Part_transpose_Stage(probe)
 			probe.ux_tree()
@@ -12240,6 +12774,7 @@ func StageSetNewInstance_Pedal_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Pedal_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Pedal_Stage(probe)
 			probe.ux_tree()
@@ -12270,6 +12805,7 @@ func StageSetNewInstance_Pedal_tuning_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Pedal_tuning_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Pedal_tuning_Stage(probe)
 			probe.ux_tree()
@@ -12300,6 +12836,7 @@ func StageSetNewInstance_Per_minute_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Per_minute_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Per_minute_Stage(probe)
 			probe.ux_tree()
@@ -12330,6 +12867,7 @@ func StageSetNewInstance_Percussion_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Percussion_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Percussion_Stage(probe)
 			probe.ux_tree()
@@ -12360,6 +12898,7 @@ func StageSetNewInstance_Pitch_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Pitch_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Pitch_Stage(probe)
 			probe.ux_tree()
@@ -12390,6 +12929,7 @@ func StageSetNewInstance_Pitched_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Pitched_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Pitched_Stage(probe)
 			probe.ux_tree()
@@ -12420,6 +12960,7 @@ func StageSetNewInstance_Placement_text_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Placement_text_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Placement_text_Stage(probe)
 			probe.ux_tree()
@@ -12450,6 +12991,7 @@ func StageSetNewInstance_Play_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Play_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Play_Stage(probe)
 			probe.ux_tree()
@@ -12480,6 +13022,7 @@ func StageSetNewInstance_Player_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Player_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Player_Stage(probe)
 			probe.ux_tree()
@@ -12510,6 +13053,7 @@ func StageSetNewInstance_Principal_voice_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Principal_voice_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Principal_voice_Stage(probe)
 			probe.ux_tree()
@@ -12540,6 +13084,7 @@ func StageSetNewInstance_Print_XSD_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Print_XSD_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Print_XSD_Stage(probe)
 			probe.ux_tree()
@@ -12570,6 +13115,7 @@ func StageSetNewInstance_Release_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Release_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Release_Stage(probe)
 			probe.ux_tree()
@@ -12600,6 +13146,7 @@ func StageSetNewInstance_Repeat_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Repeat_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Repeat_Stage(probe)
 			probe.ux_tree()
@@ -12630,6 +13177,7 @@ func StageSetNewInstance_Rest_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Rest_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Rest_Stage(probe)
 			probe.ux_tree()
@@ -12660,6 +13208,7 @@ func StageSetNewInstance_Root_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Root_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Root_Stage(probe)
 			probe.ux_tree()
@@ -12690,6 +13239,7 @@ func StageSetNewInstance_Root_step_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Root_step_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Root_step_Stage(probe)
 			probe.ux_tree()
@@ -12720,6 +13270,7 @@ func StageSetNewInstance_Scaling_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Scaling_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Scaling_Stage(probe)
 			probe.ux_tree()
@@ -12750,6 +13301,7 @@ func StageSetNewInstance_Scordatura_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Scordatura_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Scordatura_Stage(probe)
 			probe.ux_tree()
@@ -12780,6 +13332,7 @@ func StageSetNewInstance_Score_instrument_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Score_instrument_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Score_instrument_Stage(probe)
 			probe.ux_tree()
@@ -12810,6 +13363,7 @@ func StageSetNewInstance_Score_part_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Score_part_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Score_part_Stage(probe)
 			probe.ux_tree()
@@ -12840,6 +13394,7 @@ func StageSetNewInstance_Score_partwise_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Score_partwise_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Score_partwise_Stage(probe)
 			probe.ux_tree()
@@ -12870,6 +13425,7 @@ func StageSetNewInstance_Score_timewise_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Score_timewise_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Score_timewise_Stage(probe)
 			probe.ux_tree()
@@ -12900,6 +13456,7 @@ func StageSetNewInstance_Segno_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Segno_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Segno_Stage(probe)
 			probe.ux_tree()
@@ -12930,6 +13487,7 @@ func StageSetNewInstance_Slash_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Slash_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Slash_Stage(probe)
 			probe.ux_tree()
@@ -12960,6 +13518,7 @@ func StageSetNewInstance_Slide_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Slide_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Slide_Stage(probe)
 			probe.ux_tree()
@@ -12990,6 +13549,7 @@ func StageSetNewInstance_Slur_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Slur_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Slur_Stage(probe)
 			probe.ux_tree()
@@ -13020,6 +13580,7 @@ func StageSetNewInstance_Sound_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Sound_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Sound_Stage(probe)
 			probe.ux_tree()
@@ -13050,6 +13611,7 @@ func StageSetNewInstance_Staff_details_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Staff_details_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Staff_details_Stage(probe)
 			probe.ux_tree()
@@ -13080,6 +13642,7 @@ func StageSetNewInstance_Staff_divide_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Staff_divide_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Staff_divide_Stage(probe)
 			probe.ux_tree()
@@ -13110,6 +13673,7 @@ func StageSetNewInstance_Staff_layout_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Staff_layout_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Staff_layout_Stage(probe)
 			probe.ux_tree()
@@ -13140,6 +13704,7 @@ func StageSetNewInstance_Staff_size_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Staff_size_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Staff_size_Stage(probe)
 			probe.ux_tree()
@@ -13170,6 +13735,7 @@ func StageSetNewInstance_Staff_tuning_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Staff_tuning_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Staff_tuning_Stage(probe)
 			probe.ux_tree()
@@ -13200,6 +13766,7 @@ func StageSetNewInstance_Stem_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Stem_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Stem_Stage(probe)
 			probe.ux_tree()
@@ -13230,6 +13797,7 @@ func StageSetNewInstance_Stick_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Stick_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Stick_Stage(probe)
 			probe.ux_tree()
@@ -13260,6 +13828,7 @@ func StageSetNewInstance_String_mute_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_String_mute_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_String_mute_Stage(probe)
 			probe.ux_tree()
@@ -13290,6 +13859,7 @@ func StageSetNewInstance_String_type_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_String_type_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_String_type_Stage(probe)
 			probe.ux_tree()
@@ -13320,6 +13890,7 @@ func StageSetNewInstance_Strong_accent_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Strong_accent_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Strong_accent_Stage(probe)
 			probe.ux_tree()
@@ -13350,6 +13921,7 @@ func StageSetNewInstance_Style_text_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Style_text_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Style_text_Stage(probe)
 			probe.ux_tree()
@@ -13380,6 +13952,7 @@ func StageSetNewInstance_Supports_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Supports_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Supports_Stage(probe)
 			probe.ux_tree()
@@ -13410,6 +13983,7 @@ func StageSetNewInstance_Swing_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Swing_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Swing_Stage(probe)
 			probe.ux_tree()
@@ -13440,6 +14014,7 @@ func StageSetNewInstance_Sync_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Sync_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Sync_Stage(probe)
 			probe.ux_tree()
@@ -13470,6 +14045,7 @@ func StageSetNewInstance_System_dividers_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_System_dividers_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_System_dividers_Stage(probe)
 			probe.ux_tree()
@@ -13500,6 +14076,7 @@ func StageSetNewInstance_System_layout_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_System_layout_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_System_layout_Stage(probe)
 			probe.ux_tree()
@@ -13530,6 +14107,7 @@ func StageSetNewInstance_System_margins_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_System_margins_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_System_margins_Stage(probe)
 			probe.ux_tree()
@@ -13560,6 +14138,7 @@ func StageSetNewInstance_Tap_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Tap_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Tap_Stage(probe)
 			probe.ux_tree()
@@ -13590,6 +14169,7 @@ func StageSetNewInstance_Technical_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Technical_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Technical_Stage(probe)
 			probe.ux_tree()
@@ -13620,6 +14200,7 @@ func StageSetNewInstance_Text_element_data_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Text_element_data_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Text_element_data_Stage(probe)
 			probe.ux_tree()
@@ -13650,6 +14231,7 @@ func StageSetNewInstance_Tie_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Tie_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Tie_Stage(probe)
 			probe.ux_tree()
@@ -13680,6 +14262,7 @@ func StageSetNewInstance_Tied_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Tied_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Tied_Stage(probe)
 			probe.ux_tree()
@@ -13710,6 +14293,7 @@ func StageSetNewInstance_Time_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Time_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Time_Stage(probe)
 			probe.ux_tree()
@@ -13740,6 +14324,7 @@ func StageSetNewInstance_Time_modification_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Time_modification_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Time_modification_Stage(probe)
 			probe.ux_tree()
@@ -13770,6 +14355,7 @@ func StageSetNewInstance_Timpani_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Timpani_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Timpani_Stage(probe)
 			probe.ux_tree()
@@ -13800,6 +14386,7 @@ func StageSetNewInstance_Transpose_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Transpose_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Transpose_Stage(probe)
 			probe.ux_tree()
@@ -13830,6 +14417,7 @@ func StageSetNewInstance_Tremolo_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Tremolo_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Tremolo_Stage(probe)
 			probe.ux_tree()
@@ -13860,6 +14448,7 @@ func StageSetNewInstance_Tuplet_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Tuplet_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Tuplet_Stage(probe)
 			probe.ux_tree()
@@ -13890,6 +14479,7 @@ func StageSetNewInstance_Tuplet_dot_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Tuplet_dot_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Tuplet_dot_Stage(probe)
 			probe.ux_tree()
@@ -13920,6 +14510,7 @@ func StageSetNewInstance_Tuplet_number_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Tuplet_number_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Tuplet_number_Stage(probe)
 			probe.ux_tree()
@@ -13950,6 +14541,7 @@ func StageSetNewInstance_Tuplet_portion_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Tuplet_portion_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Tuplet_portion_Stage(probe)
 			probe.ux_tree()
@@ -13980,6 +14572,7 @@ func StageSetNewInstance_Tuplet_type_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Tuplet_type_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Tuplet_type_Stage(probe)
 			probe.ux_tree()
@@ -14010,6 +14603,7 @@ func StageSetNewInstance_Typed_text_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Typed_text_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Typed_text_Stage(probe)
 			probe.ux_tree()
@@ -14040,6 +14634,7 @@ func StageSetNewInstance_Unpitched_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Unpitched_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Unpitched_Stage(probe)
 			probe.ux_tree()
@@ -14070,6 +14665,7 @@ func StageSetNewInstance_Virtual_instrument_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Virtual_instrument_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Virtual_instrument_Stage(probe)
 			probe.ux_tree()
@@ -14100,6 +14696,7 @@ func StageSetNewInstance_Wait_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Wait_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Wait_Stage(probe)
 			probe.ux_tree()
@@ -14130,6 +14727,7 @@ func StageSetNewInstance_Wavy_line_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Wavy_line_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Wavy_line_Stage(probe)
 			probe.ux_tree()
@@ -14160,6 +14758,7 @@ func StageSetNewInstance_Wedge_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Wedge_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Wedge_Stage(probe)
 			probe.ux_tree()
@@ -14190,6 +14789,7 @@ func StageSetNewInstance_Wood_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Wood_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Wood_Stage(probe)
 			probe.ux_tree()
@@ -14220,6 +14820,7 @@ func StageSetNewInstance_Work_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Work_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Work_Stage(probe)
 			probe.ux_tree()
@@ -14250,6 +14851,7 @@ func StageSetNewInstance_ArcType_XlinkStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.XlinkStage)
 			saveStageSet_ArcType_XlinkStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.XlinkStage.Commit()
 			updateStageSetTable_ArcType_XlinkStage(probe)
 			probe.ux_tree()
@@ -14280,6 +14882,7 @@ func StageSetNewInstance_Extended_XlinkStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.XlinkStage)
 			saveStageSet_Extended_XlinkStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.XlinkStage.Commit()
 			updateStageSetTable_Extended_XlinkStage(probe)
 			probe.ux_tree()
@@ -14310,6 +14913,7 @@ func StageSetNewInstance_LocatorType_XlinkStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.XlinkStage)
 			saveStageSet_LocatorType_XlinkStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.XlinkStage.Commit()
 			updateStageSetTable_LocatorType_XlinkStage(probe)
 			probe.ux_tree()
@@ -14340,6 +14944,7 @@ func StageSetNewInstance_ResourceType_XlinkStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.XlinkStage)
 			saveStageSet_ResourceType_XlinkStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.XlinkStage.Commit()
 			updateStageSetTable_ResourceType_XlinkStage(probe)
 			probe.ux_tree()
@@ -14370,6 +14975,7 @@ func StageSetNewInstance_Simple_XlinkStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.XlinkStage)
 			saveStageSet_Simple_XlinkStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.XlinkStage.Commit()
 			updateStageSetTable_Simple_XlinkStage(probe)
 			probe.ux_tree()
@@ -14400,6 +15006,7 @@ func StageSetNewInstance_TitleEltType_XlinkStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.XlinkStage)
 			saveStageSet_TitleEltType_XlinkStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.XlinkStage.Commit()
 			updateStageSetTable_TitleEltType_XlinkStage(probe)
 			probe.ux_tree()
@@ -14430,6 +15037,7 @@ func StageSetNewInstance_Xmlxsd_SchemaElement_XmlxsdStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.XmlxsdStage)
 			saveStageSet_Xmlxsd_SchemaElement_XmlxsdStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.XmlxsdStage.Commit()
 			updateStageSetTable_Xmlxsd_SchemaElement_XmlxsdStage(probe)
 			probe.ux_tree()

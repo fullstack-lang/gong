@@ -690,7 +690,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Xlink_SchemaElement", xlink_schemaelement.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.Xlink_SchemaElement{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.Xlink_SchemaElement{Name: %s}", expIdent, __gong__toRawStringLiteral(xlink_schemaelement.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", xlink_schemaelementIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.Xlink_SchemaElement{Name: %s}).Stage(stage)", xlink_schemaelementIdent, __gong__toRawStringLiteral(xlink_schemaelement.Name)))

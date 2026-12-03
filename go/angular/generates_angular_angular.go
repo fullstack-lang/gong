@@ -65,14 +65,25 @@ func GeneratesAngularCode(modelPkg *gong_models.ModelPkg,
 			// add the necessary libraries to gong applications
 			InstallMaterialLibs(modelPkg)
 		} else {
+			ngPkgJson := filepath.Join(modelPkg.NgWorkspacePath, "package.json")
+			if err := EnsureNgWorkspaceDependencies(ngPkgJson); err != nil {
+				log.Panic(err)
+			}
+			if err := EnsurePackageJsonAngularThreeOverrides(ngPkgJson); err != nil {
+				log.Panic(err)
+			}
 			// if ng is already present, one might have to perform an installation
 			// for example, if the repo has been checkout and "node_modules" is empty
 			if !skipNpmInstall {
+				installDir := ResolveNpmWorkspaceInstallDir(modelPkg.NgWorkspacePath)
+				if err := EnsurePackageJsonAngularThreeOverrides(filepath.Join(installDir, "package.json")); err != nil {
+					log.Panic(err)
+				}
 				start := time.Now()
-				cmd := exec.Command("npm", "--no-audit", "install", "--legacy-peer-deps")
-				cmd.Dir = modelPkg.NgWorkspacePath
+				cmd := exec.Command("npm", "--no-audit", "install")
+				cmd.Dir = installDir
 				ConfigureNodeEnv(cmd)
-				log.Printf("Performing default npm install\n")
+				log.Printf("Performing default npm install in %s\n", installDir)
 
 				// https://stackoverflow.com/questions/48253268/print-the-stdout-from-exec-command-in-real-time-in-go
 				var stdBuffer bytes.Buffer

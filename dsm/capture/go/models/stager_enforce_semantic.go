@@ -43,7 +43,9 @@ func (stager *Stager) enforceSemantic() (needCommit bool) {
 	stager.map_Concern_Stakeholder = stager.stage.GetSliceOfPointersReverseMap[Stakeholder, Concern](GongGetAssociationName[Stakeholder]().Concerns[0].Name)
 
 	if needCommit {
-		stager.probeForm.CommitNotificationTable()
+		if stager.probeForm != nil {
+			stager.probeForm.CommitNotificationTable()
+		}
 		stage.CommitWithSuspendedCallbacks()
 	}
 

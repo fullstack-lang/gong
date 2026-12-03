@@ -1369,7 +1369,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AmbiantLight", ambiantlight.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.AmbiantLight{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.AmbiantLight{Name: %s}", expIdent, __gong__toRawStringLiteral(ambiantlight.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", ambiantlightIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.AmbiantLight{Name: %s}).Stage(stage)", ambiantlightIdent, __gong__toRawStringLiteral(ambiantlight.Name)))
@@ -1390,7 +1390,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "BoxGeometry", boxgeometry.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.BoxGeometry{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.BoxGeometry{Name: %s}", expIdent, __gong__toRawStringLiteral(boxgeometry.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", boxgeometryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.BoxGeometry{Name: %s}).Stage(stage)", boxgeometryIdent, __gong__toRawStringLiteral(boxgeometry.Name)))
@@ -1416,7 +1416,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "BufferGeometry", buffergeometry.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.BufferGeometry{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.BufferGeometry{Name: %s}", expIdent, __gong__toRawStringLiteral(buffergeometry.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", buffergeometryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.BufferGeometry{Name: %s}).Stage(stage)", buffergeometryIdent, __gong__toRawStringLiteral(buffergeometry.Name)))
@@ -1464,7 +1464,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Camera", camera.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Camera{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Camera{Name: %s}", expIdent, __gong__toRawStringLiteral(camera.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", cameraIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.Camera{Name: %s}).Stage(stage)", cameraIdent, __gong__toRawStringLiteral(camera.Name)))
@@ -1491,7 +1491,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Canvas", canvas.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Canvas{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Canvas{Name: %s}", expIdent, __gong__toRawStringLiteral(canvas.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", canvasIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.Canvas{Name: %s}).Stage(stage)", canvasIdent, __gong__toRawStringLiteral(canvas.Name)))
@@ -1578,7 +1578,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ClippingPlane", clippingplane.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.ClippingPlane{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.ClippingPlane{Name: %s}", expIdent, __gong__toRawStringLiteral(clippingplane.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", clippingplaneIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.ClippingPlane{Name: %s}).Stage(stage)", clippingplaneIdent, __gong__toRawStringLiteral(clippingplane.Name)))
@@ -1608,7 +1608,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Curve", curve.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Curve{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Curve{Name: %s}", expIdent, __gong__toRawStringLiteral(curve.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", curveIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.Curve{Name: %s}).Stage(stage)", curveIdent, __gong__toRawStringLiteral(curve.Name)))
@@ -1642,7 +1642,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CylinderGeometry", cylindergeometry.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.CylinderGeometry{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.CylinderGeometry{Name: %s}", expIdent, __gong__toRawStringLiteral(cylindergeometry.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", cylindergeometryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.CylinderGeometry{Name: %s}).Stage(stage)", cylindergeometryIdent, __gong__toRawStringLiteral(cylindergeometry.Name)))
@@ -1670,7 +1670,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DirectionalLight", directionallight.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.DirectionalLight{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.DirectionalLight{Name: %s}", expIdent, __gong__toRawStringLiteral(directionallight.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", directionallightIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.DirectionalLight{Name: %s}).Stage(stage)", directionallightIdent, __gong__toRawStringLiteral(directionallight.Name)))
@@ -1695,7 +1695,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ExtrudeGeometry", extrudegeometry.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.ExtrudeGeometry{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.ExtrudeGeometry{Name: %s}", expIdent, __gong__toRawStringLiteral(extrudegeometry.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", extrudegeometryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.ExtrudeGeometry{Name: %s}).Stage(stage)", extrudegeometryIdent, __gong__toRawStringLiteral(extrudegeometry.Name)))
@@ -1738,7 +1738,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Mesh", mesh.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Mesh{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Mesh{Name: %s}", expIdent, __gong__toRawStringLiteral(mesh.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", meshIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.Mesh{Name: %s}).Stage(stage)", meshIdent, __gong__toRawStringLiteral(mesh.Name)))
@@ -1872,7 +1872,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "MeshMaterialBasic", meshmaterialbasic.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.MeshMaterialBasic{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.MeshMaterialBasic{Name: %s}", expIdent, __gong__toRawStringLiteral(meshmaterialbasic.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", meshmaterialbasicIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.MeshMaterialBasic{Name: %s}).Stage(stage)", meshmaterialbasicIdent, __gong__toRawStringLiteral(meshmaterialbasic.Name)))
@@ -1893,7 +1893,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "MeshPhysicalMaterial", meshphysicalmaterial.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.MeshPhysicalMaterial{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.MeshPhysicalMaterial{Name: %s}", expIdent, __gong__toRawStringLiteral(meshphysicalmaterial.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", meshphysicalmaterialIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.MeshPhysicalMaterial{Name: %s}).Stage(stage)", meshphysicalmaterialIdent, __gong__toRawStringLiteral(meshphysicalmaterial.Name)))
@@ -1918,7 +1918,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PlaneGeometry", planegeometry.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.PlaneGeometry{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.PlaneGeometry{Name: %s}", expIdent, __gong__toRawStringLiteral(planegeometry.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", planegeometryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.PlaneGeometry{Name: %s}).Stage(stage)", planegeometryIdent, __gong__toRawStringLiteral(planegeometry.Name)))
@@ -1942,7 +1942,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Shape", shape.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Shape{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Shape{Name: %s}", expIdent, __gong__toRawStringLiteral(shape.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", shapeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.Shape{Name: %s}).Stage(stage)", shapeIdent, __gong__toRawStringLiteral(shape.Name)))
@@ -1976,7 +1976,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SphereGeometry", spheregeometry.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.SphereGeometry{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.SphereGeometry{Name: %s}", expIdent, __gong__toRawStringLiteral(spheregeometry.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spheregeometryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.SphereGeometry{Name: %s}).Stage(stage)", spheregeometryIdent, __gong__toRawStringLiteral(spheregeometry.Name)))
@@ -2003,7 +2003,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TorusGeometry", torusgeometry.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.TorusGeometry{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.TorusGeometry{Name: %s}", expIdent, __gong__toRawStringLiteral(torusgeometry.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", torusgeometryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.TorusGeometry{Name: %s}).Stage(stage)", torusgeometryIdent, __gong__toRawStringLiteral(torusgeometry.Name)))
@@ -2028,7 +2028,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Triangle", triangle.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Triangle{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Triangle{Name: %s}", expIdent, __gong__toRawStringLiteral(triangle.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", triangleIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.Triangle{Name: %s}).Stage(stage)", triangleIdent, __gong__toRawStringLiteral(triangle.Name)))
@@ -2051,7 +2051,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TubeGeometry", tubegeometry.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.TubeGeometry{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.TubeGeometry{Name: %s}", expIdent, __gong__toRawStringLiteral(tubegeometry.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tubegeometryIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.TubeGeometry{Name: %s}).Stage(stage)", tubegeometryIdent, __gong__toRawStringLiteral(tubegeometry.Name)))
@@ -2086,7 +2086,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Vector2", vector2.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Vector2{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Vector2{Name: %s}", expIdent, __gong__toRawStringLiteral(vector2.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vector2Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.Vector2{Name: %s}).Stage(stage)", vector2Ident, __gong__toRawStringLiteral(vector2.Name)))
@@ -2108,7 +2108,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Vector3", vector3.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Vector3{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &threejs.Vector3{Name: %s}", expIdent, __gong__toRawStringLiteral(vector3.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vector3Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&threejs.Vector3{Name: %s}).Stage(stage)", vector3Ident, __gong__toRawStringLiteral(vector3.Name)))

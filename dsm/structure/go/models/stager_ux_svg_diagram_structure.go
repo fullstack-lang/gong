@@ -1076,7 +1076,9 @@ func (stager *Stager) drawDataFlowShapes(diagramStructure *DiagramStructure, lay
 
 				dataShape.SetReceiver(dataShape)
 				dataRect.OnMove = func(x, y float64) {
-					stager.stage.Commit()
+					dataShape.SetX(x)
+					dataShape.SetY(y)
+					stager.stage.CommitWithSuspendedCallbacks()
 				}
 				dataRect.OnResize = func(x, y, width, height float64) {
 					if width < 30.0 {
@@ -1181,7 +1183,9 @@ func (stager *Stager) drawDataFlowShapes(diagramStructure *DiagramStructure, lay
 
 				shape.SetReceiver(shape)
 				boxRect.OnMove = func(x, y float64) {
-					stager.stage.Commit()
+					shape.SetX(x)
+					shape.SetY(y)
+					stager.stage.CommitWithSuspendedCallbacks()
 				}
 				boxRect.OnResize = func(x, y, w, h float64) {
 					if w < 30.0 {

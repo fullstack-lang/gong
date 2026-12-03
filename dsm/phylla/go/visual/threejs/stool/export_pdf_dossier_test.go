@@ -58,10 +58,20 @@ func TestStoolManufacturingPDFUpperLegContours(t *testing.T) {
 		t.Fatalf("expected substantial PDF dossier, got %d bytes", len(pdfBytes))
 	}
 	pdfStr := string(pdfBytes)
-	for _, snippet := range []string{"UPPER LEGS @ SEAT TOP", "UPPER LEGS @ SEAT BOT"} {
+	for _, snippet := range []string{
+		"UPPER LEGS @ SEAT TOP",
+		"UPPER LEGS @ SEAT BOT",
+		"FEET PROJECTED ON FLOOR",
+		"ELEVATION 1",
+		"ELEVATION 2",
+		"DWG / CNC Z=0 PROJECTED CONTOUR SET",
+	} {
 		if !strings.Contains(pdfStr, snippet) {
 			t.Errorf("expected PDF content stream to contain %q", snippet)
 		}
+	}
+	if strings.Contains(pdfStr, "DXF") {
+		t.Errorf("expected PDF dossier to reference DWG instead of DXF")
 	}
 
 	outPDF := "/tmp/stool_manufacturing_dossier.pdf"

@@ -3,7 +3,6 @@ import { SelectAreaConfig, SweepDirection } from "./svg-event.service";
 import { SvgSpecificComponent } from "./svg-specific/svg-specific.component"
 
 import * as svg from '../../../svg/src/public-api'
-import { getFunctionName } from "./get.function.name";
 
 export function selectRectsByArea(svgSpecificComponent: SvgSpecificComponent) {
     let selectAreaConfig: SelectAreaConfig = new SelectAreaConfig()
@@ -43,15 +42,8 @@ export function selectRectsByArea(svgSpecificComponent: SvgSpecificComponent) {
                         rect.X + rect.Width > selectAreaConfig.TopLeft[0] &&
                         rect.Y < selectAreaConfig.BottomRigth[1] &&
                         rect.Y + rect.Height > selectAreaConfig.TopLeft[1]) {
-                        console.log(getFunctionName(), "selecting rect", rect.Name);
                         if (!rect.IsSelected) {
-                            console.log(getFunctionName(), "selecting rect", rect.Name);
-                            rect.IsSelected = true;
-                            svgSpecificComponent.manageHandles(rect)
-                            svgSpecificComponent.rectService.updateFront(rect, svgSpecificComponent.Name).subscribe(
-                                _ => {
-                                }
-                            );
+                            svgSpecificComponent.selectRect(rect);
                         }
                     }
                     break;

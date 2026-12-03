@@ -58,6 +58,8 @@ func saveStageSet_DerivedItemType_Stage(
 			FormDivBasicFieldToField(&inst.OptionA, formDiv)
 		case "OptionB":
 			FormDivBasicFieldToField(&inst.OptionB, formDiv)
+		case "models.Catalog:Item":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Item", func() []*models.Catalog { return probe.stageOfInterest.GetInstancesByOrder[*models.Catalog]() }, func(owner *models.Catalog) *[]*models.DerivedItemType { return &owner.Item }, formDiv, probe)
 		}
 	}
 }
@@ -79,6 +81,8 @@ func saveStageSet_RefTargetType_RefsStage(
 			FormDivBasicFieldToField(&inst.CreatedBy, formDiv)
 		case "Label":
 			FormDivBasicFieldToField(&inst.Label, formDiv)
+		case "models.Catalog:Target":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Target", func() []*models.Catalog { return probe.stageOfInterest.GetInstancesByOrder[*models.Catalog]() }, func(owner *models.Catalog) *[]*refs.RefTargetType { return &owner.Target }, formDiv, probe)
 		}
 	}
 }
@@ -116,6 +120,7 @@ func StageSetNewInstance_Catalog_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_Catalog_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_Catalog_Stage(probe)
 			probe.ux_tree()
@@ -146,6 +151,7 @@ func StageSetNewInstance_DerivedItemType_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DerivedItemType_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DerivedItemType_Stage(probe)
 			probe.ux_tree()
@@ -176,6 +182,7 @@ func StageSetNewInstance_RefTargetType_RefsStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.RefsStage)
 			saveStageSet_RefTargetType_RefsStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.RefsStage.Commit()
 			updateStageSetTable_RefTargetType_RefsStage(probe)
 			probe.ux_tree()
@@ -206,6 +213,7 @@ func StageSetNewInstance_BaseItemType_CommonStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.CommonStage)
 			saveStageSet_BaseItemType_CommonStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.CommonStage.Commit()
 			updateStageSetTable_BaseItemType_CommonStage(probe)
 			probe.ux_tree()

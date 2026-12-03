@@ -1,6 +1,7 @@
 package models
 
 type Plant3DDiagram struct {
+	//gong:text
 	Name string
 
 	IsHiddenStemCylinder3DShape bool

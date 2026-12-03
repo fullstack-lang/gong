@@ -1116,6 +1116,8 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) *svg.SVG {
 		configureLinkWithControlPoints(stager, link, &noteConceptShape.ControlPointShapes, startRect.Name)
 	}
 
+	stager.appendBookCorrespondenceBadges(diagram)
+
 	return stager.svgObject
 }
 

@@ -2,6 +2,7 @@ package models
 
 import svg "github.com/fullstack-lang/gong/lib/svg/go/models"
 
+// gong:export
 type Diagram struct {
 	//gong:text
 	Name string
@@ -9,10 +10,13 @@ type Diagram struct {
 	LibraryAbstractFields
 	AbstractTypeFields
 
-	IsChecked   bool
-	IsEditable_ bool
+	IsChecked                  bool
+	IsEditable_                bool
+	IsShowPivotCorrespondences bool
 
 	ShowPrefix bool // display shapes with their prefix
+
+	IF_to_book_correspondences []IF_to_book_correspondence
 
 	DefaultBoxWidth  float64
 	DefaultBoxHeigth float64
@@ -160,6 +164,8 @@ func (d *Diagram) GetIsChecked() bool                   { return d.IsChecked }
 func (d *Diagram) SetIsChecked(b bool)                  { d.IsChecked = b }
 func (d *Diagram) GetIsShowPrefix() bool                { return d.ShowPrefix }
 func (d *Diagram) SetIsShowPrefix(b bool)               { d.ShowPrefix = b }
+func (d *Diagram) GetIsShowPivotCorrespondences() bool  { return d.IsShowPivotCorrespondences }
+func (d *Diagram) SetIsShowPivotCorrespondences(b bool) { d.IsShowPivotCorrespondences = b }
 func (d *Diagram) GetDefaultBoxWidth() float64          { return d.DefaultBoxWidth }
 func (d *Diagram) GetDefaultBoxHeigth() float64         { return d.DefaultBoxHeigth }
 func (d *Diagram) GetDiagramListElement() AbstractType  { return d.elementWhoseDiagramListIsDisplayed }

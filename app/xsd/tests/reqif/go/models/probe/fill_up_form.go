@@ -49,19 +49,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("DEFAULT_VALUE", inst.DEFAULT_VALUE, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_BOOLEAN](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_BOOLEAN_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_ATTRIBUTESs {
-				for _, target := range src.ATTRIBUTE_DEFINITION_BOOLEAN {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_BOOLEAN", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_BOOLEAN", inst, func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_BOOLEAN { return &owner.ATTRIBUTE_DEFINITION_BOOLEAN }, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_DATE:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -73,19 +61,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("DEFAULT_VALUE", inst.DEFAULT_VALUE, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_DATE](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_DATE_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_ATTRIBUTESs {
-				for _, target := range src.ATTRIBUTE_DEFINITION_DATE {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_DATE", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_DATE", inst, func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_DATE { return &owner.ATTRIBUTE_DEFINITION_DATE }, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_ENUMERATION:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -98,19 +74,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("DEFAULT_VALUE", inst.DEFAULT_VALUE, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_ENUMERATION](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_ENUMERATION_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_ATTRIBUTESs {
-				for _, target := range src.ATTRIBUTE_DEFINITION_ENUMERATION {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_ENUMERATION", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_ENUMERATION", inst, func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_ENUMERATION { return &owner.ATTRIBUTE_DEFINITION_ENUMERATION }, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_INTEGER:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -122,19 +86,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("DEFAULT_VALUE", inst.DEFAULT_VALUE, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_INTEGER](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_INTEGER_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_ATTRIBUTESs {
-				for _, target := range src.ATTRIBUTE_DEFINITION_INTEGER {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_INTEGER", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_INTEGER", inst, func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_INTEGER { return &owner.ATTRIBUTE_DEFINITION_INTEGER }, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_REAL:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -146,19 +98,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("DEFAULT_VALUE", inst.DEFAULT_VALUE, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_REAL](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_REAL_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_ATTRIBUTESs {
-				for _, target := range src.ATTRIBUTE_DEFINITION_REAL {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_REAL", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_REAL", inst, func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_REAL { return &owner.ATTRIBUTE_DEFINITION_REAL }, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_STRING:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -170,19 +110,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("DEFAULT_VALUE", inst.DEFAULT_VALUE, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_STRING](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_STRING_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_ATTRIBUTESs {
-				for _, target := range src.ATTRIBUTE_DEFINITION_STRING {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_STRING", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_STRING", inst, func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_STRING { return &owner.ATTRIBUTE_DEFINITION_STRING }, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_XHTML:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -194,211 +122,55 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("DEFAULT_VALUE", inst.DEFAULT_VALUE, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_XHTML](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_XHTML_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_ATTRIBUTESs {
-				for _, target := range src.ATTRIBUTE_DEFINITION_XHTML {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_XHTML", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_ATTRIBUTES", "ATTRIBUTE_DEFINITION_XHTML", inst, func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_XHTML { return &owner.ATTRIBUTE_DEFINITION_XHTML }, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_BOOLEAN:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("THE_VALUE", inst.THE_VALUE, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DEFINITION", inst.DEFINITION, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_BOOLEANs {
-				for _, target := range src.ATTRIBUTE_VALUE_BOOLEAN {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_BOOLEAN", "ATTRIBUTE_VALUE_BOOLEAN", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_BOOLEAN", "ATTRIBUTE_VALUE_BOOLEAN", inst, func() []*models.A_ATTRIBUTE_VALUE_BOOLEAN { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_BOOLEAN]() }, func(owner *models.A_ATTRIBUTE_VALUE_BOOLEAN) *[]*models.ATTRIBUTE_VALUE_BOOLEAN { return &owner.ATTRIBUTE_VALUE_BOOLEAN }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_XHTML_1s {
-				for _, target := range src.ATTRIBUTE_VALUE_BOOLEAN {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_BOOLEAN", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_BOOLEAN", inst, func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_BOOLEAN { return &owner.ATTRIBUTE_VALUE_BOOLEAN }, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_DATE:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("THE_VALUE", inst.THE_VALUE, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DEFINITION", inst.DEFINITION, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_DATE_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_DATEs {
-				for _, target := range src.ATTRIBUTE_VALUE_DATE {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_DATE", "ATTRIBUTE_VALUE_DATE", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_DATE", "ATTRIBUTE_VALUE_DATE", inst, func() []*models.A_ATTRIBUTE_VALUE_DATE { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_DATE]() }, func(owner *models.A_ATTRIBUTE_VALUE_DATE) *[]*models.ATTRIBUTE_VALUE_DATE { return &owner.ATTRIBUTE_VALUE_DATE }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_XHTML_1s {
-				for _, target := range src.ATTRIBUTE_VALUE_DATE {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_DATE", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_DATE", inst, func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_DATE { return &owner.ATTRIBUTE_VALUE_DATE }, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_ENUMERATION:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DEFINITION", inst.DEFINITION, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF](), probe.formStage)
 		StageSetAssociationFieldToForm("VALUES", inst.VALUES, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ENUM_VALUE_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_ENUMERATIONs {
-				for _, target := range src.ATTRIBUTE_VALUE_ENUMERATION {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_ENUMERATION", "ATTRIBUTE_VALUE_ENUMERATION", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_ENUMERATION", "ATTRIBUTE_VALUE_ENUMERATION", inst, func() []*models.A_ATTRIBUTE_VALUE_ENUMERATION { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_ENUMERATION]() }, func(owner *models.A_ATTRIBUTE_VALUE_ENUMERATION) *[]*models.ATTRIBUTE_VALUE_ENUMERATION { return &owner.ATTRIBUTE_VALUE_ENUMERATION }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_XHTML_1s {
-				for _, target := range src.ATTRIBUTE_VALUE_ENUMERATION {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_ENUMERATION", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_ENUMERATION", inst, func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_ENUMERATION { return &owner.ATTRIBUTE_VALUE_ENUMERATION }, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_INTEGER:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("THE_VALUE", inst.THE_VALUE, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DEFINITION", inst.DEFINITION, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_INTEGER_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_INTEGERs {
-				for _, target := range src.ATTRIBUTE_VALUE_INTEGER {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_INTEGER", "ATTRIBUTE_VALUE_INTEGER", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_INTEGER", "ATTRIBUTE_VALUE_INTEGER", inst, func() []*models.A_ATTRIBUTE_VALUE_INTEGER { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_INTEGER]() }, func(owner *models.A_ATTRIBUTE_VALUE_INTEGER) *[]*models.ATTRIBUTE_VALUE_INTEGER { return &owner.ATTRIBUTE_VALUE_INTEGER }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_XHTML_1s {
-				for _, target := range src.ATTRIBUTE_VALUE_INTEGER {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_INTEGER", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_INTEGER", inst, func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_INTEGER { return &owner.ATTRIBUTE_VALUE_INTEGER }, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_REAL:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("THE_VALUE", inst.THE_VALUE, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DEFINITION", inst.DEFINITION, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_REAL_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_REALs {
-				for _, target := range src.ATTRIBUTE_VALUE_REAL {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_REAL", "ATTRIBUTE_VALUE_REAL", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_REAL", "ATTRIBUTE_VALUE_REAL", inst, func() []*models.A_ATTRIBUTE_VALUE_REAL { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_REAL]() }, func(owner *models.A_ATTRIBUTE_VALUE_REAL) *[]*models.ATTRIBUTE_VALUE_REAL { return &owner.ATTRIBUTE_VALUE_REAL }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_XHTML_1s {
-				for _, target := range src.ATTRIBUTE_VALUE_REAL {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_REAL", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_REAL", inst, func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_REAL { return &owner.ATTRIBUTE_VALUE_REAL }, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_STRING:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("THE_VALUE", inst.THE_VALUE, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DEFINITION", inst.DEFINITION, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_STRING_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_STRINGs {
-				for _, target := range src.ATTRIBUTE_VALUE_STRING {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_STRING", "ATTRIBUTE_VALUE_STRING", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_STRING", "ATTRIBUTE_VALUE_STRING", inst, func() []*models.A_ATTRIBUTE_VALUE_STRING { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_STRING]() }, func(owner *models.A_ATTRIBUTE_VALUE_STRING) *[]*models.ATTRIBUTE_VALUE_STRING { return &owner.ATTRIBUTE_VALUE_STRING }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_XHTML_1s {
-				for _, target := range src.ATTRIBUTE_VALUE_STRING {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_STRING", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_STRING", inst, func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_STRING { return &owner.ATTRIBUTE_VALUE_STRING }, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_XHTML:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IS_SIMPLIFIED", inst.IS_SIMPLIFIED, probe.formStage, formGroup)
@@ -406,33 +178,9 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("THE_ORIGINAL_VALUE", inst.THE_ORIGINAL_VALUE, formGroup, probe.stageOfInterest.GetInstancesSet[*models.XHTML_CONTENT](), probe.formStage)
 		StageSetAssociationFieldToForm("DEFINITION", inst.DEFINITION, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_XHTML_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_XHTMLs {
-				for _, target := range src.ATTRIBUTE_VALUE_XHTML {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_XHTML", "ATTRIBUTE_VALUE_XHTML", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_XHTML", "ATTRIBUTE_VALUE_XHTML", inst, func() []*models.A_ATTRIBUTE_VALUE_XHTML { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML) *[]*models.ATTRIBUTE_VALUE_XHTML { return &owner.ATTRIBUTE_VALUE_XHTML }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_ATTRIBUTE_VALUE_XHTML_1s {
-				for _, target := range src.ATTRIBUTE_VALUE_XHTML {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_XHTML", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_ATTRIBUTE_VALUE_XHTML_1", "ATTRIBUTE_VALUE_XHTML", inst, func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_XHTML { return &owner.ATTRIBUTE_VALUE_XHTML }, formGroup, probe)
 	case *models.A_ALTERNATIVE_ID:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.ALTERNATIVE_ID](), probe.formStage)
@@ -1453,19 +1201,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("LONG_NAME", inst.LONG_NAME, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_DATATYPESs {
-				for _, target := range src.DATATYPE_DEFINITION_BOOLEAN {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_BOOLEAN", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_BOOLEAN", inst, func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_BOOLEAN { return &owner.DATATYPE_DEFINITION_BOOLEAN }, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_DATE:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1474,19 +1210,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("LONG_NAME", inst.LONG_NAME, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_DATATYPESs {
-				for _, target := range src.DATATYPE_DEFINITION_DATE {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_DATE", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_DATE", inst, func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_DATE { return &owner.DATATYPE_DEFINITION_DATE }, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_ENUMERATION:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1496,19 +1220,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 		StageSetAssociationFieldToForm("SPECIFIED_VALUES", inst.SPECIFIED_VALUES, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_SPECIFIED_VALUES](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_DATATYPESs {
-				for _, target := range src.DATATYPE_DEFINITION_ENUMERATION {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_ENUMERATION", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_ENUMERATION", inst, func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_ENUMERATION { return &owner.DATATYPE_DEFINITION_ENUMERATION }, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_INTEGER:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1519,19 +1231,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("MIN_XSD", inst.MIN_XSD, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_DATATYPESs {
-				for _, target := range src.DATATYPE_DEFINITION_INTEGER {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_INTEGER", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_INTEGER", inst, func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_INTEGER { return &owner.DATATYPE_DEFINITION_INTEGER }, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_REAL:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ACCURACY", inst.ACCURACY, probe.formStage, formGroup)
@@ -1543,19 +1243,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("MIN_XSD", inst.MIN_XSD, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_DATATYPESs {
-				for _, target := range src.DATATYPE_DEFINITION_REAL {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_REAL", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_REAL", inst, func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_REAL { return &owner.DATATYPE_DEFINITION_REAL }, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_STRING:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1565,19 +1253,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("MAX_LENGTH", inst.MAX_LENGTH, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_DATATYPESs {
-				for _, target := range src.DATATYPE_DEFINITION_STRING {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_STRING", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_STRING", inst, func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_STRING { return &owner.DATATYPE_DEFINITION_STRING }, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_XHTML:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1586,19 +1262,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("LONG_NAME", inst.LONG_NAME, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_DATATYPESs {
-				for _, target := range src.DATATYPE_DEFINITION_XHTML {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_XHTML", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_DATATYPES", "DATATYPE_DEFINITION_XHTML", inst, func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_XHTML { return &owner.DATATYPE_DEFINITION_XHTML }, formGroup, probe)
 	case *models.EMBEDDED_VALUE:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("KEY", inst.KEY, probe.formStage, formGroup)
@@ -1623,19 +1287,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 		StageSetAssociationFieldToForm("PROPERTIES", inst.PROPERTIES, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_PROPERTIES](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPECIFIED_VALUESs {
-				for _, target := range src.ENUM_VALUE {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPECIFIED_VALUES", "ENUM_VALUE", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPECIFIED_VALUES", "ENUM_VALUE", inst, func() []*models.A_SPECIFIED_VALUES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPECIFIED_VALUES]() }, func(owner *models.A_SPECIFIED_VALUES) *[]*models.ENUM_VALUE { return &owner.ENUM_VALUE }, formGroup, probe)
 	case *models.RELATION_GROUP:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1648,19 +1300,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("TARGET_SPECIFICATION", inst.TARGET_SPECIFICATION, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_SOURCE_SPECIFICATION](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_RELATION_GROUP_TYPE_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_RELATION_GROUPSs {
-				for _, target := range src.RELATION_GROUP {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_RELATION_GROUPS", "RELATION_GROUP", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_RELATION_GROUPS", "RELATION_GROUP", inst, func() []*models.A_SPEC_RELATION_GROUPS { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_RELATION_GROUPS]() }, func(owner *models.A_SPEC_RELATION_GROUPS) *[]*models.RELATION_GROUP { return &owner.RELATION_GROUP }, formGroup, probe)
 	case *models.RELATION_GROUP_TYPE:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1670,19 +1310,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 		StageSetAssociationFieldToForm("SPEC_ATTRIBUTES", inst.SPEC_ATTRIBUTES, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_ATTRIBUTES](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_TYPESs {
-				for _, target := range src.RELATION_GROUP_TYPE {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_TYPES", "RELATION_GROUP_TYPE", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_TYPES", "RELATION_GROUP_TYPE", inst, func() []*models.A_SPEC_TYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_TYPES]() }, func(owner *models.A_SPEC_TYPES) *[]*models.RELATION_GROUP_TYPE { return &owner.RELATION_GROUP_TYPE }, formGroup, probe)
 	case *models.REQ_IF:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Lang", inst.Lang, probe.formStage, formGroup)
@@ -1732,19 +1360,7 @@ func FillUpForm(
 	case *models.REQ_IF_TOOL_EXTENSION:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_TOOL_EXTENSIONSs {
-				for _, target := range src.REQ_IF_TOOL_EXTENSION {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_TOOL_EXTENSIONS", "REQ_IF_TOOL_EXTENSION", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_TOOL_EXTENSIONS", "REQ_IF_TOOL_EXTENSION", inst, func() []*models.A_TOOL_EXTENSIONS { return probe.stageOfInterest.GetInstancesByOrder[*models.A_TOOL_EXTENSIONS]() }, func(owner *models.A_TOOL_EXTENSIONS) *[]*models.REQ_IF_TOOL_EXTENSION { return &owner.REQ_IF_TOOL_EXTENSION }, formGroup, probe)
 	case *models.SPECIFICATION:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1756,19 +1372,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("VALUES", inst.VALUES, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_XHTML_1](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_SPECIFICATION_TYPE_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPECIFICATIONSs {
-				for _, target := range src.SPECIFICATION {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPECIFICATIONS", "SPECIFICATION", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPECIFICATIONS", "SPECIFICATION", inst, func() []*models.A_SPECIFICATIONS { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPECIFICATIONS]() }, func(owner *models.A_SPECIFICATIONS) *[]*models.SPECIFICATION { return &owner.SPECIFICATION }, formGroup, probe)
 	case *models.SPECIFICATION_TYPE:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1778,19 +1382,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 		StageSetAssociationFieldToForm("SPEC_ATTRIBUTES", inst.SPEC_ATTRIBUTES, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_ATTRIBUTES](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_TYPESs {
-				for _, target := range src.SPECIFICATION_TYPE {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_TYPES", "SPECIFICATION_TYPE", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_TYPES", "SPECIFICATION_TYPE", inst, func() []*models.A_SPEC_TYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_TYPES]() }, func(owner *models.A_SPEC_TYPES) *[]*models.SPECIFICATION_TYPE { return &owner.SPECIFICATION_TYPE }, formGroup, probe)
 	case *models.SPEC_HIERARCHY:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1804,19 +1396,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("EDITABLE_ATTS", inst.EDITABLE_ATTS, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_EDITABLE_ATTS](), probe.formStage)
 		StageSetAssociationFieldToForm("OBJECT", inst.OBJECT, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_OBJECT](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_CHILDRENs {
-				for _, target := range src.SPEC_HIERARCHY {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_CHILDREN", "SPEC_HIERARCHY", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_CHILDREN", "SPEC_HIERARCHY", inst, func() []*models.A_CHILDREN { return probe.stageOfInterest.GetInstancesByOrder[*models.A_CHILDREN]() }, func(owner *models.A_CHILDREN) *[]*models.SPEC_HIERARCHY { return &owner.SPEC_HIERARCHY }, formGroup, probe)
 	case *models.SPEC_OBJECT:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1827,19 +1407,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("VALUES", inst.VALUES, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_XHTML_1](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_OBJECT_TYPE_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_OBJECTSs {
-				for _, target := range src.SPEC_OBJECT {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_OBJECTS", "SPEC_OBJECT", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_OBJECTS", "SPEC_OBJECT", inst, func() []*models.A_SPEC_OBJECTS { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_OBJECTS]() }, func(owner *models.A_SPEC_OBJECTS) *[]*models.SPEC_OBJECT { return &owner.SPEC_OBJECT }, formGroup, probe)
 	case *models.SPEC_OBJECT_TYPE:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1849,19 +1417,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 		StageSetAssociationFieldToForm("SPEC_ATTRIBUTES", inst.SPEC_ATTRIBUTES, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_ATTRIBUTES](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_TYPESs {
-				for _, target := range src.SPEC_OBJECT_TYPE {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_TYPES", "SPEC_OBJECT_TYPE", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_TYPES", "SPEC_OBJECT_TYPE", inst, func() []*models.A_SPEC_TYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_TYPES]() }, func(owner *models.A_SPEC_TYPES) *[]*models.SPEC_OBJECT_TYPE { return &owner.SPEC_OBJECT_TYPE }, formGroup, probe)
 	case *models.SPEC_RELATION:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1874,19 +1430,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("TARGET", inst.TARGET, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_SOURCE](), probe.formStage)
 		StageSetAssociationFieldToForm("TYPE_XSD", inst.TYPE_XSD, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_RELATION_TYPE_REF](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_RELATIONSs {
-				for _, target := range src.SPEC_RELATION {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_RELATIONS", "SPEC_RELATION", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_RELATIONS", "SPEC_RELATION", inst, func() []*models.A_SPEC_RELATIONS { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_RELATIONS]() }, func(owner *models.A_SPEC_RELATIONS) *[]*models.SPEC_RELATION { return &owner.SPEC_RELATION }, formGroup, probe)
 	case *models.SPEC_RELATION_TYPE:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DESC", inst.DESC, probe.formStage, formGroup)
@@ -1896,19 +1440,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("ALTERNATIVE_ID", inst.ALTERNATIVE_ID, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), probe.formStage)
 		StageSetAssociationFieldToForm("SPEC_ATTRIBUTES", inst.SPEC_ATTRIBUTES, formGroup, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_ATTRIBUTES](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.A_SPEC_TYPESs {
-				for _, target := range src.SPEC_RELATION_TYPE {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A_SPEC_TYPES", "SPEC_RELATION_TYPE", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A_SPEC_TYPES", "SPEC_RELATION_TYPE", inst, func() []*models.A_SPEC_TYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_TYPES]() }, func(owner *models.A_SPEC_TYPES) *[]*models.SPEC_RELATION_TYPE { return &owner.SPEC_RELATION_TYPE }, formGroup, probe)
 	case *models.XHTML_CONTENT:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("EnclosedText", inst.EnclosedText, probe.formStage, formGroup)

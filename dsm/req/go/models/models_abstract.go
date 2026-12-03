@@ -28,6 +28,7 @@ const (
 
 // gong:export
 type DatatypeDefinition struct {
+	//gong:text
 	Name string
 
 	Identifier string
@@ -53,6 +54,7 @@ var _ AbstractType = (*DatatypeDefinition)(nil)
 
 // gong:export
 type EnumValue struct {
+	//gong:text
 	Name string
 
 	Identifier   string
@@ -69,6 +71,7 @@ var _ AbstractType = (*EnumValue)(nil)
 
 // gong:export
 type AttributeDefinition struct {
+	//gong:text
 	Name string
 
 	Identifier  string
@@ -88,6 +91,7 @@ var _ AbstractType = (*AttributeDefinition)(nil)
 
 // gong:export
 type SpecObjectType struct {
+	//gong:text
 	Name string
 
 	Identifier  string
@@ -104,6 +108,7 @@ var _ AbstractType = (*SpecObjectType)(nil)
 
 // gong:export
 type SpecificationType struct {
+	//gong:text
 	Name string
 
 	Identifier  string
@@ -120,6 +125,7 @@ var _ AbstractType = (*SpecificationType)(nil)
 
 // gong:export
 type SpecRelationType struct {
+	//gong:text
 	Name string
 
 	Identifier  string
@@ -138,6 +144,7 @@ var _ AbstractType = (*SpecRelationType)(nil)
 //
 // gong:export
 type SpecObject struct {
+	//gong:text
 	Name string
 
 	Identifier  string
@@ -167,6 +174,7 @@ var _ AbstractType = (*SpecObject)(nil)
 
 // AttributeValue models an OMG ReqIF ATTRIBUTE-VALUE-* entry inside VALUES.
 type AttributeValue struct {
+	//gong:text
 	Name string
 
 	Definition *AttributeDefinition
@@ -192,6 +200,7 @@ var _ AbstractType = (*AttributeValue)(nil)
 //
 // gong:export
 type SpecRelation struct {
+	//gong:text
 	Name string
 
 	Identifier  string
@@ -214,6 +223,7 @@ var _ AbstractType = (*SpecRelation)(nil)
 //
 // gong:export
 type Specification struct {
+	//gong:text
 	Name string
 
 	Identifier  string
@@ -237,6 +247,7 @@ var _ AbstractType = (*Specification)(nil)
 //
 // gong:export
 type SpecHierarchy struct {
+	//gong:text
 	Name string
 
 	Identifier      string

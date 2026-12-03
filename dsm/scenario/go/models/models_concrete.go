@@ -354,6 +354,7 @@ func (s *ParametersAggregateShape) SetDirection(direction DirectionType) {
 
 // --- from diagram.go ---
 type Diagram struct {
+	//gong:text
 	Name string
 
 	// mandatory for --dsm

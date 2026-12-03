@@ -144,6 +144,7 @@ const (
 // A task can belong to multiple task groups.
 // A TaskGroup is used to be displayed in a single lane when the diagram is a time diagram.
 type TaskGroup struct {
+	//gong:text
 	Name string
 
 	LibraryAbstractFields

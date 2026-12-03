@@ -7773,6 +7773,11 @@ func (analysisneed *AnalysisNeed) GongGetFieldHeaders() (res []GongFieldHeader) 
 			Name:               "IsExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
+		{
+			Name:                 "IF_to_book_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_book_correspondence",
+		},
 	}
 	return
 }
@@ -7796,6 +7801,11 @@ func (concept *Concept) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:                 "Tools",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Tool",
+		},
+		{
+			Name:                 "IF_to_book_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_book_correspondence",
 		},
 	}
 	return
@@ -7944,6 +7954,11 @@ func (concern *Concern) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:                 "Completion",
 			GongFieldValueType:   GongFieldValueTypeString,
 			TargetGongstructName: "CompletionEnum",
+		},
+		{
+			Name:                 "IF_to_book_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_book_correspondence",
 		},
 	}
 	return
@@ -8333,6 +8348,11 @@ func (deliverable *Deliverable) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Concept",
 		},
+		{
+			Name:                 "IF_to_book_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_book_correspondence",
+		},
 	}
 	return
 }
@@ -8680,8 +8700,17 @@ func (diagram *Diagram) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
+			Name:               "IsShowPivotCorrespondences",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "ShowPrefix",
 			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "IF_to_book_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_book_correspondence",
 		},
 		{
 			Name:               "DefaultBoxWidth",
@@ -9185,6 +9214,11 @@ func (note *Note) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:                 "Concepts",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Concept",
+		},
+		{
+			Name:                 "IF_to_book_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_book_correspondence",
 		},
 	}
 	return
@@ -9709,6 +9743,11 @@ func (requirement *Requirement) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Concept",
 		},
+		{
+			Name:                 "IF_to_book_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_book_correspondence",
+		},
 	}
 	return
 }
@@ -10070,6 +10109,11 @@ func (stakeholder *Stakeholder) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Stakeholder",
 		},
+		{
+			Name:                 "IF_to_book_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_book_correspondence",
+		},
 	}
 	return
 }
@@ -10364,6 +10408,11 @@ func (view *View) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Concept",
 		},
+		{
+			Name:                 "IF_to_book_correspondences",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "IF_to_book_correspondence",
+		},
 	}
 	return
 }
@@ -10602,6 +10651,28 @@ func (analysisneed *AnalysisNeed) GongGetFieldValue(fieldName string, stage *Sta
 		res.valueString = fmt.Sprintf("%t", analysisneed.IsExpanded)
 		res.valueBool = analysisneed.IsExpanded
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IF_to_book_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range analysisneed.IF_to_book_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -10626,6 +10697,28 @@ func (concept *Concept) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			}
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "IF_to_book_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range concept.IF_to_book_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
 		}
 	}
 	return
@@ -10765,6 +10858,28 @@ func (concern *Concern) GongGetFieldValue(fieldName string, stage *Stage) (res G
 	case "Completion":
 		enum := concern.Completion
 		res.valueString = enum.ToCodeString()
+	case "IF_to_book_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range concern.IF_to_book_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -11125,6 +11240,28 @@ func (deliverable *Deliverable) GongGetFieldValue(fieldName string, stage *Stage
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IF_to_book_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range deliverable.IF_to_book_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -11432,10 +11569,36 @@ func (diagram *Diagram) GongGetFieldValue(fieldName string, stage *Stage) (res G
 		res.valueString = fmt.Sprintf("%t", diagram.IsEditable_)
 		res.valueBool = diagram.IsEditable_
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsShowPivotCorrespondences":
+		res.valueString = fmt.Sprintf("%t", diagram.IsShowPivotCorrespondences)
+		res.valueBool = diagram.IsShowPivotCorrespondences
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "ShowPrefix":
 		res.valueString = fmt.Sprintf("%t", diagram.ShowPrefix)
 		res.valueBool = diagram.ShowPrefix
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IF_to_book_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range diagram.IF_to_book_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	case "DefaultBoxWidth":
 		res.valueString = fmt.Sprintf("%f", diagram.DefaultBoxWidth)
 		res.valueFloat = diagram.DefaultBoxWidth
@@ -12243,6 +12406,28 @@ func (note *Note) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IF_to_book_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range note.IF_to_book_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -12734,6 +12919,28 @@ func (requirement *Requirement) GongGetFieldValue(fieldName string, stage *Stage
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IF_to_book_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range requirement.IF_to_book_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -13063,6 +13270,28 @@ func (stakeholder *Stakeholder) GongGetFieldValue(fieldName string, stage *Stage
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IF_to_book_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range stakeholder.IF_to_book_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
+		}
 	}
 	return
 }
@@ -13324,6 +13553,28 @@ func (view *View) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 			}
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "IF_to_book_correspondences":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		__idx__ := 0
+		for _, __raw__ := range view.IF_to_book_correspondences {
+			if __inst__, ok := GongUnwrapInterface(__raw__); ok {
+				if __idx__ > 0 {
+					res.valueString += "\n"
+					res.ids += ";"
+				}
+				res.valueString += __inst__.GetName()
+				res.ids += __inst__.GongGetUUID(stage)
+				__idx__++
+			} else if __raw__ != nil {
+				if __named__, ok := any(__raw__).(interface{ GetName() string }); ok {
+					if __idx__ > 0 {
+						res.valueString += "\n"
+					}
+					res.valueString += __named__.GetName()
+					__idx__++
+				}
+			}
 		}
 	}
 	return

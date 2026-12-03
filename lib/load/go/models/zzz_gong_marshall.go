@@ -772,7 +772,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DirectoryToSync", directorytosync.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &load.DirectoryToSync{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &load.DirectoryToSync{Name: %s}", expIdent, __gong__toRawStringLiteral(directorytosync.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", directorytosyncIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&load.DirectoryToSync{Name: %s}).Stage(stage)", directorytosyncIdent, __gong__toRawStringLiteral(directorytosync.Name)))
@@ -795,7 +795,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DirectoryToUpload", directorytoupload.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &load.DirectoryToUpload{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &load.DirectoryToUpload{Name: %s}", expIdent, __gong__toRawStringLiteral(directorytoupload.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", directorytouploadIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&load.DirectoryToUpload{Name: %s}).Stage(stage)", directorytouploadIdent, __gong__toRawStringLiteral(directorytoupload.Name)))
@@ -816,7 +816,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "FileToDownload", filetodownload.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &load.FileToDownload{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &load.FileToDownload{Name: %s}", expIdent, __gong__toRawStringLiteral(filetodownload.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", filetodownloadIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&load.FileToDownload{Name: %s}).Stage(stage)", filetodownloadIdent, __gong__toRawStringLiteral(filetodownload.Name)))
@@ -837,7 +837,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "FileToUpload", filetoupload.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &load.FileToUpload{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &load.FileToUpload{Name: %s}", expIdent, __gong__toRawStringLiteral(filetoupload.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", filetouploadIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&load.FileToUpload{Name: %s}).Stage(stage)", filetouploadIdent, __gong__toRawStringLiteral(filetoupload.Name)))
@@ -858,7 +858,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Message", message.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &load.Message{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &load.Message{Name: %s}", expIdent, __gong__toRawStringLiteral(message.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", messageIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&load.Message{Name: %s}).Stage(stage)", messageIdent, __gong__toRawStringLiteral(message.Name)))

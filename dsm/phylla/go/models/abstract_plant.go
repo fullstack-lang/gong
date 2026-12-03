@@ -58,6 +58,7 @@ const TrapezeVase = VaseTrapeze
 // represent the number of clockwise spirals while M represents the counter-clockwise
 // spirals, or vice versa.
 type PlantAbstract struct {
+	//gong:text
 	Name string
 
 	N int

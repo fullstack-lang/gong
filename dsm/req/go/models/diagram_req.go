@@ -2,6 +2,7 @@ package models
 
 // DiagramReq is a concrete ReqIF requirements & traceability diagram (not // gong:export, stays stage-local).
 type DiagramReq struct {
+	//gong:text
 	Name string
 
 	//gong:text width:350 height:100

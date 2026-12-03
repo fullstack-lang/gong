@@ -37,19 +37,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("OptionA", inst.OptionA, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("OptionB", inst.OptionB, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Catalogs {
-				for _, target := range src.Item {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Catalog", "Item", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Catalog", "Item", inst, func() []*models.Catalog { return probe.stageOfInterest.GetInstancesByOrder[*models.Catalog]() }, func(owner *models.Catalog) *[]*models.DerivedItemType { return &owner.Item }, formGroup, probe)
 	case *refs.RefTargetType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -57,19 +45,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("CreatedBy", inst.CreatedBy, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Label", inst.Label, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.Catalogs {
-				for _, target := range src.Target {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.Catalog", "Target", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.Catalog", "Target", inst, func() []*models.Catalog { return probe.stageOfInterest.GetInstancesByOrder[*models.Catalog]() }, func(owner *models.Catalog) *[]*refs.RefTargetType { return &owner.Target }, formGroup, probe)
 	case *common.BaseItemType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Code", inst.Code, probe.formStage, formGroup)

@@ -9,6 +9,7 @@ type IF_to_allocation interface {
 
 // gong:export
 type Resource struct {
+	//gong:text
 	Name string
 
 	// Acronym is a short name for the resource, used for instance in a data flow as a repalacement

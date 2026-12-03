@@ -5,12 +5,16 @@ export function mouseCoordInComponentRef(
     event: MouseEvent,
     zoom: number,      // Added parameter
     shiftX: number,    // Added parameter
-    shiftY: number     // Added parameter
+    shiftY: number,    // Added parameter
+    fallbackSvgElement?: SVGSVGElement
 ): svg.Point {
 
-    const targetElement = event.target as SVGElement;
-    // Try to find the owner SVG element reliably
-    const svgElement = targetElement.ownerSVGElement;
+    const targetElement = event.target as Element | null;
+    // Try to find the owner SVG element reliably, falling back to the component's SVG root
+    // when window-level mousemove/mouseup events fire outside the <svg> element.
+    const svgElement = (targetElement instanceof SVGElement ? targetElement.ownerSVGElement : null)
+        ?? fallbackSvgElement
+        ?? (targetElement instanceof SVGSVGElement ? targetElement : null);
 
     if (svgElement) {
         const point = svgElement.createSVGPoint();
@@ -47,6 +51,9 @@ export function mouseCoordInComponentRef(
         // and likely incorrect without more context about where this element sits.
         // It's best to ensure interactions happen on SVG elements within the main <g>.
         console.warn("Event target is not an SVG element or ownerSVGElement is null. Coordinates might be inaccurate relative to SVG content.");
+        if (!targetElement || typeof targetElement.getBoundingClientRect !== 'function') {
+            return createPoint(event.clientX, event.clientY);
+        }
         var boundingClientRect = targetElement.getBoundingClientRect();
         var offsetX = event.clientX - boundingClientRect.left;
         var offsetY = event.clientY - boundingClientRect.top;

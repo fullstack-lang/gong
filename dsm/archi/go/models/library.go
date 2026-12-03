@@ -1,6 +1,7 @@
 package models
 
 type Library struct {
+	//gong:text
 	Name string
 
 	//gong:text width:400 height:120

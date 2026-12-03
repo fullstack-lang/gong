@@ -73,6 +73,10 @@ func InstallMaterialLibs(modelPkg *gong_models.ModelPkg) {
 		log.Printf("ng add animation is over and took %s", time.Since(start))
 	}
 
+	if err := EnsurePackageJsonAngularThreeOverrides(filepath.Join(modelPkg.NgWorkspacePath, "package.json")); err != nil {
+		log.Panic(err)
+	}
+
 	{
 		start := time.Now()
 		cmd := exec.Command("npm", "install",

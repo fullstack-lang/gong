@@ -61,6 +61,8 @@ func saveStageSet_ATTRIBUTE_DEFINITION_BOOLEAN_Stage(
 			StageSetFormDivSelectFieldToField(&inst.DEFAULT_VALUE, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_BOOLEAN](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_BOOLEAN_REF](), formDiv)
+		case "models.A_SPEC_ATTRIBUTES:ATTRIBUTE_DEFINITION_BOOLEAN":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_DEFINITION_BOOLEAN", func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_BOOLEAN { return &owner.ATTRIBUTE_DEFINITION_BOOLEAN }, formDiv, probe)
 		}
 	}
 }
@@ -90,6 +92,8 @@ func saveStageSet_ATTRIBUTE_DEFINITION_DATE_Stage(
 			StageSetFormDivSelectFieldToField(&inst.DEFAULT_VALUE, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_DATE](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_DATE_REF](), formDiv)
+		case "models.A_SPEC_ATTRIBUTES:ATTRIBUTE_DEFINITION_DATE":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_DEFINITION_DATE", func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_DATE { return &owner.ATTRIBUTE_DEFINITION_DATE }, formDiv, probe)
 		}
 	}
 }
@@ -121,6 +125,8 @@ func saveStageSet_ATTRIBUTE_DEFINITION_ENUMERATION_Stage(
 			StageSetFormDivSelectFieldToField(&inst.DEFAULT_VALUE, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_ENUMERATION](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_ENUMERATION_REF](), formDiv)
+		case "models.A_SPEC_ATTRIBUTES:ATTRIBUTE_DEFINITION_ENUMERATION":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_DEFINITION_ENUMERATION", func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_ENUMERATION { return &owner.ATTRIBUTE_DEFINITION_ENUMERATION }, formDiv, probe)
 		}
 	}
 }
@@ -150,6 +156,8 @@ func saveStageSet_ATTRIBUTE_DEFINITION_INTEGER_Stage(
 			StageSetFormDivSelectFieldToField(&inst.DEFAULT_VALUE, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_INTEGER](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_INTEGER_REF](), formDiv)
+		case "models.A_SPEC_ATTRIBUTES:ATTRIBUTE_DEFINITION_INTEGER":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_DEFINITION_INTEGER", func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_INTEGER { return &owner.ATTRIBUTE_DEFINITION_INTEGER }, formDiv, probe)
 		}
 	}
 }
@@ -179,6 +187,8 @@ func saveStageSet_ATTRIBUTE_DEFINITION_REAL_Stage(
 			StageSetFormDivSelectFieldToField(&inst.DEFAULT_VALUE, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_REAL](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_REAL_REF](), formDiv)
+		case "models.A_SPEC_ATTRIBUTES:ATTRIBUTE_DEFINITION_REAL":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_DEFINITION_REAL", func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_REAL { return &owner.ATTRIBUTE_DEFINITION_REAL }, formDiv, probe)
 		}
 	}
 }
@@ -208,6 +218,8 @@ func saveStageSet_ATTRIBUTE_DEFINITION_STRING_Stage(
 			StageSetFormDivSelectFieldToField(&inst.DEFAULT_VALUE, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_STRING](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_STRING_REF](), formDiv)
+		case "models.A_SPEC_ATTRIBUTES:ATTRIBUTE_DEFINITION_STRING":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_DEFINITION_STRING", func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_STRING { return &owner.ATTRIBUTE_DEFINITION_STRING }, formDiv, probe)
 		}
 	}
 }
@@ -237,6 +249,8 @@ func saveStageSet_ATTRIBUTE_DEFINITION_XHTML_Stage(
 			StageSetFormDivSelectFieldToField(&inst.DEFAULT_VALUE, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_XHTML](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_DATATYPE_DEFINITION_XHTML_REF](), formDiv)
+		case "models.A_SPEC_ATTRIBUTES:ATTRIBUTE_DEFINITION_XHTML":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_DEFINITION_XHTML", func() []*models.A_SPEC_ATTRIBUTES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_ATTRIBUTES]() }, func(owner *models.A_SPEC_ATTRIBUTES) *[]*models.ATTRIBUTE_DEFINITION_XHTML { return &owner.ATTRIBUTE_DEFINITION_XHTML }, formDiv, probe)
 		}
 	}
 }
@@ -254,6 +268,10 @@ func saveStageSet_ATTRIBUTE_VALUE_BOOLEAN_Stage(
 			FormDivBasicFieldToField(&inst.THE_VALUE, formDiv)
 		case "DEFINITION":
 			StageSetFormDivSelectFieldToField(&inst.DEFINITION, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF](), formDiv)
+		case "models.A_ATTRIBUTE_VALUE_BOOLEAN:ATTRIBUTE_VALUE_BOOLEAN":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_BOOLEAN", func() []*models.A_ATTRIBUTE_VALUE_BOOLEAN { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_BOOLEAN]() }, func(owner *models.A_ATTRIBUTE_VALUE_BOOLEAN) *[]*models.ATTRIBUTE_VALUE_BOOLEAN { return &owner.ATTRIBUTE_VALUE_BOOLEAN }, formDiv, probe)
+		case "models.A_ATTRIBUTE_VALUE_XHTML_1:ATTRIBUTE_VALUE_BOOLEAN":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_BOOLEAN", func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_BOOLEAN { return &owner.ATTRIBUTE_VALUE_BOOLEAN }, formDiv, probe)
 		}
 	}
 }
@@ -271,6 +289,10 @@ func saveStageSet_ATTRIBUTE_VALUE_DATE_Stage(
 			FormDivBasicFieldToField(&inst.THE_VALUE, formDiv)
 		case "DEFINITION":
 			StageSetFormDivSelectFieldToField(&inst.DEFINITION, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_DATE_REF](), formDiv)
+		case "models.A_ATTRIBUTE_VALUE_DATE:ATTRIBUTE_VALUE_DATE":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_DATE", func() []*models.A_ATTRIBUTE_VALUE_DATE { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_DATE]() }, func(owner *models.A_ATTRIBUTE_VALUE_DATE) *[]*models.ATTRIBUTE_VALUE_DATE { return &owner.ATTRIBUTE_VALUE_DATE }, formDiv, probe)
+		case "models.A_ATTRIBUTE_VALUE_XHTML_1:ATTRIBUTE_VALUE_DATE":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_DATE", func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_DATE { return &owner.ATTRIBUTE_VALUE_DATE }, formDiv, probe)
 		}
 	}
 }
@@ -288,6 +310,10 @@ func saveStageSet_ATTRIBUTE_VALUE_ENUMERATION_Stage(
 			StageSetFormDivSelectFieldToField(&inst.DEFINITION, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF](), formDiv)
 		case "VALUES":
 			StageSetFormDivSelectFieldToField(&inst.VALUES, probe.stageOfInterest.GetInstancesSet[*models.A_ENUM_VALUE_REF](), formDiv)
+		case "models.A_ATTRIBUTE_VALUE_ENUMERATION:ATTRIBUTE_VALUE_ENUMERATION":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_ENUMERATION", func() []*models.A_ATTRIBUTE_VALUE_ENUMERATION { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_ENUMERATION]() }, func(owner *models.A_ATTRIBUTE_VALUE_ENUMERATION) *[]*models.ATTRIBUTE_VALUE_ENUMERATION { return &owner.ATTRIBUTE_VALUE_ENUMERATION }, formDiv, probe)
+		case "models.A_ATTRIBUTE_VALUE_XHTML_1:ATTRIBUTE_VALUE_ENUMERATION":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_ENUMERATION", func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_ENUMERATION { return &owner.ATTRIBUTE_VALUE_ENUMERATION }, formDiv, probe)
 		}
 	}
 }
@@ -305,6 +331,10 @@ func saveStageSet_ATTRIBUTE_VALUE_INTEGER_Stage(
 			FormDivBasicFieldToField(&inst.THE_VALUE, formDiv)
 		case "DEFINITION":
 			StageSetFormDivSelectFieldToField(&inst.DEFINITION, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_INTEGER_REF](), formDiv)
+		case "models.A_ATTRIBUTE_VALUE_INTEGER:ATTRIBUTE_VALUE_INTEGER":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_INTEGER", func() []*models.A_ATTRIBUTE_VALUE_INTEGER { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_INTEGER]() }, func(owner *models.A_ATTRIBUTE_VALUE_INTEGER) *[]*models.ATTRIBUTE_VALUE_INTEGER { return &owner.ATTRIBUTE_VALUE_INTEGER }, formDiv, probe)
+		case "models.A_ATTRIBUTE_VALUE_XHTML_1:ATTRIBUTE_VALUE_INTEGER":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_INTEGER", func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_INTEGER { return &owner.ATTRIBUTE_VALUE_INTEGER }, formDiv, probe)
 		}
 	}
 }
@@ -322,6 +352,10 @@ func saveStageSet_ATTRIBUTE_VALUE_REAL_Stage(
 			FormDivBasicFieldToField(&inst.THE_VALUE, formDiv)
 		case "DEFINITION":
 			StageSetFormDivSelectFieldToField(&inst.DEFINITION, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_REAL_REF](), formDiv)
+		case "models.A_ATTRIBUTE_VALUE_REAL:ATTRIBUTE_VALUE_REAL":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_REAL", func() []*models.A_ATTRIBUTE_VALUE_REAL { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_REAL]() }, func(owner *models.A_ATTRIBUTE_VALUE_REAL) *[]*models.ATTRIBUTE_VALUE_REAL { return &owner.ATTRIBUTE_VALUE_REAL }, formDiv, probe)
+		case "models.A_ATTRIBUTE_VALUE_XHTML_1:ATTRIBUTE_VALUE_REAL":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_REAL", func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_REAL { return &owner.ATTRIBUTE_VALUE_REAL }, formDiv, probe)
 		}
 	}
 }
@@ -339,6 +373,10 @@ func saveStageSet_ATTRIBUTE_VALUE_STRING_Stage(
 			FormDivBasicFieldToField(&inst.THE_VALUE, formDiv)
 		case "DEFINITION":
 			StageSetFormDivSelectFieldToField(&inst.DEFINITION, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_STRING_REF](), formDiv)
+		case "models.A_ATTRIBUTE_VALUE_STRING:ATTRIBUTE_VALUE_STRING":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_STRING", func() []*models.A_ATTRIBUTE_VALUE_STRING { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_STRING]() }, func(owner *models.A_ATTRIBUTE_VALUE_STRING) *[]*models.ATTRIBUTE_VALUE_STRING { return &owner.ATTRIBUTE_VALUE_STRING }, formDiv, probe)
+		case "models.A_ATTRIBUTE_VALUE_XHTML_1:ATTRIBUTE_VALUE_STRING":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_STRING", func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_STRING { return &owner.ATTRIBUTE_VALUE_STRING }, formDiv, probe)
 		}
 	}
 }
@@ -360,6 +398,10 @@ func saveStageSet_ATTRIBUTE_VALUE_XHTML_Stage(
 			StageSetFormDivSelectFieldToField(&inst.THE_ORIGINAL_VALUE, probe.stageOfInterest.GetInstancesSet[*models.XHTML_CONTENT](), formDiv)
 		case "DEFINITION":
 			StageSetFormDivSelectFieldToField(&inst.DEFINITION, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_DEFINITION_XHTML_REF](), formDiv)
+		case "models.A_ATTRIBUTE_VALUE_XHTML:ATTRIBUTE_VALUE_XHTML":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_XHTML", func() []*models.A_ATTRIBUTE_VALUE_XHTML { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML) *[]*models.ATTRIBUTE_VALUE_XHTML { return &owner.ATTRIBUTE_VALUE_XHTML }, formDiv, probe)
+		case "models.A_ATTRIBUTE_VALUE_XHTML_1:ATTRIBUTE_VALUE_XHTML":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ATTRIBUTE_VALUE_XHTML", func() []*models.A_ATTRIBUTE_VALUE_XHTML_1 { return probe.stageOfInterest.GetInstancesByOrder[*models.A_ATTRIBUTE_VALUE_XHTML_1]() }, func(owner *models.A_ATTRIBUTE_VALUE_XHTML_1) *[]*models.ATTRIBUTE_VALUE_XHTML { return &owner.ATTRIBUTE_VALUE_XHTML }, formDiv, probe)
 		}
 	}
 }
@@ -1127,6 +1169,8 @@ func saveStageSet_DATATYPE_DEFINITION_BOOLEAN_Stage(
 			FormDivBasicFieldToField(&inst.LONG_NAME, formDiv)
 		case "ALTERNATIVE_ID":
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
+		case "models.A_DATATYPES:DATATYPE_DEFINITION_BOOLEAN":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DATATYPE_DEFINITION_BOOLEAN", func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_BOOLEAN { return &owner.DATATYPE_DEFINITION_BOOLEAN }, formDiv, probe)
 		}
 	}
 }
@@ -1150,6 +1194,8 @@ func saveStageSet_DATATYPE_DEFINITION_DATE_Stage(
 			FormDivBasicFieldToField(&inst.LONG_NAME, formDiv)
 		case "ALTERNATIVE_ID":
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
+		case "models.A_DATATYPES:DATATYPE_DEFINITION_DATE":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DATATYPE_DEFINITION_DATE", func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_DATE { return &owner.DATATYPE_DEFINITION_DATE }, formDiv, probe)
 		}
 	}
 }
@@ -1175,6 +1221,8 @@ func saveStageSet_DATATYPE_DEFINITION_ENUMERATION_Stage(
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
 		case "SPECIFIED_VALUES":
 			StageSetFormDivSelectFieldToField(&inst.SPECIFIED_VALUES, probe.stageOfInterest.GetInstancesSet[*models.A_SPECIFIED_VALUES](), formDiv)
+		case "models.A_DATATYPES:DATATYPE_DEFINITION_ENUMERATION":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DATATYPE_DEFINITION_ENUMERATION", func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_ENUMERATION { return &owner.DATATYPE_DEFINITION_ENUMERATION }, formDiv, probe)
 		}
 	}
 }
@@ -1202,6 +1250,8 @@ func saveStageSet_DATATYPE_DEFINITION_INTEGER_Stage(
 			FormDivBasicFieldToField(&inst.MIN_XSD, formDiv)
 		case "ALTERNATIVE_ID":
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
+		case "models.A_DATATYPES:DATATYPE_DEFINITION_INTEGER":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DATATYPE_DEFINITION_INTEGER", func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_INTEGER { return &owner.DATATYPE_DEFINITION_INTEGER }, formDiv, probe)
 		}
 	}
 }
@@ -1231,6 +1281,8 @@ func saveStageSet_DATATYPE_DEFINITION_REAL_Stage(
 			FormDivBasicFieldToField(&inst.MIN_XSD, formDiv)
 		case "ALTERNATIVE_ID":
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
+		case "models.A_DATATYPES:DATATYPE_DEFINITION_REAL":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DATATYPE_DEFINITION_REAL", func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_REAL { return &owner.DATATYPE_DEFINITION_REAL }, formDiv, probe)
 		}
 	}
 }
@@ -1256,6 +1308,8 @@ func saveStageSet_DATATYPE_DEFINITION_STRING_Stage(
 			FormDivBasicFieldToField(&inst.MAX_LENGTH, formDiv)
 		case "ALTERNATIVE_ID":
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
+		case "models.A_DATATYPES:DATATYPE_DEFINITION_STRING":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DATATYPE_DEFINITION_STRING", func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_STRING { return &owner.DATATYPE_DEFINITION_STRING }, formDiv, probe)
 		}
 	}
 }
@@ -1279,6 +1333,8 @@ func saveStageSet_DATATYPE_DEFINITION_XHTML_Stage(
 			FormDivBasicFieldToField(&inst.LONG_NAME, formDiv)
 		case "ALTERNATIVE_ID":
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
+		case "models.A_DATATYPES:DATATYPE_DEFINITION_XHTML":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DATATYPE_DEFINITION_XHTML", func() []*models.A_DATATYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_DATATYPES]() }, func(owner *models.A_DATATYPES) *[]*models.DATATYPE_DEFINITION_XHTML { return &owner.DATATYPE_DEFINITION_XHTML }, formDiv, probe)
 		}
 	}
 }
@@ -1321,6 +1377,8 @@ func saveStageSet_ENUM_VALUE_Stage(
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
 		case "PROPERTIES":
 			StageSetFormDivSelectFieldToField(&inst.PROPERTIES, probe.stageOfInterest.GetInstancesSet[*models.A_PROPERTIES](), formDiv)
+		case "models.A_SPECIFIED_VALUES:ENUM_VALUE":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ENUM_VALUE", func() []*models.A_SPECIFIED_VALUES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPECIFIED_VALUES]() }, func(owner *models.A_SPECIFIED_VALUES) *[]*models.ENUM_VALUE { return &owner.ENUM_VALUE }, formDiv, probe)
 		}
 	}
 }
@@ -1352,6 +1410,8 @@ func saveStageSet_RELATION_GROUP_Stage(
 			StageSetFormDivSelectFieldToField(&inst.TARGET_SPECIFICATION, probe.stageOfInterest.GetInstancesSet[*models.A_SOURCE_SPECIFICATION](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_RELATION_GROUP_TYPE_REF](), formDiv)
+		case "models.A_SPEC_RELATION_GROUPS:RELATION_GROUP":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RELATION_GROUP", func() []*models.A_SPEC_RELATION_GROUPS { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_RELATION_GROUPS]() }, func(owner *models.A_SPEC_RELATION_GROUPS) *[]*models.RELATION_GROUP { return &owner.RELATION_GROUP }, formDiv, probe)
 		}
 	}
 }
@@ -1377,6 +1437,8 @@ func saveStageSet_RELATION_GROUP_TYPE_Stage(
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
 		case "SPEC_ATTRIBUTES":
 			StageSetFormDivSelectFieldToField(&inst.SPEC_ATTRIBUTES, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_ATTRIBUTES](), formDiv)
+		case "models.A_SPEC_TYPES:RELATION_GROUP_TYPE":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "RELATION_GROUP_TYPE", func() []*models.A_SPEC_TYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_TYPES]() }, func(owner *models.A_SPEC_TYPES) *[]*models.RELATION_GROUP_TYPE { return &owner.RELATION_GROUP_TYPE }, formDiv, probe)
 		}
 	}
 }
@@ -1465,6 +1527,8 @@ func saveStageSet_REQ_IF_TOOL_EXTENSION_Stage(
 		switch formDiv.Name {
 		case "Name":
 			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "models.A_TOOL_EXTENSIONS:REQ_IF_TOOL_EXTENSION":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "REQ_IF_TOOL_EXTENSION", func() []*models.A_TOOL_EXTENSIONS { return probe.stageOfInterest.GetInstancesByOrder[*models.A_TOOL_EXTENSIONS]() }, func(owner *models.A_TOOL_EXTENSIONS) *[]*models.REQ_IF_TOOL_EXTENSION { return &owner.REQ_IF_TOOL_EXTENSION }, formDiv, probe)
 		}
 	}
 }
@@ -1494,6 +1558,8 @@ func saveStageSet_SPECIFICATION_Stage(
 			StageSetFormDivSelectFieldToField(&inst.VALUES, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_XHTML_1](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_SPECIFICATION_TYPE_REF](), formDiv)
+		case "models.A_SPECIFICATIONS:SPECIFICATION":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SPECIFICATION", func() []*models.A_SPECIFICATIONS { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPECIFICATIONS]() }, func(owner *models.A_SPECIFICATIONS) *[]*models.SPECIFICATION { return &owner.SPECIFICATION }, formDiv, probe)
 		}
 	}
 }
@@ -1519,6 +1585,8 @@ func saveStageSet_SPECIFICATION_TYPE_Stage(
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
 		case "SPEC_ATTRIBUTES":
 			StageSetFormDivSelectFieldToField(&inst.SPEC_ATTRIBUTES, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_ATTRIBUTES](), formDiv)
+		case "models.A_SPEC_TYPES:SPECIFICATION_TYPE":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SPECIFICATION_TYPE", func() []*models.A_SPEC_TYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_TYPES]() }, func(owner *models.A_SPEC_TYPES) *[]*models.SPECIFICATION_TYPE { return &owner.SPECIFICATION_TYPE }, formDiv, probe)
 		}
 	}
 }
@@ -1552,6 +1620,8 @@ func saveStageSet_SPEC_HIERARCHY_Stage(
 			StageSetFormDivSelectFieldToField(&inst.EDITABLE_ATTS, probe.stageOfInterest.GetInstancesSet[*models.A_EDITABLE_ATTS](), formDiv)
 		case "OBJECT":
 			StageSetFormDivSelectFieldToField(&inst.OBJECT, probe.stageOfInterest.GetInstancesSet[*models.A_OBJECT](), formDiv)
+		case "models.A_CHILDREN:SPEC_HIERARCHY":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SPEC_HIERARCHY", func() []*models.A_CHILDREN { return probe.stageOfInterest.GetInstancesByOrder[*models.A_CHILDREN]() }, func(owner *models.A_CHILDREN) *[]*models.SPEC_HIERARCHY { return &owner.SPEC_HIERARCHY }, formDiv, probe)
 		}
 	}
 }
@@ -1579,6 +1649,8 @@ func saveStageSet_SPEC_OBJECT_Stage(
 			StageSetFormDivSelectFieldToField(&inst.VALUES, probe.stageOfInterest.GetInstancesSet[*models.A_ATTRIBUTE_VALUE_XHTML_1](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_OBJECT_TYPE_REF](), formDiv)
+		case "models.A_SPEC_OBJECTS:SPEC_OBJECT":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SPEC_OBJECT", func() []*models.A_SPEC_OBJECTS { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_OBJECTS]() }, func(owner *models.A_SPEC_OBJECTS) *[]*models.SPEC_OBJECT { return &owner.SPEC_OBJECT }, formDiv, probe)
 		}
 	}
 }
@@ -1604,6 +1676,8 @@ func saveStageSet_SPEC_OBJECT_TYPE_Stage(
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
 		case "SPEC_ATTRIBUTES":
 			StageSetFormDivSelectFieldToField(&inst.SPEC_ATTRIBUTES, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_ATTRIBUTES](), formDiv)
+		case "models.A_SPEC_TYPES:SPEC_OBJECT_TYPE":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SPEC_OBJECT_TYPE", func() []*models.A_SPEC_TYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_TYPES]() }, func(owner *models.A_SPEC_TYPES) *[]*models.SPEC_OBJECT_TYPE { return &owner.SPEC_OBJECT_TYPE }, formDiv, probe)
 		}
 	}
 }
@@ -1635,6 +1709,8 @@ func saveStageSet_SPEC_RELATION_Stage(
 			StageSetFormDivSelectFieldToField(&inst.TARGET, probe.stageOfInterest.GetInstancesSet[*models.A_SOURCE](), formDiv)
 		case "TYPE_XSD":
 			StageSetFormDivSelectFieldToField(&inst.TYPE_XSD, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_RELATION_TYPE_REF](), formDiv)
+		case "models.A_SPEC_RELATIONS:SPEC_RELATION":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SPEC_RELATION", func() []*models.A_SPEC_RELATIONS { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_RELATIONS]() }, func(owner *models.A_SPEC_RELATIONS) *[]*models.SPEC_RELATION { return &owner.SPEC_RELATION }, formDiv, probe)
 		}
 	}
 }
@@ -1660,6 +1736,8 @@ func saveStageSet_SPEC_RELATION_TYPE_Stage(
 			StageSetFormDivSelectFieldToField(&inst.ALTERNATIVE_ID, probe.stageOfInterest.GetInstancesSet[*models.A_ALTERNATIVE_ID](), formDiv)
 		case "SPEC_ATTRIBUTES":
 			StageSetFormDivSelectFieldToField(&inst.SPEC_ATTRIBUTES, probe.stageOfInterest.GetInstancesSet[*models.A_SPEC_ATTRIBUTES](), formDiv)
+		case "models.A_SPEC_TYPES:SPEC_RELATION_TYPE":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SPEC_RELATION_TYPE", func() []*models.A_SPEC_TYPES { return probe.stageOfInterest.GetInstancesByOrder[*models.A_SPEC_TYPES]() }, func(owner *models.A_SPEC_TYPES) *[]*models.SPEC_RELATION_TYPE { return &owner.SPEC_RELATION_TYPE }, formDiv, probe)
 		}
 	}
 }
@@ -1708,6 +1786,7 @@ func StageSetNewInstance_ALTERNATIVE_ID_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ALTERNATIVE_ID_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ALTERNATIVE_ID_Stage(probe)
 			probe.ux_tree()
@@ -1738,6 +1817,7 @@ func StageSetNewInstance_ATTRIBUTE_DEFINITION_BOOLEAN_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_DEFINITION_BOOLEAN_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_DEFINITION_BOOLEAN_Stage(probe)
 			probe.ux_tree()
@@ -1768,6 +1848,7 @@ func StageSetNewInstance_ATTRIBUTE_DEFINITION_DATE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_DEFINITION_DATE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_DEFINITION_DATE_Stage(probe)
 			probe.ux_tree()
@@ -1798,6 +1879,7 @@ func StageSetNewInstance_ATTRIBUTE_DEFINITION_ENUMERATION_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_DEFINITION_ENUMERATION_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_DEFINITION_ENUMERATION_Stage(probe)
 			probe.ux_tree()
@@ -1828,6 +1910,7 @@ func StageSetNewInstance_ATTRIBUTE_DEFINITION_INTEGER_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_DEFINITION_INTEGER_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_DEFINITION_INTEGER_Stage(probe)
 			probe.ux_tree()
@@ -1858,6 +1941,7 @@ func StageSetNewInstance_ATTRIBUTE_DEFINITION_REAL_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_DEFINITION_REAL_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_DEFINITION_REAL_Stage(probe)
 			probe.ux_tree()
@@ -1888,6 +1972,7 @@ func StageSetNewInstance_ATTRIBUTE_DEFINITION_STRING_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_DEFINITION_STRING_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_DEFINITION_STRING_Stage(probe)
 			probe.ux_tree()
@@ -1918,6 +2003,7 @@ func StageSetNewInstance_ATTRIBUTE_DEFINITION_XHTML_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_DEFINITION_XHTML_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_DEFINITION_XHTML_Stage(probe)
 			probe.ux_tree()
@@ -1948,6 +2034,7 @@ func StageSetNewInstance_ATTRIBUTE_VALUE_BOOLEAN_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_VALUE_BOOLEAN_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_VALUE_BOOLEAN_Stage(probe)
 			probe.ux_tree()
@@ -1978,6 +2065,7 @@ func StageSetNewInstance_ATTRIBUTE_VALUE_DATE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_VALUE_DATE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_VALUE_DATE_Stage(probe)
 			probe.ux_tree()
@@ -2008,6 +2096,7 @@ func StageSetNewInstance_ATTRIBUTE_VALUE_ENUMERATION_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_VALUE_ENUMERATION_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_VALUE_ENUMERATION_Stage(probe)
 			probe.ux_tree()
@@ -2038,6 +2127,7 @@ func StageSetNewInstance_ATTRIBUTE_VALUE_INTEGER_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_VALUE_INTEGER_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_VALUE_INTEGER_Stage(probe)
 			probe.ux_tree()
@@ -2068,6 +2158,7 @@ func StageSetNewInstance_ATTRIBUTE_VALUE_REAL_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_VALUE_REAL_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_VALUE_REAL_Stage(probe)
 			probe.ux_tree()
@@ -2098,6 +2189,7 @@ func StageSetNewInstance_ATTRIBUTE_VALUE_STRING_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_VALUE_STRING_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_VALUE_STRING_Stage(probe)
 			probe.ux_tree()
@@ -2128,6 +2220,7 @@ func StageSetNewInstance_ATTRIBUTE_VALUE_XHTML_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ATTRIBUTE_VALUE_XHTML_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ATTRIBUTE_VALUE_XHTML_Stage(probe)
 			probe.ux_tree()
@@ -2158,6 +2251,7 @@ func StageSetNewInstance_A_ALTERNATIVE_ID_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ALTERNATIVE_ID_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ALTERNATIVE_ID_Stage(probe)
 			probe.ux_tree()
@@ -2188,6 +2282,7 @@ func StageSetNewInstance_A_ATTRIBUTE_DEFINITION_BOOLEAN_REF_Stage(probe *Probe) 
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_DEFINITION_BOOLEAN_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_DEFINITION_BOOLEAN_REF_Stage(probe)
 			probe.ux_tree()
@@ -2218,6 +2313,7 @@ func StageSetNewInstance_A_ATTRIBUTE_DEFINITION_DATE_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_DEFINITION_DATE_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_DEFINITION_DATE_REF_Stage(probe)
 			probe.ux_tree()
@@ -2248,6 +2344,7 @@ func StageSetNewInstance_A_ATTRIBUTE_DEFINITION_ENUMERATION_REF_Stage(probe *Pro
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_DEFINITION_ENUMERATION_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_DEFINITION_ENUMERATION_REF_Stage(probe)
 			probe.ux_tree()
@@ -2278,6 +2375,7 @@ func StageSetNewInstance_A_ATTRIBUTE_DEFINITION_INTEGER_REF_Stage(probe *Probe) 
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_DEFINITION_INTEGER_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_DEFINITION_INTEGER_REF_Stage(probe)
 			probe.ux_tree()
@@ -2308,6 +2406,7 @@ func StageSetNewInstance_A_ATTRIBUTE_DEFINITION_REAL_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_DEFINITION_REAL_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_DEFINITION_REAL_REF_Stage(probe)
 			probe.ux_tree()
@@ -2338,6 +2437,7 @@ func StageSetNewInstance_A_ATTRIBUTE_DEFINITION_STRING_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_DEFINITION_STRING_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_DEFINITION_STRING_REF_Stage(probe)
 			probe.ux_tree()
@@ -2368,6 +2468,7 @@ func StageSetNewInstance_A_ATTRIBUTE_DEFINITION_XHTML_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_DEFINITION_XHTML_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_DEFINITION_XHTML_REF_Stage(probe)
 			probe.ux_tree()
@@ -2398,6 +2499,7 @@ func StageSetNewInstance_A_ATTRIBUTE_VALUE_BOOLEAN_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_VALUE_BOOLEAN_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_VALUE_BOOLEAN_Stage(probe)
 			probe.ux_tree()
@@ -2428,6 +2530,7 @@ func StageSetNewInstance_A_ATTRIBUTE_VALUE_DATE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_VALUE_DATE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_VALUE_DATE_Stage(probe)
 			probe.ux_tree()
@@ -2458,6 +2561,7 @@ func StageSetNewInstance_A_ATTRIBUTE_VALUE_ENUMERATION_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_VALUE_ENUMERATION_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_VALUE_ENUMERATION_Stage(probe)
 			probe.ux_tree()
@@ -2488,6 +2592,7 @@ func StageSetNewInstance_A_ATTRIBUTE_VALUE_INTEGER_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_VALUE_INTEGER_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_VALUE_INTEGER_Stage(probe)
 			probe.ux_tree()
@@ -2518,6 +2623,7 @@ func StageSetNewInstance_A_ATTRIBUTE_VALUE_REAL_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_VALUE_REAL_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_VALUE_REAL_Stage(probe)
 			probe.ux_tree()
@@ -2548,6 +2654,7 @@ func StageSetNewInstance_A_ATTRIBUTE_VALUE_STRING_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_VALUE_STRING_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_VALUE_STRING_Stage(probe)
 			probe.ux_tree()
@@ -2578,6 +2685,7 @@ func StageSetNewInstance_A_ATTRIBUTE_VALUE_XHTML_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_VALUE_XHTML_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_VALUE_XHTML_Stage(probe)
 			probe.ux_tree()
@@ -2608,6 +2716,7 @@ func StageSetNewInstance_A_ATTRIBUTE_VALUE_XHTML_1_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ATTRIBUTE_VALUE_XHTML_1_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ATTRIBUTE_VALUE_XHTML_1_Stage(probe)
 			probe.ux_tree()
@@ -2638,6 +2747,7 @@ func StageSetNewInstance_A_CHILDREN_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_CHILDREN_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_CHILDREN_Stage(probe)
 			probe.ux_tree()
@@ -2668,6 +2778,7 @@ func StageSetNewInstance_A_CORE_CONTENT_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_CORE_CONTENT_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_CORE_CONTENT_Stage(probe)
 			probe.ux_tree()
@@ -2698,6 +2809,7 @@ func StageSetNewInstance_A_DATATYPES_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_DATATYPES_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_DATATYPES_Stage(probe)
 			probe.ux_tree()
@@ -2728,6 +2840,7 @@ func StageSetNewInstance_A_DATATYPE_DEFINITION_BOOLEAN_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_DATATYPE_DEFINITION_BOOLEAN_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_DATATYPE_DEFINITION_BOOLEAN_REF_Stage(probe)
 			probe.ux_tree()
@@ -2758,6 +2871,7 @@ func StageSetNewInstance_A_DATATYPE_DEFINITION_DATE_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_DATATYPE_DEFINITION_DATE_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_DATATYPE_DEFINITION_DATE_REF_Stage(probe)
 			probe.ux_tree()
@@ -2788,6 +2902,7 @@ func StageSetNewInstance_A_DATATYPE_DEFINITION_ENUMERATION_REF_Stage(probe *Prob
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_DATATYPE_DEFINITION_ENUMERATION_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_DATATYPE_DEFINITION_ENUMERATION_REF_Stage(probe)
 			probe.ux_tree()
@@ -2818,6 +2933,7 @@ func StageSetNewInstance_A_DATATYPE_DEFINITION_INTEGER_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_DATATYPE_DEFINITION_INTEGER_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_DATATYPE_DEFINITION_INTEGER_REF_Stage(probe)
 			probe.ux_tree()
@@ -2848,6 +2964,7 @@ func StageSetNewInstance_A_DATATYPE_DEFINITION_REAL_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_DATATYPE_DEFINITION_REAL_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_DATATYPE_DEFINITION_REAL_REF_Stage(probe)
 			probe.ux_tree()
@@ -2878,6 +2995,7 @@ func StageSetNewInstance_A_DATATYPE_DEFINITION_STRING_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_DATATYPE_DEFINITION_STRING_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_DATATYPE_DEFINITION_STRING_REF_Stage(probe)
 			probe.ux_tree()
@@ -2908,6 +3026,7 @@ func StageSetNewInstance_A_DATATYPE_DEFINITION_XHTML_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_DATATYPE_DEFINITION_XHTML_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_DATATYPE_DEFINITION_XHTML_REF_Stage(probe)
 			probe.ux_tree()
@@ -2938,6 +3057,7 @@ func StageSetNewInstance_A_EDITABLE_ATTS_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_EDITABLE_ATTS_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_EDITABLE_ATTS_Stage(probe)
 			probe.ux_tree()
@@ -2968,6 +3088,7 @@ func StageSetNewInstance_A_ENUM_VALUE_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_ENUM_VALUE_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_ENUM_VALUE_REF_Stage(probe)
 			probe.ux_tree()
@@ -2998,6 +3119,7 @@ func StageSetNewInstance_A_OBJECT_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_OBJECT_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_OBJECT_Stage(probe)
 			probe.ux_tree()
@@ -3028,6 +3150,7 @@ func StageSetNewInstance_A_PROPERTIES_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_PROPERTIES_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_PROPERTIES_Stage(probe)
 			probe.ux_tree()
@@ -3058,6 +3181,7 @@ func StageSetNewInstance_A_RELATION_GROUP_TYPE_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_RELATION_GROUP_TYPE_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_RELATION_GROUP_TYPE_REF_Stage(probe)
 			probe.ux_tree()
@@ -3088,6 +3212,7 @@ func StageSetNewInstance_A_SOURCE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SOURCE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SOURCE_Stage(probe)
 			probe.ux_tree()
@@ -3118,6 +3243,7 @@ func StageSetNewInstance_A_SOURCE_SPECIFICATION_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SOURCE_SPECIFICATION_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SOURCE_SPECIFICATION_Stage(probe)
 			probe.ux_tree()
@@ -3148,6 +3274,7 @@ func StageSetNewInstance_A_SPECIFICATIONS_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPECIFICATIONS_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPECIFICATIONS_Stage(probe)
 			probe.ux_tree()
@@ -3178,6 +3305,7 @@ func StageSetNewInstance_A_SPECIFICATION_TYPE_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPECIFICATION_TYPE_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPECIFICATION_TYPE_REF_Stage(probe)
 			probe.ux_tree()
@@ -3208,6 +3336,7 @@ func StageSetNewInstance_A_SPECIFIED_VALUES_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPECIFIED_VALUES_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPECIFIED_VALUES_Stage(probe)
 			probe.ux_tree()
@@ -3238,6 +3367,7 @@ func StageSetNewInstance_A_SPEC_ATTRIBUTES_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPEC_ATTRIBUTES_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPEC_ATTRIBUTES_Stage(probe)
 			probe.ux_tree()
@@ -3268,6 +3398,7 @@ func StageSetNewInstance_A_SPEC_OBJECTS_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPEC_OBJECTS_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPEC_OBJECTS_Stage(probe)
 			probe.ux_tree()
@@ -3298,6 +3429,7 @@ func StageSetNewInstance_A_SPEC_OBJECT_TYPE_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPEC_OBJECT_TYPE_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPEC_OBJECT_TYPE_REF_Stage(probe)
 			probe.ux_tree()
@@ -3328,6 +3460,7 @@ func StageSetNewInstance_A_SPEC_RELATIONS_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPEC_RELATIONS_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPEC_RELATIONS_Stage(probe)
 			probe.ux_tree()
@@ -3358,6 +3491,7 @@ func StageSetNewInstance_A_SPEC_RELATION_GROUPS_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPEC_RELATION_GROUPS_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPEC_RELATION_GROUPS_Stage(probe)
 			probe.ux_tree()
@@ -3388,6 +3522,7 @@ func StageSetNewInstance_A_SPEC_RELATION_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPEC_RELATION_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPEC_RELATION_REF_Stage(probe)
 			probe.ux_tree()
@@ -3418,6 +3553,7 @@ func StageSetNewInstance_A_SPEC_RELATION_TYPE_REF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPEC_RELATION_TYPE_REF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPEC_RELATION_TYPE_REF_Stage(probe)
 			probe.ux_tree()
@@ -3448,6 +3584,7 @@ func StageSetNewInstance_A_SPEC_TYPES_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_SPEC_TYPES_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_SPEC_TYPES_Stage(probe)
 			probe.ux_tree()
@@ -3478,6 +3615,7 @@ func StageSetNewInstance_A_THE_HEADER_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_THE_HEADER_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_THE_HEADER_Stage(probe)
 			probe.ux_tree()
@@ -3508,6 +3646,7 @@ func StageSetNewInstance_A_TOOL_EXTENSIONS_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_TOOL_EXTENSIONS_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_TOOL_EXTENSIONS_Stage(probe)
 			probe.ux_tree()
@@ -3538,6 +3677,7 @@ func StageSetNewInstance_DATATYPE_DEFINITION_BOOLEAN_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DATATYPE_DEFINITION_BOOLEAN_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DATATYPE_DEFINITION_BOOLEAN_Stage(probe)
 			probe.ux_tree()
@@ -3568,6 +3708,7 @@ func StageSetNewInstance_DATATYPE_DEFINITION_DATE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DATATYPE_DEFINITION_DATE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DATATYPE_DEFINITION_DATE_Stage(probe)
 			probe.ux_tree()
@@ -3598,6 +3739,7 @@ func StageSetNewInstance_DATATYPE_DEFINITION_ENUMERATION_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DATATYPE_DEFINITION_ENUMERATION_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DATATYPE_DEFINITION_ENUMERATION_Stage(probe)
 			probe.ux_tree()
@@ -3628,6 +3770,7 @@ func StageSetNewInstance_DATATYPE_DEFINITION_INTEGER_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DATATYPE_DEFINITION_INTEGER_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DATATYPE_DEFINITION_INTEGER_Stage(probe)
 			probe.ux_tree()
@@ -3658,6 +3801,7 @@ func StageSetNewInstance_DATATYPE_DEFINITION_REAL_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DATATYPE_DEFINITION_REAL_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DATATYPE_DEFINITION_REAL_Stage(probe)
 			probe.ux_tree()
@@ -3688,6 +3832,7 @@ func StageSetNewInstance_DATATYPE_DEFINITION_STRING_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DATATYPE_DEFINITION_STRING_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DATATYPE_DEFINITION_STRING_Stage(probe)
 			probe.ux_tree()
@@ -3718,6 +3863,7 @@ func StageSetNewInstance_DATATYPE_DEFINITION_XHTML_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_DATATYPE_DEFINITION_XHTML_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_DATATYPE_DEFINITION_XHTML_Stage(probe)
 			probe.ux_tree()
@@ -3748,6 +3894,7 @@ func StageSetNewInstance_EMBEDDED_VALUE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_EMBEDDED_VALUE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_EMBEDDED_VALUE_Stage(probe)
 			probe.ux_tree()
@@ -3778,6 +3925,7 @@ func StageSetNewInstance_ENUM_VALUE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ENUM_VALUE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ENUM_VALUE_Stage(probe)
 			probe.ux_tree()
@@ -3808,6 +3956,7 @@ func StageSetNewInstance_RELATION_GROUP_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_RELATION_GROUP_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_RELATION_GROUP_Stage(probe)
 			probe.ux_tree()
@@ -3838,6 +3987,7 @@ func StageSetNewInstance_RELATION_GROUP_TYPE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_RELATION_GROUP_TYPE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_RELATION_GROUP_TYPE_Stage(probe)
 			probe.ux_tree()
@@ -3868,6 +4018,7 @@ func StageSetNewInstance_REQ_IF_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_REQ_IF_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_REQ_IF_Stage(probe)
 			probe.ux_tree()
@@ -3898,6 +4049,7 @@ func StageSetNewInstance_REQ_IF_CONTENT_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_REQ_IF_CONTENT_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_REQ_IF_CONTENT_Stage(probe)
 			probe.ux_tree()
@@ -3928,6 +4080,7 @@ func StageSetNewInstance_REQ_IF_HEADER_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_REQ_IF_HEADER_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_REQ_IF_HEADER_Stage(probe)
 			probe.ux_tree()
@@ -3958,6 +4111,7 @@ func StageSetNewInstance_REQ_IF_TOOL_EXTENSION_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_REQ_IF_TOOL_EXTENSION_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_REQ_IF_TOOL_EXTENSION_Stage(probe)
 			probe.ux_tree()
@@ -3988,6 +4142,7 @@ func StageSetNewInstance_SPECIFICATION_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_SPECIFICATION_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_SPECIFICATION_Stage(probe)
 			probe.ux_tree()
@@ -4018,6 +4173,7 @@ func StageSetNewInstance_SPECIFICATION_TYPE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_SPECIFICATION_TYPE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_SPECIFICATION_TYPE_Stage(probe)
 			probe.ux_tree()
@@ -4048,6 +4204,7 @@ func StageSetNewInstance_SPEC_HIERARCHY_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_SPEC_HIERARCHY_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_SPEC_HIERARCHY_Stage(probe)
 			probe.ux_tree()
@@ -4078,6 +4235,7 @@ func StageSetNewInstance_SPEC_OBJECT_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_SPEC_OBJECT_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_SPEC_OBJECT_Stage(probe)
 			probe.ux_tree()
@@ -4108,6 +4266,7 @@ func StageSetNewInstance_SPEC_OBJECT_TYPE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_SPEC_OBJECT_TYPE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_SPEC_OBJECT_TYPE_Stage(probe)
 			probe.ux_tree()
@@ -4138,6 +4297,7 @@ func StageSetNewInstance_SPEC_RELATION_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_SPEC_RELATION_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_SPEC_RELATION_Stage(probe)
 			probe.ux_tree()
@@ -4168,6 +4328,7 @@ func StageSetNewInstance_SPEC_RELATION_TYPE_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_SPEC_RELATION_TYPE_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_SPEC_RELATION_TYPE_Stage(probe)
 			probe.ux_tree()
@@ -4198,6 +4359,7 @@ func StageSetNewInstance_XHTML_CONTENT_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_XHTML_CONTENT_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_XHTML_CONTENT_Stage(probe)
 			probe.ux_tree()
@@ -4228,6 +4390,7 @@ func StageSetNewInstance_Xmlxsd_SchemaElement_XmlxsdStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.XmlxsdStage)
 			saveStageSet_Xmlxsd_SchemaElement_XmlxsdStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.XmlxsdStage.Commit()
 			updateStageSetTable_Xmlxsd_SchemaElement_XmlxsdStage(probe)
 			probe.ux_tree()

@@ -25744,7 +25744,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension", a_extension.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extensionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension{Name: %s}).Stage(stage)", a_extensionIdent, __gong__toRawStringLiteral(a_extension.Name)))
@@ -25778,7 +25778,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_1", a_extension_1.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_1{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_1{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_1.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_1Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_1{Name: %s}).Stage(stage)", a_extension_1Ident, __gong__toRawStringLiteral(a_extension_1.Name)))
@@ -25812,7 +25812,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_10", a_extension_10.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_10{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_10{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_10.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_10Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_10{Name: %s}).Stage(stage)", a_extension_10Ident, __gong__toRawStringLiteral(a_extension_10.Name)))
@@ -25859,7 +25859,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_11", a_extension_11.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_11{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_11{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_11.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_11Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_11{Name: %s}).Stage(stage)", a_extension_11Ident, __gong__toRawStringLiteral(a_extension_11.Name)))
@@ -25906,7 +25906,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_12", a_extension_12.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_12{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_12{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_12.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_12Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_12{Name: %s}).Stage(stage)", a_extension_12Ident, __gong__toRawStringLiteral(a_extension_12.Name)))
@@ -25953,7 +25953,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_13", a_extension_13.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_13{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_13{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_13.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_13Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_13{Name: %s}).Stage(stage)", a_extension_13Ident, __gong__toRawStringLiteral(a_extension_13.Name)))
@@ -25987,7 +25987,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_14", a_extension_14.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_14{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_14{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_14.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_14Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_14{Name: %s}).Stage(stage)", a_extension_14Ident, __gong__toRawStringLiteral(a_extension_14.Name)))
@@ -26021,7 +26021,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_15", a_extension_15.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_15{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_15{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_15.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_15Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_15{Name: %s}).Stage(stage)", a_extension_15Ident, __gong__toRawStringLiteral(a_extension_15.Name)))
@@ -26068,7 +26068,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_16", a_extension_16.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_16{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_16{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_16.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_16Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_16{Name: %s}).Stage(stage)", a_extension_16Ident, __gong__toRawStringLiteral(a_extension_16.Name)))
@@ -26115,7 +26115,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_17", a_extension_17.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_17{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_17{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_17.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_17Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_17{Name: %s}).Stage(stage)", a_extension_17Ident, __gong__toRawStringLiteral(a_extension_17.Name)))
@@ -26162,7 +26162,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_18", a_extension_18.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_18{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_18{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_18.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_18Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_18{Name: %s}).Stage(stage)", a_extension_18Ident, __gong__toRawStringLiteral(a_extension_18.Name)))
@@ -26209,7 +26209,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_19", a_extension_19.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_19{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_19{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_19.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_19Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_19{Name: %s}).Stage(stage)", a_extension_19Ident, __gong__toRawStringLiteral(a_extension_19.Name)))
@@ -26243,7 +26243,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_2", a_extension_2.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_2{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_2{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_2.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_2Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_2{Name: %s}).Stage(stage)", a_extension_2Ident, __gong__toRawStringLiteral(a_extension_2.Name)))
@@ -26277,7 +26277,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_20", a_extension_20.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_20{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_20{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_20.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_20Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_20{Name: %s}).Stage(stage)", a_extension_20Ident, __gong__toRawStringLiteral(a_extension_20.Name)))
@@ -26324,7 +26324,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_21", a_extension_21.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_21{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_21{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_21.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_21Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_21{Name: %s}).Stage(stage)", a_extension_21Ident, __gong__toRawStringLiteral(a_extension_21.Name)))
@@ -26358,7 +26358,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_22", a_extension_22.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_22{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_22{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_22.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_22Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_22{Name: %s}).Stage(stage)", a_extension_22Ident, __gong__toRawStringLiteral(a_extension_22.Name)))
@@ -26405,7 +26405,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_23", a_extension_23.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_23{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_23{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_23.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_23Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_23{Name: %s}).Stage(stage)", a_extension_23Ident, __gong__toRawStringLiteral(a_extension_23.Name)))
@@ -26452,7 +26452,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_24", a_extension_24.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_24{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_24{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_24.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_24Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_24{Name: %s}).Stage(stage)", a_extension_24Ident, __gong__toRawStringLiteral(a_extension_24.Name)))
@@ -26486,7 +26486,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_25", a_extension_25.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_25{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_25{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_25.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_25Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_25{Name: %s}).Stage(stage)", a_extension_25Ident, __gong__toRawStringLiteral(a_extension_25.Name)))
@@ -26520,7 +26520,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_26", a_extension_26.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_26{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_26{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_26.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_26Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_26{Name: %s}).Stage(stage)", a_extension_26Ident, __gong__toRawStringLiteral(a_extension_26.Name)))
@@ -26554,7 +26554,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_27", a_extension_27.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_27{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_27{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_27.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_27Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_27{Name: %s}).Stage(stage)", a_extension_27Ident, __gong__toRawStringLiteral(a_extension_27.Name)))
@@ -26588,7 +26588,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_28", a_extension_28.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_28{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_28{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_28.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_28Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_28{Name: %s}).Stage(stage)", a_extension_28Ident, __gong__toRawStringLiteral(a_extension_28.Name)))
@@ -26622,7 +26622,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_29", a_extension_29.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_29{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_29{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_29.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_29Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_29{Name: %s}).Stage(stage)", a_extension_29Ident, __gong__toRawStringLiteral(a_extension_29.Name)))
@@ -26656,7 +26656,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_3", a_extension_3.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_3{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_3{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_3.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_3Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_3{Name: %s}).Stage(stage)", a_extension_3Ident, __gong__toRawStringLiteral(a_extension_3.Name)))
@@ -26690,7 +26690,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_30", a_extension_30.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_30{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_30{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_30.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_30Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_30{Name: %s}).Stage(stage)", a_extension_30Ident, __gong__toRawStringLiteral(a_extension_30.Name)))
@@ -26724,7 +26724,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_31", a_extension_31.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_31{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_31{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_31.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_31Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_31{Name: %s}).Stage(stage)", a_extension_31Ident, __gong__toRawStringLiteral(a_extension_31.Name)))
@@ -26771,7 +26771,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_32", a_extension_32.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_32{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_32{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_32.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_32Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_32{Name: %s}).Stage(stage)", a_extension_32Ident, __gong__toRawStringLiteral(a_extension_32.Name)))
@@ -26818,7 +26818,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_33", a_extension_33.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_33{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_33{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_33.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_33Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_33{Name: %s}).Stage(stage)", a_extension_33Ident, __gong__toRawStringLiteral(a_extension_33.Name)))
@@ -26865,7 +26865,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_34", a_extension_34.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_34{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_34{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_34.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_34Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_34{Name: %s}).Stage(stage)", a_extension_34Ident, __gong__toRawStringLiteral(a_extension_34.Name)))
@@ -26899,7 +26899,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_35", a_extension_35.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_35{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_35{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_35.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_35Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_35{Name: %s}).Stage(stage)", a_extension_35Ident, __gong__toRawStringLiteral(a_extension_35.Name)))
@@ -26946,7 +26946,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_36", a_extension_36.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_36{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_36{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_36.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_36Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_36{Name: %s}).Stage(stage)", a_extension_36Ident, __gong__toRawStringLiteral(a_extension_36.Name)))
@@ -27006,7 +27006,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_37", a_extension_37.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_37{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_37{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_37.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_37Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_37{Name: %s}).Stage(stage)", a_extension_37Ident, __gong__toRawStringLiteral(a_extension_37.Name)))
@@ -27040,7 +27040,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_38", a_extension_38.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_38{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_38{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_38.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_38Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_38{Name: %s}).Stage(stage)", a_extension_38Ident, __gong__toRawStringLiteral(a_extension_38.Name)))
@@ -27074,7 +27074,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_39", a_extension_39.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_39{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_39{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_39.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_39Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_39{Name: %s}).Stage(stage)", a_extension_39Ident, __gong__toRawStringLiteral(a_extension_39.Name)))
@@ -27108,7 +27108,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_4", a_extension_4.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_4{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_4{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_4.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_4Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_4{Name: %s}).Stage(stage)", a_extension_4Ident, __gong__toRawStringLiteral(a_extension_4.Name)))
@@ -27155,7 +27155,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_40", a_extension_40.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_40{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_40{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_40.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_40Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_40{Name: %s}).Stage(stage)", a_extension_40Ident, __gong__toRawStringLiteral(a_extension_40.Name)))
@@ -27215,7 +27215,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_41", a_extension_41.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_41{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_41{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_41.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_41Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_41{Name: %s}).Stage(stage)", a_extension_41Ident, __gong__toRawStringLiteral(a_extension_41.Name)))
@@ -27249,7 +27249,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_5", a_extension_5.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_5{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_5{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_5.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_5Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_5{Name: %s}).Stage(stage)", a_extension_5Ident, __gong__toRawStringLiteral(a_extension_5.Name)))
@@ -27296,7 +27296,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_6", a_extension_6.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_6{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_6{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_6.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_6Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_6{Name: %s}).Stage(stage)", a_extension_6Ident, __gong__toRawStringLiteral(a_extension_6.Name)))
@@ -27343,7 +27343,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_7", a_extension_7.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_7{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_7{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_7.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_7Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_7{Name: %s}).Stage(stage)", a_extension_7Ident, __gong__toRawStringLiteral(a_extension_7.Name)))
@@ -27390,7 +27390,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_8", a_extension_8.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_8{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_8{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_8.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_8Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_8{Name: %s}).Stage(stage)", a_extension_8Ident, __gong__toRawStringLiteral(a_extension_8.Name)))
@@ -27437,7 +27437,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_extension_9", a_extension_9.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_9{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.A_extension_9{Name: %s}", expIdent, __gong__toRawStringLiteral(a_extension_9.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_extension_9Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.A_extension_9{Name: %s}).Stage(stage)", a_extension_9Ident, __gong__toRawStringLiteral(a_extension_9.Name)))
@@ -27484,7 +27484,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AbstractNavaidEquipmentType", abstractnavaidequipmenttype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AbstractNavaidEquipmentType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AbstractNavaidEquipmentType{Name: %s}", expIdent, __gong__toRawStringLiteral(abstractnavaidequipmenttype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractnavaidequipmenttypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AbstractNavaidEquipmentType{Name: %s}).Stage(stage)", abstractnavaidequipmenttypeIdent, __gong__toRawStringLiteral(abstractnavaidequipmenttype.Name)))
@@ -27549,7 +27549,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AbstractNavigationSystemCheckpointType", abstractnavigationsystemcheckpointtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AbstractNavigationSystemCheckpointType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AbstractNavigationSystemCheckpointType{Name: %s}", expIdent, __gong__toRawStringLiteral(abstractnavigationsystemcheckpointtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractnavigationsystemcheckpointtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AbstractNavigationSystemCheckpointType{Name: %s}).Stage(stage)", abstractnavigationsystemcheckpointtypeIdent, __gong__toRawStringLiteral(abstractnavigationsystemcheckpointtype.Name)))
@@ -27614,7 +27614,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AbstractPropertiesWithScheduleType", abstractpropertieswithscheduletype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AbstractPropertiesWithScheduleType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AbstractPropertiesWithScheduleType{Name: %s}", expIdent, __gong__toRawStringLiteral(abstractpropertieswithscheduletype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractpropertieswithscheduletypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AbstractPropertiesWithScheduleType{Name: %s}).Stage(stage)", abstractpropertieswithscheduletypeIdent, __gong__toRawStringLiteral(abstractpropertieswithscheduletype.Name)))
@@ -27659,7 +27659,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AbstractRadarEquipmentType", abstractradarequipmenttype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AbstractRadarEquipmentType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AbstractRadarEquipmentType{Name: %s}", expIdent, __gong__toRawStringLiteral(abstractradarequipmenttype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractradarequipmenttypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AbstractRadarEquipmentType{Name: %s}).Stage(stage)", abstractradarequipmenttypeIdent, __gong__toRawStringLiteral(abstractradarequipmenttype.Name)))
@@ -27724,7 +27724,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AbstractSurveillanceRadarType", abstractsurveillanceradartype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AbstractSurveillanceRadarType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AbstractSurveillanceRadarType{Name: %s}", expIdent, __gong__toRawStringLiteral(abstractsurveillanceradartype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", abstractsurveillanceradartypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AbstractSurveillanceRadarType{Name: %s}).Stage(stage)", abstractsurveillanceradartypeIdent, __gong__toRawStringLiteral(abstractsurveillanceradartype.Name)))
@@ -27789,7 +27789,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AirportHeliportPropertyType", airportheliportpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AirportHeliportPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AirportHeliportPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(airportheliportpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", airportheliportpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AirportHeliportPropertyType{Name: %s}).Stage(stage)", airportheliportpropertytypeIdent, __gong__toRawStringLiteral(airportheliportpropertytype.Name)))
@@ -27818,7 +27818,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AirspacePropertyType", airspacepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AirspacePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AirspacePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(airspacepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", airspacepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AirspacePropertyType{Name: %s}).Stage(stage)", airspacepropertytypeIdent, __gong__toRawStringLiteral(airspacepropertytype.Name)))
@@ -27847,7 +27847,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AngleIndicationTimeSlicePropertyType", angleindicationtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AngleIndicationTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AngleIndicationTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(angleindicationtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", angleindicationtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AngleIndicationTimeSlicePropertyType{Name: %s}).Stage(stage)", angleindicationtimeslicepropertytypeIdent, __gong__toRawStringLiteral(angleindicationtimeslicepropertytype.Name)))
@@ -27879,7 +27879,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AngleIndicationTimeSliceType", angleindicationtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AngleIndicationTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AngleIndicationTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(angleindicationtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", angleindicationtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AngleIndicationTimeSliceType{Name: %s}).Stage(stage)", angleindicationtimeslicetypeIdent, __gong__toRawStringLiteral(angleindicationtimeslicetype.Name)))
@@ -28122,7 +28122,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AngleIndicationType", angleindicationtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AngleIndicationType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AngleIndicationType{Name: %s}", expIdent, __gong__toRawStringLiteral(angleindicationtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", angleindicationtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AngleIndicationType{Name: %s}).Stage(stage)", angleindicationtypeIdent, __gong__toRawStringLiteral(angleindicationtype.Name)))
@@ -28201,7 +28201,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AuthorityForNavaidEquipmentPropertyType", authorityfornavaidequipmentpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForNavaidEquipmentPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForNavaidEquipmentPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(authorityfornavaidequipmentpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", authorityfornavaidequipmentpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AuthorityForNavaidEquipmentPropertyType{Name: %s}).Stage(stage)", authorityfornavaidequipmentpropertytypeIdent, __gong__toRawStringLiteral(authorityfornavaidequipmentpropertytype.Name)))
@@ -28233,7 +28233,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AuthorityForNavaidEquipmentType", authorityfornavaidequipmenttype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForNavaidEquipmentType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForNavaidEquipmentType{Name: %s}", expIdent, __gong__toRawStringLiteral(authorityfornavaidequipmenttype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", authorityfornavaidequipmenttypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AuthorityForNavaidEquipmentType{Name: %s}).Stage(stage)", authorityfornavaidequipmenttypeIdent, __gong__toRawStringLiteral(authorityfornavaidequipmenttype.Name)))
@@ -28327,7 +28327,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AuthorityForSpecialNavigationStationPropertyType", authorityforspecialnavigationstationpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForSpecialNavigationStationPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForSpecialNavigationStationPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(authorityforspecialnavigationstationpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", authorityforspecialnavigationstationpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AuthorityForSpecialNavigationStationPropertyType{Name: %s}).Stage(stage)", authorityforspecialnavigationstationpropertytypeIdent, __gong__toRawStringLiteral(authorityforspecialnavigationstationpropertytype.Name)))
@@ -28359,7 +28359,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AuthorityForSpecialNavigationStationType", authorityforspecialnavigationstationtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForSpecialNavigationStationType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForSpecialNavigationStationType{Name: %s}", expIdent, __gong__toRawStringLiteral(authorityforspecialnavigationstationtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", authorityforspecialnavigationstationtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AuthorityForSpecialNavigationStationType{Name: %s}).Stage(stage)", authorityforspecialnavigationstationtypeIdent, __gong__toRawStringLiteral(authorityforspecialnavigationstationtype.Name)))
@@ -28453,7 +28453,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AuthorityForSpecialNavigationSystemPropertyType", authorityforspecialnavigationsystempropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForSpecialNavigationSystemPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForSpecialNavigationSystemPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(authorityforspecialnavigationsystempropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", authorityforspecialnavigationsystempropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AuthorityForSpecialNavigationSystemPropertyType{Name: %s}).Stage(stage)", authorityforspecialnavigationsystempropertytypeIdent, __gong__toRawStringLiteral(authorityforspecialnavigationsystempropertytype.Name)))
@@ -28485,7 +28485,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AuthorityForSpecialNavigationSystemType", authorityforspecialnavigationsystemtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForSpecialNavigationSystemType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AuthorityForSpecialNavigationSystemType{Name: %s}", expIdent, __gong__toRawStringLiteral(authorityforspecialnavigationsystemtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", authorityforspecialnavigationsystemtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AuthorityForSpecialNavigationSystemType{Name: %s}).Stage(stage)", authorityforspecialnavigationsystemtypeIdent, __gong__toRawStringLiteral(authorityforspecialnavigationsystemtype.Name)))
@@ -28579,7 +28579,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AzimuthTimeSlicePropertyType", azimuthtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AzimuthTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AzimuthTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(azimuthtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", azimuthtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AzimuthTimeSlicePropertyType{Name: %s}).Stage(stage)", azimuthtimeslicepropertytypeIdent, __gong__toRawStringLiteral(azimuthtimeslicepropertytype.Name)))
@@ -28611,7 +28611,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AzimuthTimeSliceType", azimuthtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AzimuthTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AzimuthTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(azimuthtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", azimuthtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AzimuthTimeSliceType{Name: %s}).Stage(stage)", azimuthtimeslicetypeIdent, __gong__toRawStringLiteral(azimuthtimeslicetype.Name)))
@@ -28930,7 +28930,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AzimuthType", azimuthtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AzimuthType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.AzimuthType{Name: %s}", expIdent, __gong__toRawStringLiteral(azimuthtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", azimuthtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.AzimuthType{Name: %s}).Stage(stage)", azimuthtypeIdent, __gong__toRawStringLiteral(azimuthtype.Name)))
@@ -29009,7 +29009,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CheckpointINSTimeSlicePropertyType", checkpointinstimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointINSTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointINSTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(checkpointinstimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", checkpointinstimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.CheckpointINSTimeSlicePropertyType{Name: %s}).Stage(stage)", checkpointinstimeslicepropertytypeIdent, __gong__toRawStringLiteral(checkpointinstimeslicepropertytype.Name)))
@@ -29041,7 +29041,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CheckpointINSTimeSliceType", checkpointinstimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointINSTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointINSTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(checkpointinstimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", checkpointinstimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.CheckpointINSTimeSliceType{Name: %s}).Stage(stage)", checkpointinstimeslicetypeIdent, __gong__toRawStringLiteral(checkpointinstimeslicetype.Name)))
@@ -29249,7 +29249,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CheckpointINSType", checkpointinstype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointINSType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointINSType{Name: %s}", expIdent, __gong__toRawStringLiteral(checkpointinstype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", checkpointinstypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.CheckpointINSType{Name: %s}).Stage(stage)", checkpointinstypeIdent, __gong__toRawStringLiteral(checkpointinstype.Name)))
@@ -29328,7 +29328,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CheckpointVORTimeSlicePropertyType", checkpointvortimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointVORTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointVORTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(checkpointvortimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", checkpointvortimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.CheckpointVORTimeSlicePropertyType{Name: %s}).Stage(stage)", checkpointvortimeslicepropertytypeIdent, __gong__toRawStringLiteral(checkpointvortimeslicepropertytype.Name)))
@@ -29360,7 +29360,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CheckpointVORTimeSliceType", checkpointvortimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointVORTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointVORTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(checkpointvortimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", checkpointvortimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.CheckpointVORTimeSliceType{Name: %s}).Stage(stage)", checkpointvortimeslicetypeIdent, __gong__toRawStringLiteral(checkpointvortimeslicetype.Name)))
@@ -29579,7 +29579,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "CheckpointVORType", checkpointvortype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointVORType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.CheckpointVORType{Name: %s}", expIdent, __gong__toRawStringLiteral(checkpointvortype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", checkpointvortypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.CheckpointVORType{Name: %s}).Stage(stage)", checkpointvortypeIdent, __gong__toRawStringLiteral(checkpointvortype.Name)))
@@ -29658,7 +29658,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ContactInformationPropertyType", contactinformationpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ContactInformationPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ContactInformationPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(contactinformationpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", contactinformationpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.ContactInformationPropertyType{Name: %s}).Stage(stage)", contactinformationpropertytypeIdent, __gong__toRawStringLiteral(contactinformationpropertytype.Name)))
@@ -29690,7 +29690,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ContactInformationType", contactinformationtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ContactInformationType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ContactInformationType{Name: %s}", expIdent, __gong__toRawStringLiteral(contactinformationtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", contactinformationtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.ContactInformationType{Name: %s}).Stage(stage)", contactinformationtypeIdent, __gong__toRawStringLiteral(contactinformationtype.Name)))
@@ -29815,7 +29815,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DMETimeSlicePropertyType", dmetimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DMETimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DMETimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(dmetimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dmetimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DMETimeSlicePropertyType{Name: %s}).Stage(stage)", dmetimeslicepropertytypeIdent, __gong__toRawStringLiteral(dmetimeslicepropertytype.Name)))
@@ -29847,7 +29847,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DMETimeSliceType", dmetimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DMETimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DMETimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(dmetimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dmetimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DMETimeSliceType{Name: %s}).Stage(stage)", dmetimeslicetypeIdent, __gong__toRawStringLiteral(dmetimeslicetype.Name)))
@@ -30116,7 +30116,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DMEType", dmetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DMEType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DMEType{Name: %s}", expIdent, __gong__toRawStringLiteral(dmetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", dmetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DMEType{Name: %s}).Stage(stage)", dmetypeIdent, __gong__toRawStringLiteral(dmetype.Name)))
@@ -30195,7 +30195,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DesignatedPointPropertyType", designatedpointpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DesignatedPointPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DesignatedPointPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(designatedpointpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", designatedpointpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DesignatedPointPropertyType{Name: %s}).Stage(stage)", designatedpointpropertytypeIdent, __gong__toRawStringLiteral(designatedpointpropertytype.Name)))
@@ -30224,7 +30224,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DesignatedPointTimeSlicePropertyType", designatedpointtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DesignatedPointTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DesignatedPointTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(designatedpointtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", designatedpointtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DesignatedPointTimeSlicePropertyType{Name: %s}).Stage(stage)", designatedpointtimeslicepropertytypeIdent, __gong__toRawStringLiteral(designatedpointtimeslicepropertytype.Name)))
@@ -30256,7 +30256,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DesignatedPointTimeSliceType", designatedpointtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DesignatedPointTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DesignatedPointTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(designatedpointtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", designatedpointtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DesignatedPointTimeSliceType{Name: %s}).Stage(stage)", designatedpointtimeslicetypeIdent, __gong__toRawStringLiteral(designatedpointtimeslicetype.Name)))
@@ -30426,7 +30426,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DesignatedPointType", designatedpointtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DesignatedPointType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DesignatedPointType{Name: %s}", expIdent, __gong__toRawStringLiteral(designatedpointtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", designatedpointtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DesignatedPointType{Name: %s}).Stage(stage)", designatedpointtypeIdent, __gong__toRawStringLiteral(designatedpointtype.Name)))
@@ -30505,7 +30505,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DirectionFinderTimeSlicePropertyType", directionfindertimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DirectionFinderTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DirectionFinderTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(directionfindertimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", directionfindertimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DirectionFinderTimeSlicePropertyType{Name: %s}).Stage(stage)", directionfindertimeslicepropertytypeIdent, __gong__toRawStringLiteral(directionfindertimeslicepropertytype.Name)))
@@ -30537,7 +30537,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DirectionFinderTimeSliceType", directionfindertimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DirectionFinderTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DirectionFinderTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(directionfindertimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", directionfindertimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DirectionFinderTimeSliceType{Name: %s}).Stage(stage)", directionfindertimeslicetypeIdent, __gong__toRawStringLiteral(directionfindertimeslicetype.Name)))
@@ -30790,7 +30790,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DirectionFinderType", directionfindertype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DirectionFinderType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DirectionFinderType{Name: %s}", expIdent, __gong__toRawStringLiteral(directionfindertype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", directionfindertypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DirectionFinderType{Name: %s}).Stage(stage)", directionfindertypeIdent, __gong__toRawStringLiteral(directionfindertype.Name)))
@@ -30869,7 +30869,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DistanceIndicationTimeSlicePropertyType", distanceindicationtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DistanceIndicationTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DistanceIndicationTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(distanceindicationtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", distanceindicationtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DistanceIndicationTimeSlicePropertyType{Name: %s}).Stage(stage)", distanceindicationtimeslicepropertytypeIdent, __gong__toRawStringLiteral(distanceindicationtimeslicepropertytype.Name)))
@@ -30901,7 +30901,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DistanceIndicationTimeSliceType", distanceindicationtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DistanceIndicationTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DistanceIndicationTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(distanceindicationtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", distanceindicationtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DistanceIndicationTimeSliceType{Name: %s}).Stage(stage)", distanceindicationtimeslicetypeIdent, __gong__toRawStringLiteral(distanceindicationtimeslicetype.Name)))
@@ -31114,7 +31114,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DistanceIndicationType", distanceindicationtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DistanceIndicationType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.DistanceIndicationType{Name: %s}", expIdent, __gong__toRawStringLiteral(distanceindicationtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", distanceindicationtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.DistanceIndicationType{Name: %s}).Stage(stage)", distanceindicationtypeIdent, __gong__toRawStringLiteral(distanceindicationtype.Name)))
@@ -31193,7 +31193,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ElevatedPointPropertyType", elevatedpointpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ElevatedPointPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ElevatedPointPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(elevatedpointpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", elevatedpointpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.ElevatedPointPropertyType{Name: %s}).Stage(stage)", elevatedpointpropertytypeIdent, __gong__toRawStringLiteral(elevatedpointpropertytype.Name)))
@@ -31225,7 +31225,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ElevatedPointType", elevatedpointtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ElevatedPointType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ElevatedPointType{Name: %s}", expIdent, __gong__toRawStringLiteral(elevatedpointtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", elevatedpointtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.ElevatedPointType{Name: %s}).Stage(stage)", elevatedpointtypeIdent, __gong__toRawStringLiteral(elevatedpointtype.Name)))
@@ -31359,7 +31359,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ElevationTimeSlicePropertyType", elevationtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ElevationTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ElevationTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(elevationtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", elevationtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.ElevationTimeSlicePropertyType{Name: %s}).Stage(stage)", elevationtimeslicepropertytypeIdent, __gong__toRawStringLiteral(elevationtimeslicepropertytype.Name)))
@@ -31391,7 +31391,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ElevationTimeSliceType", elevationtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ElevationTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ElevationTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(elevationtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", elevationtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.ElevationTimeSliceType{Name: %s}).Stage(stage)", elevationtimeslicetypeIdent, __gong__toRawStringLiteral(elevationtimeslicetype.Name)))
@@ -31660,7 +31660,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ElevationType", elevationtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ElevationType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ElevationType{Name: %s}", expIdent, __gong__toRawStringLiteral(elevationtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", elevationtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.ElevationType{Name: %s}).Stage(stage)", elevationtypeIdent, __gong__toRawStringLiteral(elevationtype.Name)))
@@ -31739,7 +31739,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GlidepathTimeSlicePropertyType", glidepathtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.GlidepathTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.GlidepathTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(glidepathtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", glidepathtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.GlidepathTimeSlicePropertyType{Name: %s}).Stage(stage)", glidepathtimeslicepropertytypeIdent, __gong__toRawStringLiteral(glidepathtimeslicepropertytype.Name)))
@@ -31771,7 +31771,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GlidepathTimeSliceType", glidepathtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.GlidepathTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.GlidepathTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(glidepathtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", glidepathtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.GlidepathTimeSliceType{Name: %s}).Stage(stage)", glidepathtimeslicetypeIdent, __gong__toRawStringLiteral(glidepathtimeslicetype.Name)))
@@ -32050,7 +32050,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "GlidepathType", glidepathtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.GlidepathType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.GlidepathType{Name: %s}", expIdent, __gong__toRawStringLiteral(glidepathtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", glidepathtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.GlidepathType{Name: %s}).Stage(stage)", glidepathtypeIdent, __gong__toRawStringLiteral(glidepathtype.Name)))
@@ -32129,7 +32129,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "InformationServicePropertyType", informationservicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.InformationServicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.InformationServicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(informationservicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", informationservicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.InformationServicePropertyType{Name: %s}).Stage(stage)", informationservicepropertytypeIdent, __gong__toRawStringLiteral(informationservicepropertytype.Name)))
@@ -32158,7 +32158,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LinguisticNotePropertyType", linguisticnotepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.LinguisticNotePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.LinguisticNotePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(linguisticnotepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", linguisticnotepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.LinguisticNotePropertyType{Name: %s}).Stage(stage)", linguisticnotepropertytypeIdent, __gong__toRawStringLiteral(linguisticnotepropertytype.Name)))
@@ -32190,7 +32190,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LinguisticNoteType", linguisticnotetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.LinguisticNoteType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.LinguisticNoteType{Name: %s}", expIdent, __gong__toRawStringLiteral(linguisticnotetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", linguisticnotetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.LinguisticNoteType{Name: %s}).Stage(stage)", linguisticnotetypeIdent, __gong__toRawStringLiteral(linguisticnotetype.Name)))
@@ -32259,7 +32259,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LocalizerTimeSlicePropertyType", localizertimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.LocalizerTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.LocalizerTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(localizertimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", localizertimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.LocalizerTimeSlicePropertyType{Name: %s}).Stage(stage)", localizertimeslicepropertytypeIdent, __gong__toRawStringLiteral(localizertimeslicepropertytype.Name)))
@@ -32291,7 +32291,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LocalizerTimeSliceType", localizertimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.LocalizerTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.LocalizerTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(localizertimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", localizertimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.LocalizerTimeSliceType{Name: %s}).Stage(stage)", localizertimeslicetypeIdent, __gong__toRawStringLiteral(localizertimeslicetype.Name)))
@@ -32610,7 +32610,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LocalizerType", localizertype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.LocalizerType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.LocalizerType{Name: %s}", expIdent, __gong__toRawStringLiteral(localizertype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", localizertypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.LocalizerType{Name: %s}).Stage(stage)", localizertypeIdent, __gong__toRawStringLiteral(localizertype.Name)))
@@ -32689,7 +32689,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "MarkerBeaconTimeSlicePropertyType", markerbeacontimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.MarkerBeaconTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.MarkerBeaconTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(markerbeacontimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", markerbeacontimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.MarkerBeaconTimeSlicePropertyType{Name: %s}).Stage(stage)", markerbeacontimeslicepropertytypeIdent, __gong__toRawStringLiteral(markerbeacontimeslicepropertytype.Name)))
@@ -32721,7 +32721,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "MarkerBeaconTimeSliceType", markerbeacontimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.MarkerBeaconTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.MarkerBeaconTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(markerbeacontimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", markerbeacontimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.MarkerBeaconTimeSliceType{Name: %s}).Stage(stage)", markerbeacontimeslicetypeIdent, __gong__toRawStringLiteral(markerbeacontimeslicetype.Name)))
@@ -32990,7 +32990,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "MarkerBeaconType", markerbeacontype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.MarkerBeaconType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.MarkerBeaconType{Name: %s}", expIdent, __gong__toRawStringLiteral(markerbeacontype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", markerbeacontypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.MarkerBeaconType{Name: %s}).Stage(stage)", markerbeacontypeIdent, __gong__toRawStringLiteral(markerbeacontype.Name)))
@@ -33069,7 +33069,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NDBTimeSlicePropertyType", ndbtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NDBTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NDBTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(ndbtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", ndbtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NDBTimeSlicePropertyType{Name: %s}).Stage(stage)", ndbtimeslicepropertytypeIdent, __gong__toRawStringLiteral(ndbtimeslicepropertytype.Name)))
@@ -33101,7 +33101,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NDBTimeSliceType", ndbtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NDBTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NDBTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(ndbtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", ndbtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NDBTimeSliceType{Name: %s}).Stage(stage)", ndbtimeslicetypeIdent, __gong__toRawStringLiteral(ndbtimeslicetype.Name)))
@@ -33360,7 +33360,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NDBType", ndbtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NDBType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NDBType{Name: %s}", expIdent, __gong__toRawStringLiteral(ndbtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", ndbtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NDBType{Name: %s}).Stage(stage)", ndbtypeIdent, __gong__toRawStringLiteral(ndbtype.Name)))
@@ -33439,7 +33439,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidComponentPropertyType", navaidcomponentpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidComponentPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidComponentPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidcomponentpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidcomponentpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidComponentPropertyType{Name: %s}).Stage(stage)", navaidcomponentpropertytypeIdent, __gong__toRawStringLiteral(navaidcomponentpropertytype.Name)))
@@ -33471,7 +33471,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidComponentType", navaidcomponenttype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidComponentType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidComponentType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidcomponenttype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidcomponenttypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidComponentType{Name: %s}).Stage(stage)", navaidcomponenttypeIdent, __gong__toRawStringLiteral(navaidcomponenttype.Name)))
@@ -33585,7 +33585,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidEquipmentMonitoringPropertyType", navaidequipmentmonitoringpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidEquipmentMonitoringPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidEquipmentMonitoringPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidequipmentmonitoringpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidequipmentmonitoringpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidEquipmentMonitoringPropertyType{Name: %s}).Stage(stage)", navaidequipmentmonitoringpropertytypeIdent, __gong__toRawStringLiteral(navaidequipmentmonitoringpropertytype.Name)))
@@ -33617,7 +33617,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidEquipmentMonitoringType", navaidequipmentmonitoringtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidEquipmentMonitoringType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidEquipmentMonitoringType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidequipmentmonitoringtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidequipmentmonitoringtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidEquipmentMonitoringType{Name: %s}).Stage(stage)", navaidequipmentmonitoringtypeIdent, __gong__toRawStringLiteral(navaidequipmentmonitoringtype.Name)))
@@ -33728,7 +33728,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidEquipmentPropertyType", navaidequipmentpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidEquipmentPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidEquipmentPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidequipmentpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidequipmentpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidEquipmentPropertyType{Name: %s}).Stage(stage)", navaidequipmentpropertytypeIdent, __gong__toRawStringLiteral(navaidequipmentpropertytype.Name)))
@@ -33757,7 +33757,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidOperationalStatusPropertyType", navaidoperationalstatuspropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidOperationalStatusPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidOperationalStatusPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidoperationalstatuspropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidoperationalstatuspropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidOperationalStatusPropertyType{Name: %s}).Stage(stage)", navaidoperationalstatuspropertytypeIdent, __gong__toRawStringLiteral(navaidoperationalstatuspropertytype.Name)))
@@ -33789,7 +33789,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidOperationalStatusType", navaidoperationalstatustype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidOperationalStatusType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidOperationalStatusType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidoperationalstatustype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidoperationalstatustypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidOperationalStatusType{Name: %s}).Stage(stage)", navaidoperationalstatustypeIdent, __gong__toRawStringLiteral(navaidoperationalstatustype.Name)))
@@ -33910,7 +33910,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidPropertyType", navaidpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidPropertyType{Name: %s}).Stage(stage)", navaidpropertytypeIdent, __gong__toRawStringLiteral(navaidpropertytype.Name)))
@@ -33939,7 +33939,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidTimeSlicePropertyType", navaidtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidTimeSlicePropertyType{Name: %s}).Stage(stage)", navaidtimeslicepropertytypeIdent, __gong__toRawStringLiteral(navaidtimeslicepropertytype.Name)))
@@ -33971,7 +33971,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidTimeSliceType", navaidtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidTimeSliceType{Name: %s}).Stage(stage)", navaidtimeslicetypeIdent, __gong__toRawStringLiteral(navaidtimeslicetype.Name)))
@@ -34228,7 +34228,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NavaidType", navaidtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NavaidType{Name: %s}", expIdent, __gong__toRawStringLiteral(navaidtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", navaidtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NavaidType{Name: %s}).Stage(stage)", navaidtypeIdent, __gong__toRawStringLiteral(navaidtype.Name)))
@@ -34307,7 +34307,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NotePropertyType", notepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NotePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NotePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(notepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NotePropertyType{Name: %s}).Stage(stage)", notepropertytypeIdent, __gong__toRawStringLiteral(notepropertytype.Name)))
@@ -34339,7 +34339,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "NoteType", notetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NoteType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.NoteType{Name: %s}", expIdent, __gong__toRawStringLiteral(notetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", notetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.NoteType{Name: %s}).Stage(stage)", notetypeIdent, __gong__toRawStringLiteral(notetype.Name)))
@@ -34432,7 +34432,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "OnlineContactPropertyType", onlinecontactpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.OnlineContactPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.OnlineContactPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(onlinecontactpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", onlinecontactpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.OnlineContactPropertyType{Name: %s}).Stage(stage)", onlinecontactpropertytypeIdent, __gong__toRawStringLiteral(onlinecontactpropertytype.Name)))
@@ -34464,7 +34464,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "OnlineContactType", onlinecontacttype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.OnlineContactType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.OnlineContactType{Name: %s}", expIdent, __gong__toRawStringLiteral(onlinecontacttype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", onlinecontacttypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.OnlineContactType{Name: %s}).Stage(stage)", onlinecontacttypeIdent, __gong__toRawStringLiteral(onlinecontacttype.Name)))
@@ -34605,7 +34605,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "OrganisationAuthorityPropertyType", organisationauthoritypropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.OrganisationAuthorityPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.OrganisationAuthorityPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(organisationauthoritypropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", organisationauthoritypropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.OrganisationAuthorityPropertyType{Name: %s}).Stage(stage)", organisationauthoritypropertytypeIdent, __gong__toRawStringLiteral(organisationauthoritypropertytype.Name)))
@@ -34634,7 +34634,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PointPropertyType", pointpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PointPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PointPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(pointpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pointpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.PointPropertyType{Name: %s}).Stage(stage)", pointpropertytypeIdent, __gong__toRawStringLiteral(pointpropertytype.Name)))
@@ -34677,7 +34677,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PointType", pointtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PointType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PointType{Name: %s}", expIdent, __gong__toRawStringLiteral(pointtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pointtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.PointType{Name: %s}).Stage(stage)", pointtypeIdent, __gong__toRawStringLiteral(pointtype.Name)))
@@ -34757,7 +34757,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PostalAddressPropertyType", postaladdresspropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PostalAddressPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PostalAddressPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(postaladdresspropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", postaladdresspropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.PostalAddressPropertyType{Name: %s}).Stage(stage)", postaladdresspropertytypeIdent, __gong__toRawStringLiteral(postaladdresspropertytype.Name)))
@@ -34789,7 +34789,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PostalAddressType", postaladdresstype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PostalAddressType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PostalAddressType{Name: %s}", expIdent, __gong__toRawStringLiteral(postaladdresstype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", postaladdresstypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.PostalAddressType{Name: %s}).Stage(stage)", postaladdresstypeIdent, __gong__toRawStringLiteral(postaladdresstype.Name)))
@@ -34940,7 +34940,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PrecisionApproachRadarTimeSlicePropertyType", precisionapproachradartimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrecisionApproachRadarTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrecisionApproachRadarTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(precisionapproachradartimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", precisionapproachradartimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.PrecisionApproachRadarTimeSlicePropertyType{Name: %s}).Stage(stage)", precisionapproachradartimeslicepropertytypeIdent, __gong__toRawStringLiteral(precisionapproachradartimeslicepropertytype.Name)))
@@ -34972,7 +34972,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PrecisionApproachRadarTimeSliceType", precisionapproachradartimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrecisionApproachRadarTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrecisionApproachRadarTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(precisionapproachradartimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", precisionapproachradartimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.PrecisionApproachRadarTimeSliceType{Name: %s}).Stage(stage)", precisionapproachradartimeslicetypeIdent, __gong__toRawStringLiteral(precisionapproachradartimeslicetype.Name)))
@@ -35277,7 +35277,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PrecisionApproachRadarType", precisionapproachradartype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrecisionApproachRadarType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrecisionApproachRadarType{Name: %s}", expIdent, __gong__toRawStringLiteral(precisionapproachradartype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", precisionapproachradartypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.PrecisionApproachRadarType{Name: %s}).Stage(stage)", precisionapproachradartypeIdent, __gong__toRawStringLiteral(precisionapproachradartype.Name)))
@@ -35356,7 +35356,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PrimarySurveillanceRadarTimeSlicePropertyType", primarysurveillanceradartimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrimarySurveillanceRadarTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrimarySurveillanceRadarTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(primarysurveillanceradartimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", primarysurveillanceradartimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.PrimarySurveillanceRadarTimeSlicePropertyType{Name: %s}).Stage(stage)", primarysurveillanceradartimeslicepropertytypeIdent, __gong__toRawStringLiteral(primarysurveillanceradartimeslicepropertytype.Name)))
@@ -35388,7 +35388,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PrimarySurveillanceRadarTimeSliceType", primarysurveillanceradartimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrimarySurveillanceRadarTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrimarySurveillanceRadarTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(primarysurveillanceradartimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", primarysurveillanceradartimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.PrimarySurveillanceRadarTimeSliceType{Name: %s}).Stage(stage)", primarysurveillanceradartimeslicetypeIdent, __gong__toRawStringLiteral(primarysurveillanceradartimeslicetype.Name)))
@@ -35733,7 +35733,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "PrimarySurveillanceRadarType", primarysurveillanceradartype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrimarySurveillanceRadarType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.PrimarySurveillanceRadarType{Name: %s}", expIdent, __gong__toRawStringLiteral(primarysurveillanceradartype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", primarysurveillanceradartypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.PrimarySurveillanceRadarType{Name: %s}).Stage(stage)", primarysurveillanceradartypeIdent, __gong__toRawStringLiteral(primarysurveillanceradartype.Name)))
@@ -35812,7 +35812,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RadarComponentPropertyType", radarcomponentpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarComponentPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarComponentPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(radarcomponentpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", radarcomponentpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.RadarComponentPropertyType{Name: %s}).Stage(stage)", radarcomponentpropertytypeIdent, __gong__toRawStringLiteral(radarcomponentpropertytype.Name)))
@@ -35844,7 +35844,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RadarComponentType", radarcomponenttype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarComponentType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarComponentType{Name: %s}", expIdent, __gong__toRawStringLiteral(radarcomponenttype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", radarcomponenttypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.RadarComponentType{Name: %s}).Stage(stage)", radarcomponenttypeIdent, __gong__toRawStringLiteral(radarcomponenttype.Name)))
@@ -35938,7 +35938,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RadarEquipmentPropertyType", radarequipmentpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarEquipmentPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarEquipmentPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(radarequipmentpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", radarequipmentpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.RadarEquipmentPropertyType{Name: %s}).Stage(stage)", radarequipmentpropertytypeIdent, __gong__toRawStringLiteral(radarequipmentpropertytype.Name)))
@@ -35967,7 +35967,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RadarSystemTimeSlicePropertyType", radarsystemtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarSystemTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarSystemTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(radarsystemtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", radarsystemtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.RadarSystemTimeSlicePropertyType{Name: %s}).Stage(stage)", radarsystemtimeslicepropertytypeIdent, __gong__toRawStringLiteral(radarsystemtimeslicepropertytype.Name)))
@@ -35999,7 +35999,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RadarSystemTimeSliceType", radarsystemtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarSystemTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarSystemTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(radarsystemtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", radarsystemtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.RadarSystemTimeSliceType{Name: %s}).Stage(stage)", radarsystemtimeslicetypeIdent, __gong__toRawStringLiteral(radarsystemtimeslicetype.Name)))
@@ -36209,7 +36209,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RadarSystemType", radarsystemtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarSystemType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RadarSystemType{Name: %s}", expIdent, __gong__toRawStringLiteral(radarsystemtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", radarsystemtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.RadarSystemType{Name: %s}).Stage(stage)", radarsystemtypeIdent, __gong__toRawStringLiteral(radarsystemtype.Name)))
@@ -36288,7 +36288,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ReflectorPropertyType", reflectorpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ReflectorPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ReflectorPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(reflectorpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", reflectorpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.ReflectorPropertyType{Name: %s}).Stage(stage)", reflectorpropertytypeIdent, __gong__toRawStringLiteral(reflectorpropertytype.Name)))
@@ -36320,7 +36320,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ReflectorType", reflectortype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ReflectorType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.ReflectorType{Name: %s}", expIdent, __gong__toRawStringLiteral(reflectortype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", reflectortypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.ReflectorType{Name: %s}).Stage(stage)", reflectortypeIdent, __gong__toRawStringLiteral(reflectortype.Name)))
@@ -36414,7 +36414,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RunwayCentrelinePointPropertyType", runwaycentrelinepointpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RunwayCentrelinePointPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RunwayCentrelinePointPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(runwaycentrelinepointpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", runwaycentrelinepointpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.RunwayCentrelinePointPropertyType{Name: %s}).Stage(stage)", runwaycentrelinepointpropertytypeIdent, __gong__toRawStringLiteral(runwaycentrelinepointpropertytype.Name)))
@@ -36443,7 +36443,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RunwayDirectionPropertyType", runwaydirectionpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RunwayDirectionPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RunwayDirectionPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(runwaydirectionpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", runwaydirectionpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.RunwayDirectionPropertyType{Name: %s}).Stage(stage)", runwaydirectionpropertytypeIdent, __gong__toRawStringLiteral(runwaydirectionpropertytype.Name)))
@@ -36472,7 +36472,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RunwayPropertyType", runwaypropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RunwayPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.RunwayPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(runwaypropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", runwaypropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.RunwayPropertyType{Name: %s}).Stage(stage)", runwaypropertytypeIdent, __gong__toRawStringLiteral(runwaypropertytype.Name)))
@@ -36501,7 +36501,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SDFTimeSlicePropertyType", sdftimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SDFTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SDFTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(sdftimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", sdftimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SDFTimeSlicePropertyType{Name: %s}).Stage(stage)", sdftimeslicepropertytypeIdent, __gong__toRawStringLiteral(sdftimeslicepropertytype.Name)))
@@ -36533,7 +36533,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SDFTimeSliceType", sdftimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SDFTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SDFTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(sdftimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", sdftimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SDFTimeSliceType{Name: %s}).Stage(stage)", sdftimeslicetypeIdent, __gong__toRawStringLiteral(sdftimeslicetype.Name)))
@@ -36792,7 +36792,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SDFType", sdftype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SDFType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SDFType{Name: %s}", expIdent, __gong__toRawStringLiteral(sdftype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", sdftypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SDFType{Name: %s}).Stage(stage)", sdftypeIdent, __gong__toRawStringLiteral(sdftype.Name)))
@@ -36871,7 +36871,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SecondarySurveillanceRadarTimeSlicePropertyType", secondarysurveillanceradartimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SecondarySurveillanceRadarTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SecondarySurveillanceRadarTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(secondarysurveillanceradartimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", secondarysurveillanceradartimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SecondarySurveillanceRadarTimeSlicePropertyType{Name: %s}).Stage(stage)", secondarysurveillanceradartimeslicepropertytypeIdent, __gong__toRawStringLiteral(secondarysurveillanceradartimeslicepropertytype.Name)))
@@ -36903,7 +36903,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SecondarySurveillanceRadarTimeSliceType", secondarysurveillanceradartimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SecondarySurveillanceRadarTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SecondarySurveillanceRadarTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(secondarysurveillanceradartimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", secondarysurveillanceradartimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SecondarySurveillanceRadarTimeSliceType{Name: %s}).Stage(stage)", secondarysurveillanceradartimeslicetypeIdent, __gong__toRawStringLiteral(secondarysurveillanceradartimeslicetype.Name)))
@@ -37268,7 +37268,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SecondarySurveillanceRadarType", secondarysurveillanceradartype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SecondarySurveillanceRadarType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SecondarySurveillanceRadarType{Name: %s}", expIdent, __gong__toRawStringLiteral(secondarysurveillanceradartype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", secondarysurveillanceradartypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SecondarySurveillanceRadarType{Name: %s}).Stage(stage)", secondarysurveillanceradartypeIdent, __gong__toRawStringLiteral(secondarysurveillanceradartype.Name)))
@@ -37347,7 +37347,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SignificantPointInAirspaceTimeSlicePropertyType", significantpointinairspacetimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SignificantPointInAirspaceTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SignificantPointInAirspaceTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(significantpointinairspacetimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", significantpointinairspacetimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SignificantPointInAirspaceTimeSlicePropertyType{Name: %s}).Stage(stage)", significantpointinairspacetimeslicepropertytypeIdent, __gong__toRawStringLiteral(significantpointinairspacetimeslicepropertytype.Name)))
@@ -37379,7 +37379,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SignificantPointInAirspaceTimeSliceType", significantpointinairspacetimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SignificantPointInAirspaceTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SignificantPointInAirspaceTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(significantpointinairspacetimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", significantpointinairspacetimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SignificantPointInAirspaceTimeSliceType{Name: %s}).Stage(stage)", significantpointinairspacetimeslicetypeIdent, __gong__toRawStringLiteral(significantpointinairspacetimeslicetype.Name)))
@@ -37582,7 +37582,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SignificantPointInAirspaceType", significantpointinairspacetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SignificantPointInAirspaceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SignificantPointInAirspaceType{Name: %s}", expIdent, __gong__toRawStringLiteral(significantpointinairspacetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", significantpointinairspacetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SignificantPointInAirspaceType{Name: %s}).Stage(stage)", significantpointinairspacetypeIdent, __gong__toRawStringLiteral(significantpointinairspacetype.Name)))
@@ -37661,7 +37661,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SpecialNavigationStationStatusPropertyType", specialnavigationstationstatuspropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationStationStatusPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationStationStatusPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(specialnavigationstationstatuspropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specialnavigationstationstatuspropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SpecialNavigationStationStatusPropertyType{Name: %s}).Stage(stage)", specialnavigationstationstatuspropertytypeIdent, __gong__toRawStringLiteral(specialnavigationstationstatuspropertytype.Name)))
@@ -37693,7 +37693,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SpecialNavigationStationStatusType", specialnavigationstationstatustype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationStationStatusType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationStationStatusType{Name: %s}", expIdent, __gong__toRawStringLiteral(specialnavigationstationstatustype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specialnavigationstationstatustypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SpecialNavigationStationStatusType{Name: %s}).Stage(stage)", specialnavigationstationstatustypeIdent, __gong__toRawStringLiteral(specialnavigationstationstatustype.Name)))
@@ -37804,7 +37804,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SpecialNavigationStationTimeSlicePropertyType", specialnavigationstationtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationStationTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationStationTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(specialnavigationstationtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specialnavigationstationtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SpecialNavigationStationTimeSlicePropertyType{Name: %s}).Stage(stage)", specialnavigationstationtimeslicepropertytypeIdent, __gong__toRawStringLiteral(specialnavigationstationtimeslicepropertytype.Name)))
@@ -37836,7 +37836,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SpecialNavigationStationTimeSliceType", specialnavigationstationtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationStationTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationStationTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(specialnavigationstationtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specialnavigationstationtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SpecialNavigationStationTimeSliceType{Name: %s}).Stage(stage)", specialnavigationstationtimeslicetypeIdent, __gong__toRawStringLiteral(specialnavigationstationtimeslicetype.Name)))
@@ -38019,7 +38019,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SpecialNavigationStationType", specialnavigationstationtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationStationType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationStationType{Name: %s}", expIdent, __gong__toRawStringLiteral(specialnavigationstationtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specialnavigationstationtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SpecialNavigationStationType{Name: %s}).Stage(stage)", specialnavigationstationtypeIdent, __gong__toRawStringLiteral(specialnavigationstationtype.Name)))
@@ -38098,7 +38098,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SpecialNavigationSystemPropertyType", specialnavigationsystempropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationSystemPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationSystemPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(specialnavigationsystempropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specialnavigationsystempropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SpecialNavigationSystemPropertyType{Name: %s}).Stage(stage)", specialnavigationsystempropertytypeIdent, __gong__toRawStringLiteral(specialnavigationsystempropertytype.Name)))
@@ -38127,7 +38127,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SpecialNavigationSystemTimeSlicePropertyType", specialnavigationsystemtimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationSystemTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationSystemTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(specialnavigationsystemtimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specialnavigationsystemtimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SpecialNavigationSystemTimeSlicePropertyType{Name: %s}).Stage(stage)", specialnavigationsystemtimeslicepropertytypeIdent, __gong__toRawStringLiteral(specialnavigationsystemtimeslicepropertytype.Name)))
@@ -38159,7 +38159,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SpecialNavigationSystemTimeSliceType", specialnavigationsystemtimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationSystemTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationSystemTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(specialnavigationsystemtimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specialnavigationsystemtimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SpecialNavigationSystemTimeSliceType{Name: %s}).Stage(stage)", specialnavigationsystemtimeslicetypeIdent, __gong__toRawStringLiteral(specialnavigationsystemtimeslicetype.Name)))
@@ -38296,7 +38296,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SpecialNavigationSystemType", specialnavigationsystemtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationSystemType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SpecialNavigationSystemType{Name: %s}", expIdent, __gong__toRawStringLiteral(specialnavigationsystemtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specialnavigationsystemtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SpecialNavigationSystemType{Name: %s}).Stage(stage)", specialnavigationsystemtypeIdent, __gong__toRawStringLiteral(specialnavigationsystemtype.Name)))
@@ -38375,7 +38375,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SurveillanceGroundStationPropertyType", surveillancegroundstationpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SurveillanceGroundStationPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SurveillanceGroundStationPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(surveillancegroundstationpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", surveillancegroundstationpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SurveillanceGroundStationPropertyType{Name: %s}).Stage(stage)", surveillancegroundstationpropertytypeIdent, __gong__toRawStringLiteral(surveillancegroundstationpropertytype.Name)))
@@ -38407,7 +38407,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SurveillanceGroundStationType", surveillancegroundstationtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SurveillanceGroundStationType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.SurveillanceGroundStationType{Name: %s}", expIdent, __gong__toRawStringLiteral(surveillancegroundstationtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", surveillancegroundstationtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.SurveillanceGroundStationType{Name: %s}).Stage(stage)", surveillancegroundstationtypeIdent, __gong__toRawStringLiteral(surveillancegroundstationtype.Name)))
@@ -38501,7 +38501,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TACANTimeSlicePropertyType", tacantimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TACANTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TACANTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(tacantimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tacantimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.TACANTimeSlicePropertyType{Name: %s}).Stage(stage)", tacantimeslicepropertytypeIdent, __gong__toRawStringLiteral(tacantimeslicepropertytype.Name)))
@@ -38533,7 +38533,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TACANTimeSliceType", tacantimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TACANTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TACANTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(tacantimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tacantimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.TACANTimeSliceType{Name: %s}).Stage(stage)", tacantimeslicetypeIdent, __gong__toRawStringLiteral(tacantimeslicetype.Name)))
@@ -38782,7 +38782,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TACANType", tacantype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TACANType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TACANType{Name: %s}", expIdent, __gong__toRawStringLiteral(tacantype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", tacantypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.TACANType{Name: %s}).Stage(stage)", tacantypeIdent, __gong__toRawStringLiteral(tacantype.Name)))
@@ -38861,7 +38861,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TelephoneContactPropertyType", telephonecontactpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TelephoneContactPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TelephoneContactPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(telephonecontactpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", telephonecontactpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.TelephoneContactPropertyType{Name: %s}).Stage(stage)", telephonecontactpropertytypeIdent, __gong__toRawStringLiteral(telephonecontactpropertytype.Name)))
@@ -38893,7 +38893,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TelephoneContactType", telephonecontacttype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TelephoneContactType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TelephoneContactType{Name: %s}", expIdent, __gong__toRawStringLiteral(telephonecontacttype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", telephonecontacttypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.TelephoneContactType{Name: %s}).Stage(stage)", telephonecontacttypeIdent, __gong__toRawStringLiteral(telephonecontacttype.Name)))
@@ -39014,7 +39014,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TimesheetPropertyType", timesheetpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TimesheetPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TimesheetPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(timesheetpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timesheetpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.TimesheetPropertyType{Name: %s}).Stage(stage)", timesheetpropertytypeIdent, __gong__toRawStringLiteral(timesheetpropertytype.Name)))
@@ -39046,7 +39046,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TimesheetType", timesheettype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TimesheetType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TimesheetType{Name: %s}", expIdent, __gong__toRawStringLiteral(timesheettype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", timesheettypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.TimesheetType{Name: %s}).Stage(stage)", timesheettypeIdent, __gong__toRawStringLiteral(timesheettype.Name)))
@@ -39269,7 +39269,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TouchDownLiftOffPropertyType", touchdownliftoffpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TouchDownLiftOffPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.TouchDownLiftOffPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(touchdownliftoffpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", touchdownliftoffpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.TouchDownLiftOffPropertyType{Name: %s}).Stage(stage)", touchdownliftoffpropertytypeIdent, __gong__toRawStringLiteral(touchdownliftoffpropertytype.Name)))
@@ -39298,7 +39298,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "UnitPropertyType", unitpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.UnitPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.UnitPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(unitpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", unitpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.UnitPropertyType{Name: %s}).Stage(stage)", unitpropertytypeIdent, __gong__toRawStringLiteral(unitpropertytype.Name)))
@@ -39327,7 +39327,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "VORPropertyType", vorpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.VORPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.VORPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(vorpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vorpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.VORPropertyType{Name: %s}).Stage(stage)", vorpropertytypeIdent, __gong__toRawStringLiteral(vorpropertytype.Name)))
@@ -39356,7 +39356,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "VORTimeSlicePropertyType", vortimeslicepropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.VORTimeSlicePropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.VORTimeSlicePropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(vortimeslicepropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vortimeslicepropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.VORTimeSlicePropertyType{Name: %s}).Stage(stage)", vortimeslicepropertytypeIdent, __gong__toRawStringLiteral(vortimeslicepropertytype.Name)))
@@ -39388,7 +39388,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "VORTimeSliceType", vortimeslicetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.VORTimeSliceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.VORTimeSliceType{Name: %s}", expIdent, __gong__toRawStringLiteral(vortimeslicetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vortimeslicetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.VORTimeSliceType{Name: %s}).Stage(stage)", vortimeslicetypeIdent, __gong__toRawStringLiteral(vortimeslicetype.Name)))
@@ -39657,7 +39657,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "VORType", vortype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.VORType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &aixmfeatures.VORType{Name: %s}", expIdent, __gong__toRawStringLiteral(vortype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", vortypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&aixmfeatures.VORType{Name: %s}).Stage(stage)", vortypeIdent, __gong__toRawStringLiteral(vortype.Name)))

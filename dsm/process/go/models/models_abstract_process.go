@@ -1,6 +1,7 @@
 package models
 
 type Process struct {
+	//gong:text
 	Name string
 
 	//gong:text width:300 height:300

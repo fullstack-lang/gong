@@ -1,0 +1,188 @@
+package models
+
+import (
+	"archive/zip"
+	"bytes"
+	"encoding/base64"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	book "github.com/fullstack-lang/gong/dsm/book/go/models"
+	capture "github.com/fullstack-lang/gong/dsm/capture/go/models"
+)
+
+func TestMMPMultiDSMCompositionPersistenceAndWebsiteExport(t *testing.T) {
+	stage := NewStage("mmp")
+	SeedSampleMMP(stage)
+
+	mux := http.NewServeMux()
+	stager := NewStager(mux, stage, nil)
+
+	// 1. Verify reverse interfaces are populated across both Capture and Book stages
+	stakeholders := stage.CaptureStage.GetInstancesByOrder[*capture.Stakeholder]()
+	if len(stakeholders) == 0 || len(stakeholders[0].IF_to_book_correspondences) == 0 {
+		t.Fatalf("expected Capture Stakeholder reverse IF_to_book_correspondences to be wired")
+	}
+
+	concerns := stage.CaptureStage.GetInstancesByOrder[*capture.Concern]()
+	if len(concerns) == 0 || len(concerns[0].IF_to_book_correspondences) == 0 {
+		t.Fatalf("expected Capture Concern reverse IF_to_book_correspondences to be wired")
+	}
+
+	capDiags := stage.CaptureStage.GetInstancesByOrder[*capture.Diagram]()
+	if len(capDiags) == 0 || len(capDiags[0].IF_to_book_correspondences) == 0 {
+		t.Fatalf("expected Capture Diagram reverse IF_to_book_correspondences to be wired")
+	}
+
+	paras := stage.BookStage.GetInstancesByOrder[*book.Paragraph]()
+	foundLinkedPara := false
+	for _, p := range paras {
+		if len(p.IF_to_sources) > 0 {
+			foundLinkedPara = true
+			break
+		}
+	}
+	if !foundLinkedPara {
+		t.Fatalf("expected Book Paragraph reverse IF_to_sources to be wired")
+	}
+
+	imgs := stage.BookStage.GetInstancesByOrder[*book.Image]()
+	if len(imgs) == 0 || len(imgs[0].IF_to_sources) == 0 {
+		t.Fatalf("expected Book Image reverse IF_to_sources to be wired")
+	}
+	if !strings.Contains(imgs[0].SvgContent, "<svg") {
+		t.Fatalf("expected Capture Diagram SVG to be rendered into Book Image SvgContent, got: %q", imgs[0].SvgContent)
+	}
+
+	// 2. Verify correspondence diagram materializes movable endpoint shapes and outgoing links from correspondences
+	diag := stager.getCurrentDiagram()
+	if diag == nil {
+		t.Fatalf("expected active DiagramMmp")
+	}
+	if len(diag.CaptureStakeholder_Shapes) == 0 || len(diag.BookTargetParagraph_Shapes) == 0 || len(diag.BookTargetImage_Shapes) == 0 {
+		t.Fatalf("expected endpoint shapes to be materialized on DiagramMmp")
+	}
+	if stager.svgObject == nil || len(stager.svgObject.Layers) < 3 {
+		t.Fatalf("expected 3 SVG layers on DiagramMmp")
+	}
+	linksLayer := stager.svgObject.Layers[1]
+	if len(linksLayer.Links) == 0 {
+		t.Fatalf("expected correspondence links on DiagramMmp")
+	}
+	for _, lnk := range linksLayer.Links {
+		if !lnk.HasEndArrow || lnk.Start == nil || lnk.End == nil {
+			t.Fatalf("expected directed link from correspondence to endpoint: %+v", lnk)
+		}
+		// Start rect must be a correspondence shape (not an endpoint shape)
+		startTarget := stager.map_SvgRect_Target[lnk.Start]
+		switch startTarget.(type) {
+		case *ContentCorrespondence, *DiagramCorrespondence:
+			// valid: arrow originates FROM the correspondence
+		default:
+			t.Fatalf("expected arrow to originate FROM correspondence box, got start target %T", startTarget)
+		}
+	}
+
+	// 3. Verify static website export weaves Capture Markdown tables & SVG diagrams into Book HTML pages
+	zipB64, err := stager.ExportBookWebsite()
+	if err != nil {
+		t.Fatalf("ExportBookWebsite failed: %v", err)
+	}
+	rawZip, err := base64.StdEncoding.DecodeString(zipB64)
+	if err != nil {
+		t.Fatalf("decode zip: %v", err)
+	}
+	zr, err := zip.NewReader(bytes.NewReader(rawZip), int64(len(rawZip)))
+	if err != nil {
+		t.Fatalf("read zip: %v", err)
+	}
+
+	var allHTML strings.Builder
+	foundSVGFile := false
+	for _, f := range zr.File {
+		if strings.HasSuffix(f.Name, ".svg") {
+			foundSVGFile = true
+		}
+		if strings.HasSuffix(f.Name, ".html") {
+			rc, err := f.Open()
+			if err == nil {
+				b, _ := io.ReadAll(rc)
+				_ = rc.Close()
+				allHTML.Write(b)
+			}
+		}
+	}
+	htmlCorpus := allHTML.String()
+	if !strings.Contains(htmlCorpus, "Chief Systems Architect") || !strings.Contains(htmlCorpus, "Cross-Viewpoint Semantic Consistency") {
+		t.Fatalf("expected exported Book HTML to contain projected Capture Stakeholder & Concern content")
+	}
+	if !foundSVGFile && !strings.Contains(htmlCorpus, "<svg") {
+		t.Fatalf("expected exported Book website to include rendered Capture SVG figure")
+	}
+
+	// 4. Verify Multi-DSM Directory Persistence (stage_capture.go, stage_book.go, stage_mmp.go)
+	// and standalone autonomy of both dsm/capture and dsm/book
+	dir := filepath.Join(t.TempDir(), "mmp_dir")
+	if err := stage.MarshallDirectory(dir, true); err != nil {
+		t.Fatalf("MarshallDirectory failed: %v", err)
+	}
+
+	// Standalone Capture load: works cleanly with nil reverse interfaces
+	standaloneCap := capture.NewStage("standalone_capture")
+	if err := standaloneCap.ParseAstFile(filepath.Join(dir, "stage_capture.go"), true); err != nil {
+		t.Fatalf("standalone capture ParseAstFile failed: %v", err)
+	}
+	capSH := standaloneCap.GetInstancesByOrder[*capture.Stakeholder]()
+	if len(capSH) != 2 || len(capSH[0].IF_to_book_correspondences) != 0 {
+		t.Fatalf("expected standalone capture to load 2 stakeholders with empty IF_to_book_correspondences, got %+v", capSH)
+	}
+
+	// Standalone Book load: works cleanly with nil reverse interfaces
+	standaloneBook := book.NewStage("standalone_book")
+	if err := standaloneBook.ParseAstFile(filepath.Join(dir, "stage_book.go"), true); err != nil {
+		t.Fatalf("standalone book ParseAstFile failed: %v", err)
+	}
+	booksLoaded := standaloneBook.GetInstancesByOrder[*book.Book]()
+	if len(booksLoaded) != 1 || len(booksLoaded[0].IF_to_sources) != 0 {
+		t.Fatalf("expected standalone book to load 1 book with empty IF_to_sources, got %+v", booksLoaded)
+	}
+
+	// Composed MMP reload: restores all 3 stages and re-wires reverse interfaces
+	reloadedMMP := NewStage("reloaded_mmp")
+	if err := reloadedMMP.ParseAstFile(dir, true); err != nil {
+		t.Fatalf("reloaded mmp ParseAstFile(dir) failed: %v", err)
+	}
+	reloadedMMP.SyncReverseInterfaces()
+	reloadedSH := reloadedMMP.CaptureStage.GetInstancesByOrder[*capture.Stakeholder]()
+	if len(reloadedSH) != 2 || len(reloadedSH[0].IF_to_book_correspondences) == 0 {
+		t.Fatalf("expected reloaded MMP to restore reverse IF_to_book_correspondences on Capture Stakeholders")
+	}
+}
+
+func TestGenerateSampleDataFiles(t *testing.T) {
+	if os.Getenv("GENERATE_SAMPLE_DATA") != "1" {
+		t.Skip("set GENERATE_SAMPLE_DATA=1 to regenerate sample data files")
+	}
+
+	// 1. Standalone Book sample stage.go
+	bStage := book.NewStage("book")
+	book.SeedSampleBook(bStage)
+	bMux := http.NewServeMux()
+	_ = book.NewStager(bMux, bStage, nil)
+	bStage.MarshallFile("../../../book/go/cmd/book/data/stage.go", "main")
+
+	// 2. Composed MMP sample stage.go + multi-file fcs_mmp directory (skipGoMod=true)
+	mStage := NewStage("mmp")
+	SeedSampleMMP(mStage)
+	mMux := http.NewServeMux()
+	_ = NewStager(mMux, mStage, nil)
+	mStage.MarshallFile("../cmd/mmp/data/stage.go", "main")
+	if err := mStage.MarshallDirectory("../cmd/mmp/data/fcs_mmp", true); err != nil {
+		t.Fatalf("MarshallDirectory fcs_mmp: %v", err)
+	}
+}
+

@@ -1,6 +1,7 @@
 package models
 
 type Vase2DDiagram struct {
+	//gong:text
 	Name string
 
 	Zoom float64

@@ -3,6 +3,7 @@ package models
 import svg "github.com/fullstack-lang/gong/lib/svg/go/models"
 
 type DiagramFlossEquation struct {
+	//gong:text
 	Name string
 
 	//gong:text width:300 height:300

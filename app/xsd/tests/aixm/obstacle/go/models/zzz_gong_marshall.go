@@ -10413,7 +10413,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AIXMBasicMessage", aixmbasicmessage.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &obstacle.AIXMBasicMessage{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &obstacle.AIXMBasicMessage{Name: %s}", expIdent, __gong__toRawStringLiteral(aixmbasicmessage.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", aixmbasicmessageIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AIXMBasicMessage{Name: %s}).Stage(stage)", aixmbasicmessageIdent, __gong__toRawStringLiteral(aixmbasicmessage.Name)))
@@ -10494,7 +10494,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "AIXMBasicMessageType", aixmbasicmessagetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &obstacle.AIXMBasicMessageType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &obstacle.AIXMBasicMessageType{Name: %s}", expIdent, __gong__toRawStringLiteral(aixmbasicmessagetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", aixmbasicmessagetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.AIXMBasicMessageType{Name: %s}).Stage(stage)", aixmbasicmessagetypeIdent, __gong__toRawStringLiteral(aixmbasicmessagetype.Name)))
@@ -10575,7 +10575,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "BasicMessageMemberAIXMPropertyType", basicmessagememberaixmpropertytype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &obstacle.BasicMessageMemberAIXMPropertyType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &obstacle.BasicMessageMemberAIXMPropertyType{Name: %s}", expIdent, __gong__toRawStringLiteral(basicmessagememberaixmpropertytype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", basicmessagememberaixmpropertytypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&obstacle.BasicMessageMemberAIXMPropertyType{Name: %s}).Stage(stage)", basicmessagememberaixmpropertytypeIdent, __gong__toRawStringLiteral(basicmessagememberaixmpropertytype.Name)))

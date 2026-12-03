@@ -1,6 +1,7 @@
 package models
 
 type Table3DDiagram struct {
+	//gong:text
 	Name string
 
 	IsHiddenTableInner3DShape bool

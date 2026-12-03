@@ -53,8 +53,8 @@ type Stool3DStageUpdaterInterface interface {
 	UpdateStool3DStage(stager *Stager)
 	GenerateStoolOBJ(stager *Stager, plant *PlantAbstract) string
 	GenerateStoolSTL(stager *Stager, plant *PlantAbstract) string
-	GenerateStool2DDXF(stager *Stager, plant *PlantAbstract) string
-	GenerateStool3DDXF(stager *Stager, plant *PlantAbstract) string
+	GenerateStool2DDWG(stager *Stager, plant *PlantAbstract) []byte
+	GenerateStool3DDWG(stager *Stager, plant *PlantAbstract) []byte
 	GenerateStoolHaussmannBlenderPy(stager *Stager, plant *PlantAbstract) string
 	GenerateStoolManufacturingPDF(stager *Stager, plant *PlantAbstract) []byte
 }
@@ -375,18 +375,18 @@ func (stager *Stager) GenerateStoolSTL(plant *PlantAbstract) string {
 	return ""
 }
 
-func (stager *Stager) GenerateStool2DDXF(plant *PlantAbstract) string {
+func (stager *Stager) GenerateStool2DDWG(plant *PlantAbstract) []byte {
 	if stager.stool3DUpdater != nil {
-		return stager.stool3DUpdater.GenerateStool2DDXF(stager, plant)
+		return stager.stool3DUpdater.GenerateStool2DDWG(stager, plant)
 	}
-	return ""
+	return nil
 }
 
-func (stager *Stager) GenerateStool3DDXF(plant *PlantAbstract) string {
+func (stager *Stager) GenerateStool3DDWG(plant *PlantAbstract) []byte {
 	if stager.stool3DUpdater != nil {
-		return stager.stool3DUpdater.GenerateStool3DDXF(stager, plant)
+		return stager.stool3DUpdater.GenerateStool3DDWG(stager, plant)
 	}
-	return ""
+	return nil
 }
 
 func (stager *Stager) GenerateStoolHaussmannBlenderPy(plant *PlantAbstract) string {

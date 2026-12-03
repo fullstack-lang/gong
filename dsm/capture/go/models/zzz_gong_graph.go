@@ -4685,6 +4685,9 @@ func (diagram *Diagram) GongDiff(stage *Stage, diagramOther *Diagram) (diffs []s
 	if diagram.IsEditable_ != diagramOther.IsEditable_ {
 		diffs = append(diffs, diagram.GongMarshallField(stage, "IsEditable_"))
 	}
+	if diagram.IsShowPivotCorrespondences != diagramOther.IsShowPivotCorrespondences {
+		diffs = append(diffs, diagram.GongMarshallField(stage, "IsShowPivotCorrespondences"))
+	}
 	if diagram.ShowPrefix != diagramOther.ShowPrefix {
 		diffs = append(diffs, diagram.GongMarshallField(stage, "ShowPrefix"))
 	}

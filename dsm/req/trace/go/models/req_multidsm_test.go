@@ -81,7 +81,7 @@ func TestReqIFExportAndMultiDSMDirectoryLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatalf("missing stage_trace.go: %v", err)
 	}
-	if !strings.Contains(string(stageReqBytes), "var E__req__SpecObject_000001 = &req.SpecObject{}") ||
+	if !strings.Contains(string(stageReqBytes), "var E__req__SpecObject_000001 = &req.SpecObject{Name: `SYS-REQ-001`}") ||
 		strings.Contains(string(stageReqBytes), "E__req__DiagramReq") {
 		t.Fatalf("expected exported SpecObject E__ hook and stage-local DiagramReq in stage_req.go:\n%s", string(stageReqBytes))
 	}

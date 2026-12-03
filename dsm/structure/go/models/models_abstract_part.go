@@ -2,6 +2,7 @@ package models
 
 // gong:export
 type Part struct {
+	//gong:text
 	Name string
 
 	//gong:text width:300 height:300

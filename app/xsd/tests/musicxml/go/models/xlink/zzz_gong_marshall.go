@@ -943,7 +943,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ArcType", arctype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.ArcType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.ArcType{Name: %s}", expIdent, __gong__toRawStringLiteral(arctype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", arctypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.ArcType{Name: %s}).Stage(stage)", arctypeIdent, __gong__toRawStringLiteral(arctype.Name)))
@@ -984,7 +984,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Extended", extended.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.Extended{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.Extended{Name: %s}", expIdent, __gong__toRawStringLiteral(extended.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", extendedIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.Extended{Name: %s}).Stage(stage)", extendedIdent, __gong__toRawStringLiteral(extended.Name)))
@@ -1051,7 +1051,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LocatorType", locatortype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.LocatorType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.LocatorType{Name: %s}", expIdent, __gong__toRawStringLiteral(locatortype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", locatortypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.LocatorType{Name: %s}).Stage(stage)", locatortypeIdent, __gong__toRawStringLiteral(locatortype.Name)))
@@ -1090,7 +1090,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ResourceType", resourcetype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.ResourceType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.ResourceType{Name: %s}", expIdent, __gong__toRawStringLiteral(resourcetype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", resourcetypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.ResourceType{Name: %s}).Stage(stage)", resourcetypeIdent, __gong__toRawStringLiteral(resourcetype.Name)))
@@ -1114,7 +1114,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Simple", simple.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.Simple{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.Simple{Name: %s}", expIdent, __gong__toRawStringLiteral(simple.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", simpleIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.Simple{Name: %s}).Stage(stage)", simpleIdent, __gong__toRawStringLiteral(simple.Name)))
@@ -1141,7 +1141,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "TitleEltType", titleelttype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.TitleEltType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlink.TitleEltType{Name: %s}", expIdent, __gong__toRawStringLiteral(titleelttype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", titleelttypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlink.TitleEltType{Name: %s}).Stage(stage)", titleelttypeIdent, __gong__toRawStringLiteral(titleelttype.Name)))

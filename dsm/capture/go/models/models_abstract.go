@@ -1,5 +1,13 @@
 package models
 
+// IF_to_book_correspondence is a reverse Multi-DSM hook allowing a composing DSM
+// (such as dsm/mmp) to link Capture elements into a Book DSM without dsm/capture
+// depending on any book model.
+type IF_to_book_correspondence interface {
+	GetName() string
+	GetBookCounterpartLabel() string
+}
+
 type Library struct {
 	//gong:text
 	Name string
@@ -29,6 +37,8 @@ type Library struct {
 }
 
 // Note brings information to a diagram
+//
+// gong:export
 type Note struct {
 	//gong:text width:300 height:300
 	Name string
@@ -41,6 +51,8 @@ type Note struct {
 	Resources    []*Stakeholder
 	Views        []*View
 	Concepts     []*Concept
+
+	IF_to_book_correspondences []IF_to_book_correspondence
 }
 
 type Priority string
@@ -52,6 +64,7 @@ const (
 	Unknown Priority = "Unknown"
 )
 
+// gong:export
 type Concern struct {
 	//gong:text width:300 height:300
 	Name string
@@ -83,6 +96,8 @@ type Concern struct {
 	// Completion Management
 	IsWithCompletion bool
 	Completion       CompletionEnum
+
+	IF_to_book_correspondences []IF_to_book_correspondence
 }
 
 // GetIDAirbus implements [withIDAirbus].
@@ -111,6 +126,7 @@ const (
 // Those invariants allow prefix and parent to be computed at each UX loop
 const NoteSemantic = ""
 
+// gong:export
 type Deliverable struct {
 	//gong:text width:300 height:300
 	Name string
@@ -141,8 +157,11 @@ type Deliverable struct {
 
 	Views    []*View
 	Concepts []*Concept
+
+	IF_to_book_correspondences []IF_to_book_correspondence
 }
 
+// gong:export
 type Stakeholder struct {
 	//gong:text width:300 height:300
 	Name string
@@ -164,8 +183,11 @@ type Stakeholder struct {
 	// a parentStakeholder is computed at each UX look. It can be null if the
 	// resource is a root resource or an orphaned resource
 	parentStakeholder *Stakeholder
+
+	IF_to_book_correspondences []IF_to_book_correspondence
 }
 
+// gong:export
 type Requirement struct {
 	//gong:text
 	Name string
@@ -177,6 +199,8 @@ type Requirement struct {
 	Concerns      []*Concern
 	Views         []*View
 	Concepts      []*Concept
+
+	IF_to_book_correspondences []IF_to_book_correspondence
 }
 
 type SupportLevel struct {
@@ -185,6 +209,7 @@ type SupportLevel struct {
 	Tool *Tool
 }
 
+// gong:export
 type View struct {
 	//gong:text
 	Name string
@@ -196,8 +221,11 @@ type View struct {
 	Description string
 
 	Concepts []*Concept
+
+	IF_to_book_correspondences []IF_to_book_correspondence
 }
 
+// gong:export
 type Concept struct {
 	//gong:text
 	Name string
@@ -206,6 +234,8 @@ type Concept struct {
 	AbstractTypeFields
 
 	Tools []*Tool
+
+	IF_to_book_correspondences []IF_to_book_correspondence
 }
 
 type Tool struct {
@@ -218,12 +248,15 @@ func (stakeholder *Stakeholder) GetIDAirbus() string {
 	return stakeholder.IDAirbus
 }
 
+// gong:export
 type AnalysisNeed struct {
 	//gong:text
 	Name string
 
 	LibraryAbstractFields
 	AbstractTypeFields
+
+	IF_to_book_correspondences []IF_to_book_correspondence
 }
 
 var (

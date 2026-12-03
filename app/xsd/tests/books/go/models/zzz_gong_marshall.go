@@ -794,7 +794,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "BookType", booktype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &books.BookType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &books.BookType{Name: %s}", expIdent, __gong__toRawStringLiteral(booktype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", booktypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&books.BookType{Name: %s}).Stage(stage)", booktypeIdent, __gong__toRawStringLiteral(booktype.Name)))
@@ -839,7 +839,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Books", books.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &books.Books{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &books.Books{Name: %s}", expIdent, __gong__toRawStringLiteral(books.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", booksIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&books.Books{Name: %s}).Stage(stage)", booksIdent, __gong__toRawStringLiteral(books.Name)))
@@ -873,7 +873,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Credit", credit.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &books.Credit{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &books.Credit{Name: %s}", expIdent, __gong__toRawStringLiteral(credit.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", creditIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&books.Credit{Name: %s}).Stage(stage)", creditIdent, __gong__toRawStringLiteral(credit.Name)))
@@ -911,7 +911,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Link", link.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &books.Link{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &books.Link{Name: %s}", expIdent, __gong__toRawStringLiteral(link.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", linkIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&books.Link{Name: %s}).Stage(stage)", linkIdent, __gong__toRawStringLiteral(link.Name)))

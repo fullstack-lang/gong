@@ -29,6 +29,32 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		if len(instanceWithInferedType.IF_to_book_correspondences) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_book_correspondences {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_book_correspondences"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_book_correspondences",
+					Label:      "IF_to_book_correspondences",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_book_correspondences",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -53,6 +79,32 @@ func FillUpForm(
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		AssociationSliceToForm("Tools", instanceWithInferedType, &instanceWithInferedType.Tools, formGroup, probe)
+		if len(instanceWithInferedType.IF_to_book_correspondences) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_book_correspondences {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_book_correspondences"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_book_correspondences",
+					Label:      "IF_to_book_correspondences",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_book_correspondences",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -226,6 +278,32 @@ func FillUpForm(
 		BasicFieldtoForm("IsWithCompletion", instanceWithInferedType.IsWithCompletion, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		EnumTypeStringToForm("Completion", instanceWithInferedType.Completion, instanceWithInferedType, probe.formStage, formGroup)
+		if len(instanceWithInferedType.IF_to_book_correspondences) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_book_correspondences {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_book_correspondences"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_book_correspondences",
+					Label:      "IF_to_book_correspondences",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_book_correspondences",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -699,6 +777,32 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		AssociationSliceToForm("Views", instanceWithInferedType, &instanceWithInferedType.Views, formGroup, probe)
 		AssociationSliceToForm("Concepts", instanceWithInferedType, &instanceWithInferedType.Concepts, formGroup, probe)
+		if len(instanceWithInferedType.IF_to_book_correspondences) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_book_correspondences {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_book_correspondences"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_book_correspondences",
+					Label:      "IF_to_book_correspondences",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_book_correspondences",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -980,8 +1084,36 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsEditable_", instanceWithInferedType.IsEditable_, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsShowPivotCorrespondences", instanceWithInferedType.IsShowPivotCorrespondences, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		BasicFieldtoForm("ShowPrefix", instanceWithInferedType.ShowPrefix, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		if len(instanceWithInferedType.IF_to_book_correspondences) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_book_correspondences {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_book_correspondences"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_book_correspondences",
+					Label:      "IF_to_book_correspondences",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_book_correspondences",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		BasicFieldtoForm("DefaultBoxWidth", instanceWithInferedType.DefaultBoxWidth, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("DefaultBoxHeigth", instanceWithInferedType.DefaultBoxHeigth, instanceWithInferedType, probe.formStage, formGroup,
@@ -1184,6 +1316,32 @@ func FillUpForm(
 		AssociationSliceToForm("Resources", instanceWithInferedType, &instanceWithInferedType.Resources, formGroup, probe)
 		AssociationSliceToForm("Views", instanceWithInferedType, &instanceWithInferedType.Views, formGroup, probe)
 		AssociationSliceToForm("Concepts", instanceWithInferedType, &instanceWithInferedType.Concepts, formGroup, probe)
+		if len(instanceWithInferedType.IF_to_book_correspondences) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_book_correspondences {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_book_correspondences"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_book_correspondences",
+					Label:      "IF_to_book_correspondences",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_book_correspondences",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -1504,6 +1662,32 @@ func FillUpForm(
 		AssociationSliceToForm("Concerns", instanceWithInferedType, &instanceWithInferedType.Concerns, formGroup, probe)
 		AssociationSliceToForm("Views", instanceWithInferedType, &instanceWithInferedType.Views, formGroup, probe)
 		AssociationSliceToForm("Concepts", instanceWithInferedType, &instanceWithInferedType.Concepts, formGroup, probe)
+		if len(instanceWithInferedType.IF_to_book_correspondences) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_book_correspondences {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_book_correspondences"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_book_correspondences",
+					Label:      "IF_to_book_correspondences",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_book_correspondences",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -1761,6 +1945,32 @@ func FillUpForm(
 			true, false, 0, false, 0, false)
 		AssociationSliceToForm("Concerns", instanceWithInferedType, &instanceWithInferedType.Concerns, formGroup, probe)
 		AssociationSliceToForm("SubStakeholders", instanceWithInferedType, &instanceWithInferedType.SubStakeholders, formGroup, probe)
+		if len(instanceWithInferedType.IF_to_book_correspondences) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_book_correspondences {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_book_correspondences"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_book_correspondences",
+					Label:      "IF_to_book_correspondences",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_book_correspondences",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -1998,6 +2208,32 @@ func FillUpForm(
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
 		AssociationSliceToForm("Concepts", instanceWithInferedType, &instanceWithInferedType.Concepts, formGroup, probe)
+		if len(instanceWithInferedType.IF_to_book_correspondences) > 0 {
+			var __revNames []string
+			for _, __raw := range instanceWithInferedType.IF_to_book_correspondences {
+				if __inst, ok := models.GongUnwrapInterface(__raw); ok {
+					__revNames = append(__revNames, __inst.GetName())
+				} else if __raw != nil {
+					if __named, ok := any(__raw).(interface{ GetName() string }); ok {
+						__revNames = append(__revNames, __named.GetName())
+					}
+				}
+			}
+			if len(__revNames) > 0 {
+				__div := (&form.FormDiv{Name: "IF_to_book_correspondences"}).Stage(probe.formStage)
+				formGroup.FormDivs = append(formGroup.FormDivs, __div)
+				__fld := (&form.FormField{
+					Name:       "IF_to_book_correspondences",
+					Label:      "IF_to_book_correspondences",
+					IsDisabled: true,
+					FormFieldString: (&form.FormFieldString{
+						Name:  "IF_to_book_correspondences",
+						Value: strings.Join(__revNames, ", "),
+					}).Stage(probe.formStage),
+				}).Stage(probe.formStage)
+				__div.FormFields = append(__div.FormFields, __fld)
+			}
+		}
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,

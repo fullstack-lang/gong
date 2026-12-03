@@ -34,6 +34,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_ArchitecturalAllocation_Stage(probe)
 				probe.ux_tree()
@@ -62,6 +63,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_VerificationCase_Stage(probe)
 				probe.ux_tree()
@@ -90,6 +92,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_AttributeDefinition_ReqStage(probe)
 				probe.ux_tree()
@@ -118,6 +121,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_AttributeValue_ReqStage(probe)
 				probe.ux_tree()
@@ -146,6 +150,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_DatatypeDefinition_ReqStage(probe)
 				probe.ux_tree()
@@ -174,6 +179,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_DiagramReq_ReqStage(probe)
 				probe.ux_tree()
@@ -202,6 +208,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_EnumValue_ReqStage(probe)
 				probe.ux_tree()
@@ -230,6 +237,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_Library_ReqStage(probe)
 				probe.ux_tree()
@@ -258,6 +266,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_SpecHierarchy_ReqStage(probe)
 				probe.ux_tree()
@@ -286,6 +295,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_SpecObject_ReqStage(probe)
 				probe.ux_tree()
@@ -314,6 +324,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_SpecObjectShape_ReqStage(probe)
 				probe.ux_tree()
@@ -342,6 +353,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_SpecObjectType_ReqStage(probe)
 				probe.ux_tree()
@@ -370,6 +382,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_SpecRelation_ReqStage(probe)
 				probe.ux_tree()
@@ -398,6 +411,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_SpecRelationShape_ReqStage(probe)
 				probe.ux_tree()
@@ -426,6 +440,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_SpecRelationType_ReqStage(probe)
 				probe.ux_tree()
@@ -454,6 +469,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_Specification_ReqStage(probe)
 				probe.ux_tree()
@@ -482,6 +498,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ReqStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ReqStage.Commit()
 				updateStageSetTable_SpecificationType_ReqStage(probe)
 				probe.ux_tree()

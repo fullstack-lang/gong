@@ -205,9 +205,13 @@ func configGeneratedNgWorkspace(modelPkg *gong_models.ModelPkg) {
 
 		// npm install
 		if true {
+			installDir := ResolveNpmWorkspaceInstallDir(modelPkg.NgWorkspacePath)
+			if err := EnsurePackageJsonAngularThreeOverrides(filepath.Join(installDir, "package.json")); err != nil {
+				log.Panic(err)
+			}
 			start := time.Now()
-			cmd := exec.Command("npm", "i", "--legacy-peer-deps")
-			cmd.Dir = modelPkg.NgWorkspacePath
+			cmd := exec.Command("npm", "--no-audit", "i")
+			cmd.Dir = installDir
 			ConfigureNodeEnv(cmd)
 			log.Printf("Running %s command in directory %s and waiting for it to finish...\n", cmd.Args, cmd.Dir)
 

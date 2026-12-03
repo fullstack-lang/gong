@@ -1,6 +1,7 @@
 package models
 
 type ControlFlow struct {
+	//gong:text
 	Name string
 
 	Datas []*Data

@@ -1944,7 +1944,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Animate", animate.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Animate{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Animate{Name: %s}", expIdent, __gong__toRawStringLiteral(animate.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", animateIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Animate{Name: %s}).Stage(stage)", animateIdent, __gong__toRawStringLiteral(animate.Name)))
@@ -1970,7 +1970,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Circle", circle.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Circle{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Circle{Name: %s}", expIdent, __gong__toRawStringLiteral(circle.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", circleIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Circle{Name: %s}).Stage(stage)", circleIdent, __gong__toRawStringLiteral(circle.Name)))
@@ -2015,7 +2015,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Condition", condition.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Condition{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Condition{Name: %s}", expIdent, __gong__toRawStringLiteral(condition.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", conditionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Condition{Name: %s}).Stage(stage)", conditionIdent, __gong__toRawStringLiteral(condition.Name)))
@@ -2035,7 +2035,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ControlPoint", controlpoint.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.ControlPoint{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.ControlPoint{Name: %s}", expIdent, __gong__toRawStringLiteral(controlpoint.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", controlpointIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.ControlPoint{Name: %s}).Stage(stage)", controlpointIdent, __gong__toRawStringLiteral(controlpoint.Name)))
@@ -2068,7 +2068,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Ellipse", ellipse.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Ellipse{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Ellipse{Name: %s}", expIdent, __gong__toRawStringLiteral(ellipse.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", ellipseIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Ellipse{Name: %s}).Stage(stage)", ellipseIdent, __gong__toRawStringLiteral(ellipse.Name)))
@@ -2114,7 +2114,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "FileToDownload", filetodownload.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.FileToDownload{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.FileToDownload{Name: %s}", expIdent, __gong__toRawStringLiteral(filetodownload.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", filetodownloadIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.FileToDownload{Name: %s}).Stage(stage)", filetodownloadIdent, __gong__toRawStringLiteral(filetodownload.Name)))
@@ -2135,7 +2135,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Layer", layer.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Layer{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Layer{Name: %s}", expIdent, __gong__toRawStringLiteral(layer.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", layerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Layer{Name: %s}).Stage(stage)", layerIdent, __gong__toRawStringLiteral(layer.Name)))
@@ -2295,7 +2295,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Line", line.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Line{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Line{Name: %s}", expIdent, __gong__toRawStringLiteral(line.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", lineIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Line{Name: %s}).Stage(stage)", lineIdent, __gong__toRawStringLiteral(line.Name)))
@@ -2343,7 +2343,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Link", link.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Link{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Link{Name: %s}", expIdent, __gong__toRawStringLiteral(link.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", linkIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Link{Name: %s}).Stage(stage)", linkIdent, __gong__toRawStringLiteral(link.Name)))
@@ -2534,7 +2534,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LinkAnchoredPath", linkanchoredpath.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.LinkAnchoredPath{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.LinkAnchoredPath{Name: %s}", expIdent, __gong__toRawStringLiteral(linkanchoredpath.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", linkanchoredpathIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.LinkAnchoredPath{Name: %s}).Stage(stage)", linkanchoredpathIdent, __gong__toRawStringLiteral(linkanchoredpath.Name)))
@@ -2567,7 +2567,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LinkAnchoredText", linkanchoredtext.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.LinkAnchoredText{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.LinkAnchoredText{Name: %s}", expIdent, __gong__toRawStringLiteral(linkanchoredtext.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", linkanchoredtextIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.LinkAnchoredText{Name: %s}).Stage(stage)", linkanchoredtextIdent, __gong__toRawStringLiteral(linkanchoredtext.Name)))
@@ -2628,7 +2628,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Path", path.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Path{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Path{Name: %s}", expIdent, __gong__toRawStringLiteral(path.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pathIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Path{Name: %s}).Stage(stage)", pathIdent, __gong__toRawStringLiteral(path.Name)))
@@ -2671,7 +2671,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Point", point.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Point{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Point{Name: %s}", expIdent, __gong__toRawStringLiteral(point.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", pointIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Point{Name: %s}).Stage(stage)", pointIdent, __gong__toRawStringLiteral(point.Name)))
@@ -2693,7 +2693,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Polygone", polygone.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Polygone{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Polygone{Name: %s}", expIdent, __gong__toRawStringLiteral(polygone.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", polygoneIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Polygone{Name: %s}).Stage(stage)", polygoneIdent, __gong__toRawStringLiteral(polygone.Name)))
@@ -2736,7 +2736,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Polyline", polyline.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Polyline{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Polyline{Name: %s}", expIdent, __gong__toRawStringLiteral(polyline.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", polylineIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Polyline{Name: %s}).Stage(stage)", polylineIdent, __gong__toRawStringLiteral(polyline.Name)))
@@ -2779,7 +2779,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Rect", rect.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Rect{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Rect{Name: %s}", expIdent, __gong__toRawStringLiteral(rect.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", rectIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Rect{Name: %s}).Stage(stage)", rectIdent, __gong__toRawStringLiteral(rect.Name)))
@@ -2998,7 +2998,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RectAnchoredPath", rectanchoredpath.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.RectAnchoredPath{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.RectAnchoredPath{Name: %s}", expIdent, __gong__toRawStringLiteral(rectanchoredpath.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", rectanchoredpathIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.RectAnchoredPath{Name: %s}).Stage(stage)", rectanchoredpathIdent, __gong__toRawStringLiteral(rectanchoredpath.Name)))
@@ -3036,7 +3036,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RectAnchoredPngImage", rectanchoredpngimage.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.RectAnchoredPngImage{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.RectAnchoredPngImage{Name: %s}", expIdent, __gong__toRawStringLiteral(rectanchoredpngimage.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", rectanchoredpngimageIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.RectAnchoredPngImage{Name: %s}).Stage(stage)", rectanchoredpngimageIdent, __gong__toRawStringLiteral(rectanchoredpngimage.Name)))
@@ -3069,7 +3069,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RectAnchoredRect", rectanchoredrect.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.RectAnchoredRect{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.RectAnchoredRect{Name: %s}", expIdent, __gong__toRawStringLiteral(rectanchoredrect.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", rectanchoredrectIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.RectAnchoredRect{Name: %s}).Stage(stage)", rectanchoredrectIdent, __gong__toRawStringLiteral(rectanchoredrect.Name)))
@@ -3113,7 +3113,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RectAnchoredText", rectanchoredtext.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.RectAnchoredText{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.RectAnchoredText{Name: %s}", expIdent, __gong__toRawStringLiteral(rectanchoredtext.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", rectanchoredtextIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.RectAnchoredText{Name: %s}).Stage(stage)", rectanchoredtextIdent, __gong__toRawStringLiteral(rectanchoredtext.Name)))
@@ -3194,7 +3194,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RectLinkLink", rectlinklink.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.RectLinkLink{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.RectLinkLink{Name: %s}", expIdent, __gong__toRawStringLiteral(rectlinklink.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", rectlinklinkIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.RectLinkLink{Name: %s}).Stage(stage)", rectlinklinkIdent, __gong__toRawStringLiteral(rectlinklink.Name)))
@@ -3245,7 +3245,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SVG", svg.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.SVG{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.SVG{Name: %s}", expIdent, __gong__toRawStringLiteral(svg.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", svgIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.SVG{Name: %s}).Stage(stage)", svgIdent, __gong__toRawStringLiteral(svg.Name)))
@@ -3318,7 +3318,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SvgText", svgtext.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.SvgText{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.SvgText{Name: %s}", expIdent, __gong__toRawStringLiteral(svgtext.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", svgtextIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.SvgText{Name: %s}).Stage(stage)", svgtextIdent, __gong__toRawStringLiteral(svgtext.Name)))
@@ -3339,7 +3339,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Text", text.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Text{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.Text{Name: %s}", expIdent, __gong__toRawStringLiteral(text.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", textIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.Text{Name: %s}).Stage(stage)", textIdent, __gong__toRawStringLiteral(text.Name)))

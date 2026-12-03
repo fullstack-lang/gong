@@ -1,6 +1,7 @@
 package models
 
 type DataStore struct {
+	//gong:text
 	Name string
 
 	// Acronym is a short name for the data store, used optionally as a compact label.

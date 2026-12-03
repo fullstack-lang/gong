@@ -19,7 +19,9 @@ type AnalysisNeed_WOP struct {
 
 func (from *AnalysisNeed) GongCopyBasicFields(to *AnalysisNeed) {
 	// insertion point
-	*to = *from
+	to.Name = from.Name
+	to.ComputedPrefix = from.ComputedPrefix
+	to.IsExpanded = from.IsExpanded
 }
 
 type Concept_WOP struct {
@@ -619,6 +621,8 @@ type Diagram_WOP struct {
 
 	IsEditable_ bool
 
+	IsShowPivotCorrespondences bool
+
 	ShowPrefix bool
 
 	DefaultBoxWidth float64
@@ -653,6 +657,7 @@ func (from *Diagram) GongCopyBasicFields(to *Diagram) {
 	to.IsExpanded = from.IsExpanded
 	to.IsChecked = from.IsChecked
 	to.IsEditable_ = from.IsEditable_
+	to.IsShowPivotCorrespondences = from.IsShowPivotCorrespondences
 	to.ShowPrefix = from.ShowPrefix
 	to.DefaultBoxWidth = from.DefaultBoxWidth
 	to.DefaultBoxHeigth = from.DefaultBoxHeigth

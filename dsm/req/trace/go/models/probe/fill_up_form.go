@@ -25,17 +25,17 @@ func FillUpForm(
 ) {
 	switch inst := instance.(type) {
 	case *models.ArchitecturalAllocation:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Subsystem", inst.Subsystem, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Rationale", inst.Rationale, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Requirement", inst.Requirement, formGroup, probe.stageOfInterest.ReqStage.GetInstancesSet[*req.SpecObject](), probe.formStage)
 	case *models.VerificationCase:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetEnumStringFieldToForm("Method", inst.Method, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("Procedure", inst.Procedure, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("VerifiedRequirements", &inst.VerifiedRequirements, func() []*req.SpecObject { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecObject]() }, "req.SpecObject", formGroup, probe)
 	case *req.AttributeDefinition:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
@@ -57,52 +57,16 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("req.AttributeValue", "Definition", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.SpecObjectTypes {
-				for _, target := range src.SpecAttributes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.SpecObjectType", "SpecAttributes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.SpecObjectType", "SpecAttributes", inst, func() []*req.SpecObjectType { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecObjectType]() }, func(owner *req.SpecObjectType) *[]*req.AttributeDefinition { return &owner.SpecAttributes }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.SpecRelationTypes {
-				for _, target := range src.SpecAttributes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.SpecRelationType", "SpecAttributes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.SpecRelationType", "SpecAttributes", inst, func() []*req.SpecRelationType { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecRelationType]() }, func(owner *req.SpecRelationType) *[]*req.AttributeDefinition { return &owner.SpecAttributes }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.SpecificationTypes {
-				for _, target := range src.SpecAttributes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.SpecificationType", "SpecAttributes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.SpecificationType", "SpecAttributes", inst, func() []*req.SpecificationType { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecificationType]() }, func(owner *req.SpecificationType) *[]*req.AttributeDefinition { return &owner.SpecAttributes }, formGroup, probe)
 	case *req.AttributeValue:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationFieldToForm("Definition", inst.Definition, formGroup, probe.stageOfInterest.ReqStage.GetInstancesSet[*req.AttributeDefinition](), probe.formStage)
 		StageSetBasicFieldtoForm("StringValue", inst.StringValue, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("XHTMLValue", inst.XHTMLValue, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("XHTMLValue", inst.XHTMLValue, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("IntValue", inst.IntValue, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RealValue", inst.RealValue, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("BoolValue", inst.BoolValue, probe.formStage, formGroup)
@@ -111,51 +75,15 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.SpecObjects {
-				for _, target := range src.Values {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.SpecObject", "Values", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.SpecObject", "Values", inst, func() []*req.SpecObject { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecObject]() }, func(owner *req.SpecObject) *[]*req.AttributeValue { return &owner.Values }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.SpecRelations {
-				for _, target := range src.Values {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.SpecRelation", "Values", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.SpecRelation", "Values", inst, func() []*req.SpecRelation { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecRelation]() }, func(owner *req.SpecRelation) *[]*req.AttributeValue { return &owner.Values }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Specifications {
-				for _, target := range src.Values {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Specification", "Values", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Specification", "Values", inst, func() []*req.Specification { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Specification]() }, func(owner *req.Specification) *[]*req.AttributeValue { return &owner.Values }, formGroup, probe)
 	case *req.DatatypeDefinition:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
 		StageSetEnumStringFieldToForm("Kind", inst.Kind, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("MaxLength", inst.MaxLength, probe.formStage, formGroup)
@@ -177,36 +105,12 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("req.AttributeDefinition", "Datatype", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.DatatypeDefinitions {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "DatatypeDefinitions", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "DatatypeDefinitions", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.DatatypeDefinition { return &owner.DatatypeDefinitions }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.DatatypesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "DatatypesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "DatatypesWhoseNodeIsExpanded", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.DatatypeDefinition { return &owner.DatatypesWhoseNodeIsExpanded }, formGroup, probe)
 	case *req.DiagramReq:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
@@ -224,35 +128,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsSpecObjectsNodeExpanded", inst.IsSpecObjectsNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsSpecRelationsNodeExpanded", inst.IsSpecRelationsNodeExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.Diagrams {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "Diagrams", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "Diagrams", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.DiagramReq { return &owner.Diagrams }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.DiagramsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "DiagramsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "DiagramsWhoseNodeIsExpanded", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.DiagramReq { return &owner.DiagramsWhoseNodeIsExpanded }, formGroup, probe)
 	case *req.EnumValue:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
@@ -261,36 +141,12 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.AttributeValues {
-				for _, target := range src.EnumValues {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.AttributeValue", "EnumValues", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.AttributeValue", "EnumValues", inst, func() []*req.AttributeValue { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.AttributeValue]() }, func(owner *req.AttributeValue) *[]*req.EnumValue { return &owner.EnumValues }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.DatatypeDefinitions {
-				for _, target := range src.SpecifiedValues {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.DatatypeDefinition", "SpecifiedValues", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.DatatypeDefinition", "SpecifiedValues", inst, func() []*req.DatatypeDefinition { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DatatypeDefinition]() }, func(owner *req.DatatypeDefinition) *[]*req.EnumValue { return &owner.SpecifiedValues }, formGroup, probe)
 	case *req.Library:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
+		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Title", inst.Title, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Comment", inst.Comment, probe.formStage, formGroup)
@@ -312,7 +168,7 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("Diagrams", &inst.Diagrams, func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, "req.DiagramReq", formGroup, probe)
 		StageSetBasicFieldtoForm("IsRootLibrary", inst.IsRootLibrary, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NbPixPerCharacter", inst.NbPixPerCharacter, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup, false, true, 600, true, 300, false)
 		StageSetBasicFieldtoForm("IsSubLibrariesNodeExpanded", inst.IsSubLibrariesNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("SubLibrariesWhoseNodeIsExpanded", &inst.SubLibrariesWhoseNodeIsExpanded, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, "req.Library", formGroup, probe)
 		StageSetBasicFieldtoForm("IsSpecificationsNodeExpanded", inst.IsSpecificationsNodeExpanded, probe.formStage, formGroup)
@@ -330,35 +186,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsDiagramsNodeExpanded", inst.IsDiagramsNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("DiagramsWhoseNodeIsExpanded", &inst.DiagramsWhoseNodeIsExpanded, func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, "req.DiagramReq", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SubLibraries {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SubLibraries", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SubLibraries", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.Library { return &owner.SubLibraries }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SubLibrariesWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SubLibrariesWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SubLibrariesWhoseNodeIsExpanded", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.Library { return &owner.SubLibrariesWhoseNodeIsExpanded }, formGroup, probe)
 	case *req.SpecHierarchy:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
@@ -371,70 +203,22 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.SpecHierarchys {
-				for _, target := range src.Children {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.SpecHierarchy", "Children", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.SpecHierarchy", "Children", inst, func() []*req.SpecHierarchy { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecHierarchy]() }, func(owner *req.SpecHierarchy) *[]*req.SpecHierarchy { return &owner.Children }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.SpecHierarchys {
-				for _, target := range src.ChildrenWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.SpecHierarchy", "ChildrenWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.SpecHierarchy", "ChildrenWhoseNodeIsExpanded", inst, func() []*req.SpecHierarchy { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecHierarchy]() }, func(owner *req.SpecHierarchy) *[]*req.SpecHierarchy { return &owner.ChildrenWhoseNodeIsExpanded }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Specifications {
-				for _, target := range src.Children {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Specification", "Children", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Specification", "Children", inst, func() []*req.Specification { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Specification]() }, func(owner *req.Specification) *[]*req.SpecHierarchy { return &owner.Children }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Specifications {
-				for _, target := range src.ChildrenWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Specification", "ChildrenWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Specification", "ChildrenWhoseNodeIsExpanded", inst, func() []*req.Specification { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Specification]() }, func(owner *req.Specification) *[]*req.SpecHierarchy { return &owner.ChildrenWhoseNodeIsExpanded }, formGroup, probe)
 	case *req.SpecObject:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Type", inst.Type, formGroup, probe.stageOfInterest.ReqStage.GetInstancesSet[*req.SpecObjectType](), probe.formStage)
 		StageSetBasicFieldtoForm("PUID", inst.PUID, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ChapterName", inst.ChapterName, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("Text", inst.Text, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Text", inst.Text, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationSliceToForm("Values", &inst.Values, func() []*req.AttributeValue { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.AttributeValue]() }, "req.AttributeValue", formGroup, probe)
 
 		if len(inst.IF_to_allocations) > 0 {
@@ -500,61 +284,13 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("models.ArchitecturalAllocation", "Requirement", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.VerificationCases {
-				for _, target := range src.VerifiedRequirements {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.VerificationCase", "VerifiedRequirements", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.VerificationCase", "VerifiedRequirements", inst, func() []*models.VerificationCase { return probe.stageOfInterest.GetInstancesByOrder[*models.VerificationCase]() }, func(owner *models.VerificationCase) *[]*req.SpecObject { return &owner.VerifiedRequirements }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.DiagramReqs {
-				for _, target := range src.SpecObjects {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.DiagramReq", "SpecObjects", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.DiagramReq", "SpecObjects", inst, func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, func(owner *req.DiagramReq) *[]*req.SpecObject { return &owner.SpecObjects }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecObjects {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecObjects", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecObjects", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecObject { return &owner.SpecObjects }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecObjectsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecObjectsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecObjectsWhoseNodeIsExpanded", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecObject { return &owner.SpecObjectsWhoseNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -642,21 +378,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.DiagramReqs {
-				for _, target := range src.SpecObject_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.DiagramReq", "SpecObject_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.DiagramReq", "SpecObject_Shapes", inst, func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, func(owner *req.DiagramReq) *[]*req.SpecObjectShape { return &owner.SpecObject_Shapes }, formGroup, probe)
 	case *req.SpecObjectType:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
@@ -664,33 +388,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecObjectTypes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecObjectTypes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecObjectTypes", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecObjectType { return &owner.SpecObjectTypes }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecObjectTypesNodeExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecObjectTypesNodeExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecObjectTypesNodeExpanded", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecObjectType { return &owner.SpecObjectTypesNodeExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -703,7 +403,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("req.SpecObject", "Type", refNames, formGroup, probe.formStage)
 		}
 	case *req.SpecRelation:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
@@ -714,47 +414,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.DiagramReqs {
-				for _, target := range src.SpecRelations {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.DiagramReq", "SpecRelations", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.DiagramReq", "SpecRelations", inst, func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, func(owner *req.DiagramReq) *[]*req.SpecRelation { return &owner.SpecRelations }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecRelations {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecRelations", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecRelations", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecRelation { return &owner.SpecRelations }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecRelationsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecRelationsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecRelationsWhoseNodeIsExpanded", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecRelation { return &owner.SpecRelationsWhoseNodeIsExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -785,21 +449,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.DiagramReqs {
-				for _, target := range src.SpecRelation_Shapes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.DiagramReq", "SpecRelation_Shapes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.DiagramReq", "SpecRelation_Shapes", inst, func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, func(owner *req.DiagramReq) *[]*req.SpecRelationShape { return &owner.SpecRelation_Shapes }, formGroup, probe)
 	case *req.SpecRelationType:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
@@ -807,33 +459,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecRelationTypes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecRelationTypes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecRelationTypes", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecRelationType { return &owner.SpecRelationTypes }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecRelationTypesNodeExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecRelationTypesNodeExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecRelationTypesNodeExpanded", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecRelationType { return &owner.SpecRelationTypesNodeExpanded }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -846,7 +474,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("req.SpecRelation", "Type", refNames, formGroup, probe.formStage)
 		}
 	case *req.Specification:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
@@ -858,35 +486,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.Specifications {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "Specifications", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "Specifications", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.Specification { return &owner.Specifications }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecificationsWhoseNodeIsExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecificationsWhoseNodeIsExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecificationsWhoseNodeIsExpanded", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.Specification { return &owner.SpecificationsWhoseNodeIsExpanded }, formGroup, probe)
 	case *req.SpecificationType:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Identifier", inst.Identifier, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
@@ -894,33 +498,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecificationTypes {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecificationTypes", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecificationTypes", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecificationType { return &owner.SpecificationTypes }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.ReqStage.Librarys {
-				for _, target := range src.SpecificationTypesExpanded {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("req.Library", "SpecificationTypesExpanded", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("req.Library", "SpecificationTypesExpanded", inst, func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecificationType { return &owner.SpecificationTypesExpanded }, formGroup, probe)
 
 		{
 			var refNames []string

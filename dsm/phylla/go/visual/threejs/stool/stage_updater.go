@@ -22,12 +22,12 @@ func (u *Stool3DStageUpdater) GenerateStoolSTL(stager *models.Stager, plant *mod
 	return GenerateStoolSTL(stager, plant)
 }
 
-func (u *Stool3DStageUpdater) GenerateStool2DDXF(stager *models.Stager, plant *models.PlantAbstract) string {
-	return GenerateStool2DDXF(stager, plant)
+func (u *Stool3DStageUpdater) GenerateStool2DDWG(stager *models.Stager, plant *models.PlantAbstract) []byte {
+	return GenerateStool2DDWG(stager, plant)
 }
 
-func (u *Stool3DStageUpdater) GenerateStool3DDXF(stager *models.Stager, plant *models.PlantAbstract) string {
-	return GenerateStool3DDXF(stager, plant)
+func (u *Stool3DStageUpdater) GenerateStool3DDWG(stager *models.Stager, plant *models.PlantAbstract) []byte {
+	return GenerateStool3DDWG(stager, plant)
 }
 
 func (u *Stool3DStageUpdater) GenerateStoolHaussmannBlenderPy(stager *models.Stager, plant *models.PlantAbstract) string {

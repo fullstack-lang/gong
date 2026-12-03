@@ -1,6 +1,7 @@
 package models
 
 type Clock2DDiagram struct {
+	//gong:text
 	Name string
 
 	Zoom float64

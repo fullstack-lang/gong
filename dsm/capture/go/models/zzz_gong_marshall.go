@@ -1088,6 +1088,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", diagramIdent, diagram.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", diagramIdent, diagram.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsEditable_ = %t", diagramIdent, diagram.IsEditable_))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsShowPivotCorrespondences = %t", diagramIdent, diagram.IsShowPivotCorrespondences))
 			values.WriteString(fmt.Sprintf("\n\t%s.ShowPrefix = %t", diagramIdent, diagram.ShowPrefix))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxWidth = %f", diagramIdent, diagram.DefaultBoxWidth))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxHeigth = %f", diagramIdent, diagram.DefaultBoxHeigth))
@@ -3301,7 +3302,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			analysisneedIdent := strings.Replace(analysisneed.GongGetIdentifier(stage), "__models__", "__capture__", 1)
-			isInstExported := stage.IsForcedExportInstance(analysisneed)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(analysisneed)
 				stage.RecordKnownExport(expIdent, "AnalysisNeed", analysisneed.GongGetOrder(stage))
@@ -3323,7 +3324,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			conceptIdent := strings.Replace(concept.GongGetIdentifier(stage), "__models__", "__capture__", 1)
-			isInstExported := stage.IsForcedExportInstance(concept)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(concept)
 				stage.RecordKnownExport(expIdent, "Concept", concept.GongGetOrder(stage))
@@ -3407,7 +3408,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			concernIdent := strings.Replace(concern.GongGetIdentifier(stage), "__models__", "__capture__", 1)
-			isInstExported := stage.IsForcedExportInstance(concern)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(concern)
 				stage.RecordKnownExport(expIdent, "Concern", concern.GongGetOrder(stage))
@@ -3777,7 +3778,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			deliverableIdent := strings.Replace(deliverable.GongGetIdentifier(stage), "__models__", "__capture__", 1)
-			isInstExported := stage.IsForcedExportInstance(deliverable)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(deliverable)
 				stage.RecordKnownExport(expIdent, "Deliverable", deliverable.GongGetOrder(stage))
@@ -4112,7 +4113,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			diagramIdent := strings.Replace(diagram.GongGetIdentifier(stage), "__models__", "__capture__", 1)
-			isInstExported := stage.IsForcedExportInstance(diagram)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(diagram)
 				stage.RecordKnownExport(expIdent, "Diagram", diagram.GongGetOrder(stage))
@@ -4128,6 +4129,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", diagramIdent, diagram.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", diagramIdent, diagram.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsEditable_ = %t", diagramIdent, diagram.IsEditable_))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsShowPivotCorrespondences = %t", diagramIdent, diagram.IsShowPivotCorrespondences))
 			values.WriteString(fmt.Sprintf("\n\t%s.ShowPrefix = %t", diagramIdent, diagram.ShowPrefix))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxWidth = %f", diagramIdent, diagram.DefaultBoxWidth))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultBoxHeigth = %f", diagramIdent, diagram.DefaultBoxHeigth))
@@ -5061,7 +5063,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			noteIdent := strings.Replace(note.GongGetIdentifier(stage), "__models__", "__capture__", 1)
-			isInstExported := stage.IsForcedExportInstance(note)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(note)
 				stage.RecordKnownExport(expIdent, "Note", note.GongGetOrder(stage))
@@ -5586,7 +5588,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			requirementIdent := strings.Replace(requirement.GongGetIdentifier(stage), "__models__", "__capture__", 1)
-			isInstExported := stage.IsForcedExportInstance(requirement)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(requirement)
 				stage.RecordKnownExport(expIdent, "Requirement", requirement.GongGetOrder(stage))
@@ -5943,7 +5945,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			stakeholderIdent := strings.Replace(stakeholder.GongGetIdentifier(stage), "__models__", "__capture__", 1)
-			isInstExported := stage.IsForcedExportInstance(stakeholder)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(stakeholder)
 				stage.RecordKnownExport(expIdent, "Stakeholder", stakeholder.GongGetOrder(stage))
@@ -6237,7 +6239,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				continue
 			}
 			viewIdent := strings.Replace(view.GongGetIdentifier(stage), "__models__", "__capture__", 1)
-			isInstExported := stage.IsForcedExportInstance(view)
+			isInstExported := true
 			if isInstExported {
 				expIdent := stage.GongGetExportIdentifier(view)
 				stage.RecordKnownExport(expIdent, "View", view.GongGetOrder(stage))
@@ -6505,6 +6507,8 @@ func (analysisneed *AnalysisNeed) GongMarshallField(stage *Stage, fieldName stri
 	case "IsExpanded":
 		res = __gong__marshallBool(ident, "IsExpanded", analysisneed.IsExpanded)
 
+	case "IF_to_book_correspondences":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct AnalysisNeed", fieldName)
 	}
@@ -6528,6 +6532,8 @@ func (concept *Concept) GongMarshallField(stage *Stage, fieldName string) (res s
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Tools", _tool.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_book_correspondences":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Concept", fieldName)
 	}
@@ -6630,6 +6636,8 @@ func (concern *Concern) GongMarshallField(stage *Stage, fieldName string) (res s
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Outputs", _deliverable.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_book_correspondences":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Concern", fieldName)
 	}
@@ -6908,6 +6916,8 @@ func (deliverable *Deliverable) GongMarshallField(stage *Stage, fieldName string
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Concepts", _concept.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_book_correspondences":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Deliverable", fieldName)
 	}
@@ -7146,6 +7156,8 @@ func (diagram *Diagram) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = __gong__marshallBool(ident, "IsChecked", diagram.IsChecked)
 	case "IsEditable_":
 		res = __gong__marshallBool(ident, "IsEditable_", diagram.IsEditable_)
+	case "IsShowPivotCorrespondences":
+		res = __gong__marshallBool(ident, "IsShowPivotCorrespondences", diagram.IsShowPivotCorrespondences)
 	case "ShowPrefix":
 		res = __gong__marshallBool(ident, "ShowPrefix", diagram.ShowPrefix)
 	case "DefaultBoxWidth":
@@ -7173,6 +7185,8 @@ func (diagram *Diagram) GongMarshallField(stage *Stage, fieldName string) (res s
 	case "IsLibrariesNodeExpanded":
 		res = __gong__marshallBool(ident, "IsLibrariesNodeExpanded", diagram.IsLibrariesNodeExpanded)
 
+	case "IF_to_book_correspondences":
+		res = ""
 	case "ConcernsWhoseRequirementsNodeIsExpanded":
 		var sb strings.Builder
 		for _, _concern := range diagram.ConcernsWhoseRequirementsNodeIsExpanded {
@@ -7654,6 +7668,8 @@ func (note *Note) GongMarshallField(stage *Stage, fieldName string) (res string)
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Concepts", _concept.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_book_correspondences":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Note", fieldName)
 	}
@@ -8033,6 +8049,8 @@ func (requirement *Requirement) GongMarshallField(stage *Stage, fieldName string
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Concepts", _concept.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_book_correspondences":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Requirement", fieldName)
 	}
@@ -8290,6 +8308,8 @@ func (stakeholder *Stakeholder) GongMarshallField(stage *Stage, fieldName string
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "SubStakeholders", _stakeholder.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_book_correspondences":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Stakeholder", fieldName)
 	}
@@ -8508,6 +8528,8 @@ func (view *View) GongMarshallField(stage *Stage, fieldName string) (res string)
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Concepts", _concept.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "IF_to_book_correspondences":
+		res = ""
 	default:
 		log.Panicf("Unknown field %s for Gongstruct View", fieldName)
 	}
@@ -8965,6 +8987,7 @@ func (diagram *Diagram) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsExpanded"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsChecked"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsEditable_"))
+		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsShowPivotCorrespondences"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "ShowPrefix"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "DefaultBoxWidth"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "DefaultBoxHeigth"))

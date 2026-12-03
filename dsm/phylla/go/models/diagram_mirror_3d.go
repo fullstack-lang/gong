@@ -1,6 +1,7 @@
 package models
 
 type Mirror3DDiagram struct {
+	//gong:text
 	Name string
 
 	IsHiddenMirrorCore3DShape bool

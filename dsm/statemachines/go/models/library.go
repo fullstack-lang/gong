@@ -3,6 +3,7 @@ package models
 type Library struct {
 
 	// DSM mandatory
+	//gong:text
 	Name string
 
 	SubLibraries []*Library

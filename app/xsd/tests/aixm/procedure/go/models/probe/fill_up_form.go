@@ -80,597 +80,201 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("UnplannedHolding", inst.UnplannedHolding, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnplannedHoldingType](), probe.formStage)
 		StageSetAssociationFieldToForm("HoldingAssessment", inst.HoldingAssessment, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.HoldingAssessmentType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AIXMBasicMessages {
-				for _, target := range src.HasMember {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.AIXMBasicMessage", "HasMember", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.AIXMBasicMessage", "HasMember", inst, func() []*models.AIXMBasicMessage { return probe.stageOfInterest.GetInstancesByOrder[*models.AIXMBasicMessage]() }, func(owner *models.AIXMBasicMessage) *[]*models.BasicMessageMemberAIXMPropertyType { return &owner.HasMember }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AIXMBasicMessageTypes {
-				for _, target := range src.HasMember {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.AIXMBasicMessageType", "HasMember", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.AIXMBasicMessageType", "HasMember", inst, func() []*models.AIXMBasicMessageType { return probe.stageOfInterest.GetInstancesByOrder[*models.AIXMBasicMessageType]() }, func(owner *models.AIXMBasicMessageType) *[]*models.BasicMessageMemberAIXMPropertyType { return &owner.HasMember }, formGroup, probe)
 	case *aixmfeatures.A_extension:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractSegmentPointExtension", &inst.AbstractSegmentPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractAerialRefuellingPointExtension", &inst.AbstractAerialRefuellingPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AerialRefuellingPointTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AerialRefuellingPointType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AerialRefuellingPointType", "Extension", inst, func() []*aixmfeatures.AerialRefuellingPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingPointType]() }, func(owner *aixmfeatures.AerialRefuellingPointType) *[]*aixmfeatures.A_extension { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_1:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractElevatedCurveExtension", &inst.AbstractElevatedCurveExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ElevatedCurveTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ElevatedCurveType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ElevatedCurveType", "Extension", inst, func() []*aixmfeatures.ElevatedCurveType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedCurveType]() }, func(owner *aixmfeatures.ElevatedCurveType) *[]*aixmfeatures.A_extension_1 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_10:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractPointReferenceExtension", &inst.AbstractPointReferenceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.PointReferenceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.PointReferenceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.PointReferenceType", "Extension", inst, func() []*aixmfeatures.PointReferenceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointReferenceType]() }, func(owner *aixmfeatures.PointReferenceType) *[]*aixmfeatures.A_extension_10 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_11:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractSegmentPointExtension", &inst.AbstractSegmentPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractTerminalSegmentPointExtension", &inst.AbstractTerminalSegmentPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalSegmentPointTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalSegmentPointType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalSegmentPointType", "Extension", inst, func() []*aixmfeatures.TerminalSegmentPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalSegmentPointType]() }, func(owner *aixmfeatures.TerminalSegmentPointType) *[]*aixmfeatures.A_extension_11 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_12:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractLinguisticNoteExtension", &inst.AbstractLinguisticNoteExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.LinguisticNoteTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.LinguisticNoteType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.LinguisticNoteType", "Extension", inst, func() []*aixmfeatures.LinguisticNoteType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LinguisticNoteType]() }, func(owner *aixmfeatures.LinguisticNoteType) *[]*aixmfeatures.A_extension_12 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_13:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractNoteExtension", &inst.AbstractNoteExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NoteTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NoteType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NoteType", "Extension", inst, func() []*aixmfeatures.NoteType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NoteType]() }, func(owner *aixmfeatures.NoteType) *[]*aixmfeatures.A_extension_13 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_14:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractApproachAltitudeTableExtension", &inst.AbstractApproachAltitudeTableExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachAltitudeTableTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachAltitudeTableType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachAltitudeTableType", "Extension", inst, func() []*aixmfeatures.ApproachAltitudeTableType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachAltitudeTableType]() }, func(owner *aixmfeatures.ApproachAltitudeTableType) *[]*aixmfeatures.A_extension_14 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_15:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractApproachConditionExtension", &inst.AbstractApproachConditionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachConditionTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachConditionType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachConditionType", "Extension", inst, func() []*aixmfeatures.ApproachConditionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachConditionType]() }, func(owner *aixmfeatures.ApproachConditionType) *[]*aixmfeatures.A_extension_15 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_16:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractApproachDistanceTableExtension", &inst.AbstractApproachDistanceTableExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachDistanceTableTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachDistanceTableType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachDistanceTableType", "Extension", inst, func() []*aixmfeatures.ApproachDistanceTableType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachDistanceTableType]() }, func(owner *aixmfeatures.ApproachDistanceTableType) *[]*aixmfeatures.A_extension_16 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_17:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractApproachTimingTableExtension", &inst.AbstractApproachTimingTableExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachTimingTableTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachTimingTableType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachTimingTableType", "Extension", inst, func() []*aixmfeatures.ApproachTimingTableType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachTimingTableType]() }, func(owner *aixmfeatures.ApproachTimingTableType) *[]*aixmfeatures.A_extension_17 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_18:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractFinalProfileExtension", &inst.AbstractFinalProfileExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalProfileTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalProfileType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalProfileType", "Extension", inst, func() []*aixmfeatures.FinalProfileType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalProfileType]() }, func(owner *aixmfeatures.FinalProfileType) *[]*aixmfeatures.A_extension_18 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_19:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractInstrumentApproachProcedureExtension", &inst.AbstractInstrumentApproachProcedureExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractProcedureExtension", &inst.AbstractProcedureExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InstrumentApproachProcedureTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "Extension", inst, func() []*aixmfeatures.InstrumentApproachProcedureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InstrumentApproachProcedureTimeSliceType]() }, func(owner *aixmfeatures.InstrumentApproachProcedureTimeSliceType) *[]*aixmfeatures.A_extension_19 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_2:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractElevatedPointExtension", &inst.AbstractElevatedPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ElevatedPointTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ElevatedPointType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ElevatedPointType", "Extension", inst, func() []*aixmfeatures.ElevatedPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedPointType]() }, func(owner *aixmfeatures.ElevatedPointType) *[]*aixmfeatures.A_extension_2 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_20:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractMissedApproachGroupExtension", &inst.AbstractMissedApproachGroupExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachGroupTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachGroupType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachGroupType", "Extension", inst, func() []*aixmfeatures.MissedApproachGroupType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachGroupType]() }, func(owner *aixmfeatures.MissedApproachGroupType) *[]*aixmfeatures.A_extension_20 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_21:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractTerminalArrivalAreaExtension", &inst.AbstractTerminalArrivalAreaExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalArrivalAreaTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalArrivalAreaTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalArrivalAreaTimeSliceType", "Extension", inst, func() []*aixmfeatures.TerminalArrivalAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalArrivalAreaTimeSliceType]() }, func(owner *aixmfeatures.TerminalArrivalAreaTimeSliceType) *[]*aixmfeatures.A_extension_21 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_22:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractTerminalArrivalAreaSectorExtension", &inst.AbstractTerminalArrivalAreaSectorExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalArrivalAreaSectorTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalArrivalAreaSectorType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalArrivalAreaSectorType", "Extension", inst, func() []*aixmfeatures.TerminalArrivalAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalArrivalAreaSectorType]() }, func(owner *aixmfeatures.TerminalArrivalAreaSectorType) *[]*aixmfeatures.A_extension_22 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_23:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractFASDataBlockExtension", &inst.AbstractFASDataBlockExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FASDataBlockTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FASDataBlockType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FASDataBlockType", "Extension", inst, func() []*aixmfeatures.FASDataBlockType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FASDataBlockType]() }, func(owner *aixmfeatures.FASDataBlockType) *[]*aixmfeatures.A_extension_23 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_24:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractCirclingAreaExtension", &inst.AbstractCirclingAreaExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingAreaTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingAreaTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingAreaTimeSliceType", "Extension", inst, func() []*aixmfeatures.CirclingAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingAreaTimeSliceType]() }, func(owner *aixmfeatures.CirclingAreaTimeSliceType) *[]*aixmfeatures.A_extension_24 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_25:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractCirclingRestrictionExtension", &inst.AbstractCirclingRestrictionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingRestrictionTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingRestrictionType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingRestrictionType", "Extension", inst, func() []*aixmfeatures.CirclingRestrictionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingRestrictionType]() }, func(owner *aixmfeatures.CirclingRestrictionType) *[]*aixmfeatures.A_extension_25 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_26:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractEquipmentUnavailableAdjustmentExtension", &inst.AbstractEquipmentUnavailableAdjustmentExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EquipmentUnavailableAdjustmentTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EquipmentUnavailableAdjustmentType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EquipmentUnavailableAdjustmentType", "Extension", inst, func() []*aixmfeatures.EquipmentUnavailableAdjustmentType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EquipmentUnavailableAdjustmentType]() }, func(owner *aixmfeatures.EquipmentUnavailableAdjustmentType) *[]*aixmfeatures.A_extension_26 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_27:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractEquipmentUnavailableAdjustmentColumnExtension", &inst.AbstractEquipmentUnavailableAdjustmentColumnExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EquipmentUnavailableAdjustmentColumnTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EquipmentUnavailableAdjustmentColumnType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EquipmentUnavailableAdjustmentColumnType", "Extension", inst, func() []*aixmfeatures.EquipmentUnavailableAdjustmentColumnType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EquipmentUnavailableAdjustmentColumnType]() }, func(owner *aixmfeatures.EquipmentUnavailableAdjustmentColumnType) *[]*aixmfeatures.A_extension_27 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_28:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractMinimaExtension", &inst.AbstractMinimaExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MinimaTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MinimaType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MinimaType", "Extension", inst, func() []*aixmfeatures.MinimaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MinimaType]() }, func(owner *aixmfeatures.MinimaType) *[]*aixmfeatures.A_extension_28 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_29:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractStandardInstrumentArrivalExtension", &inst.AbstractStandardInstrumentArrivalExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractProcedureExtension", &inst.AbstractProcedureExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentArrivalTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "Extension", inst, func() []*aixmfeatures.StandardInstrumentArrivalTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentArrivalTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentArrivalTimeSliceType) *[]*aixmfeatures.A_extension_29 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_3:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractElevatedSurfaceExtension", &inst.AbstractElevatedSurfaceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ElevatedSurfaceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ElevatedSurfaceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ElevatedSurfaceType", "Extension", inst, func() []*aixmfeatures.ElevatedSurfaceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedSurfaceType]() }, func(owner *aixmfeatures.ElevatedSurfaceType) *[]*aixmfeatures.A_extension_3 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_30:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractDepartureArrivalConditionExtension", &inst.AbstractDepartureArrivalConditionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureArrivalConditionTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureArrivalConditionType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureArrivalConditionType", "Extension", inst, func() []*aixmfeatures.DepartureArrivalConditionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureArrivalConditionType]() }, func(owner *aixmfeatures.DepartureArrivalConditionType) *[]*aixmfeatures.A_extension_30 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_31:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractNavigationAreaExtension", &inst.AbstractNavigationAreaExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaTimeSliceType", "Extension", inst, func() []*aixmfeatures.NavigationAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaTimeSliceType]() }, func(owner *aixmfeatures.NavigationAreaTimeSliceType) *[]*aixmfeatures.A_extension_31 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_32:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractNavigationAreaSectorExtension", &inst.AbstractNavigationAreaSectorExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaSectorTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaSectorType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaSectorType", "Extension", inst, func() []*aixmfeatures.NavigationAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaSectorType]() }, func(owner *aixmfeatures.NavigationAreaSectorType) *[]*aixmfeatures.A_extension_32 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_33:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractSectorDesignExtension", &inst.AbstractSectorDesignExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SectorDesignTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SectorDesignType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SectorDesignType", "Extension", inst, func() []*aixmfeatures.SectorDesignType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SectorDesignType]() }, func(owner *aixmfeatures.SectorDesignType) *[]*aixmfeatures.A_extension_33 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_34:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractStandardInstrumentDepartureExtension", &inst.AbstractStandardInstrumentDepartureExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractProcedureExtension", &inst.AbstractProcedureExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentDepartureTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "Extension", inst, func() []*aixmfeatures.StandardInstrumentDepartureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentDepartureTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentDepartureTimeSliceType) *[]*aixmfeatures.A_extension_34 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_35:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractSafeAltitudeAreaExtension", &inst.AbstractSafeAltitudeAreaExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "Extension", inst, func() []*aixmfeatures.SafeAltitudeAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaTimeSliceType]() }, func(owner *aixmfeatures.SafeAltitudeAreaTimeSliceType) *[]*aixmfeatures.A_extension_35 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_36:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractSafeAltitudeAreaSectorExtension", &inst.AbstractSafeAltitudeAreaSectorExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaSectorTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaSectorType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaSectorType", "Extension", inst, func() []*aixmfeatures.SafeAltitudeAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaSectorType]() }, func(owner *aixmfeatures.SafeAltitudeAreaSectorType) *[]*aixmfeatures.A_extension_36 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_37:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
@@ -678,75 +282,27 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("AbstractApproachLegExtension", &inst.AbstractApproachLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractSegmentLegExtension", &inst.AbstractSegmentLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalFeederLegTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalFeederLegTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalFeederLegTimeSliceType", "Extension", inst, func() []*aixmfeatures.ArrivalFeederLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalFeederLegTimeSliceType]() }, func(owner *aixmfeatures.ArrivalFeederLegTimeSliceType) *[]*aixmfeatures.A_extension_37 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_38:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractArrivalLegExtension", &inst.AbstractArrivalLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractSegmentLegExtension", &inst.AbstractSegmentLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalLegTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalLegTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalLegTimeSliceType", "Extension", inst, func() []*aixmfeatures.ArrivalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalLegTimeSliceType]() }, func(owner *aixmfeatures.ArrivalLegTimeSliceType) *[]*aixmfeatures.A_extension_38 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_39:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractDepartureLegExtension", &inst.AbstractDepartureLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractSegmentLegExtension", &inst.AbstractSegmentLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureLegTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureLegTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureLegTimeSliceType", "Extension", inst, func() []*aixmfeatures.DepartureLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureLegTimeSliceType]() }, func(owner *aixmfeatures.DepartureLegTimeSliceType) *[]*aixmfeatures.A_extension_39 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_4:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractHoldingPatternExtension", &inst.AbstractHoldingPatternExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternTimeSliceType", "Extension", inst, func() []*aixmfeatures.HoldingPatternTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternTimeSliceType]() }, func(owner *aixmfeatures.HoldingPatternTimeSliceType) *[]*aixmfeatures.A_extension_4 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_40:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
@@ -754,37 +310,13 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("AbstractApproachLegExtension", &inst.AbstractApproachLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractSegmentLegExtension", &inst.AbstractSegmentLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalLegTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalLegTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalLegTimeSliceType", "Extension", inst, func() []*aixmfeatures.FinalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalLegTimeSliceType]() }, func(owner *aixmfeatures.FinalLegTimeSliceType) *[]*aixmfeatures.A_extension_40 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_41:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractHoldingUseExtension", &inst.AbstractHoldingUseExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingUseTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingUseType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingUseType", "Extension", inst, func() []*aixmfeatures.HoldingUseType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingUseType]() }, func(owner *aixmfeatures.HoldingUseType) *[]*aixmfeatures.A_extension_41 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_42:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
@@ -792,19 +324,7 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("AbstractApproachLegExtension", &inst.AbstractApproachLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractSegmentLegExtension", &inst.AbstractSegmentLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InitialLegTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InitialLegTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InitialLegTimeSliceType", "Extension", inst, func() []*aixmfeatures.InitialLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InitialLegTimeSliceType]() }, func(owner *aixmfeatures.InitialLegTimeSliceType) *[]*aixmfeatures.A_extension_42 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_43:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
@@ -812,37 +332,13 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("AbstractApproachLegExtension", &inst.AbstractApproachLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractSegmentLegExtension", &inst.AbstractSegmentLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.IntermediateLegTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.IntermediateLegTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.IntermediateLegTimeSliceType", "Extension", inst, func() []*aixmfeatures.IntermediateLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.IntermediateLegTimeSliceType]() }, func(owner *aixmfeatures.IntermediateLegTimeSliceType) *[]*aixmfeatures.A_extension_43 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_44:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractLandingTakeoffAreaCollectionExtension", &inst.AbstractLandingTakeoffAreaCollectionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.LandingTakeoffAreaCollectionTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.LandingTakeoffAreaCollectionType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.LandingTakeoffAreaCollectionType", "Extension", inst, func() []*aixmfeatures.LandingTakeoffAreaCollectionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LandingTakeoffAreaCollectionType]() }, func(owner *aixmfeatures.LandingTakeoffAreaCollectionType) *[]*aixmfeatures.A_extension_44 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_45:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
@@ -850,345 +346,117 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("AbstractApproachLegExtension", &inst.AbstractApproachLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractSegmentLegExtension", &inst.AbstractSegmentLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachLegTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachLegTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachLegTimeSliceType", "Extension", inst, func() []*aixmfeatures.MissedApproachLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachLegTimeSliceType]() }, func(owner *aixmfeatures.MissedApproachLegTimeSliceType) *[]*aixmfeatures.A_extension_45 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_46:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractNavigationAreaRestrictionExtension", &inst.AbstractNavigationAreaRestrictionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaRestrictionTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaRestrictionTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaRestrictionTimeSliceType", "Extension", inst, func() []*aixmfeatures.NavigationAreaRestrictionTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaRestrictionTimeSliceType]() }, func(owner *aixmfeatures.NavigationAreaRestrictionTimeSliceType) *[]*aixmfeatures.A_extension_46 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_47:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractProcedureDMEExtension", &inst.AbstractProcedureDMEExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureDMETimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureDMETimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureDMETimeSliceType", "Extension", inst, func() []*aixmfeatures.ProcedureDMETimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureDMETimeSliceType]() }, func(owner *aixmfeatures.ProcedureDMETimeSliceType) *[]*aixmfeatures.A_extension_47 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_48:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractProcedureTransitionExtension", &inst.AbstractProcedureTransitionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureTransitionTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureTransitionType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureTransitionType", "Extension", inst, func() []*aixmfeatures.ProcedureTransitionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureTransitionType]() }, func(owner *aixmfeatures.ProcedureTransitionType) *[]*aixmfeatures.A_extension_48 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_49:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractProcedureTransitionLegExtension", &inst.AbstractProcedureTransitionLegExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureTransitionLegTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureTransitionLegType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureTransitionLegType", "Extension", inst, func() []*aixmfeatures.ProcedureTransitionLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureTransitionLegType]() }, func(owner *aixmfeatures.ProcedureTransitionLegType) *[]*aixmfeatures.A_extension_49 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_5:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractHoldingPatternDistanceExtension", &inst.AbstractHoldingPatternDistanceExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternDistanceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternDistanceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternDistanceType", "Extension", inst, func() []*aixmfeatures.HoldingPatternDistanceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternDistanceType]() }, func(owner *aixmfeatures.HoldingPatternDistanceType) *[]*aixmfeatures.A_extension_5 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_50:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractPropertiesWithScheduleExtension", &inst.AbstractPropertiesWithScheduleExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractProcedureAvailabilityExtension", &inst.AbstractProcedureAvailabilityExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureAvailabilityTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureAvailabilityType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureAvailabilityType", "Extension", inst, func() []*aixmfeatures.ProcedureAvailabilityType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureAvailabilityType]() }, func(owner *aixmfeatures.ProcedureAvailabilityType) *[]*aixmfeatures.A_extension_50 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_51:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractAircraftCharacteristicExtension", &inst.AbstractAircraftCharacteristicExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AircraftCharacteristicTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AircraftCharacteristicType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AircraftCharacteristicType", "Extension", inst, func() []*aixmfeatures.AircraftCharacteristicType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AircraftCharacteristicType]() }, func(owner *aixmfeatures.AircraftCharacteristicType) *[]*aixmfeatures.A_extension_51 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_52:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractCircleSectorExtension", &inst.AbstractCircleSectorExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CircleSectorTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CircleSectorType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CircleSectorType", "Extension", inst, func() []*aixmfeatures.CircleSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CircleSectorType]() }, func(owner *aixmfeatures.CircleSectorType) *[]*aixmfeatures.A_extension_52 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_53:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractTimesheetExtension", &inst.AbstractTimesheetExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TimesheetTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TimesheetType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TimesheetType", "Extension", inst, func() []*aixmfeatures.TimesheetType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetType]() }, func(owner *aixmfeatures.TimesheetType) *[]*aixmfeatures.A_extension_53 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_54:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractAltitudeAdjustmentExtension", &inst.AbstractAltitudeAdjustmentExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AltitudeAdjustmentTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AltitudeAdjustmentType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AltitudeAdjustmentType", "Extension", inst, func() []*aixmfeatures.AltitudeAdjustmentType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AltitudeAdjustmentType]() }, func(owner *aixmfeatures.AltitudeAdjustmentType) *[]*aixmfeatures.A_extension_54 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_55:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractHoldingAssessmentExtension", &inst.AbstractHoldingAssessmentExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingAssessmentTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingAssessmentTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingAssessmentTimeSliceType", "Extension", inst, func() []*aixmfeatures.HoldingAssessmentTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingAssessmentTimeSliceType]() }, func(owner *aixmfeatures.HoldingAssessmentTimeSliceType) *[]*aixmfeatures.A_extension_55 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_56:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractObstacleAssessmentAreaExtension", &inst.AbstractObstacleAssessmentAreaExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstacleAssessmentAreaTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstacleAssessmentAreaType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstacleAssessmentAreaType", "Extension", inst, func() []*aixmfeatures.ObstacleAssessmentAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstacleAssessmentAreaType]() }, func(owner *aixmfeatures.ObstacleAssessmentAreaType) *[]*aixmfeatures.A_extension_56 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_57:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractObstaclePlacementExtension", &inst.AbstractObstaclePlacementExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstaclePlacementTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstaclePlacementType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstaclePlacementType", "Extension", inst, func() []*aixmfeatures.ObstaclePlacementType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstaclePlacementType]() }, func(owner *aixmfeatures.ObstaclePlacementType) *[]*aixmfeatures.A_extension_57 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_58:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractObstructionExtension", &inst.AbstractObstructionExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstructionTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstructionType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstructionType", "Extension", inst, func() []*aixmfeatures.ObstructionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstructionType]() }, func(owner *aixmfeatures.ObstructionType) *[]*aixmfeatures.A_extension_58 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_6:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractHoldingPatternDurationExtension", &inst.AbstractHoldingPatternDurationExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternDurationTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternDurationType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternDurationType", "Extension", inst, func() []*aixmfeatures.HoldingPatternDurationType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternDurationType]() }, func(owner *aixmfeatures.HoldingPatternDurationType) *[]*aixmfeatures.A_extension_6 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_7:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractUnplannedHoldingExtension", &inst.AbstractUnplannedHoldingExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.UnplannedHoldingTimeSliceTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.UnplannedHoldingTimeSliceType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.UnplannedHoldingTimeSliceType", "Extension", inst, func() []*aixmfeatures.UnplannedHoldingTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.UnplannedHoldingTimeSliceType]() }, func(owner *aixmfeatures.UnplannedHoldingTimeSliceType) *[]*aixmfeatures.A_extension_7 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_8:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractAngleUseExtension", &inst.AbstractAngleUseExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AngleUseTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AngleUseType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AngleUseType", "Extension", inst, func() []*aixmfeatures.AngleUseType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AngleUseType]() }, func(owner *aixmfeatures.AngleUseType) *[]*aixmfeatures.A_extension_8 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.A_extension_9:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("AbstractSegmentPointExtension", &inst.AbstractSegmentPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 		StageSetAssociationSliceToForm("AbstractEnRouteSegmentPointExtension", &inst.AbstractEnRouteSegmentPointExtension, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, "aixmabstractgmlobjecttypes.AbstractExtensionType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EnRouteSegmentPointTypes {
-				for _, target := range src.Extension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EnRouteSegmentPointType", "Extension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EnRouteSegmentPointType", "Extension", inst, func() []*aixmfeatures.EnRouteSegmentPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EnRouteSegmentPointType]() }, func(owner *aixmfeatures.EnRouteSegmentPointType) *[]*aixmfeatures.A_extension_9 { return &owner.Extension }, formGroup, probe)
 	case *aixmfeatures.AbstractApproachLegType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -1263,47 +531,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("AircraftCharacteristic", inst.AircraftCharacteristic, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AircraftCharacteristicType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachConditionTypes {
-				for _, target := range src.AircraftCategory {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachConditionType", "AircraftCategory", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachConditionType", "AircraftCategory", inst, func() []*aixmfeatures.ApproachConditionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachConditionType]() }, func(owner *aixmfeatures.ApproachConditionType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCategory }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalFeederLegTimeSliceTypes {
-				for _, target := range src.AircraftCategory {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalFeederLegTimeSliceType", "AircraftCategory", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalFeederLegTimeSliceType", "AircraftCategory", inst, func() []*aixmfeatures.ArrivalFeederLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalFeederLegTimeSliceType]() }, func(owner *aixmfeatures.ArrivalFeederLegTimeSliceType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCategory }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalLegTimeSliceTypes {
-				for _, target := range src.AircraftCategory {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalLegTimeSliceType", "AircraftCategory", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalLegTimeSliceType", "AircraftCategory", inst, func() []*aixmfeatures.ArrivalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalLegTimeSliceType]() }, func(owner *aixmfeatures.ArrivalLegTimeSliceType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCategory }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -1327,131 +559,23 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureArrivalConditionType", "EngineType", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureLegTimeSliceTypes {
-				for _, target := range src.AircraftCategory {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureLegTimeSliceType", "AircraftCategory", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureLegTimeSliceType", "AircraftCategory", inst, func() []*aixmfeatures.DepartureLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureLegTimeSliceType]() }, func(owner *aixmfeatures.DepartureLegTimeSliceType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCategory }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalLegTimeSliceTypes {
-				for _, target := range src.AircraftCategory {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalLegTimeSliceType", "AircraftCategory", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalLegTimeSliceType", "AircraftCategory", inst, func() []*aixmfeatures.FinalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalLegTimeSliceType]() }, func(owner *aixmfeatures.FinalLegTimeSliceType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCategory }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InitialLegTimeSliceTypes {
-				for _, target := range src.AircraftCategory {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InitialLegTimeSliceType", "AircraftCategory", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InitialLegTimeSliceType", "AircraftCategory", inst, func() []*aixmfeatures.InitialLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InitialLegTimeSliceType]() }, func(owner *aixmfeatures.InitialLegTimeSliceType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCategory }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InstrumentApproachProcedureTimeSliceTypes {
-				for _, target := range src.AircraftCharacteristic {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "AircraftCharacteristic", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "AircraftCharacteristic", inst, func() []*aixmfeatures.InstrumentApproachProcedureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InstrumentApproachProcedureTimeSliceType]() }, func(owner *aixmfeatures.InstrumentApproachProcedureTimeSliceType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCharacteristic }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.IntermediateLegTimeSliceTypes {
-				for _, target := range src.AircraftCategory {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.IntermediateLegTimeSliceType", "AircraftCategory", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.IntermediateLegTimeSliceType", "AircraftCategory", inst, func() []*aixmfeatures.IntermediateLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.IntermediateLegTimeSliceType]() }, func(owner *aixmfeatures.IntermediateLegTimeSliceType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCategory }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachLegTimeSliceTypes {
-				for _, target := range src.AircraftCategory {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachLegTimeSliceType", "AircraftCategory", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachLegTimeSliceType", "AircraftCategory", inst, func() []*aixmfeatures.MissedApproachLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachLegTimeSliceType]() }, func(owner *aixmfeatures.MissedApproachLegTimeSliceType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCategory }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstacleAssessmentAreaTypes {
-				for _, target := range src.AircraftCategory {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstacleAssessmentAreaType", "AircraftCategory", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstacleAssessmentAreaType", "AircraftCategory", inst, func() []*aixmfeatures.ObstacleAssessmentAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstacleAssessmentAreaType]() }, func(owner *aixmfeatures.ObstacleAssessmentAreaType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCategory }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentArrivalTimeSliceTypes {
-				for _, target := range src.AircraftCharacteristic {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "AircraftCharacteristic", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "AircraftCharacteristic", inst, func() []*aixmfeatures.StandardInstrumentArrivalTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentArrivalTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentArrivalTimeSliceType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCharacteristic }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentDepartureTimeSliceTypes {
-				for _, target := range src.AircraftCharacteristic {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "AircraftCharacteristic", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "AircraftCharacteristic", inst, func() []*aixmfeatures.StandardInstrumentDepartureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentDepartureTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentDepartureTimeSliceType) *[]*aixmfeatures.AircraftCharacteristicPropertyType { return &owner.AircraftCharacteristic }, formGroup, probe)
 	case *aixmfeatures.AircraftCharacteristicType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -1537,19 +661,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalLegTimeSliceType", "FinalPathAlignmentPoint_airportReferencePoint", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InstrumentApproachProcedureTimeSliceTypes {
-				for _, target := range src.AirportHeliport {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "AirportHeliport", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "AirportHeliport", inst, func() []*aixmfeatures.InstrumentApproachProcedureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InstrumentApproachProcedureTimeSliceType]() }, func(owner *aixmfeatures.InstrumentApproachProcedureTimeSliceType) *[]*aixmfeatures.AirportHeliportPropertyType { return &owner.AirportHeliport }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -1573,47 +685,11 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "CentrePoint_airportReferencePoint", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaTimeSliceTypes {
-				for _, target := range src.Location {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "Location", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "Location", inst, func() []*aixmfeatures.SafeAltitudeAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaTimeSliceType]() }, func(owner *aixmfeatures.SafeAltitudeAreaTimeSliceType) *[]*aixmfeatures.AirportHeliportPropertyType { return &owner.Location }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentArrivalTimeSliceTypes {
-				for _, target := range src.AirportHeliport {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "AirportHeliport", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "AirportHeliport", inst, func() []*aixmfeatures.StandardInstrumentArrivalTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentArrivalTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentArrivalTimeSliceType) *[]*aixmfeatures.AirportHeliportPropertyType { return &owner.AirportHeliport }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentDepartureTimeSliceTypes {
-				for _, target := range src.AirportHeliport {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "AirportHeliport", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "AirportHeliport", inst, func() []*aixmfeatures.StandardInstrumentDepartureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentDepartureTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentDepartureTimeSliceType) *[]*aixmfeatures.AirportHeliportPropertyType { return &owner.AirportHeliport }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -1670,37 +746,13 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachConditionType", "Altimeter", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachGroupTypes {
-				for _, target := range src.Altimeter {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachGroupType", "Altimeter", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachGroupType", "Altimeter", inst, func() []*aixmfeatures.MissedApproachGroupType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachGroupType]() }, func(owner *aixmfeatures.MissedApproachGroupType) *[]*aixmfeatures.AltimeterSourcePropertyType { return &owner.Altimeter }, formGroup, probe)
 	case *aixmfeatures.AltitudeAdjustmentPropertyType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("AltitudeAdjustment", inst.AltitudeAdjustment, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AltitudeAdjustmentType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstructionTypes {
-				for _, target := range src.Adjustment {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstructionType", "Adjustment", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstructionType", "Adjustment", inst, func() []*aixmfeatures.ObstructionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstructionType]() }, func(owner *aixmfeatures.ObstructionType) *[]*aixmfeatures.AltitudeAdjustmentPropertyType { return &owner.Adjustment }, formGroup, probe)
 	case *aixmfeatures.AltitudeAdjustmentType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -1828,19 +880,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("AngleUse", inst.AngleUse, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.AngleUseType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.PointReferenceTypes {
-				for _, target := range src.FacilityAngle {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.PointReferenceType", "FacilityAngle", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.PointReferenceType", "FacilityAngle", inst, func() []*aixmfeatures.PointReferenceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointReferenceType]() }, func(owner *aixmfeatures.PointReferenceType) *[]*aixmfeatures.AngleUsePropertyType { return &owner.FacilityAngle }, formGroup, probe)
 	case *aixmfeatures.AngleUseType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -1867,19 +907,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ApproachAltitudeTable", inst.ApproachAltitudeTable, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ApproachAltitudeTableType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalProfileTypes {
-				for _, target := range src.Altitude {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalProfileType", "Altitude", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalProfileType", "Altitude", inst, func() []*aixmfeatures.FinalProfileType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalProfileType]() }, func(owner *aixmfeatures.FinalProfileType) *[]*aixmfeatures.ApproachAltitudeTablePropertyType { return &owner.Altitude }, formGroup, probe)
 	case *aixmfeatures.ApproachAltitudeTableType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -1907,47 +935,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ApproachCondition", inst.ApproachCondition, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ApproachConditionType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingAreaTimeSliceTypes {
-				for _, target := range src.Condition {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingAreaTimeSliceType", "Condition", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingAreaTimeSliceType", "Condition", inst, func() []*aixmfeatures.CirclingAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingAreaTimeSliceType]() }, func(owner *aixmfeatures.CirclingAreaTimeSliceType) *[]*aixmfeatures.ApproachConditionPropertyType { return &owner.Condition }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalLegTimeSliceTypes {
-				for _, target := range src.Condition {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalLegTimeSliceType", "Condition", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalLegTimeSliceType", "Condition", inst, func() []*aixmfeatures.FinalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalLegTimeSliceType]() }, func(owner *aixmfeatures.FinalLegTimeSliceType) *[]*aixmfeatures.ApproachConditionPropertyType { return &owner.Condition }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachLegTimeSliceTypes {
-				for _, target := range src.Condition {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachLegTimeSliceType", "Condition", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachLegTimeSliceType", "Condition", inst, func() []*aixmfeatures.MissedApproachLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachLegTimeSliceType]() }, func(owner *aixmfeatures.MissedApproachLegTimeSliceType) *[]*aixmfeatures.ApproachConditionPropertyType { return &owner.Condition }, formGroup, probe)
 	case *aixmfeatures.ApproachConditionType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -1981,19 +973,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ApproachDistanceTable", inst.ApproachDistanceTable, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ApproachDistanceTableType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalProfileTypes {
-				for _, target := range src.Distance {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalProfileType", "Distance", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalProfileType", "Distance", inst, func() []*aixmfeatures.FinalProfileType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalProfileType]() }, func(owner *aixmfeatures.FinalProfileType) *[]*aixmfeatures.ApproachDistanceTablePropertyType { return &owner.Distance }, formGroup, probe)
 	case *aixmfeatures.ApproachDistanceTableType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -2022,19 +1002,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ApproachTimingTable", inst.ApproachTimingTable, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ApproachTimingTableType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalProfileTypes {
-				for _, target := range src.Timing {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalProfileType", "Timing", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalProfileType", "Timing", inst, func() []*aixmfeatures.FinalProfileType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalProfileType]() }, func(owner *aixmfeatures.FinalProfileType) *[]*aixmfeatures.ApproachTimingTablePropertyType { return &owner.Timing }, formGroup, probe)
 	case *aixmfeatures.ApproachTimingTableType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -2063,19 +1031,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ArrivalFeederLegTimeSlice", inst.ArrivalFeederLegTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ArrivalFeederLegTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalFeederLegTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalFeederLegType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalFeederLegType", "TimeSlice", inst, func() []*aixmfeatures.ArrivalFeederLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalFeederLegType]() }, func(owner *aixmfeatures.ArrivalFeederLegType) *[]*aixmfeatures.ArrivalFeederLegTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.ArrivalFeederLegTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -2159,19 +1115,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ArrivalLegTimeSlice", inst.ArrivalLegTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ArrivalLegTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalLegTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalLegType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalLegType", "TimeSlice", inst, func() []*aixmfeatures.ArrivalLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalLegType]() }, func(owner *aixmfeatures.ArrivalLegType) *[]*aixmfeatures.ArrivalLegTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.ArrivalLegTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -2344,19 +1288,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("CirclingAreaTimeSlice", inst.CirclingAreaTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.CirclingAreaTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingAreaTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingAreaType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingAreaType", "TimeSlice", inst, func() []*aixmfeatures.CirclingAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingAreaType]() }, func(owner *aixmfeatures.CirclingAreaType) *[]*aixmfeatures.CirclingAreaTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.CirclingAreaTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -2412,19 +1344,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("CirclingRestriction", inst.CirclingRestriction, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.CirclingRestrictionType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachConditionTypes {
-				for _, target := range src.CirclingRestriction {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachConditionType", "CirclingRestriction", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachConditionType", "CirclingRestriction", inst, func() []*aixmfeatures.ApproachConditionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachConditionType]() }, func(owner *aixmfeatures.ApproachConditionType) *[]*aixmfeatures.CirclingRestrictionPropertyType { return &owner.CirclingRestriction }, formGroup, probe)
 	case *aixmfeatures.CirclingRestrictionType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -2611,19 +1531,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DepartureArrivalCondition", inst.DepartureArrivalCondition, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DepartureArrivalConditionType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureLegTimeSliceTypes {
-				for _, target := range src.Condition {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureLegTimeSliceType", "Condition", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureLegTimeSliceType", "Condition", inst, func() []*aixmfeatures.DepartureLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureLegTimeSliceType]() }, func(owner *aixmfeatures.DepartureLegTimeSliceType) *[]*aixmfeatures.DepartureArrivalConditionPropertyType { return &owner.Condition }, formGroup, probe)
 	case *aixmfeatures.DepartureArrivalConditionType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -2654,19 +1562,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("DepartureLegTimeSlice", inst.DepartureLegTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.DepartureLegTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureLegTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureLegType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureLegType", "TimeSlice", inst, func() []*aixmfeatures.DepartureLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureLegType]() }, func(owner *aixmfeatures.DepartureLegType) *[]*aixmfeatures.DepartureLegTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.DepartureLegTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -2946,19 +1842,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachLegTimeSliceType", "Distance", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.PointReferenceTypes {
-				for _, target := range src.FacilityDistance {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.PointReferenceType", "FacilityDistance", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.PointReferenceType", "FacilityDistance", inst, func() []*aixmfeatures.PointReferenceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointReferenceType]() }, func(owner *aixmfeatures.PointReferenceType) *[]*aixmfeatures.DistanceIndicationPropertyType { return &owner.FacilityDistance }, formGroup, probe)
 	case *aixmfeatures.ElevatedCurveType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -3077,19 +1961,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("EquipmentUnavailableAdjustmentColumn", inst.EquipmentUnavailableAdjustmentColumn, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.EquipmentUnavailableAdjustmentColumnType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EquipmentUnavailableAdjustmentTypes {
-				for _, target := range src.AdjustmentINOPCol {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EquipmentUnavailableAdjustmentType", "AdjustmentINOPCol", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EquipmentUnavailableAdjustmentType", "AdjustmentINOPCol", inst, func() []*aixmfeatures.EquipmentUnavailableAdjustmentType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EquipmentUnavailableAdjustmentType]() }, func(owner *aixmfeatures.EquipmentUnavailableAdjustmentType) *[]*aixmfeatures.EquipmentUnavailableAdjustmentColumnPropertyType { return &owner.AdjustmentINOPCol }, formGroup, probe)
 	case *aixmfeatures.EquipmentUnavailableAdjustmentColumnType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -3119,19 +1991,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("EquipmentUnavailableAdjustment", inst.EquipmentUnavailableAdjustment, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.EquipmentUnavailableAdjustmentType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MinimaTypes {
-				for _, target := range src.AdjustmentINOP {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MinimaType", "AdjustmentINOP", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MinimaType", "AdjustmentINOP", inst, func() []*aixmfeatures.MinimaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MinimaType]() }, func(owner *aixmfeatures.MinimaType) *[]*aixmfeatures.EquipmentUnavailableAdjustmentPropertyType { return &owner.AdjustmentINOP }, formGroup, probe)
 	case *aixmfeatures.EquipmentUnavailableAdjustmentType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -3205,19 +2065,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("FinalLegTimeSlice", inst.FinalLegTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.FinalLegTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalLegTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalLegType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalLegType", "TimeSlice", inst, func() []*aixmfeatures.FinalLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalLegType]() }, func(owner *aixmfeatures.FinalLegType) *[]*aixmfeatures.FinalLegTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.FinalLegTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -3355,19 +2203,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("HoldingAssessmentTimeSlice", inst.HoldingAssessmentTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.HoldingAssessmentTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingAssessmentTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingAssessmentType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingAssessmentType", "TimeSlice", inst, func() []*aixmfeatures.HoldingAssessmentType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingAssessmentType]() }, func(owner *aixmfeatures.HoldingAssessmentType) *[]*aixmfeatures.HoldingAssessmentTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.HoldingAssessmentTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -3534,19 +2370,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("HoldingPatternTimeSlice", inst.HoldingPatternTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.HoldingPatternTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternType", "TimeSlice", inst, func() []*aixmfeatures.HoldingPatternType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternType]() }, func(owner *aixmfeatures.HoldingPatternType) *[]*aixmfeatures.HoldingPatternTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.HoldingPatternTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -3719,19 +2543,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("InitialLegTimeSlice", inst.InitialLegTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.InitialLegTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InitialLegTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InitialLegType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InitialLegType", "TimeSlice", inst, func() []*aixmfeatures.InitialLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InitialLegType]() }, func(owner *aixmfeatures.InitialLegType) *[]*aixmfeatures.InitialLegTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.InitialLegTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -3903,19 +2715,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("InstrumentApproachProcedureTimeSlice", inst.InstrumentApproachProcedureTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.InstrumentApproachProcedureTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InstrumentApproachProcedureTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InstrumentApproachProcedureType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InstrumentApproachProcedureType", "TimeSlice", inst, func() []*aixmfeatures.InstrumentApproachProcedureType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InstrumentApproachProcedureType]() }, func(owner *aixmfeatures.InstrumentApproachProcedureType) *[]*aixmfeatures.InstrumentApproachProcedureTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.InstrumentApproachProcedureTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -3992,19 +2792,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("IntermediateLegTimeSlice", inst.IntermediateLegTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.IntermediateLegTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.IntermediateLegTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.IntermediateLegType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.IntermediateLegType", "TimeSlice", inst, func() []*aixmfeatures.IntermediateLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.IntermediateLegType]() }, func(owner *aixmfeatures.IntermediateLegType) *[]*aixmfeatures.IntermediateLegTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.IntermediateLegTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -4088,19 +2876,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("LandingTakeoffAreaCollection", inst.LandingTakeoffAreaCollection, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.LandingTakeoffAreaCollectionType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachConditionTypes {
-				for _, target := range src.LandingArea {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachConditionType", "LandingArea", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachConditionType", "LandingArea", inst, func() []*aixmfeatures.ApproachConditionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachConditionType]() }, func(owner *aixmfeatures.ApproachConditionType) *[]*aixmfeatures.LandingTakeoffAreaCollectionPropertyType { return &owner.LandingArea }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -4171,19 +2947,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("LinguisticNote", inst.LinguisticNote, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.LinguisticNoteType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NoteTypes {
-				for _, target := range src.TranslatedNote {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NoteType", "TranslatedNote", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NoteType", "TranslatedNote", inst, func() []*aixmfeatures.NoteType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NoteType]() }, func(owner *aixmfeatures.NoteType) *[]*aixmfeatures.LinguisticNotePropertyType { return &owner.TranslatedNote }, formGroup, probe)
 	case *aixmfeatures.LinguisticNoteType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -4255,19 +3019,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("MissedApproachGroup", inst.MissedApproachGroup, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.MissedApproachGroupType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InstrumentApproachProcedureTimeSliceTypes {
-				for _, target := range src.MissedInstruction {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "MissedInstruction", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "MissedInstruction", inst, func() []*aixmfeatures.InstrumentApproachProcedureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InstrumentApproachProcedureTimeSliceType]() }, func(owner *aixmfeatures.InstrumentApproachProcedureTimeSliceType) *[]*aixmfeatures.MissedApproachGroupPropertyType { return &owner.MissedInstruction }, formGroup, probe)
 	case *aixmfeatures.MissedApproachGroupType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -4296,19 +3048,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("MissedApproachLegTimeSlice", inst.MissedApproachLegTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.MissedApproachLegTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachLegTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachLegType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachLegType", "TimeSlice", inst, func() []*aixmfeatures.MissedApproachLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachLegType]() }, func(owner *aixmfeatures.MissedApproachLegType) *[]*aixmfeatures.MissedApproachLegTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.MissedApproachLegTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -4528,19 +3268,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("NavigationAreaRestrictionTimeSlice", inst.NavigationAreaRestrictionTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.NavigationAreaRestrictionTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaRestrictionTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaRestrictionType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaRestrictionType", "TimeSlice", inst, func() []*aixmfeatures.NavigationAreaRestrictionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaRestrictionType]() }, func(owner *aixmfeatures.NavigationAreaRestrictionType) *[]*aixmfeatures.NavigationAreaRestrictionTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.NavigationAreaRestrictionTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -4595,19 +3323,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("NavigationAreaSector", inst.NavigationAreaSector, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.NavigationAreaSectorType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaTimeSliceTypes {
-				for _, target := range src.Sector {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaTimeSliceType", "Sector", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaTimeSliceType", "Sector", inst, func() []*aixmfeatures.NavigationAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaTimeSliceType]() }, func(owner *aixmfeatures.NavigationAreaTimeSliceType) *[]*aixmfeatures.NavigationAreaSectorPropertyType { return &owner.Sector }, formGroup, probe)
 	case *aixmfeatures.NavigationAreaSectorType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -4636,19 +3352,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("NavigationAreaTimeSlice", inst.NavigationAreaTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.NavigationAreaTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaType", "TimeSlice", inst, func() []*aixmfeatures.NavigationAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaType]() }, func(owner *aixmfeatures.NavigationAreaType) *[]*aixmfeatures.NavigationAreaTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.NavigationAreaTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -4710,845 +3414,125 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Note", inst.Note, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.NoteType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AerialRefuellingPointTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AerialRefuellingPointType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AerialRefuellingPointType", "Annotation", inst, func() []*aixmfeatures.AerialRefuellingPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingPointType]() }, func(owner *aixmfeatures.AerialRefuellingPointType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AircraftCharacteristicTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AircraftCharacteristicType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AircraftCharacteristicType", "Annotation", inst, func() []*aixmfeatures.AircraftCharacteristicType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AircraftCharacteristicType]() }, func(owner *aixmfeatures.AircraftCharacteristicType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AltitudeAdjustmentTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AltitudeAdjustmentType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AltitudeAdjustmentType", "Annotation", inst, func() []*aixmfeatures.AltitudeAdjustmentType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AltitudeAdjustmentType]() }, func(owner *aixmfeatures.AltitudeAdjustmentType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AngleUseTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AngleUseType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AngleUseType", "Annotation", inst, func() []*aixmfeatures.AngleUseType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AngleUseType]() }, func(owner *aixmfeatures.AngleUseType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachAltitudeTableTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachAltitudeTableType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachAltitudeTableType", "Annotation", inst, func() []*aixmfeatures.ApproachAltitudeTableType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachAltitudeTableType]() }, func(owner *aixmfeatures.ApproachAltitudeTableType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachConditionTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachConditionType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachConditionType", "Annotation", inst, func() []*aixmfeatures.ApproachConditionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachConditionType]() }, func(owner *aixmfeatures.ApproachConditionType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachDistanceTableTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachDistanceTableType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachDistanceTableType", "Annotation", inst, func() []*aixmfeatures.ApproachDistanceTableType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachDistanceTableType]() }, func(owner *aixmfeatures.ApproachDistanceTableType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachTimingTableTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachTimingTableType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachTimingTableType", "Annotation", inst, func() []*aixmfeatures.ApproachTimingTableType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachTimingTableType]() }, func(owner *aixmfeatures.ApproachTimingTableType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalFeederLegTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalFeederLegTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalFeederLegTimeSliceType", "Annotation", inst, func() []*aixmfeatures.ArrivalFeederLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalFeederLegTimeSliceType]() }, func(owner *aixmfeatures.ArrivalFeederLegTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalLegTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalLegTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalLegTimeSliceType", "Annotation", inst, func() []*aixmfeatures.ArrivalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalLegTimeSliceType]() }, func(owner *aixmfeatures.ArrivalLegTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CircleSectorTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CircleSectorType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CircleSectorType", "Annotation", inst, func() []*aixmfeatures.CircleSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CircleSectorType]() }, func(owner *aixmfeatures.CircleSectorType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingAreaTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingAreaTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingAreaTimeSliceType", "Annotation", inst, func() []*aixmfeatures.CirclingAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingAreaTimeSliceType]() }, func(owner *aixmfeatures.CirclingAreaTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingRestrictionTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingRestrictionType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingRestrictionType", "Annotation", inst, func() []*aixmfeatures.CirclingRestrictionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingRestrictionType]() }, func(owner *aixmfeatures.CirclingRestrictionType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CurveTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CurveType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CurveType", "Annotation", inst, func() []*aixmfeatures.CurveType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CurveType]() }, func(owner *aixmfeatures.CurveType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureArrivalConditionTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureArrivalConditionType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureArrivalConditionType", "Annotation", inst, func() []*aixmfeatures.DepartureArrivalConditionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureArrivalConditionType]() }, func(owner *aixmfeatures.DepartureArrivalConditionType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureLegTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureLegTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureLegTimeSliceType", "Annotation", inst, func() []*aixmfeatures.DepartureLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureLegTimeSliceType]() }, func(owner *aixmfeatures.DepartureLegTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ElevatedCurveTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ElevatedCurveType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ElevatedCurveType", "Annotation", inst, func() []*aixmfeatures.ElevatedCurveType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedCurveType]() }, func(owner *aixmfeatures.ElevatedCurveType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ElevatedPointTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ElevatedPointType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ElevatedPointType", "Annotation", inst, func() []*aixmfeatures.ElevatedPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedPointType]() }, func(owner *aixmfeatures.ElevatedPointType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ElevatedSurfaceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ElevatedSurfaceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ElevatedSurfaceType", "Annotation", inst, func() []*aixmfeatures.ElevatedSurfaceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedSurfaceType]() }, func(owner *aixmfeatures.ElevatedSurfaceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EnRouteSegmentPointTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EnRouteSegmentPointType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EnRouteSegmentPointType", "Annotation", inst, func() []*aixmfeatures.EnRouteSegmentPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EnRouteSegmentPointType]() }, func(owner *aixmfeatures.EnRouteSegmentPointType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EquipmentUnavailableAdjustmentColumnTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EquipmentUnavailableAdjustmentColumnType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EquipmentUnavailableAdjustmentColumnType", "Annotation", inst, func() []*aixmfeatures.EquipmentUnavailableAdjustmentColumnType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EquipmentUnavailableAdjustmentColumnType]() }, func(owner *aixmfeatures.EquipmentUnavailableAdjustmentColumnType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EquipmentUnavailableAdjustmentTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EquipmentUnavailableAdjustmentType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EquipmentUnavailableAdjustmentType", "Annotation", inst, func() []*aixmfeatures.EquipmentUnavailableAdjustmentType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EquipmentUnavailableAdjustmentType]() }, func(owner *aixmfeatures.EquipmentUnavailableAdjustmentType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FASDataBlockTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FASDataBlockType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FASDataBlockType", "Annotation", inst, func() []*aixmfeatures.FASDataBlockType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FASDataBlockType]() }, func(owner *aixmfeatures.FASDataBlockType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalLegTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalLegTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalLegTimeSliceType", "Annotation", inst, func() []*aixmfeatures.FinalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalLegTimeSliceType]() }, func(owner *aixmfeatures.FinalLegTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalProfileTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalProfileType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalProfileType", "Annotation", inst, func() []*aixmfeatures.FinalProfileType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalProfileType]() }, func(owner *aixmfeatures.FinalProfileType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingAssessmentTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingAssessmentTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingAssessmentTimeSliceType", "Annotation", inst, func() []*aixmfeatures.HoldingAssessmentTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingAssessmentTimeSliceType]() }, func(owner *aixmfeatures.HoldingAssessmentTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternDistanceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternDistanceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternDistanceType", "Annotation", inst, func() []*aixmfeatures.HoldingPatternDistanceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternDistanceType]() }, func(owner *aixmfeatures.HoldingPatternDistanceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternDurationTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternDurationType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternDurationType", "Annotation", inst, func() []*aixmfeatures.HoldingPatternDurationType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternDurationType]() }, func(owner *aixmfeatures.HoldingPatternDurationType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternTimeSliceType", "Annotation", inst, func() []*aixmfeatures.HoldingPatternTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternTimeSliceType]() }, func(owner *aixmfeatures.HoldingPatternTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingUseTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingUseType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingUseType", "Annotation", inst, func() []*aixmfeatures.HoldingUseType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingUseType]() }, func(owner *aixmfeatures.HoldingUseType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InitialLegTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InitialLegTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InitialLegTimeSliceType", "Annotation", inst, func() []*aixmfeatures.InitialLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InitialLegTimeSliceType]() }, func(owner *aixmfeatures.InitialLegTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InstrumentApproachProcedureTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "Annotation", inst, func() []*aixmfeatures.InstrumentApproachProcedureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InstrumentApproachProcedureTimeSliceType]() }, func(owner *aixmfeatures.InstrumentApproachProcedureTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.IntermediateLegTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.IntermediateLegTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.IntermediateLegTimeSliceType", "Annotation", inst, func() []*aixmfeatures.IntermediateLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.IntermediateLegTimeSliceType]() }, func(owner *aixmfeatures.IntermediateLegTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.LandingTakeoffAreaCollectionTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.LandingTakeoffAreaCollectionType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.LandingTakeoffAreaCollectionType", "Annotation", inst, func() []*aixmfeatures.LandingTakeoffAreaCollectionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LandingTakeoffAreaCollectionType]() }, func(owner *aixmfeatures.LandingTakeoffAreaCollectionType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MinimaTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MinimaType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MinimaType", "Annotation", inst, func() []*aixmfeatures.MinimaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MinimaType]() }, func(owner *aixmfeatures.MinimaType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachGroupTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachGroupType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachGroupType", "Annotation", inst, func() []*aixmfeatures.MissedApproachGroupType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachGroupType]() }, func(owner *aixmfeatures.MissedApproachGroupType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachLegTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachLegTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachLegTimeSliceType", "Annotation", inst, func() []*aixmfeatures.MissedApproachLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachLegTimeSliceType]() }, func(owner *aixmfeatures.MissedApproachLegTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaRestrictionTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaRestrictionTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaRestrictionTimeSliceType", "Annotation", inst, func() []*aixmfeatures.NavigationAreaRestrictionTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaRestrictionTimeSliceType]() }, func(owner *aixmfeatures.NavigationAreaRestrictionTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaSectorTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaSectorType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaSectorType", "Annotation", inst, func() []*aixmfeatures.NavigationAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaSectorType]() }, func(owner *aixmfeatures.NavigationAreaSectorType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaTimeSliceType", "Annotation", inst, func() []*aixmfeatures.NavigationAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaTimeSliceType]() }, func(owner *aixmfeatures.NavigationAreaTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstacleAssessmentAreaTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstacleAssessmentAreaType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstacleAssessmentAreaType", "Annotation", inst, func() []*aixmfeatures.ObstacleAssessmentAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstacleAssessmentAreaType]() }, func(owner *aixmfeatures.ObstacleAssessmentAreaType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstaclePlacementTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstaclePlacementType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstaclePlacementType", "Annotation", inst, func() []*aixmfeatures.ObstaclePlacementType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstaclePlacementType]() }, func(owner *aixmfeatures.ObstaclePlacementType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstructionTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstructionType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstructionType", "Annotation", inst, func() []*aixmfeatures.ObstructionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstructionType]() }, func(owner *aixmfeatures.ObstructionType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.PointReferenceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.PointReferenceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.PointReferenceType", "Annotation", inst, func() []*aixmfeatures.PointReferenceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointReferenceType]() }, func(owner *aixmfeatures.PointReferenceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.PointTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.PointType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.PointType", "Annotation", inst, func() []*aixmfeatures.PointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointType]() }, func(owner *aixmfeatures.PointType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureAvailabilityTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureAvailabilityType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureAvailabilityType", "Annotation", inst, func() []*aixmfeatures.ProcedureAvailabilityType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureAvailabilityType]() }, func(owner *aixmfeatures.ProcedureAvailabilityType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureDMETimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureDMETimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureDMETimeSliceType", "Annotation", inst, func() []*aixmfeatures.ProcedureDMETimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureDMETimeSliceType]() }, func(owner *aixmfeatures.ProcedureDMETimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureTransitionLegTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureTransitionLegType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureTransitionLegType", "Annotation", inst, func() []*aixmfeatures.ProcedureTransitionLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureTransitionLegType]() }, func(owner *aixmfeatures.ProcedureTransitionLegType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureTransitionTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureTransitionType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureTransitionType", "Annotation", inst, func() []*aixmfeatures.ProcedureTransitionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureTransitionType]() }, func(owner *aixmfeatures.ProcedureTransitionType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaSectorTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaSectorType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaSectorType", "Annotation", inst, func() []*aixmfeatures.SafeAltitudeAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaSectorType]() }, func(owner *aixmfeatures.SafeAltitudeAreaSectorType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "Annotation", inst, func() []*aixmfeatures.SafeAltitudeAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaTimeSliceType]() }, func(owner *aixmfeatures.SafeAltitudeAreaTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SectorDesignTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SectorDesignType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SectorDesignType", "Annotation", inst, func() []*aixmfeatures.SectorDesignType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SectorDesignType]() }, func(owner *aixmfeatures.SectorDesignType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentArrivalTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "Annotation", inst, func() []*aixmfeatures.StandardInstrumentArrivalTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentArrivalTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentArrivalTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentDepartureTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "Annotation", inst, func() []*aixmfeatures.StandardInstrumentDepartureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentDepartureTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentDepartureTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SurfaceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SurfaceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SurfaceType", "Annotation", inst, func() []*aixmfeatures.SurfaceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SurfaceType]() }, func(owner *aixmfeatures.SurfaceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalArrivalAreaSectorTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalArrivalAreaSectorType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalArrivalAreaSectorType", "Annotation", inst, func() []*aixmfeatures.TerminalArrivalAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalArrivalAreaSectorType]() }, func(owner *aixmfeatures.TerminalArrivalAreaSectorType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalArrivalAreaTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalArrivalAreaTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalArrivalAreaTimeSliceType", "Annotation", inst, func() []*aixmfeatures.TerminalArrivalAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalArrivalAreaTimeSliceType]() }, func(owner *aixmfeatures.TerminalArrivalAreaTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalSegmentPointTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalSegmentPointType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalSegmentPointType", "Annotation", inst, func() []*aixmfeatures.TerminalSegmentPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalSegmentPointType]() }, func(owner *aixmfeatures.TerminalSegmentPointType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TimesheetTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TimesheetType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TimesheetType", "Annotation", inst, func() []*aixmfeatures.TimesheetType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetType]() }, func(owner *aixmfeatures.TimesheetType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.UnplannedHoldingTimeSliceTypes {
-				for _, target := range src.Annotation {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.UnplannedHoldingTimeSliceType", "Annotation", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.UnplannedHoldingTimeSliceType", "Annotation", inst, func() []*aixmfeatures.UnplannedHoldingTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.UnplannedHoldingTimeSliceType]() }, func(owner *aixmfeatures.UnplannedHoldingTimeSliceType) *[]*aixmfeatures.NotePropertyType { return &owner.Annotation }, formGroup, probe)
 	case *aixmfeatures.NoteType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -5575,145 +3559,25 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ObstacleAssessmentArea", inst.ObstacleAssessmentArea, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ObstacleAssessmentAreaType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachConditionTypes {
-				for _, target := range src.DesignSurface {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachConditionType", "DesignSurface", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachConditionType", "DesignSurface", inst, func() []*aixmfeatures.ApproachConditionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachConditionType]() }, func(owner *aixmfeatures.ApproachConditionType) *[]*aixmfeatures.ObstacleAssessmentAreaPropertyType { return &owner.DesignSurface }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalFeederLegTimeSliceTypes {
-				for _, target := range src.DesignSurface {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalFeederLegTimeSliceType", "DesignSurface", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalFeederLegTimeSliceType", "DesignSurface", inst, func() []*aixmfeatures.ArrivalFeederLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalFeederLegTimeSliceType]() }, func(owner *aixmfeatures.ArrivalFeederLegTimeSliceType) *[]*aixmfeatures.ObstacleAssessmentAreaPropertyType { return &owner.DesignSurface }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalLegTimeSliceTypes {
-				for _, target := range src.DesignSurface {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalLegTimeSliceType", "DesignSurface", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalLegTimeSliceType", "DesignSurface", inst, func() []*aixmfeatures.ArrivalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalLegTimeSliceType]() }, func(owner *aixmfeatures.ArrivalLegTimeSliceType) *[]*aixmfeatures.ObstacleAssessmentAreaPropertyType { return &owner.DesignSurface }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingAreaTimeSliceTypes {
-				for _, target := range src.DesignSurface {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingAreaTimeSliceType", "DesignSurface", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingAreaTimeSliceType", "DesignSurface", inst, func() []*aixmfeatures.CirclingAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingAreaTimeSliceType]() }, func(owner *aixmfeatures.CirclingAreaTimeSliceType) *[]*aixmfeatures.ObstacleAssessmentAreaPropertyType { return &owner.DesignSurface }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureLegTimeSliceTypes {
-				for _, target := range src.DesignSurface {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureLegTimeSliceType", "DesignSurface", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureLegTimeSliceType", "DesignSurface", inst, func() []*aixmfeatures.DepartureLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureLegTimeSliceType]() }, func(owner *aixmfeatures.DepartureLegTimeSliceType) *[]*aixmfeatures.ObstacleAssessmentAreaPropertyType { return &owner.DesignSurface }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalLegTimeSliceTypes {
-				for _, target := range src.DesignSurface {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalLegTimeSliceType", "DesignSurface", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalLegTimeSliceType", "DesignSurface", inst, func() []*aixmfeatures.FinalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalLegTimeSliceType]() }, func(owner *aixmfeatures.FinalLegTimeSliceType) *[]*aixmfeatures.ObstacleAssessmentAreaPropertyType { return &owner.DesignSurface }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingAssessmentTimeSliceTypes {
-				for _, target := range src.ObstacleAssessment {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingAssessmentTimeSliceType", "ObstacleAssessment", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingAssessmentTimeSliceType", "ObstacleAssessment", inst, func() []*aixmfeatures.HoldingAssessmentTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingAssessmentTimeSliceType]() }, func(owner *aixmfeatures.HoldingAssessmentTimeSliceType) *[]*aixmfeatures.ObstacleAssessmentAreaPropertyType { return &owner.ObstacleAssessment }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InitialLegTimeSliceTypes {
-				for _, target := range src.DesignSurface {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InitialLegTimeSliceType", "DesignSurface", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InitialLegTimeSliceType", "DesignSurface", inst, func() []*aixmfeatures.InitialLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InitialLegTimeSliceType]() }, func(owner *aixmfeatures.InitialLegTimeSliceType) *[]*aixmfeatures.ObstacleAssessmentAreaPropertyType { return &owner.DesignSurface }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.IntermediateLegTimeSliceTypes {
-				for _, target := range src.DesignSurface {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.IntermediateLegTimeSliceType", "DesignSurface", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.IntermediateLegTimeSliceType", "DesignSurface", inst, func() []*aixmfeatures.IntermediateLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.IntermediateLegTimeSliceType]() }, func(owner *aixmfeatures.IntermediateLegTimeSliceType) *[]*aixmfeatures.ObstacleAssessmentAreaPropertyType { return &owner.DesignSurface }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachLegTimeSliceTypes {
-				for _, target := range src.DesignSurface {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachLegTimeSliceType", "DesignSurface", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachLegTimeSliceType", "DesignSurface", inst, func() []*aixmfeatures.MissedApproachLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachLegTimeSliceType]() }, func(owner *aixmfeatures.MissedApproachLegTimeSliceType) *[]*aixmfeatures.ObstacleAssessmentAreaPropertyType { return &owner.DesignSurface }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -5761,19 +3625,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ObstaclePlacement", inst.ObstaclePlacement, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ObstaclePlacementType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstructionTypes {
-				for _, target := range src.ObstaclePlacement {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstructionType", "ObstaclePlacement", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstructionType", "ObstaclePlacement", inst, func() []*aixmfeatures.ObstructionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstructionType]() }, func(owner *aixmfeatures.ObstructionType) *[]*aixmfeatures.ObstaclePlacementPropertyType { return &owner.ObstaclePlacement }, formGroup, probe)
 	case *aixmfeatures.ObstaclePlacementType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -5802,61 +3654,13 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Obstruction", inst.Obstruction, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ObstructionType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaSectorTypes {
-				for _, target := range src.SignificantObstacle {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaSectorType", "SignificantObstacle", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaSectorType", "SignificantObstacle", inst, func() []*aixmfeatures.NavigationAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaSectorType]() }, func(owner *aixmfeatures.NavigationAreaSectorType) *[]*aixmfeatures.ObstructionPropertyType { return &owner.SignificantObstacle }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstacleAssessmentAreaTypes {
-				for _, target := range src.SignificantObstacle {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstacleAssessmentAreaType", "SignificantObstacle", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstacleAssessmentAreaType", "SignificantObstacle", inst, func() []*aixmfeatures.ObstacleAssessmentAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstacleAssessmentAreaType]() }, func(owner *aixmfeatures.ObstacleAssessmentAreaType) *[]*aixmfeatures.ObstructionPropertyType { return &owner.SignificantObstacle }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaSectorTypes {
-				for _, target := range src.SignificantObstacle {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaSectorType", "SignificantObstacle", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaSectorType", "SignificantObstacle", inst, func() []*aixmfeatures.SafeAltitudeAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaSectorType]() }, func(owner *aixmfeatures.SafeAltitudeAreaSectorType) *[]*aixmfeatures.ObstructionPropertyType { return &owner.SignificantObstacle }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalArrivalAreaSectorTypes {
-				for _, target := range src.SignificantObstacle {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalArrivalAreaSectorType", "SignificantObstacle", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalArrivalAreaSectorType", "SignificantObstacle", inst, func() []*aixmfeatures.TerminalArrivalAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalArrivalAreaSectorType]() }, func(owner *aixmfeatures.TerminalArrivalAreaSectorType) *[]*aixmfeatures.ObstructionPropertyType { return &owner.SignificantObstacle }, formGroup, probe)
 	case *aixmfeatures.ObstructionType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -5897,33 +3701,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Show", inst.Show, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Actuate", inst.Actuate, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingRestrictionTypes {
-				for _, target := range src.SpecialDateAuthority {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingRestrictionType", "SpecialDateAuthority", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingRestrictionType", "SpecialDateAuthority", inst, func() []*aixmfeatures.CirclingRestrictionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingRestrictionType]() }, func(owner *aixmfeatures.CirclingRestrictionType) *[]*aixmfeatures.OrganisationAuthorityPropertyType { return &owner.SpecialDateAuthority }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureAvailabilityTypes {
-				for _, target := range src.SpecialDateAuthority {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureAvailabilityType", "SpecialDateAuthority", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureAvailabilityType", "SpecialDateAuthority", inst, func() []*aixmfeatures.ProcedureAvailabilityType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureAvailabilityType]() }, func(owner *aixmfeatures.ProcedureAvailabilityType) *[]*aixmfeatures.OrganisationAuthorityPropertyType { return &owner.SpecialDateAuthority }, formGroup, probe)
 	case *aixmfeatures.PointPropertyType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
@@ -6022,47 +3802,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("PointReference", inst.PointReference, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.PointReferenceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AerialRefuellingPointTypes {
-				for _, target := range src.FacilityMakeup {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AerialRefuellingPointType", "FacilityMakeup", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AerialRefuellingPointType", "FacilityMakeup", inst, func() []*aixmfeatures.AerialRefuellingPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingPointType]() }, func(owner *aixmfeatures.AerialRefuellingPointType) *[]*aixmfeatures.PointReferencePropertyType { return &owner.FacilityMakeup }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EnRouteSegmentPointTypes {
-				for _, target := range src.FacilityMakeup {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EnRouteSegmentPointType", "FacilityMakeup", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EnRouteSegmentPointType", "FacilityMakeup", inst, func() []*aixmfeatures.EnRouteSegmentPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EnRouteSegmentPointType]() }, func(owner *aixmfeatures.EnRouteSegmentPointType) *[]*aixmfeatures.PointReferencePropertyType { return &owner.FacilityMakeup }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalSegmentPointTypes {
-				for _, target := range src.FacilityMakeup {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalSegmentPointType", "FacilityMakeup", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalSegmentPointType", "FacilityMakeup", inst, func() []*aixmfeatures.TerminalSegmentPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalSegmentPointType]() }, func(owner *aixmfeatures.TerminalSegmentPointType) *[]*aixmfeatures.PointReferencePropertyType { return &owner.FacilityMakeup }, formGroup, probe)
 	case *aixmfeatures.PointReferenceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -6115,47 +3859,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ProcedureAvailability", inst.ProcedureAvailability, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ProcedureAvailabilityType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InstrumentApproachProcedureTimeSliceTypes {
-				for _, target := range src.Availability {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "Availability", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "Availability", inst, func() []*aixmfeatures.InstrumentApproachProcedureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InstrumentApproachProcedureTimeSliceType]() }, func(owner *aixmfeatures.InstrumentApproachProcedureTimeSliceType) *[]*aixmfeatures.ProcedureAvailabilityPropertyType { return &owner.Availability }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentArrivalTimeSliceTypes {
-				for _, target := range src.Availability {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "Availability", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "Availability", inst, func() []*aixmfeatures.StandardInstrumentArrivalTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentArrivalTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentArrivalTimeSliceType) *[]*aixmfeatures.ProcedureAvailabilityPropertyType { return &owner.Availability }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentDepartureTimeSliceTypes {
-				for _, target := range src.Availability {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "Availability", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "Availability", inst, func() []*aixmfeatures.StandardInstrumentDepartureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentDepartureTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentDepartureTimeSliceType) *[]*aixmfeatures.ProcedureAvailabilityPropertyType { return &owner.Availability }, formGroup, probe)
 	case *aixmfeatures.ProcedureAvailabilityType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -6183,19 +3891,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ProcedureDMETimeSlice", inst.ProcedureDMETimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ProcedureDMETimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureDMETypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureDMEType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureDMEType", "TimeSlice", inst, func() []*aixmfeatures.ProcedureDMEType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureDMEType]() }, func(owner *aixmfeatures.ProcedureDMEType) *[]*aixmfeatures.ProcedureDMETimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.ProcedureDMETimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -6257,37 +3953,13 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Show", inst.Show, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Actuate", inst.Actuate, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaRestrictionTimeSliceTypes {
-				for _, target := range src.Procedure {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaRestrictionTimeSliceType", "Procedure", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaRestrictionTimeSliceType", "Procedure", inst, func() []*aixmfeatures.NavigationAreaRestrictionTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaRestrictionTimeSliceType]() }, func(owner *aixmfeatures.NavigationAreaRestrictionTimeSliceType) *[]*aixmfeatures.ProcedurePropertyType { return &owner.Procedure }, formGroup, probe)
 	case *aixmfeatures.ProcedureTransitionLegPropertyType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ProcedureTransitionLeg", inst.ProcedureTransitionLeg, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ProcedureTransitionLegType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureTransitionTypes {
-				for _, target := range src.TransitionLeg {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureTransitionType", "TransitionLeg", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureTransitionType", "TransitionLeg", inst, func() []*aixmfeatures.ProcedureTransitionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureTransitionType]() }, func(owner *aixmfeatures.ProcedureTransitionType) *[]*aixmfeatures.ProcedureTransitionLegPropertyType { return &owner.TransitionLeg }, formGroup, probe)
 	case *aixmfeatures.ProcedureTransitionLegType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -6314,47 +3986,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("ProcedureTransition", inst.ProcedureTransition, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.ProcedureTransitionType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InstrumentApproachProcedureTimeSliceTypes {
-				for _, target := range src.FlightTransition {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "FlightTransition", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "FlightTransition", inst, func() []*aixmfeatures.InstrumentApproachProcedureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InstrumentApproachProcedureTimeSliceType]() }, func(owner *aixmfeatures.InstrumentApproachProcedureTimeSliceType) *[]*aixmfeatures.ProcedureTransitionPropertyType { return &owner.FlightTransition }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentArrivalTimeSliceTypes {
-				for _, target := range src.FlightTransition {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "FlightTransition", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "FlightTransition", inst, func() []*aixmfeatures.StandardInstrumentArrivalTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentArrivalTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentArrivalTimeSliceType) *[]*aixmfeatures.ProcedureTransitionPropertyType { return &owner.FlightTransition }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentDepartureTimeSliceTypes {
-				for _, target := range src.FlightTransition {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "FlightTransition", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "FlightTransition", inst, func() []*aixmfeatures.StandardInstrumentDepartureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentDepartureTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentDepartureTimeSliceType) *[]*aixmfeatures.ProcedureTransitionPropertyType { return &owner.FlightTransition }, formGroup, probe)
 	case *aixmfeatures.ProcedureTransitionType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -6580,19 +4216,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Show", inst.Show, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Actuate", inst.Actuate, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.LandingTakeoffAreaCollectionTypes {
-				for _, target := range src.Runway {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.LandingTakeoffAreaCollectionType", "Runway", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.LandingTakeoffAreaCollectionType", "Runway", inst, func() []*aixmfeatures.LandingTakeoffAreaCollectionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LandingTakeoffAreaCollectionType]() }, func(owner *aixmfeatures.LandingTakeoffAreaCollectionType) *[]*aixmfeatures.RunwayDirectionPropertyType { return &owner.Runway }, formGroup, probe)
 	case *aixmfeatures.SafeAltitudeAreaPropertyType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
@@ -6642,19 +4266,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("SafeAltitudeAreaSector", inst.SafeAltitudeAreaSector, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.SafeAltitudeAreaSectorType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaTimeSliceTypes {
-				for _, target := range src.Sector {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "Sector", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "Sector", inst, func() []*aixmfeatures.SafeAltitudeAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaTimeSliceType]() }, func(owner *aixmfeatures.SafeAltitudeAreaTimeSliceType) *[]*aixmfeatures.SafeAltitudeAreaSectorPropertyType { return &owner.Sector }, formGroup, probe)
 	case *aixmfeatures.SafeAltitudeAreaSectorType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -6683,19 +4295,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("SafeAltitudeAreaTimeSlice", inst.SafeAltitudeAreaTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.SafeAltitudeAreaTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaType", "TimeSlice", inst, func() []*aixmfeatures.SafeAltitudeAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaType]() }, func(owner *aixmfeatures.SafeAltitudeAreaType) *[]*aixmfeatures.SafeAltitudeAreaTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.SafeAltitudeAreaTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -6755,19 +4355,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("SectorDesign", inst.SectorDesign, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.SectorDesignType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaSectorTypes {
-				for _, target := range src.SectorCriteria {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaSectorType", "SectorCriteria", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaSectorType", "SectorCriteria", inst, func() []*aixmfeatures.NavigationAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaSectorType]() }, func(owner *aixmfeatures.NavigationAreaSectorType) *[]*aixmfeatures.SectorDesignPropertyType { return &owner.SectorCriteria }, formGroup, probe)
 	case *aixmfeatures.SectorDesignType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -6945,19 +4533,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("StandardInstrumentArrivalTimeSlice", inst.StandardInstrumentArrivalTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.StandardInstrumentArrivalTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentArrivalTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentArrivalType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentArrivalType", "TimeSlice", inst, func() []*aixmfeatures.StandardInstrumentArrivalType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentArrivalType]() }, func(owner *aixmfeatures.StandardInstrumentArrivalType) *[]*aixmfeatures.StandardInstrumentArrivalTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.StandardInstrumentArrivalTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -7057,19 +4633,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("StandardInstrumentDepartureTimeSlice", inst.StandardInstrumentDepartureTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.StandardInstrumentDepartureTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentDepartureTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentDepartureType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentDepartureType", "TimeSlice", inst, func() []*aixmfeatures.StandardInstrumentDepartureType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentDepartureType]() }, func(owner *aixmfeatures.StandardInstrumentDepartureType) *[]*aixmfeatures.StandardInstrumentDepartureTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.StandardInstrumentDepartureTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -7251,19 +4815,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("TerminalArrivalAreaSector", inst.TerminalArrivalAreaSector, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.TerminalArrivalAreaSectorType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalArrivalAreaTimeSliceTypes {
-				for _, target := range src.Sector {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalArrivalAreaTimeSliceType", "Sector", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalArrivalAreaTimeSliceType", "Sector", inst, func() []*aixmfeatures.TerminalArrivalAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalArrivalAreaTimeSliceType]() }, func(owner *aixmfeatures.TerminalArrivalAreaTimeSliceType) *[]*aixmfeatures.TerminalArrivalAreaSectorPropertyType { return &owner.Sector }, formGroup, probe)
 	case *aixmfeatures.TerminalArrivalAreaSectorType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -7294,19 +4846,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("TerminalArrivalAreaTimeSlice", inst.TerminalArrivalAreaTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.TerminalArrivalAreaTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalArrivalAreaTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalArrivalAreaType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalArrivalAreaType", "TimeSlice", inst, func() []*aixmfeatures.TerminalArrivalAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalArrivalAreaType]() }, func(owner *aixmfeatures.TerminalArrivalAreaType) *[]*aixmfeatures.TerminalArrivalAreaTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.TerminalArrivalAreaTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -7667,33 +5207,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Timesheet", inst.Timesheet, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.TimesheetType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingRestrictionTypes {
-				for _, target := range src.TimeInterval {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingRestrictionType", "TimeInterval", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingRestrictionType", "TimeInterval", inst, func() []*aixmfeatures.CirclingRestrictionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingRestrictionType]() }, func(owner *aixmfeatures.CirclingRestrictionType) *[]*aixmfeatures.TimesheetPropertyType { return &owner.TimeInterval }, formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureAvailabilityTypes {
-				for _, target := range src.TimeInterval {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureAvailabilityType", "TimeInterval", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureAvailabilityType", "TimeInterval", inst, func() []*aixmfeatures.ProcedureAvailabilityType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureAvailabilityType]() }, func(owner *aixmfeatures.ProcedureAvailabilityType) *[]*aixmfeatures.TimesheetPropertyType { return &owner.TimeInterval }, formGroup, probe)
 	case *aixmfeatures.TimesheetType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -7773,19 +5289,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalLegTimeSliceType", "FinalPathAlignmentPoint_aimingPoint", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.LandingTakeoffAreaCollectionTypes {
-				for _, target := range src.TLOF {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.LandingTakeoffAreaCollectionType", "TLOF", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.LandingTakeoffAreaCollectionType", "TLOF", inst, func() []*aixmfeatures.LandingTakeoffAreaCollectionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LandingTakeoffAreaCollectionType]() }, func(owner *aixmfeatures.LandingTakeoffAreaCollectionType) *[]*aixmfeatures.TouchDownLiftOffPropertyType { return &owner.TLOF }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -7868,19 +5372,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("UnplannedHoldingTimeSlice", inst.UnplannedHoldingTimeSlice, formGroup, probe.stageOfInterest.AixmfeaturesStage.GetInstancesSet[*aixmfeatures.UnplannedHoldingTimeSliceType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.UnplannedHoldingTypes {
-				for _, target := range src.TimeSlice {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.UnplannedHoldingType", "TimeSlice", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.UnplannedHoldingType", "TimeSlice", inst, func() []*aixmfeatures.UnplannedHoldingType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.UnplannedHoldingType]() }, func(owner *aixmfeatures.UnplannedHoldingType) *[]*aixmfeatures.UnplannedHoldingTimeSlicePropertyType { return &owner.TimeSlice }, formGroup, probe)
 	case *aixmfeatures.UnplannedHoldingTimeSliceType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -13101,1111 +10593,163 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("Identifier", inst.Identifier, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CodeWithAuthorityType](), probe.formStage)
 		StageSetAssociationSliceToForm("NameXSD", &inst.NameXSD, func() []*gml.CodeType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CodeType]() }, "gml.CodeType", formGroup, probe)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extensions {
-				for _, target := range src.AbstractSegmentPointExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension", "AbstractSegmentPointExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extensions {
-				for _, target := range src.AbstractAerialRefuellingPointExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension", "AbstractAerialRefuellingPointExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_1s {
-				for _, target := range src.AbstractElevatedCurveExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_1", "AbstractElevatedCurveExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_10s {
-				for _, target := range src.AbstractPointReferenceExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_10", "AbstractPointReferenceExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_11s {
-				for _, target := range src.AbstractSegmentPointExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_11", "AbstractSegmentPointExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_11s {
-				for _, target := range src.AbstractTerminalSegmentPointExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_11", "AbstractTerminalSegmentPointExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_12s {
-				for _, target := range src.AbstractLinguisticNoteExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_12", "AbstractLinguisticNoteExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_13s {
-				for _, target := range src.AbstractNoteExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_13", "AbstractNoteExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_14s {
-				for _, target := range src.AbstractApproachAltitudeTableExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_14", "AbstractApproachAltitudeTableExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_15s {
-				for _, target := range src.AbstractApproachConditionExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_15", "AbstractApproachConditionExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_16s {
-				for _, target := range src.AbstractApproachDistanceTableExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_16", "AbstractApproachDistanceTableExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_17s {
-				for _, target := range src.AbstractApproachTimingTableExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_17", "AbstractApproachTimingTableExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_18s {
-				for _, target := range src.AbstractFinalProfileExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_18", "AbstractFinalProfileExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_19s {
-				for _, target := range src.AbstractInstrumentApproachProcedureExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_19", "AbstractInstrumentApproachProcedureExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_19s {
-				for _, target := range src.AbstractProcedureExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_19", "AbstractProcedureExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_2s {
-				for _, target := range src.AbstractElevatedPointExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_2", "AbstractElevatedPointExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_20s {
-				for _, target := range src.AbstractMissedApproachGroupExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_20", "AbstractMissedApproachGroupExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_21s {
-				for _, target := range src.AbstractTerminalArrivalAreaExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_21", "AbstractTerminalArrivalAreaExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_22s {
-				for _, target := range src.AbstractTerminalArrivalAreaSectorExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_22", "AbstractTerminalArrivalAreaSectorExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_23s {
-				for _, target := range src.AbstractFASDataBlockExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_23", "AbstractFASDataBlockExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_24s {
-				for _, target := range src.AbstractCirclingAreaExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_24", "AbstractCirclingAreaExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_25s {
-				for _, target := range src.AbstractPropertiesWithScheduleExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_25", "AbstractPropertiesWithScheduleExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_25s {
-				for _, target := range src.AbstractCirclingRestrictionExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_25", "AbstractCirclingRestrictionExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_26s {
-				for _, target := range src.AbstractEquipmentUnavailableAdjustmentExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_26", "AbstractEquipmentUnavailableAdjustmentExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_27s {
-				for _, target := range src.AbstractEquipmentUnavailableAdjustmentColumnExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_27", "AbstractEquipmentUnavailableAdjustmentColumnExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_28s {
-				for _, target := range src.AbstractMinimaExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_28", "AbstractMinimaExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_29s {
-				for _, target := range src.AbstractStandardInstrumentArrivalExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_29", "AbstractStandardInstrumentArrivalExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_29s {
-				for _, target := range src.AbstractProcedureExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_29", "AbstractProcedureExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_3s {
-				for _, target := range src.AbstractElevatedSurfaceExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_3", "AbstractElevatedSurfaceExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_30s {
-				for _, target := range src.AbstractDepartureArrivalConditionExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_30", "AbstractDepartureArrivalConditionExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_31s {
-				for _, target := range src.AbstractNavigationAreaExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_31", "AbstractNavigationAreaExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_32s {
-				for _, target := range src.AbstractNavigationAreaSectorExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_32", "AbstractNavigationAreaSectorExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_33s {
-				for _, target := range src.AbstractSectorDesignExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_33", "AbstractSectorDesignExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_34s {
-				for _, target := range src.AbstractStandardInstrumentDepartureExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_34", "AbstractStandardInstrumentDepartureExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_34s {
-				for _, target := range src.AbstractProcedureExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_34", "AbstractProcedureExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_35s {
-				for _, target := range src.AbstractSafeAltitudeAreaExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_35", "AbstractSafeAltitudeAreaExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_36s {
-				for _, target := range src.AbstractSafeAltitudeAreaSectorExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_36", "AbstractSafeAltitudeAreaSectorExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_37s {
-				for _, target := range src.AbstractArrivalFeederLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_37", "AbstractArrivalFeederLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_37s {
-				for _, target := range src.AbstractApproachLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_37", "AbstractApproachLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_37s {
-				for _, target := range src.AbstractSegmentLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_37", "AbstractSegmentLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_38s {
-				for _, target := range src.AbstractArrivalLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_38", "AbstractArrivalLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_38s {
-				for _, target := range src.AbstractSegmentLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_38", "AbstractSegmentLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_39s {
-				for _, target := range src.AbstractDepartureLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_39", "AbstractDepartureLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_39s {
-				for _, target := range src.AbstractSegmentLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_39", "AbstractSegmentLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_4s {
-				for _, target := range src.AbstractHoldingPatternExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_4", "AbstractHoldingPatternExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_40s {
-				for _, target := range src.AbstractFinalLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_40", "AbstractFinalLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_40s {
-				for _, target := range src.AbstractApproachLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_40", "AbstractApproachLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_40s {
-				for _, target := range src.AbstractSegmentLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_40", "AbstractSegmentLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_41s {
-				for _, target := range src.AbstractHoldingUseExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_41", "AbstractHoldingUseExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_42s {
-				for _, target := range src.AbstractInitialLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_42", "AbstractInitialLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_42s {
-				for _, target := range src.AbstractApproachLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_42", "AbstractApproachLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_42s {
-				for _, target := range src.AbstractSegmentLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_42", "AbstractSegmentLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_43s {
-				for _, target := range src.AbstractIntermediateLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_43", "AbstractIntermediateLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_43s {
-				for _, target := range src.AbstractApproachLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_43", "AbstractApproachLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_43s {
-				for _, target := range src.AbstractSegmentLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_43", "AbstractSegmentLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_44s {
-				for _, target := range src.AbstractLandingTakeoffAreaCollectionExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_44", "AbstractLandingTakeoffAreaCollectionExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_45s {
-				for _, target := range src.AbstractMissedApproachLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_45", "AbstractMissedApproachLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_45s {
-				for _, target := range src.AbstractApproachLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_45", "AbstractApproachLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_45s {
-				for _, target := range src.AbstractSegmentLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_45", "AbstractSegmentLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_46s {
-				for _, target := range src.AbstractNavigationAreaRestrictionExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_46", "AbstractNavigationAreaRestrictionExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_47s {
-				for _, target := range src.AbstractProcedureDMEExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_47", "AbstractProcedureDMEExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_48s {
-				for _, target := range src.AbstractProcedureTransitionExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_48", "AbstractProcedureTransitionExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_49s {
-				for _, target := range src.AbstractProcedureTransitionLegExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_49", "AbstractProcedureTransitionLegExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_5s {
-				for _, target := range src.AbstractHoldingPatternDistanceExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_5", "AbstractHoldingPatternDistanceExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_50s {
-				for _, target := range src.AbstractPropertiesWithScheduleExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_50", "AbstractPropertiesWithScheduleExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_50s {
-				for _, target := range src.AbstractProcedureAvailabilityExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_50", "AbstractProcedureAvailabilityExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_51s {
-				for _, target := range src.AbstractAircraftCharacteristicExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_51", "AbstractAircraftCharacteristicExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_52s {
-				for _, target := range src.AbstractCircleSectorExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_52", "AbstractCircleSectorExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_53s {
-				for _, target := range src.AbstractTimesheetExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_53", "AbstractTimesheetExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_54s {
-				for _, target := range src.AbstractAltitudeAdjustmentExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_54", "AbstractAltitudeAdjustmentExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_55s {
-				for _, target := range src.AbstractHoldingAssessmentExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_55", "AbstractHoldingAssessmentExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_56s {
-				for _, target := range src.AbstractObstacleAssessmentAreaExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_56", "AbstractObstacleAssessmentAreaExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_57s {
-				for _, target := range src.AbstractObstaclePlacementExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_57", "AbstractObstaclePlacementExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_58s {
-				for _, target := range src.AbstractObstructionExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_58", "AbstractObstructionExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_6s {
-				for _, target := range src.AbstractHoldingPatternDurationExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_6", "AbstractHoldingPatternDurationExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_7s {
-				for _, target := range src.AbstractUnplannedHoldingExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_7", "AbstractUnplannedHoldingExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_8s {
-				for _, target := range src.AbstractAngleUseExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_8", "AbstractAngleUseExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_9s {
-				for _, target := range src.AbstractSegmentPointExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_9", "AbstractSegmentPointExtension", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.A_extension_9s {
-				for _, target := range src.AbstractEnRouteSegmentPointExtension {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.A_extension_9", "AbstractEnRouteSegmentPointExtension", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension", "AbstractSegmentPointExtension", inst, func() []*aixmfeatures.A_extension { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension]() }, func(owner *aixmfeatures.A_extension) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSegmentPointExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension", "AbstractAerialRefuellingPointExtension", inst, func() []*aixmfeatures.A_extension { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension]() }, func(owner *aixmfeatures.A_extension) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractAerialRefuellingPointExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_1", "AbstractElevatedCurveExtension", inst, func() []*aixmfeatures.A_extension_1 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_1]() }, func(owner *aixmfeatures.A_extension_1) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractElevatedCurveExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_10", "AbstractPointReferenceExtension", inst, func() []*aixmfeatures.A_extension_10 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_10]() }, func(owner *aixmfeatures.A_extension_10) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractPointReferenceExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_11", "AbstractSegmentPointExtension", inst, func() []*aixmfeatures.A_extension_11 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_11]() }, func(owner *aixmfeatures.A_extension_11) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSegmentPointExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_11", "AbstractTerminalSegmentPointExtension", inst, func() []*aixmfeatures.A_extension_11 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_11]() }, func(owner *aixmfeatures.A_extension_11) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractTerminalSegmentPointExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_12", "AbstractLinguisticNoteExtension", inst, func() []*aixmfeatures.A_extension_12 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_12]() }, func(owner *aixmfeatures.A_extension_12) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractLinguisticNoteExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_13", "AbstractNoteExtension", inst, func() []*aixmfeatures.A_extension_13 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_13]() }, func(owner *aixmfeatures.A_extension_13) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractNoteExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_14", "AbstractApproachAltitudeTableExtension", inst, func() []*aixmfeatures.A_extension_14 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_14]() }, func(owner *aixmfeatures.A_extension_14) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractApproachAltitudeTableExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_15", "AbstractApproachConditionExtension", inst, func() []*aixmfeatures.A_extension_15 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_15]() }, func(owner *aixmfeatures.A_extension_15) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractApproachConditionExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_16", "AbstractApproachDistanceTableExtension", inst, func() []*aixmfeatures.A_extension_16 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_16]() }, func(owner *aixmfeatures.A_extension_16) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractApproachDistanceTableExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_17", "AbstractApproachTimingTableExtension", inst, func() []*aixmfeatures.A_extension_17 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_17]() }, func(owner *aixmfeatures.A_extension_17) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractApproachTimingTableExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_18", "AbstractFinalProfileExtension", inst, func() []*aixmfeatures.A_extension_18 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_18]() }, func(owner *aixmfeatures.A_extension_18) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractFinalProfileExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_19", "AbstractInstrumentApproachProcedureExtension", inst, func() []*aixmfeatures.A_extension_19 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_19]() }, func(owner *aixmfeatures.A_extension_19) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractInstrumentApproachProcedureExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_19", "AbstractProcedureExtension", inst, func() []*aixmfeatures.A_extension_19 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_19]() }, func(owner *aixmfeatures.A_extension_19) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractProcedureExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_2", "AbstractElevatedPointExtension", inst, func() []*aixmfeatures.A_extension_2 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_2]() }, func(owner *aixmfeatures.A_extension_2) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractElevatedPointExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_20", "AbstractMissedApproachGroupExtension", inst, func() []*aixmfeatures.A_extension_20 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_20]() }, func(owner *aixmfeatures.A_extension_20) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractMissedApproachGroupExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_21", "AbstractTerminalArrivalAreaExtension", inst, func() []*aixmfeatures.A_extension_21 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_21]() }, func(owner *aixmfeatures.A_extension_21) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractTerminalArrivalAreaExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_22", "AbstractTerminalArrivalAreaSectorExtension", inst, func() []*aixmfeatures.A_extension_22 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_22]() }, func(owner *aixmfeatures.A_extension_22) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractTerminalArrivalAreaSectorExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_23", "AbstractFASDataBlockExtension", inst, func() []*aixmfeatures.A_extension_23 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_23]() }, func(owner *aixmfeatures.A_extension_23) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractFASDataBlockExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_24", "AbstractCirclingAreaExtension", inst, func() []*aixmfeatures.A_extension_24 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_24]() }, func(owner *aixmfeatures.A_extension_24) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractCirclingAreaExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_25", "AbstractPropertiesWithScheduleExtension", inst, func() []*aixmfeatures.A_extension_25 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_25]() }, func(owner *aixmfeatures.A_extension_25) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractPropertiesWithScheduleExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_25", "AbstractCirclingRestrictionExtension", inst, func() []*aixmfeatures.A_extension_25 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_25]() }, func(owner *aixmfeatures.A_extension_25) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractCirclingRestrictionExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_26", "AbstractEquipmentUnavailableAdjustmentExtension", inst, func() []*aixmfeatures.A_extension_26 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_26]() }, func(owner *aixmfeatures.A_extension_26) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractEquipmentUnavailableAdjustmentExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_27", "AbstractEquipmentUnavailableAdjustmentColumnExtension", inst, func() []*aixmfeatures.A_extension_27 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_27]() }, func(owner *aixmfeatures.A_extension_27) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractEquipmentUnavailableAdjustmentColumnExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_28", "AbstractMinimaExtension", inst, func() []*aixmfeatures.A_extension_28 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_28]() }, func(owner *aixmfeatures.A_extension_28) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractMinimaExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_29", "AbstractStandardInstrumentArrivalExtension", inst, func() []*aixmfeatures.A_extension_29 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_29]() }, func(owner *aixmfeatures.A_extension_29) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractStandardInstrumentArrivalExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_29", "AbstractProcedureExtension", inst, func() []*aixmfeatures.A_extension_29 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_29]() }, func(owner *aixmfeatures.A_extension_29) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractProcedureExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_3", "AbstractElevatedSurfaceExtension", inst, func() []*aixmfeatures.A_extension_3 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_3]() }, func(owner *aixmfeatures.A_extension_3) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractElevatedSurfaceExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_30", "AbstractDepartureArrivalConditionExtension", inst, func() []*aixmfeatures.A_extension_30 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_30]() }, func(owner *aixmfeatures.A_extension_30) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractDepartureArrivalConditionExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_31", "AbstractNavigationAreaExtension", inst, func() []*aixmfeatures.A_extension_31 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_31]() }, func(owner *aixmfeatures.A_extension_31) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractNavigationAreaExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_32", "AbstractNavigationAreaSectorExtension", inst, func() []*aixmfeatures.A_extension_32 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_32]() }, func(owner *aixmfeatures.A_extension_32) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractNavigationAreaSectorExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_33", "AbstractSectorDesignExtension", inst, func() []*aixmfeatures.A_extension_33 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_33]() }, func(owner *aixmfeatures.A_extension_33) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSectorDesignExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_34", "AbstractStandardInstrumentDepartureExtension", inst, func() []*aixmfeatures.A_extension_34 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_34]() }, func(owner *aixmfeatures.A_extension_34) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractStandardInstrumentDepartureExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_34", "AbstractProcedureExtension", inst, func() []*aixmfeatures.A_extension_34 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_34]() }, func(owner *aixmfeatures.A_extension_34) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractProcedureExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_35", "AbstractSafeAltitudeAreaExtension", inst, func() []*aixmfeatures.A_extension_35 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_35]() }, func(owner *aixmfeatures.A_extension_35) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSafeAltitudeAreaExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_36", "AbstractSafeAltitudeAreaSectorExtension", inst, func() []*aixmfeatures.A_extension_36 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_36]() }, func(owner *aixmfeatures.A_extension_36) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSafeAltitudeAreaSectorExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_37", "AbstractArrivalFeederLegExtension", inst, func() []*aixmfeatures.A_extension_37 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_37]() }, func(owner *aixmfeatures.A_extension_37) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractArrivalFeederLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_37", "AbstractApproachLegExtension", inst, func() []*aixmfeatures.A_extension_37 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_37]() }, func(owner *aixmfeatures.A_extension_37) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractApproachLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_37", "AbstractSegmentLegExtension", inst, func() []*aixmfeatures.A_extension_37 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_37]() }, func(owner *aixmfeatures.A_extension_37) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSegmentLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_38", "AbstractArrivalLegExtension", inst, func() []*aixmfeatures.A_extension_38 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_38]() }, func(owner *aixmfeatures.A_extension_38) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractArrivalLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_38", "AbstractSegmentLegExtension", inst, func() []*aixmfeatures.A_extension_38 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_38]() }, func(owner *aixmfeatures.A_extension_38) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSegmentLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_39", "AbstractDepartureLegExtension", inst, func() []*aixmfeatures.A_extension_39 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_39]() }, func(owner *aixmfeatures.A_extension_39) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractDepartureLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_39", "AbstractSegmentLegExtension", inst, func() []*aixmfeatures.A_extension_39 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_39]() }, func(owner *aixmfeatures.A_extension_39) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSegmentLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_4", "AbstractHoldingPatternExtension", inst, func() []*aixmfeatures.A_extension_4 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_4]() }, func(owner *aixmfeatures.A_extension_4) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractHoldingPatternExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_40", "AbstractFinalLegExtension", inst, func() []*aixmfeatures.A_extension_40 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_40]() }, func(owner *aixmfeatures.A_extension_40) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractFinalLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_40", "AbstractApproachLegExtension", inst, func() []*aixmfeatures.A_extension_40 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_40]() }, func(owner *aixmfeatures.A_extension_40) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractApproachLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_40", "AbstractSegmentLegExtension", inst, func() []*aixmfeatures.A_extension_40 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_40]() }, func(owner *aixmfeatures.A_extension_40) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSegmentLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_41", "AbstractHoldingUseExtension", inst, func() []*aixmfeatures.A_extension_41 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_41]() }, func(owner *aixmfeatures.A_extension_41) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractHoldingUseExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_42", "AbstractInitialLegExtension", inst, func() []*aixmfeatures.A_extension_42 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_42]() }, func(owner *aixmfeatures.A_extension_42) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractInitialLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_42", "AbstractApproachLegExtension", inst, func() []*aixmfeatures.A_extension_42 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_42]() }, func(owner *aixmfeatures.A_extension_42) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractApproachLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_42", "AbstractSegmentLegExtension", inst, func() []*aixmfeatures.A_extension_42 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_42]() }, func(owner *aixmfeatures.A_extension_42) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSegmentLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_43", "AbstractIntermediateLegExtension", inst, func() []*aixmfeatures.A_extension_43 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_43]() }, func(owner *aixmfeatures.A_extension_43) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractIntermediateLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_43", "AbstractApproachLegExtension", inst, func() []*aixmfeatures.A_extension_43 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_43]() }, func(owner *aixmfeatures.A_extension_43) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractApproachLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_43", "AbstractSegmentLegExtension", inst, func() []*aixmfeatures.A_extension_43 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_43]() }, func(owner *aixmfeatures.A_extension_43) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSegmentLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_44", "AbstractLandingTakeoffAreaCollectionExtension", inst, func() []*aixmfeatures.A_extension_44 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_44]() }, func(owner *aixmfeatures.A_extension_44) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractLandingTakeoffAreaCollectionExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_45", "AbstractMissedApproachLegExtension", inst, func() []*aixmfeatures.A_extension_45 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_45]() }, func(owner *aixmfeatures.A_extension_45) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractMissedApproachLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_45", "AbstractApproachLegExtension", inst, func() []*aixmfeatures.A_extension_45 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_45]() }, func(owner *aixmfeatures.A_extension_45) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractApproachLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_45", "AbstractSegmentLegExtension", inst, func() []*aixmfeatures.A_extension_45 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_45]() }, func(owner *aixmfeatures.A_extension_45) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSegmentLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_46", "AbstractNavigationAreaRestrictionExtension", inst, func() []*aixmfeatures.A_extension_46 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_46]() }, func(owner *aixmfeatures.A_extension_46) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractNavigationAreaRestrictionExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_47", "AbstractProcedureDMEExtension", inst, func() []*aixmfeatures.A_extension_47 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_47]() }, func(owner *aixmfeatures.A_extension_47) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractProcedureDMEExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_48", "AbstractProcedureTransitionExtension", inst, func() []*aixmfeatures.A_extension_48 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_48]() }, func(owner *aixmfeatures.A_extension_48) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractProcedureTransitionExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_49", "AbstractProcedureTransitionLegExtension", inst, func() []*aixmfeatures.A_extension_49 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_49]() }, func(owner *aixmfeatures.A_extension_49) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractProcedureTransitionLegExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_5", "AbstractHoldingPatternDistanceExtension", inst, func() []*aixmfeatures.A_extension_5 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_5]() }, func(owner *aixmfeatures.A_extension_5) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractHoldingPatternDistanceExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_50", "AbstractPropertiesWithScheduleExtension", inst, func() []*aixmfeatures.A_extension_50 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_50]() }, func(owner *aixmfeatures.A_extension_50) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractPropertiesWithScheduleExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_50", "AbstractProcedureAvailabilityExtension", inst, func() []*aixmfeatures.A_extension_50 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_50]() }, func(owner *aixmfeatures.A_extension_50) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractProcedureAvailabilityExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_51", "AbstractAircraftCharacteristicExtension", inst, func() []*aixmfeatures.A_extension_51 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_51]() }, func(owner *aixmfeatures.A_extension_51) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractAircraftCharacteristicExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_52", "AbstractCircleSectorExtension", inst, func() []*aixmfeatures.A_extension_52 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_52]() }, func(owner *aixmfeatures.A_extension_52) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractCircleSectorExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_53", "AbstractTimesheetExtension", inst, func() []*aixmfeatures.A_extension_53 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_53]() }, func(owner *aixmfeatures.A_extension_53) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractTimesheetExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_54", "AbstractAltitudeAdjustmentExtension", inst, func() []*aixmfeatures.A_extension_54 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_54]() }, func(owner *aixmfeatures.A_extension_54) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractAltitudeAdjustmentExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_55", "AbstractHoldingAssessmentExtension", inst, func() []*aixmfeatures.A_extension_55 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_55]() }, func(owner *aixmfeatures.A_extension_55) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractHoldingAssessmentExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_56", "AbstractObstacleAssessmentAreaExtension", inst, func() []*aixmfeatures.A_extension_56 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_56]() }, func(owner *aixmfeatures.A_extension_56) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractObstacleAssessmentAreaExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_57", "AbstractObstaclePlacementExtension", inst, func() []*aixmfeatures.A_extension_57 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_57]() }, func(owner *aixmfeatures.A_extension_57) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractObstaclePlacementExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_58", "AbstractObstructionExtension", inst, func() []*aixmfeatures.A_extension_58 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_58]() }, func(owner *aixmfeatures.A_extension_58) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractObstructionExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_6", "AbstractHoldingPatternDurationExtension", inst, func() []*aixmfeatures.A_extension_6 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_6]() }, func(owner *aixmfeatures.A_extension_6) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractHoldingPatternDurationExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_7", "AbstractUnplannedHoldingExtension", inst, func() []*aixmfeatures.A_extension_7 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_7]() }, func(owner *aixmfeatures.A_extension_7) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractUnplannedHoldingExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_8", "AbstractAngleUseExtension", inst, func() []*aixmfeatures.A_extension_8 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_8]() }, func(owner *aixmfeatures.A_extension_8) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractAngleUseExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_9", "AbstractSegmentPointExtension", inst, func() []*aixmfeatures.A_extension_9 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_9]() }, func(owner *aixmfeatures.A_extension_9) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractSegmentPointExtension }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.A_extension_9", "AbstractEnRouteSegmentPointExtension", inst, func() []*aixmfeatures.A_extension_9 { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.A_extension_9]() }, func(owner *aixmfeatures.A_extension_9) *[]*aixmabstractgmlobjecttypes.AbstractExtensionType { return &owner.AbstractEnRouteSegmentPointExtension }, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.FeatureMetadataPropertyType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Owns", inst.Owns, probe.formStage, formGroup)
@@ -14866,19 +11410,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("StartAngle", inst.StartAngle, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.AngleType](), probe.formStage)
 		StageSetAssociationFieldToForm("EndAngle", inst.EndAngle, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.AngleType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CurveSegmentArrayPropertyTypes {
-				for _, target := range src.ArcByCenterPoint {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CurveSegmentArrayPropertyType", "ArcByCenterPoint", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CurveSegmentArrayPropertyType", "ArcByCenterPoint", inst, func() []*gml.CurveSegmentArrayPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurveSegmentArrayPropertyType]() }, func(owner *gml.CurveSegmentArrayPropertyType) *[]*gml.ArcByCenterPointType { return &owner.ArcByCenterPoint }, formGroup, probe)
 	case *gml.ArcStringType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NumDerivativesAtStart", inst.NumDerivativesAtStart, probe.formStage, formGroup)
@@ -14890,19 +11422,7 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("PointProperty", &inst.PointProperty, func() []*gml.PointPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.PointPropertyType]() }, "gml.PointPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("PosList", inst.PosList, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionListType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CurveSegmentArrayPropertyTypes {
-				for _, target := range src.ArcString {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CurveSegmentArrayPropertyType", "ArcString", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CurveSegmentArrayPropertyType", "ArcString", inst, func() []*gml.CurveSegmentArrayPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurveSegmentArrayPropertyType]() }, func(owner *gml.CurveSegmentArrayPropertyType) *[]*gml.ArcStringType { return &owner.ArcString }, formGroup, probe)
 	case *gml.ArcType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NumDerivativesAtStart", inst.NumDerivativesAtStart, probe.formStage, formGroup)
@@ -14914,19 +11434,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("PointProperty", inst.PointProperty, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.PointPropertyType](), probe.formStage)
 		StageSetAssociationFieldToForm("PosList", inst.PosList, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionListType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CurveSegmentArrayPropertyTypes {
-				for _, target := range src.Arc {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CurveSegmentArrayPropertyType", "Arc", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CurveSegmentArrayPropertyType", "Arc", inst, func() []*gml.CurveSegmentArrayPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurveSegmentArrayPropertyType]() }, func(owner *gml.CurveSegmentArrayPropertyType) *[]*gml.ArcType { return &owner.Arc }, formGroup, probe)
 	case *gml.BoundingShapeType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NilReason", inst.NilReason, probe.formStage, formGroup)
@@ -15273,19 +11781,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("PosList", inst.PosList, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionListType](), probe.formStage)
 		StageSetAssociationFieldToForm("Radius", inst.Radius, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.LengthType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CurveSegmentArrayPropertyTypes {
-				for _, target := range src.CircleByCenterPoint {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CurveSegmentArrayPropertyType", "CircleByCenterPoint", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CurveSegmentArrayPropertyType", "CircleByCenterPoint", inst, func() []*gml.CurveSegmentArrayPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurveSegmentArrayPropertyType]() }, func(owner *gml.CurveSegmentArrayPropertyType) *[]*gml.CircleByCenterPointType { return &owner.CircleByCenterPoint }, formGroup, probe)
 	case *gml.CircleType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NumDerivativesAtStart", inst.NumDerivativesAtStart, probe.formStage, formGroup)
@@ -15297,1591 +11793,235 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("PointProperty", &inst.PointProperty, func() []*gml.PointPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.PointPropertyType]() }, "gml.PointPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("PosList", inst.PosList, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionListType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CurveSegmentArrayPropertyTypes {
-				for _, target := range src.Circle {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CurveSegmentArrayPropertyType", "Circle", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CurveSegmentArrayPropertyType", "Circle", inst, func() []*gml.CurveSegmentArrayPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurveSegmentArrayPropertyType]() }, func(owner *gml.CurveSegmentArrayPropertyType) *[]*gml.CircleType { return &owner.Circle }, formGroup, probe)
 	case *gml.CodeType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("CodeSpace", inst.CodeSpace, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("EnclosedText", inst.EnclosedText, probe.formStage, formGroup)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AIXMBasicMessages {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.AIXMBasicMessage", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AIXMBasicMessageTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.AIXMBasicMessageType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AbstractApproachLegTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AbstractApproachLegType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AbstractProcedureTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AbstractProcedureType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AbstractPropertiesWithScheduleTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AbstractPropertiesWithScheduleType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AbstractSegmentLegTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AbstractSegmentLegType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AbstractSegmentPointTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AbstractSegmentPointType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AerialRefuellingPointTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AerialRefuellingPointType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AircraftCharacteristicTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AircraftCharacteristicType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AltitudeAdjustmentTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AltitudeAdjustmentType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.AngleUseTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.AngleUseType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachAltitudeTableTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachAltitudeTableType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachConditionTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachConditionType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachDistanceTableTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachDistanceTableType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ApproachTimingTableTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ApproachTimingTableType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalFeederLegTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalFeederLegTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalFeederLegTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalFeederLegType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalLegTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalLegTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ArrivalLegTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ArrivalLegType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CircleSectorTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CircleSectorType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingAreaTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingAreaTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingAreaTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingAreaType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CirclingRestrictionTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CirclingRestrictionType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.CurveTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.CurveType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureArrivalConditionTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureArrivalConditionType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureLegTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureLegTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.DepartureLegTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.DepartureLegType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ElevatedCurveTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ElevatedCurveType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ElevatedPointTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ElevatedPointType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ElevatedSurfaceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ElevatedSurfaceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EnRouteSegmentPointTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EnRouteSegmentPointType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EquipmentUnavailableAdjustmentColumnTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EquipmentUnavailableAdjustmentColumnType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.EquipmentUnavailableAdjustmentTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.EquipmentUnavailableAdjustmentType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FASDataBlockTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FASDataBlockType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalLegTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalLegTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalLegTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalLegType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.FinalProfileTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.FinalProfileType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingAssessmentTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingAssessmentTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingAssessmentTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingAssessmentType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternDistanceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternDistanceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternDurationTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternDurationType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingPatternTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingPatternType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.HoldingUseTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.HoldingUseType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InitialLegTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InitialLegTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InitialLegTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InitialLegType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InstrumentApproachProcedureTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.InstrumentApproachProcedureTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.InstrumentApproachProcedureType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.IntermediateLegTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.IntermediateLegTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.IntermediateLegTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.IntermediateLegType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.LandingTakeoffAreaCollectionTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.LandingTakeoffAreaCollectionType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.LinguisticNoteTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.LinguisticNoteType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MinimaTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MinimaType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachGroupTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachGroupType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachLegTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachLegTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.MissedApproachLegTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.MissedApproachLegType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaRestrictionTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaRestrictionTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaRestrictionTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaRestrictionType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaSectorTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaSectorType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NavigationAreaTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NavigationAreaType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.NoteTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.NoteType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstacleAssessmentAreaTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstacleAssessmentAreaType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstaclePlacementTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstaclePlacementType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ObstructionTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ObstructionType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.PointReferenceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.PointReferenceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.PointTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.PointType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureAvailabilityTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureAvailabilityType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureDMETimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureDMETimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureDMETypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureDMEType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureTransitionLegTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureTransitionLegType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.ProcedureTransitionTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.ProcedureTransitionType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaSectorTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaSectorType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SafeAltitudeAreaTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SafeAltitudeAreaType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SectorDesignTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SectorDesignType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentArrivalTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentArrivalTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentArrivalType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentDepartureTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.StandardInstrumentDepartureTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.StandardInstrumentDepartureType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.SurfaceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.SurfaceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalArrivalAreaSectorTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalArrivalAreaSectorType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalArrivalAreaTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalArrivalAreaTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalArrivalAreaTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalArrivalAreaType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TerminalSegmentPointTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TerminalSegmentPointType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.TimesheetTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.TimesheetType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.UnplannedHoldingTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.UnplannedHoldingTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmfeaturesStage.UnplannedHoldingTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmfeatures.UnplannedHoldingType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmabstractgmlobjecttypesStage.AbstractAIXMFeatureBaseTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmabstractgmlobjecttypesStage.AbstractAIXMFeatureTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmabstractgmlobjecttypes.AbstractAIXMFeatureType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmabstractgmlobjecttypesStage.AbstractAIXMMessageBaseTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmabstractgmlobjecttypesStage.AbstractAIXMMessageTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmabstractgmlobjecttypes.AbstractAIXMMessageType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmabstractgmlobjecttypesStage.AbstractAIXMTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.AixmabstractgmlobjecttypesStage.AbstractExtensionTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("aixmabstractgmlobjecttypes.AbstractExtensionType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.AbstractCurveTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.AbstractCurveType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.AbstractFeatureTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.AbstractFeatureType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.AbstractGMLTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.AbstractGMLType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.AbstractGeometricPrimitiveTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.AbstractGeometricPrimitiveType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.AbstractGeometryTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.AbstractGeometryType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.AbstractSurfaceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.AbstractSurfaceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.AbstractTimeGeometricPrimitiveTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.AbstractTimeGeometricPrimitiveType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.AbstractTimeObjectTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.AbstractTimeObjectType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.AbstractTimePrimitiveTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.AbstractTimePrimitiveType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.AbstractTimeSliceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.AbstractTimeSliceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CompositeCurveTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CompositeCurveType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CurveTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CurveType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.DynamicFeatureTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.DynamicFeatureType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.OrientableCurveTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.OrientableCurveType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.PointTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.PointType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.SurfaceTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.SurfaceType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.TimeInstantTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.TimeInstantType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
-
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.TimePeriodTypes {
-				for _, target := range src.NameXSD {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.TimePeriodType", "NameXSD", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.AIXMBasicMessage", "NameXSD", inst, func() []*models.AIXMBasicMessage { return probe.stageOfInterest.GetInstancesByOrder[*models.AIXMBasicMessage]() }, func(owner *models.AIXMBasicMessage) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("models.AIXMBasicMessageType", "NameXSD", inst, func() []*models.AIXMBasicMessageType { return probe.stageOfInterest.GetInstancesByOrder[*models.AIXMBasicMessageType]() }, func(owner *models.AIXMBasicMessageType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AbstractApproachLegType", "NameXSD", inst, func() []*aixmfeatures.AbstractApproachLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AbstractApproachLegType]() }, func(owner *aixmfeatures.AbstractApproachLegType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AbstractProcedureType", "NameXSD", inst, func() []*aixmfeatures.AbstractProcedureType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AbstractProcedureType]() }, func(owner *aixmfeatures.AbstractProcedureType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AbstractPropertiesWithScheduleType", "NameXSD", inst, func() []*aixmfeatures.AbstractPropertiesWithScheduleType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AbstractPropertiesWithScheduleType]() }, func(owner *aixmfeatures.AbstractPropertiesWithScheduleType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AbstractSegmentLegType", "NameXSD", inst, func() []*aixmfeatures.AbstractSegmentLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AbstractSegmentLegType]() }, func(owner *aixmfeatures.AbstractSegmentLegType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AbstractSegmentPointType", "NameXSD", inst, func() []*aixmfeatures.AbstractSegmentPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AbstractSegmentPointType]() }, func(owner *aixmfeatures.AbstractSegmentPointType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AerialRefuellingPointType", "NameXSD", inst, func() []*aixmfeatures.AerialRefuellingPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AerialRefuellingPointType]() }, func(owner *aixmfeatures.AerialRefuellingPointType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AircraftCharacteristicType", "NameXSD", inst, func() []*aixmfeatures.AircraftCharacteristicType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AircraftCharacteristicType]() }, func(owner *aixmfeatures.AircraftCharacteristicType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AltitudeAdjustmentType", "NameXSD", inst, func() []*aixmfeatures.AltitudeAdjustmentType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AltitudeAdjustmentType]() }, func(owner *aixmfeatures.AltitudeAdjustmentType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.AngleUseType", "NameXSD", inst, func() []*aixmfeatures.AngleUseType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.AngleUseType]() }, func(owner *aixmfeatures.AngleUseType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachAltitudeTableType", "NameXSD", inst, func() []*aixmfeatures.ApproachAltitudeTableType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachAltitudeTableType]() }, func(owner *aixmfeatures.ApproachAltitudeTableType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachConditionType", "NameXSD", inst, func() []*aixmfeatures.ApproachConditionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachConditionType]() }, func(owner *aixmfeatures.ApproachConditionType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachDistanceTableType", "NameXSD", inst, func() []*aixmfeatures.ApproachDistanceTableType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachDistanceTableType]() }, func(owner *aixmfeatures.ApproachDistanceTableType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ApproachTimingTableType", "NameXSD", inst, func() []*aixmfeatures.ApproachTimingTableType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ApproachTimingTableType]() }, func(owner *aixmfeatures.ApproachTimingTableType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalFeederLegTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.ArrivalFeederLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalFeederLegTimeSliceType]() }, func(owner *aixmfeatures.ArrivalFeederLegTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalFeederLegType", "NameXSD", inst, func() []*aixmfeatures.ArrivalFeederLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalFeederLegType]() }, func(owner *aixmfeatures.ArrivalFeederLegType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalLegTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.ArrivalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalLegTimeSliceType]() }, func(owner *aixmfeatures.ArrivalLegTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ArrivalLegType", "NameXSD", inst, func() []*aixmfeatures.ArrivalLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ArrivalLegType]() }, func(owner *aixmfeatures.ArrivalLegType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CircleSectorType", "NameXSD", inst, func() []*aixmfeatures.CircleSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CircleSectorType]() }, func(owner *aixmfeatures.CircleSectorType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingAreaTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.CirclingAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingAreaTimeSliceType]() }, func(owner *aixmfeatures.CirclingAreaTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingAreaType", "NameXSD", inst, func() []*aixmfeatures.CirclingAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingAreaType]() }, func(owner *aixmfeatures.CirclingAreaType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CirclingRestrictionType", "NameXSD", inst, func() []*aixmfeatures.CirclingRestrictionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CirclingRestrictionType]() }, func(owner *aixmfeatures.CirclingRestrictionType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.CurveType", "NameXSD", inst, func() []*aixmfeatures.CurveType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.CurveType]() }, func(owner *aixmfeatures.CurveType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureArrivalConditionType", "NameXSD", inst, func() []*aixmfeatures.DepartureArrivalConditionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureArrivalConditionType]() }, func(owner *aixmfeatures.DepartureArrivalConditionType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureLegTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.DepartureLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureLegTimeSliceType]() }, func(owner *aixmfeatures.DepartureLegTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.DepartureLegType", "NameXSD", inst, func() []*aixmfeatures.DepartureLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.DepartureLegType]() }, func(owner *aixmfeatures.DepartureLegType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ElevatedCurveType", "NameXSD", inst, func() []*aixmfeatures.ElevatedCurveType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedCurveType]() }, func(owner *aixmfeatures.ElevatedCurveType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ElevatedPointType", "NameXSD", inst, func() []*aixmfeatures.ElevatedPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedPointType]() }, func(owner *aixmfeatures.ElevatedPointType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ElevatedSurfaceType", "NameXSD", inst, func() []*aixmfeatures.ElevatedSurfaceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ElevatedSurfaceType]() }, func(owner *aixmfeatures.ElevatedSurfaceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EnRouteSegmentPointType", "NameXSD", inst, func() []*aixmfeatures.EnRouteSegmentPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EnRouteSegmentPointType]() }, func(owner *aixmfeatures.EnRouteSegmentPointType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EquipmentUnavailableAdjustmentColumnType", "NameXSD", inst, func() []*aixmfeatures.EquipmentUnavailableAdjustmentColumnType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EquipmentUnavailableAdjustmentColumnType]() }, func(owner *aixmfeatures.EquipmentUnavailableAdjustmentColumnType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.EquipmentUnavailableAdjustmentType", "NameXSD", inst, func() []*aixmfeatures.EquipmentUnavailableAdjustmentType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.EquipmentUnavailableAdjustmentType]() }, func(owner *aixmfeatures.EquipmentUnavailableAdjustmentType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FASDataBlockType", "NameXSD", inst, func() []*aixmfeatures.FASDataBlockType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FASDataBlockType]() }, func(owner *aixmfeatures.FASDataBlockType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalLegTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.FinalLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalLegTimeSliceType]() }, func(owner *aixmfeatures.FinalLegTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalLegType", "NameXSD", inst, func() []*aixmfeatures.FinalLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalLegType]() }, func(owner *aixmfeatures.FinalLegType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.FinalProfileType", "NameXSD", inst, func() []*aixmfeatures.FinalProfileType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.FinalProfileType]() }, func(owner *aixmfeatures.FinalProfileType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingAssessmentTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.HoldingAssessmentTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingAssessmentTimeSliceType]() }, func(owner *aixmfeatures.HoldingAssessmentTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingAssessmentType", "NameXSD", inst, func() []*aixmfeatures.HoldingAssessmentType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingAssessmentType]() }, func(owner *aixmfeatures.HoldingAssessmentType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternDistanceType", "NameXSD", inst, func() []*aixmfeatures.HoldingPatternDistanceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternDistanceType]() }, func(owner *aixmfeatures.HoldingPatternDistanceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternDurationType", "NameXSD", inst, func() []*aixmfeatures.HoldingPatternDurationType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternDurationType]() }, func(owner *aixmfeatures.HoldingPatternDurationType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.HoldingPatternTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternTimeSliceType]() }, func(owner *aixmfeatures.HoldingPatternTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingPatternType", "NameXSD", inst, func() []*aixmfeatures.HoldingPatternType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingPatternType]() }, func(owner *aixmfeatures.HoldingPatternType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.HoldingUseType", "NameXSD", inst, func() []*aixmfeatures.HoldingUseType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.HoldingUseType]() }, func(owner *aixmfeatures.HoldingUseType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InitialLegTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.InitialLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InitialLegTimeSliceType]() }, func(owner *aixmfeatures.InitialLegTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InitialLegType", "NameXSD", inst, func() []*aixmfeatures.InitialLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InitialLegType]() }, func(owner *aixmfeatures.InitialLegType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InstrumentApproachProcedureTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.InstrumentApproachProcedureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InstrumentApproachProcedureTimeSliceType]() }, func(owner *aixmfeatures.InstrumentApproachProcedureTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.InstrumentApproachProcedureType", "NameXSD", inst, func() []*aixmfeatures.InstrumentApproachProcedureType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.InstrumentApproachProcedureType]() }, func(owner *aixmfeatures.InstrumentApproachProcedureType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.IntermediateLegTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.IntermediateLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.IntermediateLegTimeSliceType]() }, func(owner *aixmfeatures.IntermediateLegTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.IntermediateLegType", "NameXSD", inst, func() []*aixmfeatures.IntermediateLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.IntermediateLegType]() }, func(owner *aixmfeatures.IntermediateLegType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.LandingTakeoffAreaCollectionType", "NameXSD", inst, func() []*aixmfeatures.LandingTakeoffAreaCollectionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LandingTakeoffAreaCollectionType]() }, func(owner *aixmfeatures.LandingTakeoffAreaCollectionType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.LinguisticNoteType", "NameXSD", inst, func() []*aixmfeatures.LinguisticNoteType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.LinguisticNoteType]() }, func(owner *aixmfeatures.LinguisticNoteType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MinimaType", "NameXSD", inst, func() []*aixmfeatures.MinimaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MinimaType]() }, func(owner *aixmfeatures.MinimaType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachGroupType", "NameXSD", inst, func() []*aixmfeatures.MissedApproachGroupType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachGroupType]() }, func(owner *aixmfeatures.MissedApproachGroupType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachLegTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.MissedApproachLegTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachLegTimeSliceType]() }, func(owner *aixmfeatures.MissedApproachLegTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.MissedApproachLegType", "NameXSD", inst, func() []*aixmfeatures.MissedApproachLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.MissedApproachLegType]() }, func(owner *aixmfeatures.MissedApproachLegType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaRestrictionTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.NavigationAreaRestrictionTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaRestrictionTimeSliceType]() }, func(owner *aixmfeatures.NavigationAreaRestrictionTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaRestrictionType", "NameXSD", inst, func() []*aixmfeatures.NavigationAreaRestrictionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaRestrictionType]() }, func(owner *aixmfeatures.NavigationAreaRestrictionType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaSectorType", "NameXSD", inst, func() []*aixmfeatures.NavigationAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaSectorType]() }, func(owner *aixmfeatures.NavigationAreaSectorType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.NavigationAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaTimeSliceType]() }, func(owner *aixmfeatures.NavigationAreaTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NavigationAreaType", "NameXSD", inst, func() []*aixmfeatures.NavigationAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NavigationAreaType]() }, func(owner *aixmfeatures.NavigationAreaType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.NoteType", "NameXSD", inst, func() []*aixmfeatures.NoteType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.NoteType]() }, func(owner *aixmfeatures.NoteType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstacleAssessmentAreaType", "NameXSD", inst, func() []*aixmfeatures.ObstacleAssessmentAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstacleAssessmentAreaType]() }, func(owner *aixmfeatures.ObstacleAssessmentAreaType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstaclePlacementType", "NameXSD", inst, func() []*aixmfeatures.ObstaclePlacementType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstaclePlacementType]() }, func(owner *aixmfeatures.ObstaclePlacementType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ObstructionType", "NameXSD", inst, func() []*aixmfeatures.ObstructionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ObstructionType]() }, func(owner *aixmfeatures.ObstructionType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.PointReferenceType", "NameXSD", inst, func() []*aixmfeatures.PointReferenceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointReferenceType]() }, func(owner *aixmfeatures.PointReferenceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.PointType", "NameXSD", inst, func() []*aixmfeatures.PointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.PointType]() }, func(owner *aixmfeatures.PointType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureAvailabilityType", "NameXSD", inst, func() []*aixmfeatures.ProcedureAvailabilityType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureAvailabilityType]() }, func(owner *aixmfeatures.ProcedureAvailabilityType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureDMETimeSliceType", "NameXSD", inst, func() []*aixmfeatures.ProcedureDMETimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureDMETimeSliceType]() }, func(owner *aixmfeatures.ProcedureDMETimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureDMEType", "NameXSD", inst, func() []*aixmfeatures.ProcedureDMEType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureDMEType]() }, func(owner *aixmfeatures.ProcedureDMEType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureTransitionLegType", "NameXSD", inst, func() []*aixmfeatures.ProcedureTransitionLegType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureTransitionLegType]() }, func(owner *aixmfeatures.ProcedureTransitionLegType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.ProcedureTransitionType", "NameXSD", inst, func() []*aixmfeatures.ProcedureTransitionType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.ProcedureTransitionType]() }, func(owner *aixmfeatures.ProcedureTransitionType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaSectorType", "NameXSD", inst, func() []*aixmfeatures.SafeAltitudeAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaSectorType]() }, func(owner *aixmfeatures.SafeAltitudeAreaSectorType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.SafeAltitudeAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaTimeSliceType]() }, func(owner *aixmfeatures.SafeAltitudeAreaTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SafeAltitudeAreaType", "NameXSD", inst, func() []*aixmfeatures.SafeAltitudeAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SafeAltitudeAreaType]() }, func(owner *aixmfeatures.SafeAltitudeAreaType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SectorDesignType", "NameXSD", inst, func() []*aixmfeatures.SectorDesignType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SectorDesignType]() }, func(owner *aixmfeatures.SectorDesignType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentArrivalTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.StandardInstrumentArrivalTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentArrivalTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentArrivalTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentArrivalType", "NameXSD", inst, func() []*aixmfeatures.StandardInstrumentArrivalType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentArrivalType]() }, func(owner *aixmfeatures.StandardInstrumentArrivalType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentDepartureTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.StandardInstrumentDepartureTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentDepartureTimeSliceType]() }, func(owner *aixmfeatures.StandardInstrumentDepartureTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.StandardInstrumentDepartureType", "NameXSD", inst, func() []*aixmfeatures.StandardInstrumentDepartureType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.StandardInstrumentDepartureType]() }, func(owner *aixmfeatures.StandardInstrumentDepartureType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.SurfaceType", "NameXSD", inst, func() []*aixmfeatures.SurfaceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.SurfaceType]() }, func(owner *aixmfeatures.SurfaceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalArrivalAreaSectorType", "NameXSD", inst, func() []*aixmfeatures.TerminalArrivalAreaSectorType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalArrivalAreaSectorType]() }, func(owner *aixmfeatures.TerminalArrivalAreaSectorType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalArrivalAreaTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.TerminalArrivalAreaTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalArrivalAreaTimeSliceType]() }, func(owner *aixmfeatures.TerminalArrivalAreaTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalArrivalAreaType", "NameXSD", inst, func() []*aixmfeatures.TerminalArrivalAreaType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalArrivalAreaType]() }, func(owner *aixmfeatures.TerminalArrivalAreaType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TerminalSegmentPointType", "NameXSD", inst, func() []*aixmfeatures.TerminalSegmentPointType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TerminalSegmentPointType]() }, func(owner *aixmfeatures.TerminalSegmentPointType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.TimesheetType", "NameXSD", inst, func() []*aixmfeatures.TimesheetType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.TimesheetType]() }, func(owner *aixmfeatures.TimesheetType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.UnplannedHoldingTimeSliceType", "NameXSD", inst, func() []*aixmfeatures.UnplannedHoldingTimeSliceType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.UnplannedHoldingTimeSliceType]() }, func(owner *aixmfeatures.UnplannedHoldingTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmfeatures.UnplannedHoldingType", "NameXSD", inst, func() []*aixmfeatures.UnplannedHoldingType { return probe.stageOfInterest.AixmfeaturesStage.GetInstancesByOrder[*aixmfeatures.UnplannedHoldingType]() }, func(owner *aixmfeatures.UnplannedHoldingType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType", "NameXSD", inst, func() []*aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType]() }, func(owner *aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmabstractgmlobjecttypes.AbstractAIXMFeatureType", "NameXSD", inst, func() []*aixmabstractgmlobjecttypes.AbstractAIXMFeatureType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMFeatureType]() }, func(owner *aixmabstractgmlobjecttypes.AbstractAIXMFeatureType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType", "NameXSD", inst, func() []*aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType]() }, func(owner *aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmabstractgmlobjecttypes.AbstractAIXMMessageType", "NameXSD", inst, func() []*aixmabstractgmlobjecttypes.AbstractAIXMMessageType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMMessageType]() }, func(owner *aixmabstractgmlobjecttypes.AbstractAIXMMessageType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType", "NameXSD", inst, func() []*aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType]() }, func(owner *aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("aixmabstractgmlobjecttypes.AbstractExtensionType", "NameXSD", inst, func() []*aixmabstractgmlobjecttypes.AbstractExtensionType { return probe.stageOfInterest.AixmabstractgmlobjecttypesStage.GetInstancesByOrder[*aixmabstractgmlobjecttypes.AbstractExtensionType]() }, func(owner *aixmabstractgmlobjecttypes.AbstractExtensionType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.AbstractCurveType", "NameXSD", inst, func() []*gml.AbstractCurveType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.AbstractCurveType]() }, func(owner *gml.AbstractCurveType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.AbstractFeatureType", "NameXSD", inst, func() []*gml.AbstractFeatureType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.AbstractFeatureType]() }, func(owner *gml.AbstractFeatureType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.AbstractGMLType", "NameXSD", inst, func() []*gml.AbstractGMLType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.AbstractGMLType]() }, func(owner *gml.AbstractGMLType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.AbstractGeometricPrimitiveType", "NameXSD", inst, func() []*gml.AbstractGeometricPrimitiveType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.AbstractGeometricPrimitiveType]() }, func(owner *gml.AbstractGeometricPrimitiveType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.AbstractGeometryType", "NameXSD", inst, func() []*gml.AbstractGeometryType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.AbstractGeometryType]() }, func(owner *gml.AbstractGeometryType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.AbstractSurfaceType", "NameXSD", inst, func() []*gml.AbstractSurfaceType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.AbstractSurfaceType]() }, func(owner *gml.AbstractSurfaceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.AbstractTimeGeometricPrimitiveType", "NameXSD", inst, func() []*gml.AbstractTimeGeometricPrimitiveType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.AbstractTimeGeometricPrimitiveType]() }, func(owner *gml.AbstractTimeGeometricPrimitiveType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.AbstractTimeObjectType", "NameXSD", inst, func() []*gml.AbstractTimeObjectType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.AbstractTimeObjectType]() }, func(owner *gml.AbstractTimeObjectType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.AbstractTimePrimitiveType", "NameXSD", inst, func() []*gml.AbstractTimePrimitiveType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.AbstractTimePrimitiveType]() }, func(owner *gml.AbstractTimePrimitiveType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.AbstractTimeSliceType", "NameXSD", inst, func() []*gml.AbstractTimeSliceType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.AbstractTimeSliceType]() }, func(owner *gml.AbstractTimeSliceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.CompositeCurveType", "NameXSD", inst, func() []*gml.CompositeCurveType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CompositeCurveType]() }, func(owner *gml.CompositeCurveType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.CurveType", "NameXSD", inst, func() []*gml.CurveType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurveType]() }, func(owner *gml.CurveType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.DynamicFeatureType", "NameXSD", inst, func() []*gml.DynamicFeatureType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.DynamicFeatureType]() }, func(owner *gml.DynamicFeatureType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.OrientableCurveType", "NameXSD", inst, func() []*gml.OrientableCurveType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.OrientableCurveType]() }, func(owner *gml.OrientableCurveType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.PointType", "NameXSD", inst, func() []*gml.PointType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.PointType]() }, func(owner *gml.PointType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.SurfaceType", "NameXSD", inst, func() []*gml.SurfaceType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.SurfaceType]() }, func(owner *gml.SurfaceType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.TimeInstantType", "NameXSD", inst, func() []*gml.TimeInstantType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.TimeInstantType]() }, func(owner *gml.TimeInstantType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("gml.TimePeriodType", "NameXSD", inst, func() []*gml.TimePeriodType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.TimePeriodType]() }, func(owner *gml.TimePeriodType) *[]*gml.CodeType { return &owner.NameXSD }, formGroup, probe)
 	case *gml.CodeWithAuthorityType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("CodeSpace", inst.CodeSpace, probe.formStage, formGroup)
@@ -18152,19 +13292,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("OrientableCurve", inst.OrientableCurve, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.OrientableCurveType](), probe.formStage)
 		StageSetAssociationFieldToForm("CompositeCurve", inst.CompositeCurve, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.CompositeCurveType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CompositeCurveTypes {
-				for _, target := range src.CurveMember {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CompositeCurveType", "CurveMember", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CompositeCurveType", "CurveMember", inst, func() []*gml.CompositeCurveType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CompositeCurveType]() }, func(owner *gml.CompositeCurveType) *[]*gml.CurvePropertyType { return &owner.CurveMember }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -18177,19 +13305,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("gml.OrientableCurveType", "BaseCurve", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.RingTypes {
-				for _, target := range src.CurveMember {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.RingType", "CurveMember", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.RingType", "CurveMember", inst, func() []*gml.RingType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.RingType]() }, func(owner *gml.RingType) *[]*gml.CurvePropertyType { return &owner.CurveMember }, formGroup, probe)
 	case *gml.CurveSegmentArrayPropertyType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("LineStringSegment", &inst.LineStringSegment, func() []*gml.LineStringSegmentType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.LineStringSegmentType]() }, "gml.LineStringSegmentType", formGroup, probe)
@@ -18382,19 +13498,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("gml.ArcByCenterPointType", "Pos", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.ArcStringTypes {
-				for _, target := range src.Pos {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.ArcStringType", "Pos", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.ArcStringType", "Pos", inst, func() []*gml.ArcStringType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.ArcStringType]() }, func(owner *gml.ArcStringType) *[]*gml.DirectPositionType { return &owner.Pos }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -18418,19 +13522,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("gml.CircleByCenterPointType", "Pos", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CircleTypes {
-				for _, target := range src.Pos {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CircleType", "Pos", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CircleType", "Pos", inst, func() []*gml.CircleType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CircleType]() }, func(owner *gml.CircleType) *[]*gml.DirectPositionType { return &owner.Pos }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -18476,19 +13568,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("gml.GeodesicType", "Pos", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.LineStringSegmentTypes {
-				for _, target := range src.Pos {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.LineStringSegmentType", "Pos", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.LineStringSegmentType", "Pos", inst, func() []*gml.LineStringSegmentType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.LineStringSegmentType]() }, func(owner *gml.LineStringSegmentType) *[]*gml.DirectPositionType { return &owner.Pos }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -18533,19 +13613,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("Pos", inst.Pos, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionType](), probe.formStage)
 		StageSetAssociationFieldToForm("PointProperty", inst.PointProperty, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.PointPropertyType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CurveSegmentArrayPropertyTypes {
-				for _, target := range src.GeodesicString {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CurveSegmentArrayPropertyType", "GeodesicString", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CurveSegmentArrayPropertyType", "GeodesicString", inst, func() []*gml.CurveSegmentArrayPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurveSegmentArrayPropertyType]() }, func(owner *gml.CurveSegmentArrayPropertyType) *[]*gml.GeodesicStringType { return &owner.GeodesicString }, formGroup, probe)
 	case *gml.GeodesicType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NumDerivativesAtStart", inst.NumDerivativesAtStart, probe.formStage, formGroup)
@@ -18556,19 +13624,7 @@ func FillUpForm(
 		StageSetAssociationFieldToForm("Pos", inst.Pos, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionType](), probe.formStage)
 		StageSetAssociationFieldToForm("PointProperty", inst.PointProperty, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.PointPropertyType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CurveSegmentArrayPropertyTypes {
-				for _, target := range src.Geodesic {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CurveSegmentArrayPropertyType", "Geodesic", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CurveSegmentArrayPropertyType", "Geodesic", inst, func() []*gml.CurveSegmentArrayPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurveSegmentArrayPropertyType]() }, func(owner *gml.CurveSegmentArrayPropertyType) *[]*gml.GeodesicType { return &owner.Geodesic }, formGroup, probe)
 	case *gml.LengthType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("EnclosedText", inst.EnclosedText, probe.formStage, formGroup)
@@ -18604,19 +13660,7 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("PointProperty", &inst.PointProperty, func() []*gml.PointPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.PointPropertyType]() }, "gml.PointPropertyType", formGroup, probe)
 		StageSetAssociationFieldToForm("PosList", inst.PosList, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.DirectPositionListType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CurveSegmentArrayPropertyTypes {
-				for _, target := range src.LineStringSegment {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CurveSegmentArrayPropertyType", "LineStringSegment", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CurveSegmentArrayPropertyType", "LineStringSegment", inst, func() []*gml.CurveSegmentArrayPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CurveSegmentArrayPropertyType]() }, func(owner *gml.CurveSegmentArrayPropertyType) *[]*gml.LineStringSegmentType { return &owner.LineStringSegment }, formGroup, probe)
 	case *gml.MeasureType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Uom", inst.Uom, probe.formStage, formGroup)
@@ -18664,19 +13708,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("gml.ArcByCenterPointType", "PointProperty", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.ArcStringTypes {
-				for _, target := range src.PointProperty {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.ArcStringType", "PointProperty", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.ArcStringType", "PointProperty", inst, func() []*gml.ArcStringType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.ArcStringType]() }, func(owner *gml.ArcStringType) *[]*gml.PointPropertyType { return &owner.PointProperty }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -18700,19 +13732,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("gml.CircleByCenterPointType", "PointProperty", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.CircleTypes {
-				for _, target := range src.PointProperty {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.CircleType", "PointProperty", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.CircleType", "PointProperty", inst, func() []*gml.CircleType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.CircleType]() }, func(owner *gml.CircleType) *[]*gml.PointPropertyType { return &owner.PointProperty }, formGroup, probe)
 
 		{
 			var refNames []string
@@ -18736,19 +13756,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("gml.GeodesicType", "PointProperty", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.LineStringSegmentTypes {
-				for _, target := range src.PointProperty {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.LineStringSegmentType", "PointProperty", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.LineStringSegmentType", "PointProperty", inst, func() []*gml.LineStringSegmentType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.LineStringSegmentType]() }, func(owner *gml.LineStringSegmentType) *[]*gml.PointPropertyType { return &owner.PointProperty }, formGroup, probe)
 	case *gml.PointType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Id", inst.Id, probe.formStage, formGroup)
@@ -18773,19 +13781,7 @@ func FillUpForm(
 		StageSetEnumStringFieldToForm("Interpolation", inst.Interpolation, formGroup, probe.formStage)
 		StageSetAssociationFieldToForm("Exterior", inst.Exterior, formGroup, probe.stageOfInterest.GmlStage.GetInstancesSet[*gml.AbstractRingPropertyType](), probe.formStage)
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.GmlStage.SurfacePatchArrayPropertyTypes {
-				for _, target := range src.PolygonPatch {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("gml.SurfacePatchArrayPropertyType", "PolygonPatch", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("gml.SurfacePatchArrayPropertyType", "PolygonPatch", inst, func() []*gml.SurfacePatchArrayPropertyType { return probe.stageOfInterest.GmlStage.GetInstancesByOrder[*gml.SurfacePatchArrayPropertyType]() }, func(owner *gml.SurfacePatchArrayPropertyType) *[]*gml.PolygonPatchType { return &owner.PolygonPatch }, formGroup, probe)
 	case *gml.RingType:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("AggregationType", inst.AggregationType, probe.formStage, formGroup)

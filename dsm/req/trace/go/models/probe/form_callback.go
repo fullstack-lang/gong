@@ -86,6 +86,12 @@ func saveStageSet_AttributeDefinition_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "req.SpecObjectType:SpecAttributes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecAttributes", func() []*req.SpecObjectType { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecObjectType]() }, func(owner *req.SpecObjectType) *[]*req.AttributeDefinition { return &owner.SpecAttributes }, formDiv, probe)
+		case "req.SpecRelationType:SpecAttributes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecAttributes", func() []*req.SpecRelationType { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecRelationType]() }, func(owner *req.SpecRelationType) *[]*req.AttributeDefinition { return &owner.SpecAttributes }, formDiv, probe)
+		case "req.SpecificationType:SpecAttributes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecAttributes", func() []*req.SpecificationType { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecificationType]() }, func(owner *req.SpecificationType) *[]*req.AttributeDefinition { return &owner.SpecAttributes }, formDiv, probe)
 		}
 	}
 }
@@ -119,6 +125,12 @@ func saveStageSet_AttributeValue_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "req.SpecObject:Values":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Values", func() []*req.SpecObject { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecObject]() }, func(owner *req.SpecObject) *[]*req.AttributeValue { return &owner.Values }, formDiv, probe)
+		case "req.SpecRelation:Values":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Values", func() []*req.SpecRelation { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecRelation]() }, func(owner *req.SpecRelation) *[]*req.AttributeValue { return &owner.Values }, formDiv, probe)
+		case "req.Specification:Values":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Values", func() []*req.Specification { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Specification]() }, func(owner *req.Specification) *[]*req.AttributeValue { return &owner.Values }, formDiv, probe)
 		}
 	}
 }
@@ -154,6 +166,10 @@ func saveStageSet_DatatypeDefinition_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "req.Library:DatatypeDefinitions":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DatatypeDefinitions", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.DatatypeDefinition { return &owner.DatatypeDefinitions }, formDiv, probe)
+		case "req.Library:DatatypesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DatatypesWhoseNodeIsExpanded", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.DatatypeDefinition { return &owner.DatatypesWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -201,6 +217,10 @@ func saveStageSet_DiagramReq_ReqStage(
 			FormDivBasicFieldToField(&inst.IsSpecObjectsNodeExpanded, formDiv)
 		case "IsSpecRelationsNodeExpanded":
 			FormDivBasicFieldToField(&inst.IsSpecRelationsNodeExpanded, formDiv)
+		case "req.Library:Diagrams":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Diagrams", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.DiagramReq { return &owner.Diagrams }, formDiv, probe)
+		case "req.Library:DiagramsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "DiagramsWhoseNodeIsExpanded", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.DiagramReq { return &owner.DiagramsWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -228,6 +248,10 @@ func saveStageSet_EnumValue_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "req.AttributeValue:EnumValues":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "EnumValues", func() []*req.AttributeValue { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.AttributeValue]() }, func(owner *req.AttributeValue) *[]*req.EnumValue { return &owner.EnumValues }, formDiv, probe)
+		case "req.DatatypeDefinition:SpecifiedValues":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecifiedValues", func() []*req.DatatypeDefinition { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DatatypeDefinition]() }, func(owner *req.DatatypeDefinition) *[]*req.EnumValue { return &owner.SpecifiedValues }, formDiv, probe)
 		}
 	}
 }
@@ -319,6 +343,10 @@ func saveStageSet_Library_ReqStage(
 			FormDivBasicFieldToField(&inst.IsDiagramsNodeExpanded, formDiv)
 		case "DiagramsWhoseNodeIsExpanded":
 			StageSetFormDivSliceOfPointersToField(inst, "DiagramsWhoseNodeIsExpanded", &inst.DiagramsWhoseNodeIsExpanded, func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, formDiv, probe)
+		case "req.Library:SubLibraries":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubLibraries", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.Library { return &owner.SubLibraries }, formDiv, probe)
+		case "req.Library:SubLibrariesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubLibrariesWhoseNodeIsExpanded", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.Library { return &owner.SubLibrariesWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -354,6 +382,14 @@ func saveStageSet_SpecHierarchy_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "req.SpecHierarchy:Children":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Children", func() []*req.SpecHierarchy { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecHierarchy]() }, func(owner *req.SpecHierarchy) *[]*req.SpecHierarchy { return &owner.Children }, formDiv, probe)
+		case "req.SpecHierarchy:ChildrenWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ChildrenWhoseNodeIsExpanded", func() []*req.SpecHierarchy { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecHierarchy]() }, func(owner *req.SpecHierarchy) *[]*req.SpecHierarchy { return &owner.ChildrenWhoseNodeIsExpanded }, formDiv, probe)
+		case "req.Specification:Children":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Children", func() []*req.Specification { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Specification]() }, func(owner *req.Specification) *[]*req.SpecHierarchy { return &owner.Children }, formDiv, probe)
+		case "req.Specification:ChildrenWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ChildrenWhoseNodeIsExpanded", func() []*req.Specification { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Specification]() }, func(owner *req.Specification) *[]*req.SpecHierarchy { return &owner.ChildrenWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -387,6 +423,14 @@ func saveStageSet_SpecObject_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.VerificationCase:VerifiedRequirements":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "VerifiedRequirements", func() []*models.VerificationCase { return probe.stageOfInterest.GetInstancesByOrder[*models.VerificationCase]() }, func(owner *models.VerificationCase) *[]*req.SpecObject { return &owner.VerifiedRequirements }, formDiv, probe)
+		case "req.DiagramReq:SpecObjects":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecObjects", func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, func(owner *req.DiagramReq) *[]*req.SpecObject { return &owner.SpecObjects }, formDiv, probe)
+		case "req.Library:SpecObjects":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecObjects", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecObject { return &owner.SpecObjects }, formDiv, probe)
+		case "req.Library:SpecObjectsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecObjectsWhoseNodeIsExpanded", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecObject { return &owner.SpecObjectsWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -436,6 +480,8 @@ func saveStageSet_SpecObjectShape_ReqStage(
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
 		case "IsLayoutDirectionDifferent":
 			FormDivBasicFieldToField(&inst.IsLayoutDirectionDifferent, formDiv)
+		case "req.DiagramReq:SpecObject_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecObject_Shapes", func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, func(owner *req.DiagramReq) *[]*req.SpecObjectShape { return &owner.SpecObject_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -461,6 +507,10 @@ func saveStageSet_SpecObjectType_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "req.Library:SpecObjectTypes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecObjectTypes", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecObjectType { return &owner.SpecObjectTypes }, formDiv, probe)
+		case "req.Library:SpecObjectTypesNodeExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecObjectTypesNodeExpanded", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecObjectType { return &owner.SpecObjectTypesNodeExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -492,6 +542,12 @@ func saveStageSet_SpecRelation_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "req.DiagramReq:SpecRelations":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecRelations", func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, func(owner *req.DiagramReq) *[]*req.SpecRelation { return &owner.SpecRelations }, formDiv, probe)
+		case "req.Library:SpecRelations":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecRelations", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecRelation { return &owner.SpecRelations }, formDiv, probe)
+		case "req.Library:SpecRelationsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecRelationsWhoseNodeIsExpanded", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecRelation { return &owner.SpecRelationsWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -537,6 +593,8 @@ func saveStageSet_SpecRelationShape_ReqStage(
 			FormDivBasicFieldToField(&inst.FontSize, formDiv)
 		case "FontColor":
 			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "req.DiagramReq:SpecRelation_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecRelation_Shapes", func() []*req.DiagramReq { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.DiagramReq]() }, func(owner *req.DiagramReq) *[]*req.SpecRelationShape { return &owner.SpecRelation_Shapes }, formDiv, probe)
 		}
 	}
 }
@@ -562,6 +620,10 @@ func saveStageSet_SpecRelationType_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "req.Library:SpecRelationTypes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecRelationTypes", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecRelationType { return &owner.SpecRelationTypes }, formDiv, probe)
+		case "req.Library:SpecRelationTypesNodeExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecRelationTypesNodeExpanded", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecRelationType { return &owner.SpecRelationTypesNodeExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -595,6 +657,10 @@ func saveStageSet_Specification_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "req.Library:Specifications":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Specifications", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.Specification { return &owner.Specifications }, formDiv, probe)
+		case "req.Library:SpecificationsWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecificationsWhoseNodeIsExpanded", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.Specification { return &owner.SpecificationsWhoseNodeIsExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -620,6 +686,10 @@ func saveStageSet_SpecificationType_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "req.Library:SpecificationTypes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecificationTypes", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecificationType { return &owner.SpecificationTypes }, formDiv, probe)
+		case "req.Library:SpecificationTypesExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SpecificationTypesExpanded", func() []*req.Library { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.Library]() }, func(owner *req.Library) *[]*req.SpecificationType { return &owner.SpecificationTypesExpanded }, formDiv, probe)
 		}
 	}
 }
@@ -640,6 +710,7 @@ func StageSetNewInstance_ArchitecturalAllocation_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_ArchitecturalAllocation_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_ArchitecturalAllocation_Stage(probe)
 			probe.ux_tree()
@@ -670,6 +741,7 @@ func StageSetNewInstance_VerificationCase_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_VerificationCase_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_VerificationCase_Stage(probe)
 			probe.ux_tree()
@@ -700,6 +772,7 @@ func StageSetNewInstance_AttributeDefinition_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_AttributeDefinition_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_AttributeDefinition_ReqStage(probe)
 			probe.ux_tree()
@@ -730,6 +803,7 @@ func StageSetNewInstance_AttributeValue_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_AttributeValue_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_AttributeValue_ReqStage(probe)
 			probe.ux_tree()
@@ -760,6 +834,7 @@ func StageSetNewInstance_DatatypeDefinition_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_DatatypeDefinition_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_DatatypeDefinition_ReqStage(probe)
 			probe.ux_tree()
@@ -790,6 +865,7 @@ func StageSetNewInstance_DiagramReq_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_DiagramReq_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_DiagramReq_ReqStage(probe)
 			probe.ux_tree()
@@ -820,6 +896,7 @@ func StageSetNewInstance_EnumValue_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_EnumValue_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_EnumValue_ReqStage(probe)
 			probe.ux_tree()
@@ -850,6 +927,7 @@ func StageSetNewInstance_Library_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_Library_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_Library_ReqStage(probe)
 			probe.ux_tree()
@@ -880,6 +958,7 @@ func StageSetNewInstance_SpecHierarchy_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_SpecHierarchy_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_SpecHierarchy_ReqStage(probe)
 			probe.ux_tree()
@@ -910,6 +989,7 @@ func StageSetNewInstance_SpecObject_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_SpecObject_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_SpecObject_ReqStage(probe)
 			probe.ux_tree()
@@ -940,6 +1020,7 @@ func StageSetNewInstance_SpecObjectShape_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_SpecObjectShape_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_SpecObjectShape_ReqStage(probe)
 			probe.ux_tree()
@@ -970,6 +1051,7 @@ func StageSetNewInstance_SpecObjectType_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_SpecObjectType_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_SpecObjectType_ReqStage(probe)
 			probe.ux_tree()
@@ -1000,6 +1082,7 @@ func StageSetNewInstance_SpecRelation_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_SpecRelation_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_SpecRelation_ReqStage(probe)
 			probe.ux_tree()
@@ -1030,6 +1113,7 @@ func StageSetNewInstance_SpecRelationShape_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_SpecRelationShape_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_SpecRelationShape_ReqStage(probe)
 			probe.ux_tree()
@@ -1060,6 +1144,7 @@ func StageSetNewInstance_SpecRelationType_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_SpecRelationType_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_SpecRelationType_ReqStage(probe)
 			probe.ux_tree()
@@ -1090,6 +1175,7 @@ func StageSetNewInstance_Specification_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_Specification_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_Specification_ReqStage(probe)
 			probe.ux_tree()
@@ -1120,6 +1206,7 @@ func StageSetNewInstance_SpecificationType_ReqStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ReqStage)
 			saveStageSet_SpecificationType_ReqStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ReqStage.Commit()
 			updateStageSetTable_SpecificationType_ReqStage(probe)
 			probe.ux_tree()

@@ -71,6 +71,7 @@ func ResolvePlantRenderingPrecision(plant *PlantAbstract) RenderingPrecision {
 type Library struct {
 
 	// DSM mandatory
+	//gong:text
 	Name string
 
 	// DSM specific

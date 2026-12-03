@@ -30,6 +30,7 @@ func (s *ParticipantAbstractFields) GetOwningProcess() *Process {
 
 // gong:export
 type Participant struct {
+	//gong:text
 	Name string
 
 	ParticipantAbstractFields

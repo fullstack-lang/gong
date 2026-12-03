@@ -1460,7 +1460,9 @@ func (stager *Stager) drawFlowDataShapes(
 
 			dataShape.SetReceiver(dataShape)
 			dataRect.OnMove = func(x, y float64) {
-				stager.stage.Commit()
+				dataShape.SetX(x)
+				dataShape.SetY(y)
+				stager.stage.CommitWithSuspendedCallbacks()
 			}
 			dataRect.OnResize = func(x, y, width, height float64) {
 				if width < 30.0 {

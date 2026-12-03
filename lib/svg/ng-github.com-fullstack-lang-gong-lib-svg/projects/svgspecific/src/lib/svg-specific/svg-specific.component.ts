@@ -466,7 +466,7 @@ export class SvgSpecificComponent implements OnInit, OnDestroy, AfterViewInit {
   @HostListener('window:mousemove', ['$event'])
   onWindowMouseMove(event: MouseEvent): void {
     if (this.State !== StateEnumType.WAITING_FOR_USER_INPUT && this.State !== StateEnumType.NOT_EDITABLE) {
-      let pt = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY)
+      let pt = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY, this.svgContainer?.nativeElement)
       
       if (pt.X > this.svgWidth) {
         this.svgWidth = pt.X + 100
@@ -482,6 +482,7 @@ export class SvgSpecificComponent implements OnInit, OnDestroy, AfterViewInit {
   @HostListener('window:mouseup', ['$event'])
   onWindowMouseUp(event: MouseEvent): void {
     if (this.State !== StateEnumType.WAITING_FOR_USER_INPUT && this.State !== StateEnumType.NOT_EDITABLE) {
+      this.PointAtMouseUp = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY, this.svgContainer?.nativeElement)
       this.processMouseUp(event)
     }
   }
@@ -643,7 +644,7 @@ export class SvgSpecificComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.State == StateEnumType.LINK_DRAGGING) {
       this.State = StateEnumType.WAITING_FOR_USER_INPUT
       console.log(getFunctionName(), "state at exit", this.State)
-      let point = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY)
+      let point = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY, this.svgContainer?.nativeElement)
       this.draggedLink!.MouseX = point.X
       this.draggedLink!.MouseY = point.Y
       if (event.shiftKey) {
@@ -688,12 +689,11 @@ export class SvgSpecificComponent implements OnInit, OnDestroy, AfterViewInit {
       if (this.draggedRect) {
         rectsToUpdate.add(this.draggedRect)
       }
-      for (let peer of this.map_PeerRectAtMouseDown.keys()) {
-        rectsToUpdate.add(peer)
-      }
-
       for (let rect of this.map_SelectedRectAtMouseDown.keys()) {
         rectsToUpdate.add(rect)
+      }
+      for (let peer of this.map_PeerRectAtMouseDown.keys()) {
+        rectsToUpdate.add(peer)
       }
 
       for (let rect of rectsToUpdate) {
@@ -856,7 +856,7 @@ export class SvgSpecificComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onmousemove(event: MouseEvent, source?: string): void {
-    this.PointAtMouseMove = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY)
+    this.PointAtMouseMove = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY, this.svgContainer?.nativeElement)
     let deltaX = this.PointAtMouseMove.X - this.PointAtMouseDown!.X
     let deltaY = this.PointAtMouseMove.Y - this.PointAtMouseDown!.Y
     // console.log(getFunctionName(), this.PointAtMouseMove)

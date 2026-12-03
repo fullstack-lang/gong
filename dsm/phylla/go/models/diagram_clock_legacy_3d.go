@@ -1,6 +1,7 @@
 package models
 
 type ClockLegacy3DDiagram struct {
+	//gong:text
 	Name string
 
 	IsHiddenClockTopCurveShape bool

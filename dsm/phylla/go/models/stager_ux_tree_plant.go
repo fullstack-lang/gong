@@ -418,49 +418,49 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		}
 		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, downloadBtn)
 
-		dxf2DBtn := &tree.Button{
-			Name:            "export Stool 2D DXF",
+		dwg2DBtn := &tree.Button{
+			Name:            "export Stool 2D DWG",
 			Icon:            string(buttons.BUTTON_layers),
-			ToolTipText:     "export Stool 2D machine-cutting contours at Z=0 (.dxf)",
+			ToolTipText:     "export Stool 2D machine-cutting contours at Z=0 (.dwg)",
 			HasToolTip:      true,
 			ToolTipPosition: tree.Right,
 			OnClick: func() {
 				stager.loadStage.Reset()
 				fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
 
-				dxfContent := stager.GenerateStool2DDXF(plant)
+				dwgBytes := stager.GenerateStool2DDWG(plant)
 
-				fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(dxfContent))
-				fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-contours-2d.dxf"
+				fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString(dwgBytes)
+				fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-contours-2d.dwg"
 				stager.loadStage.Commit()
 
 				time.Sleep(1 * time.Second)
 				stager.load()
 			},
 		}
-		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, dxf2DBtn)
+		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, dwg2DBtn)
 
-		dxf3DBtn := &tree.Button{
-			Name:            "export Stool 3D DXF",
+		dwg3DBtn := &tree.Button{
+			Name:            "export Stool 3D DWG",
 			Icon:            string(buttons.BUTTON_view_in_ar),
-			ToolTipText:     "export Stool 3D mesh (.dxf for Rhino / AutoCAD)",
+			ToolTipText:     "export Stool 3D mesh (.dwg for Rhino / AutoCAD)",
 			HasToolTip:      true,
 			ToolTipPosition: tree.Right,
 			OnClick: func() {
 				stager.loadStage.Reset()
 				fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
 
-				dxfContent := stager.GenerateStool3DDXF(plant)
+				dwgBytes := stager.GenerateStool3DDWG(plant)
 
-				fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(dxfContent))
-				fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-stool-3d.dxf"
+				fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString(dwgBytes)
+				fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-stool-3d.dwg"
 				stager.loadStage.Commit()
 
 				time.Sleep(1 * time.Second)
 				stager.load()
 			},
 		}
-		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, dxf3DBtn)
+		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, dwg3DBtn)
 
 		blenderHaussmannBtn := &tree.Button{
 			Name:            "export Haussmannian Interior Blender (.py)",

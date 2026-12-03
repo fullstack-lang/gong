@@ -35,6 +35,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_Catalog_Stage(probe)
 				probe.ux_tree()
@@ -63,6 +64,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_DerivedItemType_Stage(probe)
 				probe.ux_tree()
@@ -91,6 +93,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.RefsStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.RefsStage.Commit()
 				updateStageSetTable_RefTargetType_RefsStage(probe)
 				probe.ux_tree()
@@ -119,6 +122,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.CommonStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.CommonStage.Commit()
 				updateStageSetTable_BaseItemType_CommonStage(probe)
 				probe.ux_tree()

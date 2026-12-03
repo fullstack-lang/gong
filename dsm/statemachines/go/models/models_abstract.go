@@ -5,6 +5,7 @@ import (
 )
 
 type Diagram struct {
+	//gong:text
 	Name           string
 	IsChecked      bool
 	IsExpanded     bool
@@ -63,6 +64,7 @@ type Message struct {
 }
 
 type MessageType struct {
+	//gong:text
 	Name string
 
 	//gong:text
@@ -84,6 +86,7 @@ type Object struct {
 }
 
 type Role struct {
+	//gong:text
 	Name string
 
 	// "U" for Unit, "S" for supervisor
@@ -129,6 +132,7 @@ func (state *State) IsComposite() bool {
 
 // Activities action
 type Activities struct {
+	//gong:text
 	Name        string
 	Criticality Criticality
 }
@@ -141,6 +145,7 @@ const (
 )
 
 type Action struct {
+	//gong:text
 	Name        string
 	Criticality Criticality
 }
@@ -174,7 +179,7 @@ type Note struct {
 
 // Transition decribes authorized between states
 type Transition struct {
-	//gong:width 600
+	//gong:text gong:width 600
 	Name string
 
 	//gong:width 600
@@ -203,6 +208,7 @@ type Transition struct {
 }
 
 type Guard struct {
+	//gong:text
 	Name string
 }
 

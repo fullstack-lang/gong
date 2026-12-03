@@ -11,6 +11,7 @@ const (
 const DefaultTubeVase3DAmbientLightLevel = 1.10
 
 type TubeVase3DDiagram struct {
+	//gong:text
 	Name string
 
 	IsHiddenStackOfPartiallyRotatedGrowthCurve2DRibbon bool

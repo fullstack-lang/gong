@@ -31,7 +31,7 @@ func TestGenerateStoolOBJAndSTL(t *testing.T) {
 
 	lib.Plants = append(lib.Plants, plant)
 
-	stoolStage := abstract_stool.NewStage("test_stool")
+	stoolStage := stage.StoolStage
 	stool := (&abstract_stool.StoolAbstract{
 		Name:                                   "TestStool-StoolAbstract",
 		RadialRepetitions:                      3,
@@ -194,7 +194,7 @@ func assertWatertightPositiveVolume(t *testing.T, label string, geom *threejs.Bu
 	return vol
 }
 
-func TestGrasshopperModeManifoldAndDXFExports(t *testing.T) {
+func TestGrasshopperModeManifoldAndDWGExports(t *testing.T) {
 	stage := models.NewStage("test_gh")
 
 	lib := (&models.Library{
@@ -213,7 +213,7 @@ func TestGrasshopperModeManifoldAndDXFExports(t *testing.T) {
 	}).Stage(stage)
 	lib.Plants = append(lib.Plants, plant)
 
-	stoolStage := abstract_stool.NewStage("test_stool_gh")
+	stoolStage := stage.StoolStage
 	stool := (&abstract_stool.StoolAbstract{
 		Name:                    "GrasshopperStool-StoolAbstract",
 		RadialRepetitions:       3,
@@ -266,29 +266,39 @@ func TestGrasshopperModeManifoldAndDXFExports(t *testing.T) {
 	assertWatertightPositiveVolume(t, "Grasshopper LegsGeom (large fillet 1.2)", resLargeFillet.LegsGeom)
 	stool.LegFilletRadius = 0.2
 
-	// Validate 2D DXF export (four contour layers projected at Z=0).
-	dxf2D := stager.GenerateStool2DDXF(plant)
-	if dxf2D == "" {
-		t.Fatalf("GenerateStool2DDXF returned empty string")
+	// Validate 2D DWG export (four contour layers projected at Z=0 + Layer "0").
+	dwg2D := stager.GenerateStool2DDWG(plant)
+	if len(dwg2D) == 0 {
+		t.Fatalf("GenerateStool2DDWG returned empty bytes")
 	}
-	for _, layer := range []string{"SEAT_TOP", "SEAT_BOTTOM", "FEET_TOP", "FEET_BOTTOM"} {
-		if !strings.Contains(dxf2D, "\n"+layer+"\n") {
-			t.Errorf("2D DXF missing expected layer %s", layer)
+	parsed2D := verifyAndParseAC1009DWG(t, "2D DWG", dwg2D)
+	for _, layer := range []string{"0", "SEAT_TOP", "SEAT_BOTTOM", "FEET_TOP", "FEET_BOTTOM"} {
+		if !parsed2D.layers[layer] {
+			t.Errorf("2D DWG missing expected layer %s", layer)
 		}
 	}
 	// Expect 1 SEAT_TOP + 1 SEAT_BOTTOM + 3 FEET_TOP + 3 FEET_BOTTOM = 8 closed POLYLINE entities.
-	polyCount := strings.Count(dxf2D, "\nPOLYLINE\n")
-	if polyCount != 8 {
-		t.Errorf("Expected 8 closed POLYLINE entities in 2D DXF, got %d", polyCount)
+	if parsed2D.polylineCount != 8 {
+		t.Errorf("Expected 8 closed POLYLINE entities in 2D DWG, got %d", parsed2D.polylineCount)
+	}
+	if parsed2D.seqendCount != 8 {
+		t.Errorf("Expected 8 SEQEND entities in 2D DWG, got %d", parsed2D.seqendCount)
 	}
 
-	// Validate 3D DXF export.
-	dxf3D := stager.GenerateStool3DDXF(plant)
-	if dxf3D == "" {
-		t.Fatalf("GenerateStool3DDXF returned empty string")
+	// Validate 3D DWG export.
+	dwg3D := stager.GenerateStool3DDWG(plant)
+	if len(dwg3D) == 0 {
+		t.Fatalf("GenerateStool3DDWG returned empty bytes")
 	}
-	if !strings.Contains(dxf3D, "\n3DFACE\n") || !strings.Contains(dxf3D, "\nSTOOL_SEAT\n") || !strings.Contains(dxf3D, "\nSTOOL_LEGS\n") {
-		t.Errorf("3D DXF missing expected 3DFACE entities or layers")
+	parsed3D := verifyAndParseAC1009DWG(t, "3D DWG", dwg3D)
+	for _, layer := range []string{"0", "STOOL_SEAT", "STOOL_LEGS"} {
+		if !parsed3D.layers[layer] {
+			t.Errorf("3D DWG missing expected layer %s", layer)
+		}
+	}
+	expectedFaces := len(res.SeatGeom.Faces) + len(res.LegsGeom.Faces)
+	if parsed3D.face3DCount != expectedFaces {
+		t.Errorf("Expected %d 3DFACE entities in 3D DWG, got %d", expectedFaces, parsed3D.face3DCount)
 	}
 
 	// Validate Haussmannian Interior Blender (.py) script export (single Matte Monolithic Walnut PNG, 450 mm).

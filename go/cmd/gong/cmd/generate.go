@@ -342,6 +342,10 @@ var generateCmd = &cobra.Command{
 					modelPkg,
 					packageJsonFilePath,
 					golang.NpmPackageJsonTemplate)
+			} else if errd == nil {
+				if err := angular.EnsurePackageJsonAngularThreeOverrides(packageJsonFilePath); err != nil {
+					log.Panic("Problem with package.json overrides: " + err.Error())
+				}
 			}
 		}
 

@@ -1,6 +1,7 @@
 package models
 
 type Protocol struct {
+	//gong:text
 	Name string
 
 	// Acronym is an optional short name for the protocol, used in a data flow diagram
@@ -22,6 +23,7 @@ var _ AbstractType = (*Protocol)(nil)
 
 // for instance IP, ethernet, REST
 type ProtocolLayer struct {
+	//gong:text
 	Name string
 
 	Acronym string

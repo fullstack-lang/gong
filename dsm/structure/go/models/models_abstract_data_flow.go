@@ -18,6 +18,7 @@ var (
 )
 
 type DataFlow struct {
+	//gong:text
 	Name string
 
 	StartPort *Port // non nil if

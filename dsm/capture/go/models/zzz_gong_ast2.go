@@ -1535,6 +1535,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
 						inst.IsExpanded = GongExtractBool(rhs)
+					case "IF_to_book_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_book_correspondences, rhs, identifierMap)
 					}
 				case *Concept:
 					switch fieldName {
@@ -1546,6 +1548,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsExpanded = GongExtractBool(rhs)
 					case "Tools":
 						__gong__assignSliceOfPointers(&inst.Tools, rhs, identifierMap)
+					case "IF_to_book_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_book_correspondences, rhs, identifierMap)
 					}
 				case *ConceptShape:
 					switch fieldName {
@@ -1616,6 +1620,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsWithCompletion = GongExtractBool(rhs)
 					case "Completion":
 						GongUnmarshallEnum(&inst.Completion, rhs)
+					case "IF_to_book_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_book_correspondences, rhs, identifierMap)
 					}
 				case *ConcernCompositionShape:
 					switch fieldName {
@@ -1798,6 +1804,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.Views, rhs, identifierMap)
 					case "Concepts":
 						__gong__assignSliceOfPointers(&inst.Concepts, rhs, identifierMap)
+					case "IF_to_book_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_book_correspondences, rhs, identifierMap)
 					}
 				case *DeliverableCompositionShape:
 					switch fieldName {
@@ -1961,8 +1969,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsChecked = GongExtractBool(rhs)
 					case "IsEditable_":
 						inst.IsEditable_ = GongExtractBool(rhs)
+					case "IsShowPivotCorrespondences":
+						inst.IsShowPivotCorrespondences = GongExtractBool(rhs)
 					case "ShowPrefix":
 						inst.ShowPrefix = GongExtractBool(rhs)
+					case "IF_to_book_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_book_correspondences, rhs, identifierMap)
 					case "DefaultBoxWidth":
 						inst.DefaultBoxWidth = GongExtractFloat(rhs)
 					case "DefaultBoxHeigth":
@@ -2180,6 +2192,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.Views, rhs, identifierMap)
 					case "Concepts":
 						__gong__assignSliceOfPointers(&inst.Concepts, rhs, identifierMap)
+					case "IF_to_book_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_book_correspondences, rhs, identifierMap)
 					}
 				case *NoteConceptShape:
 					switch fieldName {
@@ -2423,6 +2437,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.Views, rhs, identifierMap)
 					case "Concepts":
 						__gong__assignSliceOfPointers(&inst.Concepts, rhs, identifierMap)
+					case "IF_to_book_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_book_correspondences, rhs, identifierMap)
 					}
 				case *RequirementConceptShape:
 					switch fieldName {
@@ -2592,6 +2608,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.Concerns, rhs, identifierMap)
 					case "SubStakeholders":
 						__gong__assignSliceOfPointers(&inst.SubStakeholders, rhs, identifierMap)
+					case "IF_to_book_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_book_correspondences, rhs, identifierMap)
 					}
 				case *StakeholderCompositionShape:
 					switch fieldName {
@@ -2730,6 +2748,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Description = GongExtractString(rhs)
 					case "Concepts":
 						__gong__assignSliceOfPointers(&inst.Concepts, rhs, identifierMap)
+					case "IF_to_book_correspondences":
+						GongUnmarshallSliceOfInterfaces(&inst.IF_to_book_correspondences, rhs, identifierMap)
 					}
 				case *ViewConceptShape:
 					switch fieldName {
@@ -2998,6 +3018,8 @@ func (u *AnalysisNeedUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF,
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
 		instance.IsExpanded = GongExtractBool(valueExpr)
+	case "IF_to_book_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_book_correspondences, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -3021,6 +3043,8 @@ func (u *ConceptUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.IsExpanded = GongExtractBool(valueExpr)
 	case "Tools":
 		GongUnmarshallSliceOfPointers(&instance.Tools, valueExpr, identifierMap)
+	case "IF_to_book_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_book_correspondences, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -3115,6 +3139,8 @@ func (u *ConcernUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.IsWithCompletion = GongExtractBool(valueExpr)
 	case "Completion":
 		GongUnmarshallEnum(&instance.Completion, valueExpr)
+	case "IF_to_book_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_book_correspondences, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -3369,6 +3395,8 @@ func (u *DeliverableUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, 
 		GongUnmarshallSliceOfPointers(&instance.Views, valueExpr, identifierMap)
 	case "Concepts":
 		GongUnmarshallSliceOfPointers(&instance.Concepts, valueExpr, identifierMap)
+	case "IF_to_book_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_book_correspondences, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -3592,8 +3620,12 @@ func (u *DiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.IsChecked = GongExtractBool(valueExpr)
 	case "IsEditable_":
 		instance.IsEditable_ = GongExtractBool(valueExpr)
+	case "IsShowPivotCorrespondences":
+		instance.IsShowPivotCorrespondences = GongExtractBool(valueExpr)
 	case "ShowPrefix":
 		instance.ShowPrefix = GongExtractBool(valueExpr)
+	case "IF_to_book_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_book_correspondences, valueExpr, identifierMap)
 	case "DefaultBoxWidth":
 		instance.DefaultBoxWidth = GongExtractFloat(valueExpr)
 	case "DefaultBoxHeigth":
@@ -3847,6 +3879,8 @@ func (u *NoteUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		GongUnmarshallSliceOfPointers(&instance.Views, valueExpr, identifierMap)
 	case "Concepts":
 		GongUnmarshallSliceOfPointers(&instance.Concepts, valueExpr, identifierMap)
+	case "IF_to_book_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_book_correspondences, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -4174,6 +4208,8 @@ func (u *RequirementUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, 
 		GongUnmarshallSliceOfPointers(&instance.Views, valueExpr, identifierMap)
 	case "Concepts":
 		GongUnmarshallSliceOfPointers(&instance.Concepts, valueExpr, identifierMap)
+	case "IF_to_book_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_book_correspondences, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -4403,6 +4439,8 @@ func (u *StakeholderUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, 
 		GongUnmarshallSliceOfPointers(&instance.Concerns, valueExpr, identifierMap)
 	case "SubStakeholders":
 		GongUnmarshallSliceOfPointers(&instance.SubStakeholders, valueExpr, identifierMap)
+	case "IF_to_book_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_book_correspondences, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -4613,6 +4651,8 @@ func (u *ViewUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		instance.Description = GongExtractString(valueExpr)
 	case "Concepts":
 		GongUnmarshallSliceOfPointers(&instance.Concepts, valueExpr, identifierMap)
+	case "IF_to_book_correspondences":
+		GongUnmarshallSliceOfInterfaces(&instance.IF_to_book_correspondences, valueExpr, identifierMap)
 	}
 	return nil
 }

@@ -996,8 +996,8 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000002_.PlantType = models.Stool
 	__models__PlantAbstract__00000002_.CurrentView = models.VIEW_STOOL_3D
 	__models__PlantAbstract__00000002_.ComputedPrefix = ``
-	__models__PlantAbstract__00000002_.IsExpanded = false
-	__models__PlantAbstract__00000002_.IsSelected = false
+	__models__PlantAbstract__00000002_.IsExpanded = true
+	__models__PlantAbstract__00000002_.IsSelected = true
 	__models__PlantAbstract__00000002_.IsPlant2DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000002_.IsPlant3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000002_.IsVase2DDiagramsNodeExpanded = false
@@ -1180,8 +1180,8 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000010_.PlantType = models.Sofa
 	__models__PlantAbstract__00000010_.CurrentView = models.VIEW_SOFA_3D
 	__models__PlantAbstract__00000010_.ComputedPrefix = ``
-	__models__PlantAbstract__00000010_.IsExpanded = true
-	__models__PlantAbstract__00000010_.IsSelected = true
+	__models__PlantAbstract__00000010_.IsExpanded = false
+	__models__PlantAbstract__00000010_.IsSelected = false
 	__models__PlantAbstract__00000010_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000010_.IsPlant3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000010_.IsVase2DDiagramsNodeExpanded = false
@@ -1339,9 +1339,9 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000018_.TargetZ = -6.785737
 	__models__Rendered3DShape__00000018_.Fov = 50.000000
 	__models__Rendered3DShape__00000019_.Name = `Sofa-Sofa3DDiagram-Rendered3DShape`
-	__models__Rendered3DShape__00000019_.ViewX = 23.402568
-	__models__Rendered3DShape__00000019_.ViewY = 1654.441006
-	__models__Rendered3DShape__00000019_.ViewZ = 3526.167240
+	__models__Rendered3DShape__00000019_.ViewX = 35.275621
+	__models__Rendered3DShape__00000019_.ViewY = 2324.860581
+	__models__Rendered3DShape__00000019_.ViewZ = 5315.132115
 	__models__Rendered3DShape__00000019_.TargetX = 0.000000
 	__models__Rendered3DShape__00000019_.TargetY = 333.000000
 	__models__Rendered3DShape__00000019_.TargetZ = 0.000000
@@ -1364,7 +1364,7 @@ func _(stage *models.Stage) {
 	__models__Sofa3DDiagram__00000000_.IsHiddenSofaSpectatorRays3DShape = false
 	__models__Sofa3DDiagram__00000000_.IsHiddenSofaClassicalWireframe3DShape = true
 	__models__Sofa3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
-	__models__Sofa3DDiagram__00000000_.IsChecked = true
+	__models__Sofa3DDiagram__00000000_.IsChecked = false
 	__models__Sofa3DDiagram__00000000_.ComputedPrefix = ``
 	__models__Sofa3DDiagram__00000000_.IsExpanded = true
 	__models__StackOfRotatedCarvedOutVaseTrapezeRingsShape__00000000_.Name = `Plant 1-TubeVase3DDiagram-StackOfRotatedCarvedOutVaseTrapezeRingsShape`
@@ -1417,7 +1417,7 @@ func _(stage *models.Stage) {
 	__models__Stool3DDiagram__00000000_.IsHiddenSeatAndLegs3DShape = false
 	__models__Stool3DDiagram__00000000_.IsHiddenRotatedSeatAndLegs3DShape = false
 	__models__Stool3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
-	__models__Stool3DDiagram__00000000_.IsChecked = false
+	__models__Stool3DDiagram__00000000_.IsChecked = true
 	__models__Stool3DDiagram__00000000_.ComputedPrefix = ``
 	__models__Stool3DDiagram__00000000_.IsExpanded = true
 	__models__Table3DDiagram__00000000_.Name = `Table-Table3DDiagram`

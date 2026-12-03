@@ -479,27 +479,31 @@ func TestArchiProbe_FollowsFieldFormatDirectives(t *testing.T) {
 		t.Fatalf("expected process.Note.Description to have IsTextArea=true in archi probe")
 	}
 
-	// 3. Local Archi ResourceAllocation: Name is single-line input, Rationale is textarea
+	// 3. Local Archi ResourceAllocation: Name and Rationale are textareas
 	alloc := stack.Stage.GetInstancesMapByName[*archi.ResourceAllocation]()["Alloc_FlightDataChain"]
 	if alloc == nil {
 		t.Fatal("expected sample ResourceAllocation Alloc_FlightDataChain")
 	}
 	stack.Probe.FillUpFormFromGongstruct(alloc, "ResourceAllocation")
 	_, allocNameField := findFormField(t, stack.Probe.GetFormStage(), "Name")
-	if allocNameField.FormFieldString == nil || allocNameField.FormFieldString.IsTextArea {
-		t.Fatalf("expected archi.ResourceAllocation.Name to have IsTextArea=false")
+	if allocNameField.FormFieldString == nil || !allocNameField.FormFieldString.IsTextArea {
+		t.Fatalf("expected archi.ResourceAllocation.Name to have IsTextArea=true")
 	}
 	_, rationaleField := findFormField(t, stack.Probe.GetFormStage(), "Rationale")
 	if rationaleField.FormFieldString == nil || !rationaleField.FormFieldString.IsTextArea {
 		t.Fatalf("expected archi.ResourceAllocation.Rationale to have IsTextArea=true")
 	}
 
-	// 4. Bespoke width/height directives on embedded Structure Data.SVG_Path (//gong:width 600 gong:height 300)
+	// 4. Bespoke width/height directives on embedded Structure Data.SVG_Path (//gong:width 600 gong:height 300), while Acronym stays single-line
 	sData := stack.Stage.StructureStage.GetInstancesMapByName[*structure.Data]()["ASTERIX Cat048 Target Report"]
 	if sData == nil {
 		t.Fatal("expected sample structure.Data")
 	}
 	stack.Probe.FillUpFormFromGongstruct(sData, "Data")
+	_, acronymField := findFormField(t, stack.Probe.GetFormStage(), "Acronym")
+	if acronymField.FormFieldString == nil || acronymField.FormFieldString.IsTextArea {
+		t.Fatalf("expected structure.Data.Acronym to have IsTextArea=false")
+	}
 	_, svgPathField := findFormField(t, stack.Probe.GetFormStage(), "SVG_Path")
 	if !svgPathField.HasBespokeWidth || svgPathField.BespokeWidthPx != 600 || !svgPathField.HasBespokeHeight || svgPathField.BespokeHeightPx != 300 {
 		t.Fatalf("expected structure.Data.SVG_Path bespoke dimensions 600x300, got width=(%v,%d) height=(%v,%d)",

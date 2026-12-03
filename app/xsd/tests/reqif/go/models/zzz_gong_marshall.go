@@ -3718,7 +3718,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ALTERNATIVE_ID", alternative_id.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ALTERNATIVE_ID{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ALTERNATIVE_ID{Name: %s}", expIdent, __gong__toRawStringLiteral(alternative_id.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", alternative_idIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ALTERNATIVE_ID{Name: %s}).Stage(stage)", alternative_idIdent, __gong__toRawStringLiteral(alternative_id.Name)))
@@ -3739,7 +3739,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_BOOLEAN", attribute_definition_boolean.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_BOOLEAN{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_BOOLEAN{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_definition_boolean.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_booleanIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_BOOLEAN{Name: %s}).Stage(stage)", attribute_definition_booleanIdent, __gong__toRawStringLiteral(attribute_definition_boolean.Name)))
@@ -3797,7 +3797,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_DATE", attribute_definition_date.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_DATE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_DATE{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_definition_date.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_dateIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_DATE{Name: %s}).Stage(stage)", attribute_definition_dateIdent, __gong__toRawStringLiteral(attribute_definition_date.Name)))
@@ -3855,7 +3855,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_ENUMERATION", attribute_definition_enumeration.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_ENUMERATION{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_ENUMERATION{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_definition_enumeration.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_enumerationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_ENUMERATION{Name: %s}).Stage(stage)", attribute_definition_enumerationIdent, __gong__toRawStringLiteral(attribute_definition_enumeration.Name)))
@@ -3914,7 +3914,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_INTEGER", attribute_definition_integer.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_INTEGER{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_INTEGER{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_definition_integer.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_integerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_INTEGER{Name: %s}).Stage(stage)", attribute_definition_integerIdent, __gong__toRawStringLiteral(attribute_definition_integer.Name)))
@@ -3972,7 +3972,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_REAL", attribute_definition_real.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_REAL{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_REAL{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_definition_real.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_realIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_REAL{Name: %s}).Stage(stage)", attribute_definition_realIdent, __gong__toRawStringLiteral(attribute_definition_real.Name)))
@@ -4030,7 +4030,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_STRING", attribute_definition_string.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_STRING{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_STRING{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_definition_string.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_stringIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_STRING{Name: %s}).Stage(stage)", attribute_definition_stringIdent, __gong__toRawStringLiteral(attribute_definition_string.Name)))
@@ -4088,7 +4088,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_DEFINITION_XHTML", attribute_definition_xhtml.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_XHTML{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_DEFINITION_XHTML{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_definition_xhtml.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_definition_xhtmlIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_DEFINITION_XHTML{Name: %s}).Stage(stage)", attribute_definition_xhtmlIdent, __gong__toRawStringLiteral(attribute_definition_xhtml.Name)))
@@ -4146,7 +4146,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_BOOLEAN", attribute_value_boolean.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_BOOLEAN{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_BOOLEAN{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_value_boolean.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_booleanIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_BOOLEAN{Name: %s}).Stage(stage)", attribute_value_booleanIdent, __gong__toRawStringLiteral(attribute_value_boolean.Name)))
@@ -4178,7 +4178,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_DATE", attribute_value_date.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_DATE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_DATE{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_value_date.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_dateIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_DATE{Name: %s}).Stage(stage)", attribute_value_dateIdent, __gong__toRawStringLiteral(attribute_value_date.Name)))
@@ -4210,7 +4210,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_ENUMERATION", attribute_value_enumeration.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_ENUMERATION{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_ENUMERATION{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_value_enumeration.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_enumerationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_ENUMERATION{Name: %s}).Stage(stage)", attribute_value_enumerationIdent, __gong__toRawStringLiteral(attribute_value_enumeration.Name)))
@@ -4252,7 +4252,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_INTEGER", attribute_value_integer.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_INTEGER{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_INTEGER{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_value_integer.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_integerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_INTEGER{Name: %s}).Stage(stage)", attribute_value_integerIdent, __gong__toRawStringLiteral(attribute_value_integer.Name)))
@@ -4284,7 +4284,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_REAL", attribute_value_real.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_REAL{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_REAL{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_value_real.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_realIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_REAL{Name: %s}).Stage(stage)", attribute_value_realIdent, __gong__toRawStringLiteral(attribute_value_real.Name)))
@@ -4316,7 +4316,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_STRING", attribute_value_string.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_STRING{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_STRING{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_value_string.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_stringIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_STRING{Name: %s}).Stage(stage)", attribute_value_stringIdent, __gong__toRawStringLiteral(attribute_value_string.Name)))
@@ -4348,7 +4348,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ATTRIBUTE_VALUE_XHTML", attribute_value_xhtml.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_XHTML{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ATTRIBUTE_VALUE_XHTML{Name: %s}", expIdent, __gong__toRawStringLiteral(attribute_value_xhtml.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", attribute_value_xhtmlIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ATTRIBUTE_VALUE_XHTML{Name: %s}).Stage(stage)", attribute_value_xhtmlIdent, __gong__toRawStringLiteral(attribute_value_xhtml.Name)))
@@ -4402,7 +4402,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ALTERNATIVE_ID", a_alternative_id.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ALTERNATIVE_ID{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ALTERNATIVE_ID{Name: %s}", expIdent, __gong__toRawStringLiteral(a_alternative_id.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_alternative_idIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ALTERNATIVE_ID{Name: %s}).Stage(stage)", a_alternative_idIdent, __gong__toRawStringLiteral(a_alternative_id.Name)))
@@ -4433,7 +4433,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_BOOLEAN_REF", a_attribute_definition_boolean_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_definition_boolean_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_boolean_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF{Name: %s}).Stage(stage)", a_attribute_definition_boolean_refIdent, __gong__toRawStringLiteral(a_attribute_definition_boolean_ref.Name)))
@@ -4454,7 +4454,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_DATE_REF", a_attribute_definition_date_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_DATE_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_DATE_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_definition_date_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_date_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_DATE_REF{Name: %s}).Stage(stage)", a_attribute_definition_date_refIdent, __gong__toRawStringLiteral(a_attribute_definition_date_ref.Name)))
@@ -4475,7 +4475,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_ENUMERATION_REF", a_attribute_definition_enumeration_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_definition_enumeration_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_enumeration_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF{Name: %s}).Stage(stage)", a_attribute_definition_enumeration_refIdent, __gong__toRawStringLiteral(a_attribute_definition_enumeration_ref.Name)))
@@ -4496,7 +4496,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_INTEGER_REF", a_attribute_definition_integer_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_INTEGER_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_INTEGER_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_definition_integer_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_integer_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_INTEGER_REF{Name: %s}).Stage(stage)", a_attribute_definition_integer_refIdent, __gong__toRawStringLiteral(a_attribute_definition_integer_ref.Name)))
@@ -4517,7 +4517,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_REAL_REF", a_attribute_definition_real_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_REAL_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_REAL_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_definition_real_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_real_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_REAL_REF{Name: %s}).Stage(stage)", a_attribute_definition_real_refIdent, __gong__toRawStringLiteral(a_attribute_definition_real_ref.Name)))
@@ -4538,7 +4538,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_STRING_REF", a_attribute_definition_string_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_STRING_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_STRING_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_definition_string_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_string_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_STRING_REF{Name: %s}).Stage(stage)", a_attribute_definition_string_refIdent, __gong__toRawStringLiteral(a_attribute_definition_string_ref.Name)))
@@ -4559,7 +4559,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_DEFINITION_XHTML_REF", a_attribute_definition_xhtml_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_XHTML_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_DEFINITION_XHTML_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_definition_xhtml_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_definition_xhtml_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_DEFINITION_XHTML_REF{Name: %s}).Stage(stage)", a_attribute_definition_xhtml_refIdent, __gong__toRawStringLiteral(a_attribute_definition_xhtml_ref.Name)))
@@ -4580,7 +4580,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_BOOLEAN", a_attribute_value_boolean.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_BOOLEAN{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_BOOLEAN{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_value_boolean.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_booleanIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_BOOLEAN{Name: %s}).Stage(stage)", a_attribute_value_booleanIdent, __gong__toRawStringLiteral(a_attribute_value_boolean.Name)))
@@ -4614,7 +4614,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_DATE", a_attribute_value_date.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_DATE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_DATE{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_value_date.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_dateIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_DATE{Name: %s}).Stage(stage)", a_attribute_value_dateIdent, __gong__toRawStringLiteral(a_attribute_value_date.Name)))
@@ -4648,7 +4648,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_ENUMERATION", a_attribute_value_enumeration.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_ENUMERATION{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_ENUMERATION{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_value_enumeration.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_enumerationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_ENUMERATION{Name: %s}).Stage(stage)", a_attribute_value_enumerationIdent, __gong__toRawStringLiteral(a_attribute_value_enumeration.Name)))
@@ -4682,7 +4682,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_INTEGER", a_attribute_value_integer.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_INTEGER{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_INTEGER{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_value_integer.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_integerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_INTEGER{Name: %s}).Stage(stage)", a_attribute_value_integerIdent, __gong__toRawStringLiteral(a_attribute_value_integer.Name)))
@@ -4716,7 +4716,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_REAL", a_attribute_value_real.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_REAL{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_REAL{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_value_real.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_realIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_REAL{Name: %s}).Stage(stage)", a_attribute_value_realIdent, __gong__toRawStringLiteral(a_attribute_value_real.Name)))
@@ -4750,7 +4750,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_STRING", a_attribute_value_string.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_STRING{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_STRING{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_value_string.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_stringIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_STRING{Name: %s}).Stage(stage)", a_attribute_value_stringIdent, __gong__toRawStringLiteral(a_attribute_value_string.Name)))
@@ -4784,7 +4784,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_XHTML", a_attribute_value_xhtml.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_XHTML{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_XHTML{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_value_xhtml.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_xhtmlIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_XHTML{Name: %s}).Stage(stage)", a_attribute_value_xhtmlIdent, __gong__toRawStringLiteral(a_attribute_value_xhtml.Name)))
@@ -4818,7 +4818,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ATTRIBUTE_VALUE_XHTML_1", a_attribute_value_xhtml_1.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_XHTML_1{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ATTRIBUTE_VALUE_XHTML_1{Name: %s}", expIdent, __gong__toRawStringLiteral(a_attribute_value_xhtml_1.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_attribute_value_xhtml_1Ident, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ATTRIBUTE_VALUE_XHTML_1{Name: %s}).Stage(stage)", a_attribute_value_xhtml_1Ident, __gong__toRawStringLiteral(a_attribute_value_xhtml_1.Name)))
@@ -4936,7 +4936,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_CHILDREN", a_children.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_CHILDREN{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_CHILDREN{Name: %s}", expIdent, __gong__toRawStringLiteral(a_children.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_childrenIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_CHILDREN{Name: %s}).Stage(stage)", a_childrenIdent, __gong__toRawStringLiteral(a_children.Name)))
@@ -4970,7 +4970,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_CORE_CONTENT", a_core_content.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_CORE_CONTENT{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_CORE_CONTENT{Name: %s}", expIdent, __gong__toRawStringLiteral(a_core_content.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_core_contentIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_CORE_CONTENT{Name: %s}).Stage(stage)", a_core_contentIdent, __gong__toRawStringLiteral(a_core_content.Name)))
@@ -5001,7 +5001,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_DATATYPES", a_datatypes.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPES{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPES{Name: %s}", expIdent, __gong__toRawStringLiteral(a_datatypes.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatypesIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPES{Name: %s}).Stage(stage)", a_datatypesIdent, __gong__toRawStringLiteral(a_datatypes.Name)))
@@ -5119,7 +5119,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_BOOLEAN_REF", a_datatype_definition_boolean_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_BOOLEAN_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_BOOLEAN_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_datatype_definition_boolean_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_boolean_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_BOOLEAN_REF{Name: %s}).Stage(stage)", a_datatype_definition_boolean_refIdent, __gong__toRawStringLiteral(a_datatype_definition_boolean_ref.Name)))
@@ -5140,7 +5140,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_DATE_REF", a_datatype_definition_date_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_DATE_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_DATE_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_datatype_definition_date_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_date_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_DATE_REF{Name: %s}).Stage(stage)", a_datatype_definition_date_refIdent, __gong__toRawStringLiteral(a_datatype_definition_date_ref.Name)))
@@ -5161,7 +5161,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_ENUMERATION_REF", a_datatype_definition_enumeration_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_ENUMERATION_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_ENUMERATION_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_datatype_definition_enumeration_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_enumeration_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_ENUMERATION_REF{Name: %s}).Stage(stage)", a_datatype_definition_enumeration_refIdent, __gong__toRawStringLiteral(a_datatype_definition_enumeration_ref.Name)))
@@ -5182,7 +5182,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_INTEGER_REF", a_datatype_definition_integer_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_INTEGER_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_INTEGER_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_datatype_definition_integer_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_integer_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_INTEGER_REF{Name: %s}).Stage(stage)", a_datatype_definition_integer_refIdent, __gong__toRawStringLiteral(a_datatype_definition_integer_ref.Name)))
@@ -5203,7 +5203,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_REAL_REF", a_datatype_definition_real_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_REAL_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_REAL_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_datatype_definition_real_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_real_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_REAL_REF{Name: %s}).Stage(stage)", a_datatype_definition_real_refIdent, __gong__toRawStringLiteral(a_datatype_definition_real_ref.Name)))
@@ -5224,7 +5224,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_STRING_REF", a_datatype_definition_string_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_STRING_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_STRING_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_datatype_definition_string_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_string_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_STRING_REF{Name: %s}).Stage(stage)", a_datatype_definition_string_refIdent, __gong__toRawStringLiteral(a_datatype_definition_string_ref.Name)))
@@ -5245,7 +5245,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_DATATYPE_DEFINITION_XHTML_REF", a_datatype_definition_xhtml_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_XHTML_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_DATATYPE_DEFINITION_XHTML_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_datatype_definition_xhtml_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_datatype_definition_xhtml_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_DATATYPE_DEFINITION_XHTML_REF{Name: %s}).Stage(stage)", a_datatype_definition_xhtml_refIdent, __gong__toRawStringLiteral(a_datatype_definition_xhtml_ref.Name)))
@@ -5266,7 +5266,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_EDITABLE_ATTS", a_editable_atts.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_EDITABLE_ATTS{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_EDITABLE_ATTS{Name: %s}", expIdent, __gong__toRawStringLiteral(a_editable_atts.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_editable_attsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_EDITABLE_ATTS{Name: %s}).Stage(stage)", a_editable_attsIdent, __gong__toRawStringLiteral(a_editable_atts.Name)))
@@ -5293,7 +5293,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_ENUM_VALUE_REF", a_enum_value_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ENUM_VALUE_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_ENUM_VALUE_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_enum_value_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_enum_value_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_ENUM_VALUE_REF{Name: %s}).Stage(stage)", a_enum_value_refIdent, __gong__toRawStringLiteral(a_enum_value_ref.Name)))
@@ -5314,7 +5314,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_OBJECT", a_object.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_OBJECT{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_OBJECT{Name: %s}", expIdent, __gong__toRawStringLiteral(a_object.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_objectIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_OBJECT{Name: %s}).Stage(stage)", a_objectIdent, __gong__toRawStringLiteral(a_object.Name)))
@@ -5335,7 +5335,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_PROPERTIES", a_properties.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_PROPERTIES{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_PROPERTIES{Name: %s}", expIdent, __gong__toRawStringLiteral(a_properties.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_propertiesIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_PROPERTIES{Name: %s}).Stage(stage)", a_propertiesIdent, __gong__toRawStringLiteral(a_properties.Name)))
@@ -5366,7 +5366,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_RELATION_GROUP_TYPE_REF", a_relation_group_type_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_RELATION_GROUP_TYPE_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_RELATION_GROUP_TYPE_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_relation_group_type_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_relation_group_type_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_RELATION_GROUP_TYPE_REF{Name: %s}).Stage(stage)", a_relation_group_type_refIdent, __gong__toRawStringLiteral(a_relation_group_type_ref.Name)))
@@ -5387,7 +5387,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SOURCE", a_source.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SOURCE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SOURCE{Name: %s}", expIdent, __gong__toRawStringLiteral(a_source.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_sourceIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SOURCE{Name: %s}).Stage(stage)", a_sourceIdent, __gong__toRawStringLiteral(a_source.Name)))
@@ -5408,7 +5408,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SOURCE_SPECIFICATION", a_source_specification.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SOURCE_SPECIFICATION{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SOURCE_SPECIFICATION{Name: %s}", expIdent, __gong__toRawStringLiteral(a_source_specification.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_source_specificationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SOURCE_SPECIFICATION{Name: %s}).Stage(stage)", a_source_specificationIdent, __gong__toRawStringLiteral(a_source_specification.Name)))
@@ -5429,7 +5429,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPECIFICATIONS", a_specifications.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPECIFICATIONS{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPECIFICATIONS{Name: %s}", expIdent, __gong__toRawStringLiteral(a_specifications.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_specificationsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPECIFICATIONS{Name: %s}).Stage(stage)", a_specificationsIdent, __gong__toRawStringLiteral(a_specifications.Name)))
@@ -5463,7 +5463,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPECIFICATION_TYPE_REF", a_specification_type_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPECIFICATION_TYPE_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPECIFICATION_TYPE_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_specification_type_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_specification_type_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPECIFICATION_TYPE_REF{Name: %s}).Stage(stage)", a_specification_type_refIdent, __gong__toRawStringLiteral(a_specification_type_ref.Name)))
@@ -5484,7 +5484,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPECIFIED_VALUES", a_specified_values.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPECIFIED_VALUES{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPECIFIED_VALUES{Name: %s}", expIdent, __gong__toRawStringLiteral(a_specified_values.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_specified_valuesIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPECIFIED_VALUES{Name: %s}).Stage(stage)", a_specified_valuesIdent, __gong__toRawStringLiteral(a_specified_values.Name)))
@@ -5518,7 +5518,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPEC_ATTRIBUTES", a_spec_attributes.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_ATTRIBUTES{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_ATTRIBUTES{Name: %s}", expIdent, __gong__toRawStringLiteral(a_spec_attributes.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_attributesIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_ATTRIBUTES{Name: %s}).Stage(stage)", a_spec_attributesIdent, __gong__toRawStringLiteral(a_spec_attributes.Name)))
@@ -5636,7 +5636,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPEC_OBJECTS", a_spec_objects.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_OBJECTS{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_OBJECTS{Name: %s}", expIdent, __gong__toRawStringLiteral(a_spec_objects.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_objectsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_OBJECTS{Name: %s}).Stage(stage)", a_spec_objectsIdent, __gong__toRawStringLiteral(a_spec_objects.Name)))
@@ -5670,7 +5670,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPEC_OBJECT_TYPE_REF", a_spec_object_type_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_OBJECT_TYPE_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_OBJECT_TYPE_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_spec_object_type_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_object_type_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_OBJECT_TYPE_REF{Name: %s}).Stage(stage)", a_spec_object_type_refIdent, __gong__toRawStringLiteral(a_spec_object_type_ref.Name)))
@@ -5691,7 +5691,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPEC_RELATIONS", a_spec_relations.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATIONS{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATIONS{Name: %s}", expIdent, __gong__toRawStringLiteral(a_spec_relations.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_relationsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATIONS{Name: %s}).Stage(stage)", a_spec_relationsIdent, __gong__toRawStringLiteral(a_spec_relations.Name)))
@@ -5725,7 +5725,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPEC_RELATION_GROUPS", a_spec_relation_groups.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATION_GROUPS{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATION_GROUPS{Name: %s}", expIdent, __gong__toRawStringLiteral(a_spec_relation_groups.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_relation_groupsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATION_GROUPS{Name: %s}).Stage(stage)", a_spec_relation_groupsIdent, __gong__toRawStringLiteral(a_spec_relation_groups.Name)))
@@ -5759,7 +5759,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPEC_RELATION_REF", a_spec_relation_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATION_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATION_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_spec_relation_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_relation_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATION_REF{Name: %s}).Stage(stage)", a_spec_relation_refIdent, __gong__toRawStringLiteral(a_spec_relation_ref.Name)))
@@ -5780,7 +5780,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPEC_RELATION_TYPE_REF", a_spec_relation_type_ref.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATION_TYPE_REF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_RELATION_TYPE_REF{Name: %s}", expIdent, __gong__toRawStringLiteral(a_spec_relation_type_ref.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_relation_type_refIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_RELATION_TYPE_REF{Name: %s}).Stage(stage)", a_spec_relation_type_refIdent, __gong__toRawStringLiteral(a_spec_relation_type_ref.Name)))
@@ -5801,7 +5801,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_SPEC_TYPES", a_spec_types.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_TYPES{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_SPEC_TYPES{Name: %s}", expIdent, __gong__toRawStringLiteral(a_spec_types.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_spec_typesIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_SPEC_TYPES{Name: %s}).Stage(stage)", a_spec_typesIdent, __gong__toRawStringLiteral(a_spec_types.Name)))
@@ -5877,7 +5877,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_THE_HEADER", a_the_header.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_THE_HEADER{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_THE_HEADER{Name: %s}", expIdent, __gong__toRawStringLiteral(a_the_header.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_the_headerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_THE_HEADER{Name: %s}).Stage(stage)", a_the_headerIdent, __gong__toRawStringLiteral(a_the_header.Name)))
@@ -5908,7 +5908,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "A_TOOL_EXTENSIONS", a_tool_extensions.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_TOOL_EXTENSIONS{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.A_TOOL_EXTENSIONS{Name: %s}", expIdent, __gong__toRawStringLiteral(a_tool_extensions.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", a_tool_extensionsIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.A_TOOL_EXTENSIONS{Name: %s}).Stage(stage)", a_tool_extensionsIdent, __gong__toRawStringLiteral(a_tool_extensions.Name)))
@@ -5942,7 +5942,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_BOOLEAN", datatype_definition_boolean.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_BOOLEAN{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_BOOLEAN{Name: %s}", expIdent, __gong__toRawStringLiteral(datatype_definition_boolean.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_booleanIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_BOOLEAN{Name: %s}).Stage(stage)", datatype_definition_booleanIdent, __gong__toRawStringLiteral(datatype_definition_boolean.Name)))
@@ -5977,7 +5977,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_DATE", datatype_definition_date.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_DATE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_DATE{Name: %s}", expIdent, __gong__toRawStringLiteral(datatype_definition_date.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_dateIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_DATE{Name: %s}).Stage(stage)", datatype_definition_dateIdent, __gong__toRawStringLiteral(datatype_definition_date.Name)))
@@ -6012,7 +6012,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_ENUMERATION", datatype_definition_enumeration.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_ENUMERATION{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_ENUMERATION{Name: %s}", expIdent, __gong__toRawStringLiteral(datatype_definition_enumeration.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_enumerationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_ENUMERATION{Name: %s}).Stage(stage)", datatype_definition_enumerationIdent, __gong__toRawStringLiteral(datatype_definition_enumeration.Name)))
@@ -6058,7 +6058,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_INTEGER", datatype_definition_integer.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_INTEGER{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_INTEGER{Name: %s}", expIdent, __gong__toRawStringLiteral(datatype_definition_integer.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_integerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_INTEGER{Name: %s}).Stage(stage)", datatype_definition_integerIdent, __gong__toRawStringLiteral(datatype_definition_integer.Name)))
@@ -6095,7 +6095,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_REAL", datatype_definition_real.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_REAL{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_REAL{Name: %s}", expIdent, __gong__toRawStringLiteral(datatype_definition_real.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_realIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_REAL{Name: %s}).Stage(stage)", datatype_definition_realIdent, __gong__toRawStringLiteral(datatype_definition_real.Name)))
@@ -6133,7 +6133,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_STRING", datatype_definition_string.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_STRING{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_STRING{Name: %s}", expIdent, __gong__toRawStringLiteral(datatype_definition_string.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_stringIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_STRING{Name: %s}).Stage(stage)", datatype_definition_stringIdent, __gong__toRawStringLiteral(datatype_definition_string.Name)))
@@ -6169,7 +6169,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DATATYPE_DEFINITION_XHTML", datatype_definition_xhtml.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_XHTML{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.DATATYPE_DEFINITION_XHTML{Name: %s}", expIdent, __gong__toRawStringLiteral(datatype_definition_xhtml.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", datatype_definition_xhtmlIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.DATATYPE_DEFINITION_XHTML{Name: %s}).Stage(stage)", datatype_definition_xhtmlIdent, __gong__toRawStringLiteral(datatype_definition_xhtml.Name)))
@@ -6204,7 +6204,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "EMBEDDED_VALUE", embedded_value.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.EMBEDDED_VALUE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.EMBEDDED_VALUE{Name: %s}", expIdent, __gong__toRawStringLiteral(embedded_value.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", embedded_valueIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.EMBEDDED_VALUE{Name: %s}).Stage(stage)", embedded_valueIdent, __gong__toRawStringLiteral(embedded_value.Name)))
@@ -6226,7 +6226,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ENUM_VALUE", enum_value.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ENUM_VALUE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.ENUM_VALUE{Name: %s}", expIdent, __gong__toRawStringLiteral(enum_value.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", enum_valueIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.ENUM_VALUE{Name: %s}).Stage(stage)", enum_valueIdent, __gong__toRawStringLiteral(enum_value.Name)))
@@ -6272,7 +6272,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RELATION_GROUP", relation_group.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.RELATION_GROUP{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.RELATION_GROUP{Name: %s}", expIdent, __gong__toRawStringLiteral(relation_group.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", relation_groupIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.RELATION_GROUP{Name: %s}).Stage(stage)", relation_groupIdent, __gong__toRawStringLiteral(relation_group.Name)))
@@ -6351,7 +6351,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "RELATION_GROUP_TYPE", relation_group_type.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.RELATION_GROUP_TYPE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.RELATION_GROUP_TYPE{Name: %s}", expIdent, __gong__toRawStringLiteral(relation_group_type.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", relation_group_typeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.RELATION_GROUP_TYPE{Name: %s}).Stage(stage)", relation_group_typeIdent, __gong__toRawStringLiteral(relation_group_type.Name)))
@@ -6397,7 +6397,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "REQ_IF", req_if.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF{Name: %s}", expIdent, __gong__toRawStringLiteral(req_if.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", req_ifIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF{Name: %s}).Stage(stage)", req_ifIdent, __gong__toRawStringLiteral(req_if.Name)))
@@ -6451,7 +6451,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "REQ_IF_CONTENT", req_if_content.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF_CONTENT{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF_CONTENT{Name: %s}", expIdent, __gong__toRawStringLiteral(req_if_content.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", req_if_contentIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF_CONTENT{Name: %s}).Stage(stage)", req_if_contentIdent, __gong__toRawStringLiteral(req_if_content.Name)))
@@ -6537,7 +6537,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "REQ_IF_HEADER", req_if_header.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF_HEADER{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF_HEADER{Name: %s}", expIdent, __gong__toRawStringLiteral(req_if_header.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", req_if_headerIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF_HEADER{Name: %s}).Stage(stage)", req_if_headerIdent, __gong__toRawStringLiteral(req_if_header.Name)))
@@ -6565,7 +6565,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "REQ_IF_TOOL_EXTENSION", req_if_tool_extension.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF_TOOL_EXTENSION{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.REQ_IF_TOOL_EXTENSION{Name: %s}", expIdent, __gong__toRawStringLiteral(req_if_tool_extension.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", req_if_tool_extensionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.REQ_IF_TOOL_EXTENSION{Name: %s}).Stage(stage)", req_if_tool_extensionIdent, __gong__toRawStringLiteral(req_if_tool_extension.Name)))
@@ -6585,7 +6585,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SPECIFICATION", specification.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPECIFICATION{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPECIFICATION{Name: %s}", expIdent, __gong__toRawStringLiteral(specification.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specificationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPECIFICATION{Name: %s}).Stage(stage)", specificationIdent, __gong__toRawStringLiteral(specification.Name)))
@@ -6653,7 +6653,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SPECIFICATION_TYPE", specification_type.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPECIFICATION_TYPE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPECIFICATION_TYPE{Name: %s}", expIdent, __gong__toRawStringLiteral(specification_type.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", specification_typeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPECIFICATION_TYPE{Name: %s}).Stage(stage)", specification_typeIdent, __gong__toRawStringLiteral(specification_type.Name)))
@@ -6699,7 +6699,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SPEC_HIERARCHY", spec_hierarchy.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_HIERARCHY{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_HIERARCHY{Name: %s}", expIdent, __gong__toRawStringLiteral(spec_hierarchy.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spec_hierarchyIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_HIERARCHY{Name: %s}).Stage(stage)", spec_hierarchyIdent, __gong__toRawStringLiteral(spec_hierarchy.Name)))
@@ -6769,7 +6769,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SPEC_OBJECT", spec_object.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_OBJECT{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_OBJECT{Name: %s}", expIdent, __gong__toRawStringLiteral(spec_object.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spec_objectIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_OBJECT{Name: %s}).Stage(stage)", spec_objectIdent, __gong__toRawStringLiteral(spec_object.Name)))
@@ -6826,7 +6826,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SPEC_OBJECT_TYPE", spec_object_type.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_OBJECT_TYPE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_OBJECT_TYPE{Name: %s}", expIdent, __gong__toRawStringLiteral(spec_object_type.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spec_object_typeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_OBJECT_TYPE{Name: %s}).Stage(stage)", spec_object_typeIdent, __gong__toRawStringLiteral(spec_object_type.Name)))
@@ -6872,7 +6872,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SPEC_RELATION", spec_relation.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_RELATION{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_RELATION{Name: %s}", expIdent, __gong__toRawStringLiteral(spec_relation.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spec_relationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_RELATION{Name: %s}).Stage(stage)", spec_relationIdent, __gong__toRawStringLiteral(spec_relation.Name)))
@@ -6951,7 +6951,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SPEC_RELATION_TYPE", spec_relation_type.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_RELATION_TYPE{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.SPEC_RELATION_TYPE{Name: %s}", expIdent, __gong__toRawStringLiteral(spec_relation_type.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", spec_relation_typeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.SPEC_RELATION_TYPE{Name: %s}).Stage(stage)", spec_relation_typeIdent, __gong__toRawStringLiteral(spec_relation_type.Name)))
@@ -6997,7 +6997,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "XHTML_CONTENT", xhtml_content.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.XHTML_CONTENT{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &reqif.XHTML_CONTENT{Name: %s}", expIdent, __gong__toRawStringLiteral(xhtml_content.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", xhtml_contentIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&reqif.XHTML_CONTENT{Name: %s}).Stage(stage)", xhtml_contentIdent, __gong__toRawStringLiteral(xhtml_content.Name)))

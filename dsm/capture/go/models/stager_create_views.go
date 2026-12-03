@@ -2,7 +2,6 @@ package models
 
 import (
 	split "github.com/fullstack-lang/gong/lib/split/go/models"
-	gongprobe "github.com/fullstack-lang/gong/pkg/runtime/probe"
 )
 
 func (stager *Stager) BuildMainEditSplitArea() *split.AsSplitArea {
@@ -55,7 +54,7 @@ func (stager *Stager) createViews() {
 						},
 						{
 							Size:    62,
-							AsSplit: gongprobe.CreateFormsLayout(stager.probeForm.GetFormStage().GetName(), stager.shapeFormStage.GetName()),
+							AsSplit: stager.buildFormsAsSplit(),
 						},
 					},
 				},

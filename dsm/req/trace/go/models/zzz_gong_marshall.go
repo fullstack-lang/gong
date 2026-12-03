@@ -1686,7 +1686,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "ArchitecturalAllocation", architecturalallocation.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &trace.ArchitecturalAllocation{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &trace.ArchitecturalAllocation{Name: %s}", expIdent, __gong__toRawStringLiteral(architecturalallocation.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", architecturalallocationIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&trace.ArchitecturalAllocation{Name: %s}).Stage(stage)", architecturalallocationIdent, __gong__toRawStringLiteral(architecturalallocation.Name)))
@@ -1719,7 +1719,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "VerificationCase", verificationcase.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &trace.VerificationCase{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &trace.VerificationCase{Name: %s}", expIdent, __gong__toRawStringLiteral(verificationcase.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", verificationcaseIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&trace.VerificationCase{Name: %s}).Stage(stage)", verificationcaseIdent, __gong__toRawStringLiteral(verificationcase.Name)))

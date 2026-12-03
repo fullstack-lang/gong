@@ -1,6 +1,7 @@
 package models
 
 type ExternalParticipant struct {
+	//gong:text
 	Name string
 
 	ParticipantAbstractFields

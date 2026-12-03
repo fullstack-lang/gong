@@ -991,6 +991,8 @@ func saveDiagramFields(
 			FormDivBasicFieldToField(&(_instance.IsChecked), formDiv)
 		case "IsEditable_":
 			FormDivBasicFieldToField(&(_instance.IsEditable_), formDiv)
+		case "IsShowPivotCorrespondences":
+			FormDivBasicFieldToField(&(_instance.IsShowPivotCorrespondences), formDiv)
 		case "ShowPrefix":
 			FormDivBasicFieldToField(&(_instance.ShowPrefix), formDiv)
 		case "DefaultBoxWidth":

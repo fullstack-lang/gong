@@ -902,7 +902,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Catalog", catalog.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &complexrules.Catalog{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &complexrules.Catalog{Name: %s}", expIdent, __gong__toRawStringLiteral(catalog.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", catalogIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&complexrules.Catalog{Name: %s}).Stage(stage)", catalogIdent, __gong__toRawStringLiteral(catalog.Name)))
@@ -949,7 +949,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DerivedItemType", deriveditemtype.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &complexrules.DerivedItemType{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &complexrules.DerivedItemType{Name: %s}", expIdent, __gong__toRawStringLiteral(deriveditemtype.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", deriveditemtypeIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&complexrules.DerivedItemType{Name: %s}).Stage(stage)", deriveditemtypeIdent, __gong__toRawStringLiteral(deriveditemtype.Name)))

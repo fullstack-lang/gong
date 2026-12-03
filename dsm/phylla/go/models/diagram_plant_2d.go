@@ -1,6 +1,7 @@
 package models
 
 type Plant2DDiagram struct {
+	//gong:text
 	Name string
 
 	OriginX float64

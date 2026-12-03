@@ -21,6 +21,7 @@ type allocatedProcessShapeKey struct {
 }
 
 type DiagramProcess struct {
+	//gong:text
 	Name string
 
 	//gong:text width:300 height:300

@@ -34,6 +34,7 @@ const (
 //
 // gong:export
 type ResourceAllocation struct {
+	//gong:text
 	Name string
 
 	Role AllocationRole
@@ -118,6 +119,7 @@ func (a *ResourceAllocation) GetProcessCounterpartLabel() string {
 //
 // gong:export
 type DataCorrespondence struct {
+	//gong:text
 	Name string
 
 	MappingKind DataMappingKind

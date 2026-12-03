@@ -1,6 +1,7 @@
 package models
 
 type System struct {
+	//gong:text
 	Name string
 
 	//gong:text width:300 height:300
@@ -52,6 +53,7 @@ const (
 )
 
 type Complexity struct {
+	//gong:text
 	Name string
 
 	Strength float64
@@ -66,6 +68,7 @@ type Complexity struct {
 var _ AbstractType = (*Complexity)(nil)
 
 type Performance struct {
+	//gong:text
 	Name string
 
 	Strength float64
@@ -80,6 +83,7 @@ type Performance struct {
 var _ AbstractType = (*Performance)(nil)
 
 type Effort struct {
+	//gong:text
 	Name string
 
 	Strength float64
@@ -95,6 +99,7 @@ var _ AbstractType = (*Effort)(nil)
 
 // CompareAnalysis is the tool of tDe Weck's FLOSS
 type CompareAnalysis struct {
+	//gong:text
 	Name string
 
 	FromSystem *System

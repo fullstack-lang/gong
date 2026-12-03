@@ -24,5 +24,15 @@
         "maplibre-gl": "^6.17.0",
         "marked": "^18.0.0",
         "marked-katex-extension": "^5.1.12"
+    },
+    "overrides": {
+        "angular-three": {
+            "@angular/common": "^22.0.0",
+            "@angular/core": "^22.0.0"
+        },
+        "angular-three-soba": {
+            "@angular/common": "^22.0.0",
+            "@angular/core": "^22.0.0"
+        }
     }
 }

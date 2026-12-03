@@ -45,5 +45,15 @@
     "@types/three": "^0.182.0",
     "ng-packagr": "^22.1.1",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "angular-three": {
+      "@angular/common": "^22.0.0",
+      "@angular/core": "^22.0.0"
+    },
+    "angular-three-soba": {
+      "@angular/common": "^22.0.0",
+      "@angular/core": "^22.0.0"
+    }
   }
 }

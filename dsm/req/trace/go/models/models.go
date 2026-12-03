@@ -18,6 +18,7 @@ const (
 //
 // gong:export
 type ArchitecturalAllocation struct {
+	//gong:text
 	Name string
 
 	Subsystem   string
@@ -30,6 +31,7 @@ type ArchitecturalAllocation struct {
 //
 // gong:export
 type VerificationCase struct {
+	//gong:text
 	Name string
 
 	Method    VerificationMethod

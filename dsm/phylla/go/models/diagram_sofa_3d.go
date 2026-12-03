@@ -1,6 +1,7 @@
 package models
 
 type Sofa3DDiagram struct {
+	//gong:text
 	Name string
 
 	IsHiddenSofaBody3DShape bool

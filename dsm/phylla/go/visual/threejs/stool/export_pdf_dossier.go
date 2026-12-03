@@ -298,6 +298,22 @@ func (c *pdfPageCanvas) DimLinear(x1, y1, x2, y2, offsetMM float64, label string
 	c.Restore()
 }
 
+func (c *pdfPageCanvas) DimHorizAbove(x1, x2, yRef, distAboveMM float64, label string) {
+	c.DimLinear(math.Min(x1, x2), yRef, math.Max(x1, x2), yRef, math.Abs(distAboveMM), label)
+}
+
+func (c *pdfPageCanvas) DimHorizBelow(x1, x2, yRef, distBelowMM float64, label string) {
+	c.DimLinear(math.Min(x1, x2), yRef, math.Max(x1, x2), yRef, -math.Abs(distBelowMM), label)
+}
+
+func (c *pdfPageCanvas) DimVertLeft(xRef, y1, y2, distLeftMM float64, label string) {
+	c.DimLinear(xRef, math.Min(y1, y2), xRef, math.Max(y1, y2), math.Abs(distLeftMM), label)
+}
+
+func (c *pdfPageCanvas) DimVertRight(xRef, y1, y2, distRightMM float64, label string) {
+	c.DimLinear(xRef, math.Min(y1, y2), xRef, math.Max(y1, y2), -math.Abs(distRightMM), label)
+}
+
 func (c *pdfPageCanvas) LeaderCallout(tipX, tipY, elbowX, elbowY, endX float64, line1, line2 string) {
 	c.Save()
 	c.SetSolid()
@@ -1014,15 +1030,179 @@ func renderShadedMeshProjection(
 	p.Restore()
 }
 
-// drawOrthographicElevation draws a crisp architectural wireframe/silhouette elevation (Front or Right Side)
-// with hidden dashed seat underside & floor datum.
+type elevProjectedBounds struct {
+	leftX, rightX           float64
+	seatLeftX, seatRightX   float64
+	seatSpanMM              float64
+	floorLeftX, floorRightX float64
+	floorSpanMM             float64
+}
+
+func pointInPolygonCAD(pt [2]float64, poly [][2]float64) bool {
+	n := len(poly)
+	if n < 3 {
+		return false
+	}
+	inside := false
+	j := n - 1
+	for i := range n {
+		xi, yi := poly[i][0], poly[i][1]
+		xj, yj := poly[j][0], poly[j][1]
+		if ((yi > pt[1]) != (yj > pt[1])) &&
+			(pt[0] < (xj-xi)*(pt[1]-yi)/(yj-yi)+xi) {
+			inside = !inside
+		}
+		j = i
+	}
+	return inside
+}
+
+func findLegSilhouetteRulings(footTop, footBot [][2]float64) (int, int, bool) {
+	n := len(footTop)
+	if n < 6 || len(footBot) != n {
+		return 0, 0, false
+	}
+	var tx, ty, bx, by float64
+	for i := range n {
+		tx += footTop[i][0]
+		ty += footTop[i][1]
+		bx += footBot[i][0]
+		by += footBot[i][1]
+	}
+	fx := (bx - tx) / float64(n)
+	fy := (by - ty) / float64(n)
+	if math.Hypot(fx, fy) < 1e-6 {
+		fx, fy = bx/float64(n), by/float64(n)
+	}
+	// Perpendicular axis (-fy, fx) measures lateral spread across the outward leg flare
+	px, py := -fy, fx
+	minIdx, maxIdx := 0, 0
+	minVal, maxVal := math.MaxFloat64, -math.MaxFloat64
+	for i := range n {
+		mx := 0.5 * (footTop[i][0] + footBot[i][0])
+		my := 0.5 * (footTop[i][1] + footBot[i][1])
+		val := mx*px + my*py
+		if val < minVal {
+			minVal = val
+			minIdx = i
+		}
+		if val > maxVal {
+			maxVal = val
+			maxIdx = i
+		}
+	}
+	return minIdx, maxIdx, minIdx != maxIdx
+}
+
+func overlayMeshFeatureEdges(
+	p *pdfPageCanvas,
+	geom *threejs.BufferGeometry,
+	cxMM, cyBaseMM, scale float64,
+	uMid float64,
+	rightVec, upVec, viewDir [3]float64,
+	strokeW float64,
+	drawHiddenBackSilhouettes bool,
+) {
+	if geom == nil {
+		return
+	}
+	type qKey struct{ x, y, z int64 }
+	quant := func(v *threejs.Vector3) qKey {
+		return qKey{int64(math.Round(v.X * 100)), int64(math.Round(v.Y * 100)), int64(math.Round(v.Z * 100))}
+	}
+	type uEdge struct{ a, b qKey }
+	type edgeInfo struct {
+		p1, p2 [2]float64
+		front  int
+		back   int
+		n1     [3]float64
+		hasN1  bool
+		sharp  bool
+	}
+	emap := make(map[uEdge]*edgeInfo)
+	proj2 := func(v *threejs.Vector3) [2]float64 {
+		u := (v.X*rightVec[0] + v.Y*rightVec[1] + v.Z*rightVec[2]) - uMid
+		w := v.X*upVec[0] + v.Y*upVec[1] + v.Z*upVec[2]
+		return [2]float64{cxMM + u*scale, cyBaseMM + w*scale}
+	}
+
+	for _, f := range geom.Faces {
+		if f.V1 >= len(geom.Vertices) || f.V2 >= len(geom.Vertices) || f.V3 >= len(geom.Vertices) {
+			continue
+		}
+		vs := [3]*threejs.Vector3{geom.Vertices[f.V1], geom.Vertices[f.V2], geom.Vertices[f.V3]}
+		e1x, e1y, e1z := vs[1].X-vs[0].X, vs[1].Y-vs[0].Y, vs[1].Z-vs[0].Z
+		e2x, e2y, e2z := vs[2].X-vs[0].X, vs[2].Y-vs[0].Y, vs[2].Z-vs[0].Z
+		nx := e1y*e2z - e1z*e2y
+		ny := e1z*e2x - e1x*e2z
+		nz := e1x*e2y - e1y*e2x
+		nl := math.Sqrt(nx*nx + ny*ny + nz*nz)
+		if nl < 1e-8 {
+			continue
+		}
+		nrm := [3]float64{nx / nl, ny / nl, nz / nl}
+		ndv := nrm[0]*viewDir[0] + nrm[1]*viewDir[1] + nrm[2]*viewDir[2]
+
+		for k := range 3 {
+			va, vb := vs[k], vs[(k+1)%3]
+			ka, kb := quant(va), quant(vb)
+			key := uEdge{ka, kb}
+			if kb.x < ka.x || (kb.x == ka.x && (kb.y < ka.y || (kb.y == ka.y && kb.z < ka.z))) {
+				key = uEdge{kb, ka}
+			}
+			inf, ok := emap[key]
+			if !ok {
+				inf = &edgeInfo{p1: proj2(va), p2: proj2(vb)}
+				emap[key] = inf
+			}
+			if ndv >= 0 {
+				inf.front++
+			} else {
+				inf.back++
+			}
+			if !inf.hasN1 {
+				inf.n1 = nrm
+				inf.hasN1 = true
+			} else {
+				cosAng := inf.n1[0]*nrm[0] + inf.n1[1]*nrm[1] + inf.n1[2]*nrm[2]
+				if cosAng < 0.72 {
+					inf.sharp = true
+				}
+			}
+		}
+	}
+
+	p.Save()
+	if drawHiddenBackSilhouettes {
+		p.SetDashMM(1.1, 0.8)
+		p.SetStrokeRGB(0.45, 0.48, 0.54)
+		p.SetLineWidthMM(0.14)
+		for _, inf := range emap {
+			if inf.sharp && inf.front == 0 && inf.back > 0 {
+				p.Line(inf.p1[0], inf.p1[1], inf.p2[0], inf.p2[1])
+			}
+		}
+	}
+	p.SetSolid()
+	p.SetStrokeRGB(0.10, 0.13, 0.18)
+	p.SetLineWidthMM(strokeW)
+	for _, inf := range emap {
+		if (inf.front > 0 && inf.back > 0) || (inf.sharp && inf.front > 0) {
+			p.Line(inf.p1[0], inf.p1[1], inf.p2[0], inf.p2[1])
+		}
+	}
+	p.Restore()
+}
+
+// drawOrthographicElevation draws a crisp architectural elevation (Front 0° or Right Side 90°)
+// centered horizontally on its true projected bounding box, with ground hatch ticks & hidden seat underside.
 func drawOrthographicElevation(
 	p *pdfPageCanvas,
 	m *stoolDossierMetrics,
 	res *StoolGeometriesResult,
 	cxMM, baseFloorYMM, scale float64,
 	isSideView bool,
-) {
+) elevProjectedBounds {
 	rightVec := [3]float64{1, 0, 0}
 	viewDir := [3]float64{0, 0, 1}
 	if isSideView {
@@ -1030,245 +1210,465 @@ func drawOrthographicElevation(
 		viewDir = [3]float64{1, 0, 0}
 	}
 	upVec := [3]float64{0, 1, 0}
-	midY := 0.5 * m.OverallHeightMM
-	cyMM := baseFloorYMM + midY*scale
 
-	// Uniform monolithic tonal fill + crisp silhouette edges
-	renderShadedMeshProjection(
-		p, res.SeatGeom, res.LegsGeom,
-		cxMM, cyMM, scale, midY,
-		rightVec, upVec, viewDir,
-		[3]float64{0.91, 0.88, 0.83},
-		[3]float64{0.91, 0.88, 0.83},
-	)
-
-	// Overlay crisp silhouette & feature edges (boundary between front-facing and back-facing or sharp angle)
-	drawFeatureEdges := func(geom *threejs.BufferGeometry, strokeW float64) {
-		if geom == nil {
-			return
-		}
-		type qKey struct{ x, y, z int64 }
-		quant := func(v *threejs.Vector3) qKey {
-			return qKey{int64(math.Round(v.X * 100)), int64(math.Round(v.Y * 100)), int64(math.Round(v.Z * 100))}
-		}
-		type uEdge struct{ a, b qKey }
-		type edgeInfo struct {
-			p1, p2 [2]float64
-			front  int
-			back   int
-			n1     [3]float64
-			hasN1  bool
-			sharp  bool
-		}
-		emap := make(map[uEdge]*edgeInfo)
-		proj2 := func(v *threejs.Vector3) [2]float64 {
-			u := v.X*rightVec[0] + v.Z*rightVec[2]
-			return [2]float64{cxMM + u*scale, baseFloorYMM + v.Y*scale}
-		}
-
-		for _, f := range geom.Faces {
-			if f.V1 >= len(geom.Vertices) || f.V2 >= len(geom.Vertices) || f.V3 >= len(geom.Vertices) {
-				continue
-			}
-			vs := [3]*threejs.Vector3{geom.Vertices[f.V1], geom.Vertices[f.V2], geom.Vertices[f.V3]}
-			e1x, e1y, e1z := vs[1].X-vs[0].X, vs[1].Y-vs[0].Y, vs[1].Z-vs[0].Z
-			e2x, e2y, e2z := vs[2].X-vs[0].X, vs[2].Y-vs[0].Y, vs[2].Z-vs[0].Z
-			nx := e1y*e2z - e1z*e2y
-			ny := e1z*e2x - e1x*e2z
-			nz := e1x*e2y - e1y*e2x
-			nl := math.Sqrt(nx*nx + ny*ny + nz*nz)
-			if nl < 1e-8 {
-				continue
-			}
-			nrm := [3]float64{nx / nl, ny / nl, nz / nl}
-			ndv := nrm[0]*viewDir[0] + nrm[1]*viewDir[1] + nrm[2]*viewDir[2]
-
-			for k := range 3 {
-				va, vb := vs[k], vs[(k+1)%3]
-				ka, kb := quant(va), quant(vb)
-				key := uEdge{ka, kb}
-				if kb.x < ka.x || (kb.x == ka.x && (kb.y < ka.y || (kb.y == ka.y && kb.z < ka.z))) {
-					key = uEdge{kb, ka}
-				}
-				inf, ok := emap[key]
-				if !ok {
-					inf = &edgeInfo{p1: proj2(va), p2: proj2(vb)}
-					emap[key] = inf
-				}
-				if ndv >= 0 {
-					inf.front++
-				} else {
-					inf.back++
-				}
-				if !inf.hasN1 {
-					inf.n1 = nrm
-					inf.hasN1 = true
-				} else {
-					cosAng := inf.n1[0]*nrm[0] + inf.n1[1]*nrm[1] + inf.n1[2]*nrm[2]
-					if cosAng < 0.72 { // > ~44 deg crease
-						inf.sharp = true
-					}
-				}
-			}
-		}
-
-		p.Save()
-		p.SetSolid()
-		p.SetStrokeRGB(0.10, 0.13, 0.18)
-		p.SetLineWidthMM(strokeW)
-		for _, inf := range emap {
-			if (inf.front > 0 && inf.back > 0) || (inf.sharp && inf.front > 0) {
-				p.Line(inf.p1[0], inf.p1[1], inf.p2[0], inf.p2[1])
-			}
-		}
-		p.Restore()
+	projU := func(v *threejs.Vector3) float64 {
+		return v.X*rightVec[0] + v.Z*rightVec[2]
 	}
 
-	drawFeatureEdges(res.LegsGeom, 0.26)
-	drawFeatureEdges(res.SeatGeom, 0.30)
+	allMinU, allMaxU := math.MaxFloat64, -math.MaxFloat64
+	seatMinU, seatMaxU := math.MaxFloat64, -math.MaxFloat64
+	seatBotMinU, seatBotMaxU := math.MaxFloat64, -math.MaxFloat64
+	floorMinU, floorMaxU := math.MaxFloat64, -math.MaxFloat64
 
-	// Floor datum line + vertical symmetry centerline
-	halfSpan := 0.58 * math.Max(m.OverallWidthXMM, m.OverallDepthZMM) * scale
+	if res.SeatGeom != nil {
+		for _, v := range res.SeatGeom.Vertices {
+			u := projU(v)
+			allMinU = math.Min(allMinU, u)
+			allMaxU = math.Max(allMaxU, u)
+			if v.Y >= m.SeatBottomYMM-1.0 {
+				seatMinU = math.Min(seatMinU, u)
+				seatMaxU = math.Max(seatMaxU, u)
+			}
+			if math.Abs(v.Y-m.SeatBottomYMM) <= 2.0 {
+				seatBotMinU = math.Min(seatBotMinU, u)
+				seatBotMaxU = math.Max(seatBotMaxU, u)
+			}
+		}
+	}
+	if res.LegsGeom != nil {
+		for _, v := range res.LegsGeom.Vertices {
+			u := projU(v)
+			allMinU = math.Min(allMinU, u)
+			allMaxU = math.Max(allMaxU, u)
+			if v.Y <= 2.0 {
+				floorMinU = math.Min(floorMinU, u)
+				floorMaxU = math.Max(floorMaxU, u)
+			}
+		}
+	}
+	if allMinU > allMaxU {
+		allMinU, allMaxU = -250, 250
+	}
+	if seatMinU > seatMaxU {
+		seatMinU, seatMaxU = allMinU, allMaxU
+	}
+	if seatBotMinU > seatBotMaxU {
+		seatBotMinU, seatBotMaxU = seatMinU, seatMaxU
+	}
+	if floorMinU > floorMaxU {
+		floorMinU, floorMaxU = allMinU, allMaxU
+	}
+
+	uMid := 0.5 * (allMinU + allMaxU)
+	midY := 0.5 * m.OverallHeightMM
+	cyMM := baseFloorYMM + midY*scale
+	shiftedCX := cxMM - uMid*scale
+
+	// 1. Tonal shaded projection of Legs + Seat
+	renderShadedMeshProjection(
+		p, res.SeatGeom, res.LegsGeom,
+		shiftedCX, cyMM, scale, midY,
+		rightVec, upVec, viewDir,
+		[3]float64{0.91, 0.88, 0.83},
+		[3]float64{0.88, 0.84, 0.78},
+	)
+
+	// 2. Crisp silhouette & crease edges
+	overlayMeshFeatureEdges(p, res.LegsGeom, cxMM, baseFloorYMM, scale, uMid, rightVec, upVec, viewDir, 0.28, true)
+	overlayMeshFeatureEdges(p, res.SeatGeom, cxMM, baseFloorYMM, scale, uMid, rightVec, upVec, viewDir, 0.32, false)
+
+	toPageX := func(u float64) float64 {
+		return cxMM + (u-uMid)*scale
+	}
+	b := elevProjectedBounds{
+		leftX:       toPageX(allMinU),
+		rightX:      toPageX(allMaxU),
+		seatLeftX:   toPageX(seatMinU),
+		seatRightX:  toPageX(seatMaxU),
+		seatSpanMM:  seatMaxU - seatMinU,
+		floorLeftX:  toPageX(floorMinU),
+		floorRightX: toPageX(floorMaxU),
+		floorSpanMM: floorMaxU - floorMinU,
+	}
+
+	// 3. Architectural floor datum Z = 0.0 mm with ground hatch ticks + vertical axis + hidden seat underside
 	p.Save()
-	p.SetStrokeRGB(0.25, 0.28, 0.34)
-	p.SetLineWidthMM(0.28)
-	p.Line(cxMM-halfSpan-6, baseFloorYMM, cxMM+halfSpan+6, baseFloorYMM)
+	floorLineL := b.leftX - 5.5
+	floorLineR := b.rightX + 5.5
+	p.SetSolid()
+	p.SetStrokeRGB(0.16, 0.20, 0.26)
+	p.SetLineWidthMM(0.34)
+	p.Line(floorLineL, baseFloorYMM, floorLineR, baseFloorYMM)
+
+	// Subtle 45° architectural ground hatch ticks below Z = 0
+	p.SetStrokeRGB(0.45, 0.48, 0.54)
+	p.SetLineWidthMM(0.12)
+	for hx := floorLineL + 1.5; hx <= floorLineR-0.5; hx += 2.6 {
+		p.Line(hx, baseFloorYMM, hx-1.4, baseFloorYMM-1.4)
+	}
+
+	// Vertical axis of rotation (X=0, Z=0)
+	axisX := toPageX(0.0)
 	p.SetCenterDashMM()
 	p.SetStrokeRGB(0.45, 0.50, 0.58)
 	p.SetLineWidthMM(0.14)
-	p.Line(cxMM, baseFloorYMM-4, cxMM, baseFloorYMM+m.OverallHeightMM*scale+6)
+	p.Line(axisX, baseFloorYMM-3.0, axisX, baseFloorYMM+m.OverallHeightMM*scale+4.5)
 
-	// Hidden dashed seat underside datum
-	p.SetDashMM(1.6, 1.0)
-	p.SetStrokeRGB(0.32, 0.38, 0.48)
+	// Hidden dashed seat underside datum (Z = SeatBottomYMM)
+	p.SetDashMM(1.5, 0.9)
+	p.SetStrokeRGB(0.20, 0.44, 0.32)
+	p.SetLineWidthMM(0.20)
 	seatBotY := baseFloorYMM + m.SeatBottomYMM*scale
-	halfBot := 0.5 * m.SeatBotMaxDiamMM * scale
-	p.Line(cxMM-halfBot, seatBotY, cxMM+halfBot, seatBotY)
+	p.Line(toPageX(seatBotMinU), seatBotY, toPageX(seatBotMaxU), seatBotY)
 	p.Restore()
+
+	return b
 }
 
-// ==============================================================================
-// SHEET 1: GENERAL ARRANGEMENT & ORTHOGRAPHIC PROJECTIONS (SCALE 1:5)
-// ==============================================================================
-
-func buildSheet1Orthographic(doc *pdfDocument, m *stoolDossierMetrics, res *StoolGeometriesResult) {
-	p := doc.NewPage()
-	scale := 0.20 // True 1:5 scale on A3 if stool <= ~550 mm; auto-fit safely if huge
-	maxDim := math.Max(m.OverallHeightMM, math.Max(m.OverallWidthXMM, m.FootprintMaxDiamMM))
-	scaleLabel := "1 : 5"
-	if maxDim > 560.0 {
-		scale = 105.0 / maxDim
-		scaleLabel = fmt.Sprintf("1 : %.1f", 1.0/scale)
-	}
-
-	drawSheetFrameAndTitleBlock(p, m, 1, 4, "GENERAL ARRANGEMENT & ORTHOGRAPHIC PROJECTIONS", scaleLabel)
-
-	// 1. TOP PLAN VIEW (upper-left quadrant: center at x=88, y=202)
-	topCX, topCY := 88.0, 202.0
+// drawTopPlanWithProjectedFeet draws the architectural Top Plan View with the 3 slanted legs
+// and their floor contact pads (FEET_BOTTOM, Z = 0.0 mm) projected onto the ground:
+//   - Visible outer leg flanks & floor toes outside SEAT_TOP drawn in solid ink with shaded timber
+//   - Floor contact footprints (Z = 0.0 mm) highlighted with 45° ground-contact hatching
+//   - Hidden portions under SEAT_TOP (inner FEET_BOTTOM, lateral leg rulings, FEET_TOP, SEAT_BOTTOM)
+//     drawn ON TOP of the seat fill as crisp dashed architectural hidden lines (never occluded!).
+func drawTopPlanWithProjectedFeet(
+	p *pdfPageCanvas,
+	m *stoolDossierMetrics,
+	res *StoolGeometriesResult,
+	topCX, topCY, scale float64,
+) {
 	p.Save()
-	// Hidden dashed feet bottom & feet top
-	p.SetDashMM(1.4, 0.9)
-	p.SetLineWidthMM(0.16)
-	for k := range m.RadialReps {
-		rot := -float64(k) * 2.0 * math.Pi / float64(m.RadialReps)
-		fb := rotateCADLoop(m.FootBot0CAD, rot)
-		ft := rotateCADLoop(m.FootTop0CAD, rot)
-		ptsB := make([][2]float64, len(fb))
-		for i, q := range fb {
-			ptsB[i] = [2]float64{topCX + q[0]*scale, topCY + q[1]*scale}
+
+	// 1. Render visible 3D sloped leg surfaces sticking out beyond SeatTop (looking straight down -Y -> +Y viewDir)
+	topRight := [3]float64{1, 0, 0}
+	topUp := [3]float64{0, 0, -1}
+	topView := [3]float64{0, 1, 0}
+	renderShadedMeshProjection(
+		p, nil, res.LegsGeom,
+		topCX, topCY, scale, 0.0,
+		topRight, topUp, topView,
+		[3]float64{0.95, 0.92, 0.87},
+		[3]float64{0.84, 0.77, 0.68},
+	)
+	overlayMeshFeatureEdges(p, res.LegsGeom, topCX, topCY, scale, 0.0, topRight, topUp, topView, 0.28, false)
+
+	// 2. Draw visible solid SEAT_TOP (Z = 450.0 mm) with light architectural cream fill
+	if len(m.SeatTopCAD) >= 3 {
+		ptsST := make([][2]float64, len(m.SeatTopCAD))
+		for i, q := range m.SeatTopCAD {
+			ptsST[i] = [2]float64{topCX + q[0]*scale, topCY + q[1]*scale}
 		}
-		ptsT := make([][2]float64, len(ft))
-		for i, q := range ft {
-			ptsT[i] = [2]float64{topCX + q[0]*scale, topCY + q[1]*scale}
-		}
-		p.SetStrokeRGB(0.58, 0.30, 0.48)
-		p.Polygon(ptsB, true, true, false)
-		p.SetStrokeRGB(0.65, 0.35, 0.28)
-		p.Polygon(ptsT, true, true, false)
+		p.SetSolid()
+		p.SetFillRGB(0.965, 0.945, 0.905)
+		p.SetStrokeRGB(0.08, 0.11, 0.16)
+		p.SetLineWidthMM(0.40)
+		p.Polygon(ptsST, true, true, true)
 	}
-	// Hidden dashed seat bottom
+
+	// 3. Draw hidden dashed SEAT_BOTTOM (Z = SeatBottomYMM) ON TOP of seat fill
 	if len(m.SeatBotCAD) >= 3 {
 		ptsSB := make([][2]float64, len(m.SeatBotCAD))
 		for i, q := range m.SeatBotCAD {
 			ptsSB[i] = [2]float64{topCX + q[0]*scale, topCY + q[1]*scale}
 		}
-		p.SetStrokeRGB(0.22, 0.48, 0.34)
+		p.SetDashMM(1.6, 0.95)
+		p.SetStrokeRGB(0.14, 0.50, 0.30)
+		p.SetLineWidthMM(0.20)
 		p.Polygon(ptsSB, true, true, false)
 	}
-	// Visible solid seat top contour with subtle warm fill
-	if len(m.SeatTopCAD) >= 3 {
-		p.SetSolid()
-		ptsST := make([][2]float64, len(m.SeatTopCAD))
-		for i, q := range m.SeatTopCAD {
-			ptsST[i] = [2]float64{topCX + q[0]*scale, topCY + q[1]*scale}
+
+	// Helper to draw a CAD polyline/segment split into solid (outside SeatTop) vs dashed (under SeatTop)
+	drawVisibilitySplitSegment := func(aCAD, bCAD [2]float64, solidCol, dashCol [3]float64, solidW, dashW float64) {
+		mid := [2]float64{0.5 * (aCAD[0] + bCAD[0]), 0.5 * (aCAD[1] + bCAD[1])}
+		ax, ay := topCX+aCAD[0]*scale, topCY+aCAD[1]*scale
+		bx, by := topCX+bCAD[0]*scale, topCY+bCAD[1]*scale
+		if pointInPolygonCAD(mid, m.SeatTopCAD) {
+			p.SetDashMM(1.3, 0.85)
+			p.SetStrokeRGB(dashCol[0], dashCol[1], dashCol[2])
+			p.SetLineWidthMM(dashW)
+		} else {
+			p.SetSolid()
+			p.SetStrokeRGB(solidCol[0], solidCol[1], solidCol[2])
+			p.SetLineWidthMM(solidW)
 		}
-		p.SetFillRGB(0.95, 0.92, 0.87)
-		p.SetStrokeRGB(0.08, 0.11, 0.16)
-		p.SetLineWidthMM(0.36)
-		p.Polygon(ptsST, true, true, true)
+		p.Line(ax, ay, bx, by)
 	}
-	// Symmetry axes (3 x 120 deg)
+
+	// 4. Draw all RadialReps feet projected onto the ground (Z = 0.0 mm) + under-seat leg roots + lateral rulings
+	iSil1, iSil2, hasSil := findLegSilhouetteRulings(m.FootTop0CAD, m.FootBot0CAD)
+	for k := range m.RadialReps {
+		rot := -float64(k) * 2.0 * math.Pi / float64(m.RadialReps)
+		fb := rotateCADLoop(m.FootBot0CAD, rot)
+		ft := rotateCADLoop(m.FootTop0CAD, rot)
+
+		// 4a. Subtle 45° ground-contact hatch inside each projected floor footprint (FEET_BOTTOM, Z = 0.0 mm)
+		if len(fb) >= 3 {
+			ptsB := make([][2]float64, len(fb))
+			minX, maxX := math.MaxFloat64, -math.MaxFloat64
+			minY, maxY := math.MaxFloat64, -math.MaxFloat64
+			for i, q := range fb {
+				px, py := topCX+q[0]*scale, topCY+q[1]*scale
+				ptsB[i] = [2]float64{px, py}
+				minX, maxX = math.Min(minX, px), math.Max(maxX, px)
+				minY, maxY = math.Min(minY, py), math.Max(maxY, py)
+			}
+			p.Save()
+			p.ClipPolygon(ptsB)
+			p.SetSolid()
+			p.SetStrokeRGB(0.62, 0.24, 0.50)
+			p.SetLineWidthMM(0.10)
+			cW, cH := (maxX-minX)+2.0, (maxY-minY)+2.0
+			for d := -cH; d <= cW+cH; d += 2.0 {
+				p.Line(minX-1.0+d, minY-1.0, minX-1.0+d+cH, minY-1.0+cH)
+			}
+			p.Restore()
+
+			// 4b. FEET_BOTTOM contour: solid bold where visible outside SeatTop, dashed where projected under SeatTop
+			for i := range fb {
+				nxt := fb[(i+1)%len(fb)]
+				drawVisibilitySplitSegment(
+					fb[i], nxt,
+					[3]float64{0.42, 0.08, 0.34},
+					[3]float64{0.62, 0.18, 0.50},
+					0.36, 0.24,
+				)
+			}
+		}
+
+		// 4c. Hidden dashed FEET_TOP (under-seat leg root at Z = SeatBottomYMM)
+		if len(ft) >= 3 {
+			ptsT := make([][2]float64, len(ft))
+			for i, q := range ft {
+				ptsT[i] = [2]float64{topCX + q[0]*scale, topCY + q[1]*scale}
+			}
+			p.SetDashMM(1.3, 0.85)
+			p.SetStrokeRGB(0.76, 0.22, 0.18)
+			p.SetLineWidthMM(0.20)
+			p.Polygon(ptsT, true, true, false)
+		}
+
+		// 4d. Projected lateral leg silhouette rulings (FootTop -> FootBot)
+		if hasSil && iSil1 < len(ft) && iSil2 < len(ft) {
+			for _, idx := range [2]int{iSil1, iSil2} {
+				const steps = 18
+				for s := range steps {
+					u0 := float64(s) / float64(steps)
+					u1 := float64(s+1) / float64(steps)
+					p0 := [2]float64{ft[idx][0] + u0*(fb[idx][0]-ft[idx][0]), ft[idx][1] + u0*(fb[idx][1]-ft[idx][1])}
+					p1 := [2]float64{ft[idx][0] + u1*(fb[idx][0]-ft[idx][0]), ft[idx][1] + u1*(fb[idx][1]-ft[idx][1])}
+					drawVisibilitySplitSegment(
+						p0, p1,
+						[3]float64{0.10, 0.13, 0.18},
+						[3]float64{0.45, 0.36, 0.28},
+						0.28, 0.18,
+					)
+				}
+			}
+		}
+	}
+
+	// 5. Circumscribed Ground Footprint Circle (Ø FootprintMaxDiamMM) & 3×120° Radial Symmetry Axes
+	rFootMaxS := 0.5 * m.FootprintMaxDiamMM * scale
+	if rFootMaxS > 2.0 {
+		p.SetCenterDashMM()
+		p.SetStrokeRGB(0.56, 0.24, 0.46)
+		p.SetLineWidthMM(0.16)
+		p.Circle(topCX, topCY, rFootMaxS, true, false)
+	}
 	p.SetCenterDashMM()
 	p.SetStrokeRGB(0.45, 0.50, 0.58)
 	p.SetLineWidthMM(0.14)
-	axisR := 0.56 * math.Max(m.FootprintMaxDiamMM, m.SeatTopMaxDiamMM) * scale
+	axisR := 0.54 * math.Max(m.FootprintMaxDiamMM, m.SeatTopMaxDiamMM) * scale
 	p.Line(topCX-axisR, topCY, topCX+axisR, topCY)
 	p.Line(topCX, topCY-axisR, topCX, topCY+axisR)
 	for k := range m.RadialReps {
 		ang := float64(k) * 2.0 * math.Pi / float64(m.RadialReps)
 		p.Line(topCX, topCY, topCX+axisR*math.Cos(ang), topCY+axisR*math.Sin(ang))
 	}
+	p.SetSolid()
+	p.Restore()
+}
+
+// ==============================================================================
+// SHEET 1: PLAN VIEW WITH FEET PROJECTED ON FLOOR & 2 ELEVATIONS (FRONT & SIDE)
+// ==============================================================================
+
+func buildSheet1Orthographic(doc *pdfDocument, m *stoolDossierMetrics, res *StoolGeometriesResult) {
+	p := doc.NewPage()
+
+	// Plan view on left at generous 1:4 scale; paired Front & Side elevations on right at 1:5 scale
+	planScale := 0.25
+	planScaleLabel := "1 : 4"
+	maxPlanDiam := math.Max(m.FootprintMaxDiamMM, m.SeatTopMaxDiamMM)
+	if maxPlanDiam > 565.0 {
+		planScale = 140.0 / maxPlanDiam
+		planScaleLabel = fmt.Sprintf("1 : %.1f", 1.0/planScale)
+	}
+
+	elevScale := 0.20
+	elevScaleLabel := "1 : 5"
+	maxElevDim := math.Max(m.OverallHeightMM, math.Max(m.OverallWidthXMM, m.OverallDepthZMM))
+	if maxElevDim > 520.0 {
+		elevScale = 104.0 / maxElevDim
+		elevScaleLabel = fmt.Sprintf("1 : %.1f", 1.0/elevScale)
+	}
+
+	drawSheetFrameAndTitleBlock(
+		p, m, 1, 4,
+		"PLAN WITH FLOOR-PROJECTED FEET & FRONT / SIDE ELEVATIONS",
+		fmt.Sprintf("%s & %s", planScaleLabel, elevScaleLabel),
+	)
+
+	// 1. LEFT COLUMN: TOP PLAN VIEW WITH FEET PROJECTED ON FLOOR (Z = 0) at Scale 1:4
+	topCX, topCY := 94.0, 180.0
+	drawTopPlanWithProjectedFeet(p, m, res, topCX, topCY, planScale)
+
+	rTopMaxS := 0.5 * m.SeatTopMaxDiamMM * planScale
+	rFootMaxS := 0.5 * m.FootprintMaxDiamMM * planScale
+	topClearDist := math.Max(7.0, (rFootMaxS-rTopMaxS)+7.0)
+	p.DimHorizAbove(topCX-rTopMaxS, topCX+rTopMaxS, topCY+rTopMaxS, topClearDist,
+		fmt.Sprintf("Seat Top Max Ø %.1f", m.SeatTopMaxDiamMM))
+	if rFootMaxS > 1.0 {
+		p.DimHorizBelow(topCX-rFootMaxS, topCX+rFootMaxS, topCY-rFootMaxS, 7.0,
+			fmt.Sprintf("Ground Footprint Ø %.1f (Pieds au sol Z=0)", m.FootprintMaxDiamMM))
+	}
+
+	// Callout pointing to the lower floor-projected foot pad (Z = 0), extending cleanly rightward
+	if len(m.FootBot0CAD) > 0 {
+		bestFootPt := m.FootBot0CAD[0]
+		minYVal := math.MaxFloat64
+		for k := range m.RadialReps {
+			rot := -float64(k) * 2.0 * math.Pi / float64(m.RadialReps)
+			for _, q := range rotateCADLoop(m.FootBot0CAD, rot) {
+				if q[1] < minYVal {
+					minYVal = q[1]
+					bestFootPt = q
+				}
+			}
+		}
+		fx := topCX + bestFootPt[0]*planScale
+		fy := topCY + bestFootPt[1]*planScale
+		elbowX := fx + 18.0
+		elbowY := fy + 2.5
+		p.LeaderCallout(fx+3.5, fy+2.0, elbowX, elbowY, elbowX+5.0,
+			"Pieds projetés au sol (Z = 0)",
+			fmt.Sprintf("3× Ground Pads %.0f×%.0f mm", m.LegChordBotMM, m.LegDepthBotMM))
+	}
+
+	drawViewLabel(p, topCX, 92.5,
+		"TOP PLAN VIEW — FEET PROJECTED ON FLOOR (Z = 0)",
+		fmt.Sprintf("Vue en plan avec pieds projetés au sol  |  Scale %s  |  %d× 120°", planScaleLabel, m.RadialReps))
+
+	// 2. UPPER-RIGHT PAIR: FRONT ELEVATION (0°) & RIGHT SIDE ELEVATION (90°) ON SHARED FLOOR DATUM
+	floorY := 165.5
+	frontCX := 233.0
+	sideCX := 355.0
+	hS := m.OverallHeightMM * elevScale
+	sbS := m.SeatBottomYMM * elevScale
+
+	// Continuous horizontal projection datum lines linking Front & Side Elevations
+	p.Save()
+	p.SetDashMM(1.0, 1.2)
+	p.SetStrokeRGB(0.72, 0.76, 0.82)
+	p.SetLineWidthMM(0.12)
+	p.Line(frontCX, floorY+hS, sideCX, floorY+hS)
+	p.Line(frontCX, floorY+sbS, sideCX, floorY+sbS)
+	p.Line(frontCX, floorY, sideCX, floorY)
 	p.Restore()
 
-	rTopMaxS := 0.5 * m.SeatTopMaxDiamMM * scale
-	rFootMaxS := 0.5 * m.FootprintMaxDiamMM * scale
-	p.DimLinear(topCX-rTopMaxS, topCY+rTopMaxS, topCX+rTopMaxS, topCY+rTopMaxS, 8.0, fmt.Sprintf("Seat Top Max Ø %.1f", m.SeatTopMaxDiamMM))
-	if rFootMaxS > 1.0 {
-		p.DimLinear(topCX-rFootMaxS, topCY-rFootMaxS, topCX+rFootMaxS, topCY-rFootMaxS, -8.5, fmt.Sprintf("Floor Footprint Ø %.1f", m.FootprintMaxDiamMM))
-	}
-	drawViewLabel(p, topCX, topCY-math.Max(rFootMaxS, rTopMaxS)-16.0, "TOP PLAN VIEW", fmt.Sprintf("Scale %s  |  %d-Fold Radial Symmetry (120°)", scaleLabel, m.RadialReps))
+	bFront := drawOrthographicElevation(p, m, res, frontCX, floorY, elevScale, false)
+	bSide := drawOrthographicElevation(p, m, res, sideCX, floorY, elevScale, true)
 
-	// 2. FRONT ELEVATION (lower-left: floor at y=30, center at x=88)
-	frontCX, floorY := 88.0, 28.0
-	drawOrthographicElevation(p, m, res, frontCX, floorY, scale, false)
+	// Front Elevation dimensions (strictly outside geometry!)
+	p.DimVertLeft(bFront.leftX, floorY, floorY+hS, 8.5, fmt.Sprintf("H = %.1f", m.OverallHeightMM))
+	p.DimVertRight(bFront.rightX, floorY+sbS, floorY+hS, 9.5, fmt.Sprintf("Seat %.1f", m.SeatSkirtHeightMM))
+	p.DimVertRight(bFront.rightX, floorY, floorY+sbS, 9.5, fmt.Sprintf("Clear %.1f", m.SeatBottomYMM))
+	p.DimHorizAbove(bFront.seatLeftX, bFront.seatRightX, floorY+hS, 6.5, fmt.Sprintf("Seat %.1f", bFront.seatSpanMM))
+	p.DimHorizBelow(bFront.floorLeftX, bFront.floorRightX, floorY, 6.5, fmt.Sprintf("Floor Span %.1f", bFront.floorSpanMM))
 
-	hS := m.OverallHeightMM * scale
-	sbS := m.SeatBottomYMM * scale
-	halfW := 0.5 * m.OverallWidthXMM * scale
-	p.DimLinear(frontCX-halfW, floorY, frontCX-halfW, floorY+hS, -11.0, fmt.Sprintf("H = %.1f", m.OverallHeightMM))
-	p.DimLinear(frontCX+halfW, floorY+sbS, frontCX+halfW, floorY+hS, 8.5, fmt.Sprintf("Seat %.1f", m.SeatSkirtHeightMM))
-	p.DimLinear(frontCX+halfW, floorY, frontCX+halfW, floorY+sbS, 8.5, fmt.Sprintf("Clear %.1f", m.SeatBottomYMM))
-	if m.SeatTopFilletMM > 0.1 {
-		p.LeaderCallout(frontCX-0.36*m.SeatTopMaxDiamMM*scale, floorY+hS-0.4, frontCX-0.44*m.SeatTopMaxDiamMM*scale, floorY+hS+7.5, frontCX-halfW+2.0,
-			fmt.Sprintf("Top Fillet R %.1f mm", m.SeatTopFilletMM),
-			fmt.Sprintf("Draft Slope %.1f°", m.ProjAngleDeg))
-	}
-	drawViewLabel(p, frontCX, floorY-7.5, "FRONT ELEVATION", fmt.Sprintf("Scale %s  |  Projection Draft Angle %.1f°", scaleLabel, m.ProjAngleDeg))
+	drawViewLabel(p, frontCX, floorY-15.5,
+		"ELEVATION 1 — FRONT VIEW (FACE 0°)",
+		fmt.Sprintf("Élévation de face  |  Scale %s  |  Draft %.1f°", elevScaleLabel, m.ProjAngleDeg))
 
-	// 3. RIGHT SIDE ELEVATION (middle column: floor at y=52, center at x=204 — positioned cleanly right of Front Elevation)
-	sideCX, sideFloorY := 204.0, 52.0
-	drawOrthographicElevation(p, m, res, sideCX, sideFloorY, scale, true)
-	halfD := 0.5 * m.OverallDepthZMM * scale
-	p.DimLinear(sideCX-halfD, sideFloorY+hS, sideCX+halfD, sideFloorY+hS, 8.5, fmt.Sprintf("Depth %.1f", m.OverallDepthZMM))
-	drawViewLabel(p, sideCX, sideFloorY-7.5, "RIGHT SIDE ELEVATION", fmt.Sprintf("Scale %s", scaleLabel))
+	// Right Side Elevation dimensions (strictly aligned to true asymmetric min/max projections!)
+	p.DimHorizAbove(bSide.seatLeftX, bSide.seatRightX, floorY+hS, 6.5, fmt.Sprintf("Seat %.1f", bSide.seatSpanMM))
+	p.DimHorizBelow(bSide.floorLeftX, bSide.floorRightX, floorY, 6.5, fmt.Sprintf("Floor Depth %.1f", bSide.floorSpanMM))
 
-	// 4. SHADED ISOMETRIC 3D PRESENTATION VIEW (upper-right: center at x=316, y=170)
-	isoCX, isoCY := 320.0, 168.0
+	drawViewLabel(p, sideCX, floorY-15.5,
+		"ELEVATION 2 — RIGHT SIDE VIEW (PROFIL 90°)",
+		fmt.Sprintf("Élévation latérale  |  Scale %s  |  Sol Z = 0.0 mm", elevScaleLabel))
+
+	// 3. LOWER-RIGHT (above Title Block y=44): SHADED ISOMETRIC 3D MONOLITHIC VIEW + PLAN LEGEND
+	isoCX, isoCY := 258.0, 90.0
+	isoScale := elevScale * 0.76
 	cos30, sin30 := math.Cos(math.Pi/6), math.Sin(math.Pi/6)
 	isoRight := [3]float64{cos30, 0, -cos30}
 	isoUp := [3]float64{-sin30 * 0.58, 0.84, -sin30 * 0.58}
 	isoView := [3]float64{0.56, 0.52, 0.64}
 	renderShadedMeshProjection(
 		p, res.SeatGeom, res.LegsGeom,
-		isoCX, isoCY, scale*1.08, 0.5*m.OverallHeightMM,
+		isoCX, isoCY, isoScale, 0.5*m.OverallHeightMM,
 		isoRight, isoUp, isoView,
-		[3]float64{0.76, 0.62, 0.45}, // monolithic matte oak tone
+		[3]float64{0.76, 0.62, 0.45},
 		[3]float64{0.76, 0.62, 0.45},
 	)
-	drawViewLabel(p, isoCX, 64.0, "ISOMETRIC 3D MONOLITHIC VIEW", fmt.Sprintf("One-Piece Net Volume: %.2f dm³  |  Surface Area: %.3f m²", m.TotalNetVolCM3*1e-3, m.TotalAreaM2))
+	drawViewLabel(p, isoCX, 49.5, "ISOMETRIC 3D MONOLITHIC VIEW",
+		fmt.Sprintf("Net Vol: %.2f dm³  |  Area: %.3f m²", m.TotalNetVolCM3*1e-3, m.TotalAreaM2))
 
-	// Summary key-data box between top & side view (x: 162..246, y: 205..268)
-	bx, by, bw, bh := 158.0, 204.0, 92.0, 64.0
+	// Plan View Projection Legend card (right of Isometric, x: 316..404, y: 50..128)
+	lgX, lgY, lgW, lgH := 316.0, 50.0, 88.0, 76.0
+	p.SetFillRGB(0.98, 0.985, 0.992)
+	p.SetStrokeRGB(0.20, 0.24, 0.30)
+	p.SetLineWidthMM(0.22)
+	p.Rect(lgX, lgY, lgW, lgH, true, true)
+	p.SetFillRGB(0.14, 0.18, 0.25)
+	p.Rect(lgX, lgY+lgH-7.0, lgW, 7.0, false, true)
+	p.SetFillRGB(1, 1, 1)
+	p.Text(lgX+3.0, lgY+lgH-4.9, 6.8, "F2", "PLAN & GROUND LEGEND")
+
+	planLegItems := []struct {
+		col    [3]float64
+		dashed bool
+		hatch  bool
+		title  string
+		sub    string
+	}{
+		{[3]float64{0.08, 0.11, 0.16}, false, false, "Seat Top Contour", fmt.Sprintf("Visible solid (Z = %.1f mm)", m.OverallHeightMM)},
+		{[3]float64{0.42, 0.08, 0.34}, false, true, "Pieds projetés au sol", "3× Ground pads (Z = 0.0 mm)"},
+		{[3]float64{0.10, 0.13, 0.18}, false, false, "Outer Leg Flanks", fmt.Sprintf("Visible %.1f° flare outside seat", m.ProjAngleDeg)},
+		{[3]float64{0.76, 0.22, 0.18}, true, false, "Under-Seat Leg Roots", fmt.Sprintf("Hidden dashed (Z = %.1f mm)", m.SeatBottomYMM)},
+		{[3]float64{0.14, 0.50, 0.30}, true, false, "Seat Underside Skirt", fmt.Sprintf("Hidden dashed (Z = %.1f mm)", m.SeatBottomYMM)},
+	}
+	for i, it := range planLegItems {
+		iy := lgY + lgH - 14.5 - float64(i)*12.4
+		p.Save()
+		if it.hatch {
+			p.SetFillRGB(0.96, 0.91, 0.95)
+			p.SetStrokeRGB(it.col[0], it.col[1], it.col[2])
+			p.SetLineWidthMM(0.30)
+			p.Rect(lgX+3.0, iy-1.5, 9.5, 4.6, true, true)
+			p.SetLineWidthMM(0.10)
+			p.Line(lgX+4.5, iy-1.5, lgX+8.5, iy+3.1)
+			p.Line(lgX+7.5, iy-1.5, lgX+11.5, iy+3.1)
+		} else {
+			if it.dashed {
+				p.SetDashMM(1.5, 0.8)
+			} else {
+				p.SetSolid()
+			}
+			p.SetStrokeRGB(it.col[0], it.col[1], it.col[2])
+			p.SetLineWidthMM(0.55)
+			p.Line(lgX+3.0, iy+1.2, lgX+12.5, iy+1.2)
+		}
+		p.Restore()
+		p.SetFillRGB(0.10, 0.14, 0.20)
+		p.Text(lgX+15.0, iy+1.2, 6.4, "F2", it.title)
+		p.SetFillRGB(0.36, 0.40, 0.46)
+		p.Text(lgX+15.0, iy-2.6, 5.8, "F1", it.sub)
+	}
+
+	// 4. LOWER-LEFT: KEY DIMENSIONAL & MASS SUMMARY (x: 16..182, y: 15..81)
+	bx, by, bw, bh := 16.0, 15.0, 166.0, 66.0
 	p.SetFillRGB(0.97, 0.975, 0.985)
 	p.SetStrokeRGB(0.20, 0.24, 0.30)
 	p.SetLineWidthMM(0.24)
@@ -1276,24 +1676,24 @@ func buildSheet1Orthographic(doc *pdfDocument, m *stoolDossierMetrics, res *Stoo
 	p.SetFillRGB(0.14, 0.18, 0.25)
 	p.Rect(bx, by+bh-7.5, bw, 7.5, false, true)
 	p.SetFillRGB(1, 1, 1)
-	p.Text(bx+3, by+bh-5.2, 7.2, "F2", "KEY DIMENSIONAL & MASS SUMMARY")
+	p.Text(bx+3.5, by+bh-5.2, 7.2, "F2", "KEY DIMENSIONAL, GROUND FOOTPRINT & MASS SUMMARY")
 
 	rows := [][2]string{
-		{"Overall Envelope (W × D × H):", fmt.Sprintf("%.0f × %.0f × %.0f mm", m.OverallWidthXMM, m.OverallDepthZMM, m.OverallHeightMM)},
+		{"Overall Envelope (W × D × H):", fmt.Sprintf("%.0f × %.0f × %.1f mm", m.OverallWidthXMM, m.OverallDepthZMM, m.OverallHeightMM)},
+		{"Ground Footprint Circle (Pieds au sol):", fmt.Sprintf("Ø %.1f mm (Z = 0.0 mm)", m.FootprintMaxDiamMM)},
 		{"Seat Top Max / Min Ø:", fmt.Sprintf("%.1f / %.1f mm", m.SeatTopMaxDiamMM, m.SeatTopMinDiamMM)},
-		{"Seat Thickness / Fillet R:", fmt.Sprintf("%.1f mm / R %.1f mm", m.SeatSkirtHeightMM, m.SeatTopFilletMM)},
-		{"Projection Draft Angle:", fmt.Sprintf("%.1f°", m.ProjAngleDeg)},
-		{"Leg Fillet / Inner Offset:", fmt.Sprintf("R %.2f mm / %.2f mm", m.LegTipFilletBotMM, m.InnerLegOffsetMM)},
+		{"Seat Skirt Thickness / Top Fillet:", fmt.Sprintf("%.1f mm / R %.1f mm", m.SeatSkirtHeightMM, m.SeatTopFilletMM)},
+		{"Leg Draft Angle / Tip Fillet / Offset:", fmt.Sprintf("%.1f° / R %.2f mm / %.2f mm", m.ProjAngleDeg, m.LegTipFilletBotMM, m.InnerLegOffsetMM)},
 		{"Stacking Pitch (ΔH / Δθ):", fmt.Sprintf("+%.1f mm / %.1f°", m.StackPitchHeightMM, m.StackTwistDeg)},
-		{"Est. Mass — White Oak:", fmt.Sprintf("%.2f kg", (m.TotalNetVolCM3*1e-6)*densityEuropeanOakKgM3)},
-		{"Est. Mass — Black Walnut:", fmt.Sprintf("%.2f kg", (m.TotalNetVolCM3*1e-6)*densityAmericanWalnutKgM3)},
+		{"Est. Mass — White Oak / Black Walnut:", fmt.Sprintf("%.2f kg  /  %.2f kg", (m.TotalNetVolCM3*1e-6)*densityEuropeanOakKgM3, (m.TotalNetVolCM3*1e-6)*densityAmericanWalnutKgM3)},
+		{"CAD / CNC Export Formats:", "2D & 3D DWG, OBJ, STL, PDF"},
 	}
 	for idx, r := range rows {
-		ry := by + bh - 13.0 - float64(idx)*6.4
+		ry := by + bh - 13.0 - float64(idx)*6.6
 		p.SetFillRGB(0.32, 0.36, 0.42)
-		p.Text(bx+3, ry, 6.5, "F1", r[0])
+		p.Text(bx+3.5, ry, 6.5, "F1", r[0])
 		p.SetFillRGB(0.08, 0.11, 0.16)
-		p.TextAligned(bx+bw-3, ry, 6.7, "F2", r[1], "right")
+		p.TextAligned(bx+bw-3.5, ry, 6.7, "F2", r[1], "right")
 	}
 }
 
@@ -1526,12 +1926,12 @@ func buildSheet2SectionAndStacking(doc *pdfDocument, m *stoolDossierMetrics, res
 }
 
 // ==============================================================================
-// SHEET 3: 2D CNC CUTTING CONTOURS (Z=0) & HIGH-ZOOM LEG FILLET DETAIL
+// SHEET 3: 2D DWG / CNC CUTTING CONTOURS (Z=0) & HIGH-ZOOM LEG FILLET DETAIL
 // ==============================================================================
 
 func buildSheet3CNCContoursAndFilletDetail(doc *pdfDocument, m *stoolDossierMetrics) {
 	p := doc.NewPage()
-	drawSheetFrameAndTitleBlock(p, m, 3, 4, "2D CNC CUTTING CONTOURS & LEG TIP FILLET DETAIL", "1 : 4  &  1 : 1")
+	drawSheetFrameAndTitleBlock(p, m, 3, 4, "2D DWG / CNC CUTTING CONTOURS & LEG TIP FILLET DETAIL", "1 : 4  &  1 : 1")
 
 	// 1. Left half: Planar Z=0 cutting & stacking clearance contour layers at 1:4 scale
 	cncCX, cncCY := 106.0, 152.0
@@ -1574,12 +1974,35 @@ func buildSheet3CNCContoursAndFilletDetail(doc *pdfDocument, m *stoolDossierMetr
 		p.Polygon(scaled, true, true, false)
 	}
 
-	// Layers matching DXF export: SEAT_TOP (blue), SEAT_BOTTOM (green), FEET_TOP (red), FEET_BOTTOM (magenta)
-	// plus stacked Stool Above leg cross-sections at SEAT_TOP (dashed orange) and SEAT_BOTTOM (dashed cyan-teal)
+	// Layers matching 2D DWG export: SEAT_TOP (blue), SEAT_BOTTOM (green), FEET_TOP (red), FEET_BOTTOM (magenta)
+	// plus projected leg lateral rulings (thin grey dashed) and stacked Stool Above leg cross-sections
+	iSil1, iSil2, hasSil := findLegSilhouetteRulings(m.FootTop0CAD, m.FootBot0CAD)
 	for k := range m.RadialReps {
 		rot := -float64(k) * 2.0 * math.Pi / float64(m.RadialReps)
-		drawLayerLoop(rotateCADLoop(m.FootBot0CAD, rot), 0.68, 0.16, 0.62, 0.28, false)
-		drawLayerLoop(rotateCADLoop(m.FootTop0CAD, rot), 0.82, 0.18, 0.16, 0.28, false)
+		fb := rotateCADLoop(m.FootBot0CAD, rot)
+		ft := rotateCADLoop(m.FootTop0CAD, rot)
+		if len(fb) >= 3 {
+			scaledFB := make([][2]float64, len(fb))
+			for i, q := range fb {
+				scaledFB[i] = [2]float64{cncCX + q[0]*cncScale, cncCY + q[1]*cncScale}
+			}
+			p.SetSolid()
+			p.SetFillRGB(0.97, 0.92, 0.96)
+			p.Polygon(scaledFB, true, false, true)
+		}
+		if hasSil && iSil1 < len(ft) && iSil2 < len(ft) {
+			p.SetDashMM(1.2, 0.9)
+			p.SetStrokeRGB(0.52, 0.56, 0.62)
+			p.SetLineWidthMM(0.16)
+			for _, idx := range [2]int{iSil1, iSil2} {
+				p.Line(
+					cncCX+ft[idx][0]*cncScale, cncCY+ft[idx][1]*cncScale,
+					cncCX+fb[idx][0]*cncScale, cncCY+fb[idx][1]*cncScale,
+				)
+			}
+		}
+		drawLayerLoop(fb, 0.68, 0.16, 0.62, 0.30, false)
+		drawLayerLoop(ft, 0.82, 0.18, 0.16, 0.28, false)
 		drawLayerLoop(rotateCADLoop(m.UpperLegAtSeatBot0CAD, rot), 0.02, 0.58, 0.72, 0.30, true)
 		drawLayerLoop(rotateCADLoop(m.UpperLegAtSeatTop0CAD, rot), 0.92, 0.45, 0.04, 0.32, true)
 	}
@@ -1599,7 +2022,7 @@ func buildSheet3CNCContoursAndFilletDetail(doc *pdfDocument, m *stoolDossierMetr
 		{"SEAT_TOP", [3]float64{0.10, 0.34, 0.78}, false, fmt.Sprintf("Z = %.1f mm  |  Perimeter %.3f m", m.OverallHeightMM, m.PerimSeatTopM)},
 		{"SEAT_BOTTOM", [3]float64{0.12, 0.56, 0.26}, false, fmt.Sprintf("Z = %.1f mm  |  Perimeter %.3f m", m.SeatBottomYMM, m.PerimSeatBotM)},
 		{"FEET_TOP (3×)", [3]float64{0.82, 0.18, 0.16}, false, fmt.Sprintf("Z = %.1f mm  |  3 × %.3f m", m.LegHeightMM, m.PerimSingleFootM)},
-		{"FEET_BOTTOM (3×)", [3]float64{0.68, 0.16, 0.62}, false, fmt.Sprintf("Z = 0.0 mm  |  Inner Offset %.2f mm", m.InnerLegOffsetMM)},
+		{"FEET_BOTTOM (3×)", [3]float64{0.68, 0.16, 0.62}, false, fmt.Sprintf("Z = 0.0 mm (Sol)  |  Inner Offset %.2f mm", m.InnerLegOffsetMM)},
 		{"UPPER LEGS @ SEAT TOP", [3]float64{0.92, 0.45, 0.04}, true, fmt.Sprintf("Z = %.1f mm  |  Stool Above (Pitch +%.1f mm)", m.OverallHeightMM, m.StackPitchHeightMM)},
 		{"UPPER LEGS @ SEAT BOT", [3]float64{0.02, 0.58, 0.72}, true, fmt.Sprintf("Z = %.1f mm  |  Stool Above (Twist %.1f°)", m.SeatBottomYMM, m.StackTwistDeg)},
 	}
@@ -1623,7 +2046,7 @@ func buildSheet3CNCContoursAndFilletDetail(doc *pdfDocument, m *stoolDossierMetr
 		p.SetFillRGB(0.32, 0.36, 0.42)
 		p.Text(lx+69.0, ry, 6.4, "F1", lg.info)
 	}
-	drawViewLabel(p, cncCX, 258.0, "DXF / CNC Z=0 PROJECTED CONTOUR SET",
+	drawViewLabel(p, cncCX, 258.0, "DWG / CNC Z=0 PROJECTED CONTOUR SET",
 		fmt.Sprintf("Scale 1 : %.1f  |  Total CNC Contour Toolpath = %.2f m", 1.0/cncScale, m.TotalCNCToolpathM))
 
 	// 2. Upper-right: DETAIL B — Single Crescent Foot Cross-Section & Oriented Blank Envelope (Scale ~1:2)
@@ -1676,9 +2099,9 @@ func buildSheet3CNCContoursAndFilletDetail(doc *pdfDocument, m *stoolDossierMetr
 		p.Polygon(polyB, true, true, true)
 		p.Restore()
 
-		p.DimLinear(detCX-0.5*bW, detCY-0.5*bH, detCX+0.5*bW, detCY-0.5*bH, -7.5,
+		p.DimHorizBelow(detCX-0.5*bW, detCX+0.5*bW, detCY-0.5*bH, 7.5,
 			fmt.Sprintf("Chord %.1f mm", maxU-minU))
-		p.DimLinear(detCX+0.5*bW, detCY-0.5*bH, detCX+0.5*bW, detCY+0.5*bH, 8.5,
+		p.DimVertLeft(detCX-0.5*bW, detCY-0.5*bH, detCY+0.5*bH, 10.0,
 			fmt.Sprintf("Depth %.1f mm", maxV-minV))
 
 		// Circle callout around right tip for Detail C

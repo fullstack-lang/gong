@@ -11,6 +11,7 @@ var (
 )
 
 type DataFlow struct {
+	//gong:text
 	Name string
 
 	Datas []*Data

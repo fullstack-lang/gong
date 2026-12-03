@@ -1,6 +1,7 @@
 package models
 
 type Stool3DDiagram struct {
+	//gong:text
 	Name string
 
 	IsHiddenSeatTopCurveShape bool

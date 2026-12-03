@@ -297,7 +297,7 @@
         @for(link of layer.Links; track link.ID) {
           @if(link.Type == LinkType.LINK_TYPE_FLOATING_ORTHOGONAL) {
             @if(link.IsBezierCurve) {
-              <path
+              <path class="click-through"
                 [attr.d]="getBezierPath(link)" 
                 [attr.fill]="link.Color"
                 [attr.fill-opacity]="link.FillOpacity" 
@@ -342,7 +342,7 @@
                 @if(!link.IsBezierCurve) {
                 
                     @let nextSegment = segments[segments.indexOf(segment) + 1];
-                    @if(nextSegment) {                    <path
+                    @if(nextSegment) {                    <path class="click-through"
                       [attr.d]="getArcPath(link, segment, nextSegment)" 
                       [attr.fill]="link.Color"
                       [attr.fill-opacity]="link.FillOpacity" 
@@ -353,7 +353,7 @@
                   }
                 }
                 @if((segments.indexOf(segment) == (segments.length - 1)) && link.HasEndArrow) {
-                  <path
+                  <path class="click-through"
                     [attr.d]="getEndArrowPath(link, segment, link.EndArrowSize)"
                     [attr.fill]="link.Color"
                     [attr.fill-opacity]="link.FillOpacity" 
@@ -363,7 +363,7 @@
                     [attr.stroke-dasharray]="link.StrokeDashArray" />
                 }
                 @if((segments.indexOf(segment) == 0) && link.HasStartArrow) {
-                  <path
+                  <path class="click-through"
                     [attr.d]="getStartArrowPath(link, segment, link.StartArrowSize)"
                     [attr.fill]="link.Color"
                     [attr.fill-opacity]="link.FillOpacity" 
@@ -570,7 +570,7 @@
               @for(segment of segments; track segment.Number) {
             
                 @let nextSegment = segments[segments.indexOf(segment) + 1];
-                @if(nextSegment) {                    <path
+                @if(nextSegment) {                    <path class="click-through"
                   [attr.d]="getArcPath(link, segment, nextSegment)" 
                   [attr.fill]="link.Color"
                   [attr.fill-opacity]="link.FillOpacity" 
@@ -581,7 +581,7 @@
               }
               
               @if((segments.indexOf(segment) == (segments.length - 1)) && link.HasEndArrow) {
-                <path
+                <path class="click-through"
                   [attr.d]="getEndArrowPath(link, segment, link.EndArrowSize)"
                   [attr.fill]="link.Color"
                   [attr.fill-opacity]="link.FillOpacity" 
@@ -651,7 +651,7 @@
                 }
               }
               @if((segments.indexOf(segment) == 0) && link.HasStartArrow) {
-                <path
+                <path class="click-through"
                   [attr.d]="getStartArrowPath(link, segment, link.StartArrowSize)"
                   [attr.fill]="link.Color"
                   [attr.fill-opacity]="link.FillOpacity" 
@@ -675,7 +675,7 @@
             @if(segments && segments.length > 0) {
               @let endSegment = segments[segments.length - 1];
               @if(link.HasEndArrow) {
-                <path
+                <path class="click-through"
                   [attr.d]="getEndArrowPath(link, endSegment, link.EndArrowSize)"
                   [attr.fill]="link.Color"
                   [attr.fill-opacity]="link.FillOpacity" 
@@ -687,7 +687,7 @@
 
               @let startSegment = segments[0];
               @if(link.HasStartArrow) {
-                <path
+                <path class="click-through"
                   [attr.d]="getStartArrowPath(link, startSegment, link.StartArrowSize)"
                   [attr.fill]="link.Color"
                   [attr.fill-opacity]="link.FillOpacity" 
@@ -729,7 +729,7 @@
 
         @for(rectLinkLink of layer.RectLinkLinks; track rectLinkLink.ID) {
           @if(rectLinkLink.Start && rectLinkLink.End) {
-            <line class="rect-link-link" 
+            <line class="rect-link-link click-through" 
               [attr.x1]="getStartPosition(rectLinkLink)[0]" 
               [attr.y1]="getStartPosition(rectLinkLink)[1]" 
               [attr.x2]="getEndPosition(rectLinkLink)[0]" 

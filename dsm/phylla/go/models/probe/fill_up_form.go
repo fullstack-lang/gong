@@ -122,7 +122,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("models.Plant3DDiagram", "Circumference3DShape", refNames, formGroup, probe.formStage)
 		}
 	case *models.Clock2DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Zoom", inst.Zoom, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenAxesShape", inst.IsHiddenAxesShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
@@ -131,7 +131,7 @@ func FillUpForm(
 
 		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Clock2DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Clock2DDiagram { return &owner.Clock2DDiagrams }, formGroup, probe)
 	case *models.Clock3DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("IsHiddenClockOuterDisc3DShape", inst.IsHiddenClockOuterDisc3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenClockHoursDisc3DShape", inst.IsHiddenClockHoursDisc3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenClockMinutesDisc3DShape", inst.IsHiddenClockMinutesDisc3DShape, probe.formStage, formGroup)
@@ -143,7 +143,7 @@ func FillUpForm(
 
 		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Clock3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Clock3DDiagram { return &owner.Clock3DDiagrams }, formGroup, probe)
 	case *models.ClockLegacy3DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("IsHiddenClockTopCurveShape", inst.IsHiddenClockTopCurveShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenTorus3DShape", inst.IsHiddenTorus3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenSampledPoints3DShape", inst.IsHiddenSampledPoints3DShape, probe.formStage, formGroup)
@@ -182,7 +182,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("models.Plant3DDiagram", "Leaves3DShape", refNames, formGroup, probe.formStage)
 		}
 	case *models.Library:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		AssociationSliceToForm("Plants", inst, &inst.Plants, formGroup, probe)
 		AssociationSliceToForm("SubLibraries", inst, &inst.SubLibraries, formGroup, probe)
 		StageSetBasicFieldtoForm("NbPixPerCharacter", inst.NbPixPerCharacter, probe.formStage, formGroup)
@@ -194,7 +194,7 @@ func FillUpForm(
 
 		StageSetAssociationReverseSliceToForm("models.Library", "SubLibraries", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.Library { return &owner.SubLibraries }, formGroup, probe)
 	case *models.Mirror3DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("IsHiddenMirrorCore3DShape", inst.IsHiddenMirrorCore3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenMirrorPetals3DShape", inst.IsHiddenMirrorPetals3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenTiledFloor3DShape", inst.IsHiddenTiledFloor3DShape, probe.formStage, formGroup)
@@ -244,7 +244,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("models.Plant3DDiagram", "ParastichyNCurves3DShape", refNames, formGroup, probe.formStage)
 		}
 	case *models.Plant2DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("OriginX", inst.OriginX, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("OriginY", inst.OriginY, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Zoom", inst.Zoom, probe.formStage, formGroup)
@@ -276,7 +276,7 @@ func FillUpForm(
 
 		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Plant2DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Plant2DDiagram { return &owner.Plant2DDiagrams }, formGroup, probe)
 	case *models.Plant3DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("IsHiddenStemCylinder3DShape", inst.IsHiddenStemCylinder3DShape, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("StemCylinder3DShape", inst.StemCylinder3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.StemCylinder3DShape](), probe.formStage)
 		StageSetBasicFieldtoForm("IsHiddenParastichyNCurves3DShape", inst.IsHiddenParastichyNCurves3DShape, probe.formStage, formGroup)
@@ -297,7 +297,7 @@ func FillUpForm(
 
 		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Plant3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Plant3DDiagram { return &owner.Plant3DDiagrams }, formGroup, probe)
 	case *models.PlantAbstract:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("N", inst.N, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("M", inst.M, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("StackHeight", inst.StackHeight, probe.formStage, formGroup)
@@ -475,7 +475,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("models.TubeVase3DDiagram", "SampledPoints3DShape", refNames, formGroup, probe.formStage)
 		}
 	case *models.Sofa3DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("IsHiddenSofaBody3DShape", inst.IsHiddenSofaBody3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenSofaSpectatorRays3DShape", inst.IsHiddenSofaSpectatorRays3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenSofaClassicalWireframe3DShape", inst.IsHiddenSofaClassicalWireframe3DShape, probe.formStage, formGroup)
@@ -514,7 +514,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("models.Plant3DDiagram", "StemCylinder3DShape", refNames, formGroup, probe.formStage)
 		}
 	case *models.Stool2DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Zoom", inst.Zoom, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenAxesShape", inst.IsHiddenAxesShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
@@ -523,7 +523,7 @@ func FillUpForm(
 
 		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Stool2DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Stool2DDiagram { return &owner.Stool2DDiagrams }, formGroup, probe)
 	case *models.Stool3DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("IsHiddenSeatTopCurveShape", inst.IsHiddenSeatTopCurveShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenRotatedSeatTopCurveShape", inst.IsHiddenRotatedSeatTopCurveShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenSeatBottomCurveShape", inst.IsHiddenSeatBottomCurveShape, probe.formStage, formGroup)
@@ -550,7 +550,7 @@ func FillUpForm(
 
 		StageSetAssociationReverseSliceToForm("models.PlantAbstract", "Stool3DDiagrams", inst, func() []*models.PlantAbstract { return probe.stageOfInterest.GetInstancesByOrder[*models.PlantAbstract]() }, func(owner *models.PlantAbstract) *[]*models.Stool3DDiagram { return &owner.Stool3DDiagrams }, formGroup, probe)
 	case *models.Table3DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("IsHiddenTableInner3DShape", inst.IsHiddenTableInner3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenTableExtensions3DShape", inst.IsHiddenTableExtensions3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenTableLegs3DShape", inst.IsHiddenTableLegs3DShape, probe.formStage, formGroup)
@@ -588,7 +588,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("models.TubeVase3DDiagram", "TopCurvePlane2Shape", refNames, formGroup, probe.formStage)
 		}
 	case *models.TubeVase3DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("IsHiddenStackOfPartiallyRotatedGrowthCurve2DRibbon", inst.IsHiddenStackOfPartiallyRotatedGrowthCurve2DRibbon, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenTorusStackShape", inst.IsHiddenTorusStackShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenVerticalTorusStackShape", inst.IsHiddenVerticalTorusStackShape, probe.formStage, formGroup)
@@ -698,7 +698,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("models.PlantAbstract", "TubeVaseAbstract", refNames, formGroup, probe.formStage)
 		}
 	case *models.Vase2DDiagram:
-		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("Zoom", inst.Zoom, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsVaseArcNodesExpanded", inst.IsVaseArcNodesExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsVaseClampingNodesExpanded", inst.IsVaseClampingNodesExpanded, probe.formStage, formGroup)

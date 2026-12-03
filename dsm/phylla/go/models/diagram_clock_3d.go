@@ -1,6 +1,7 @@
 package models
 
 type Clock3DDiagram struct {
+	//gong:text
 	Name string
 
 	IsHiddenClockOuterDisc3DShape bool
