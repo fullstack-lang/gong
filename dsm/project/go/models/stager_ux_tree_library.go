@@ -69,6 +69,28 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 		}
 	}
 
+	confResourceTasks := ItemButtonConfiguration[
+		ResourceTask, *ResourceTask, // AT, PAT (Added Element)
+		Library, *Library, // ParentAT, PParentAT (Parent Element)
+	]{
+		parentNode:                         libraryNode,
+		sliceForNewAddedItem:               &library.ResourceTasks,
+		isParentNodeExpandedByAddOperation: true,
+		parentNodeExpansionType:            parentNodeExpansionTypeByBooleanValue,
+		parentNodeExpansionBooleanValue:    &library.IsExpanded,
+		IsButtonInMenu:                     true,
+	}
+	callbacksResourceTasks := addCreateItemButton(stager, confResourceTasks)
+	callbacksResourceTasks.OnBeforeCommit = func() {
+		if callbacksResourceTasks.createdItem != nil {
+			callbacksResourceTasks.createdItem.RACI = RACI_NONE
+		}
+	}
+	if callbacksResourceTasks.button != nil {
+		callbacksResourceTasks.button.Name = "Add Resource Task"
+		callbacksResourceTasks.button.ToolTipText = "Add a Resource-Task association to \"" + library.Name + "\""
+	}
+
 	confTaskGroups := ItemButtonConfiguration[
 		TaskGroup, *TaskGroup, // AT, PAT (Added Element)
 		Library, *Library, // ParentAT, PParentAT (Parent Element)

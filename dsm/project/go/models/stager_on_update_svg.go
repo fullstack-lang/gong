@@ -109,6 +109,13 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 			targetAbstractElement = taskShape.Task
 		}
 	}
+	if taskShape, ok := diagram.map_SvgRect_TaskShape[startRect]; ok {
+		if resourceShape, ok := diagram.map_SvgRect_ResourceShape[endRect]; ok {
+			assocType = ASSOCIATION_TYPE_RESOURCE_TASK
+			sourceAbstratctElement = resourceShape.Resource
+			targetAbstractElement = taskShape.Task
+		}
+	}
 
 	// create the association according to the association type
 	switch assocType {
@@ -208,8 +215,27 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 		resource := sourceAbstratctElement.(*Resource)
 		task := targetAbstractElement.(*Task)
 
-		resource.Tasks = append(resource.Tasks, task)
-		addAssociationShapeToDiagram(stager, resource, task, &diagram.ResourceTaskShapes)
+		var rt *ResourceTask
+		for _, existing := range stager.stage.GetInstancesSorted[*ResourceTask]() {
+			if existing.Resource == resource && existing.Task == task {
+				rt = existing
+				break
+			}
+		}
+		if rt == nil {
+			rt = (&ResourceTask{
+				Name:     resource.Name + " -> " + task.Name,
+				Resource: resource,
+				Task:     task,
+				RACI:     RACI_NONE,
+			}).Stage(stager.stage)
+			owningLib := resource.GetOwningLibrary()
+			if owningLib == nil {
+				owningLib = stager.GetRootLibrary()
+			}
+			owningLib.ResourceTasks = append(owningLib.ResourceTasks, rt)
+		}
+		addResourceTaskShapeToDiagram(stager, rt, diagram)
 	}
 
 	if assocType == "" {

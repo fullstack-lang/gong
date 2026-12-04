@@ -23,6 +23,11 @@ func onCopyDiagram(stager *Stager, diagram *Diagram) func() {
 		// Copy links
 		for _, link := range diagram.GetLinks() {
 			newLink := link.GongCopy().(AssociationConcreteType)
+			if ct, ok := link.(ConcreteType); ok {
+				if newCT, ok := newLink.(ConcreteType); ok {
+					newCT.SetAbstractElement(ct.GetAbstractElement())
+				}
+			}
 			newLink.SetAbstractStartElement(link.GetAbstractStartElement())
 			newLink.SetAbstractEndElement(link.GetAbstractEndElement())
 			newDiagram.AddLink(newLink)

@@ -52,6 +52,8 @@ func (probe *Probe) ux_table() {
 		updateProbeTable[*models.ResourceCompositionShape](probe)
 	case "ResourceShape":
 		updateProbeTable[*models.ResourceShape](probe)
+	case "ResourceTask":
+		updateProbeTable[*models.ResourceTask](probe)
 	case "ResourceTaskShape":
 		updateProbeTable[*models.ResourceTaskShape](probe)
 	case "Task":

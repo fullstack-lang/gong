@@ -20,6 +20,9 @@ func (stager *Stager) enforceShapeOrphans() (needCommit bool) {
 	reachableNoteProductShapes := make(map[*NoteProductShape]struct{})
 	reachableNoteTaskShapes := make(map[*NoteTaskShape]struct{})
 	reachableNoteResourceShapes := make(map[*NoteResourceShape]struct{})
+	reachableResourceShapes := make(map[*ResourceShape]struct{})
+	reachableResourceCompositionShapes := make(map[*ResourceCompositionShape]struct{})
+	reachableResourceTaskShapes := make(map[*ResourceTaskShape]struct{})
 
 	for _, diagram := range stager.stage.GetInstancesSorted[*Diagram]() {
 		collectShapes(diagram.Product_Shapes, reachableProductShapes)
@@ -35,6 +38,9 @@ func (stager *Stager) enforceShapeOrphans() (needCommit bool) {
 		collectShapes(diagram.NoteProductShapes, reachableNoteProductShapes)
 		collectShapes(diagram.NoteTaskShapes, reachableNoteTaskShapes)
 		collectShapes(diagram.NoteResourceShapes, reachableNoteResourceShapes)
+		collectShapes(diagram.Resource_Shapes, reachableResourceShapes)
+		collectShapes(diagram.ResourceComposition_Shapes, reachableResourceCompositionShapes)
+		collectShapes(diagram.ResourceTaskShapes, reachableResourceTaskShapes)
 	}
 
 	// 2. unstage shapes that are not attached to a diagram
@@ -51,6 +57,9 @@ func (stager *Stager) enforceShapeOrphans() (needCommit bool) {
 	needCommit = unstageUnreachableOrphans(stager, reachableNoteProductShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableNoteTaskShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableNoteResourceShapes) || needCommit
+	needCommit = unstageUnreachableOrphans(stager, reachableResourceShapes) || needCommit
+	needCommit = unstageUnreachableOrphans(stager, reachableResourceCompositionShapes) || needCommit
+	needCommit = unstageUnreachableOrphans(stager, reachableResourceTaskShapes) || needCommit
 
 	if needCommit {
 		// some slice of pointers might be not clean

@@ -146,5 +146,28 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 		}
 	}
 
+	for _, rt := range stager.stage.GetInstancesSorted[*ResourceTask]() {
+		if rt.RACI == "" {
+			rt.RACI = RACI_NONE
+			needCommit = true
+		}
+		if rt.Resource != nil && rt.Task != nil {
+			expectedName := rt.Resource.Name + " -> " + rt.Task.Name
+			if rt.Name != expectedName {
+				rt.Name = expectedName
+				needCommit = true
+			}
+		} else if rt.Name == "" {
+			if rt.Resource != nil {
+				rt.Name = rt.Resource.Name + " -> ?"
+			} else if rt.Task != nil {
+				rt.Name = "? -> " + rt.Task.Name
+			} else {
+				rt.Name = "Resource -> Task"
+			}
+			needCommit = true
+		}
+	}
+
 	return
 }

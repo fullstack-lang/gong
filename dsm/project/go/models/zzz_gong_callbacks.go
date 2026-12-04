@@ -391,6 +391,32 @@ func (resourceshape *ResourceShape) GongAfterDeleteFromFront(stage *Stage, front
 	}
 }
 
+func (resourcetask *ResourceTask) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterResourceTaskCreateCallback != nil {
+		stage.OnAfterResourceTaskCreateCallback.OnAfterCreate(stage, resourcetask)
+	}
+}
+
+func (resourcetask *ResourceTask) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterResourceTaskUpdateCallback != nil {
+		var frontResourceTask *ResourceTask
+		if front != nil {
+			frontResourceTask, _ = front.(*ResourceTask)
+		}
+		stage.OnAfterResourceTaskUpdateCallback.OnAfterUpdate(stage, resourcetask, frontResourceTask)
+	}
+}
+
+func (resourcetask *ResourceTask) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterResourceTaskDeleteCallback != nil {
+		var frontResourceTask *ResourceTask
+		if front != nil {
+			frontResourceTask, _ = front.(*ResourceTask)
+		}
+		stage.OnAfterResourceTaskDeleteCallback.OnAfterDelete(stage, resourcetask, frontResourceTask)
+	}
+}
+
 func (resourcetaskshape *ResourceTaskShape) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterResourceTaskShapeCreateCallback != nil {
 		stage.OnAfterResourceTaskShapeCreateCallback.OnAfterCreate(stage, resourcetaskshape)

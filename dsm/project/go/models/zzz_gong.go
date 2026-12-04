@@ -145,6 +145,8 @@ type Stage struct {
 
 	Diagram_TasksWhosePredecessorNodeIsExpanded_reverseMap map[*Task]*Diagram
 
+	Diagram_TasksWhoseResourceNodeIsExpanded_reverseMap map[*Task]*Diagram
+
 	Diagram_TaskGroupShapes_reverseMap map[*TaskGroupShape]*Diagram
 
 	Diagram_TaskGroupsWhoseNodeIsExpanded_reverseMap map[*TaskGroup]*Diagram
@@ -170,6 +172,8 @@ type Stage struct {
 	Diagram_Resource_Shapes_reverseMap map[*ResourceShape]*Diagram
 
 	Diagram_ResourcesWhoseNodeIsExpanded_reverseMap map[*Resource]*Diagram
+
+	Diagram_ResourcesWhoseTaskNodeIsExpanded_reverseMap map[*Resource]*Diagram
 
 	Diagram_ResourceComposition_Shapes_reverseMap map[*ResourceCompositionShape]*Diagram
 
@@ -198,6 +202,8 @@ type Stage struct {
 	Library_RootTaskGroups_reverseMap map[*TaskGroup]*Library
 
 	Library_RootResources_reverseMap map[*Resource]*Library
+
+	Library_ResourceTasks_reverseMap map[*ResourceTask]*Library
 
 	Library_Notes_reverseMap map[*Note]*Library
 
@@ -351,8 +357,6 @@ type Stage struct {
 	Resources_referenceOrder map[*Resource]uint
 
 	// insertion point for slice of pointers maps
-	Resource_Tasks_reverseMap map[*Task]*Resource
-
 	Resource_SubResources_reverseMap map[*Resource]*Resource
 
 	OnAfterResourceCreateCallback GongOnAfterCreateInterface[Resource]
@@ -386,6 +390,20 @@ type Stage struct {
 	OnAfterResourceShapeCreateCallback GongOnAfterCreateInterface[ResourceShape]
 	OnAfterResourceShapeUpdateCallback GongOnAfterUpdateInterface[ResourceShape]
 	OnAfterResourceShapeDeleteCallback GongOnAfterDeleteInterface[ResourceShape]
+
+	ResourceTasks                map[*ResourceTask]struct{}
+	ResourceTasks_instance       map[*ResourceTask]*ResourceTask
+	ResourceTasks_mapString      map[string]*ResourceTask
+	ResourceTaskOrder            uint
+	ResourceTask_stagedOrder     map[*ResourceTask]uint
+	ResourceTask_orderStaged     map[uint]*ResourceTask
+	ResourceTasks_reference      map[*ResourceTask]*ResourceTask
+	ResourceTasks_referenceOrder map[*ResourceTask]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterResourceTaskCreateCallback GongOnAfterCreateInterface[ResourceTask]
+	OnAfterResourceTaskUpdateCallback GongOnAfterUpdateInterface[ResourceTask]
+	OnAfterResourceTaskDeleteCallback GongOnAfterDeleteInterface[ResourceTask]
 
 	ResourceTaskShapes                map[*ResourceTaskShape]struct{}
 	ResourceTaskShapes_instance       map[*ResourceTaskShape]*ResourceTaskShape
@@ -638,6 +656,8 @@ func (stage *Stage) Squash() {
 
 	__gong__clearReferences(&stage.ResourceShapes_reference, &stage.ResourceShapes_instance, &stage.ResourceShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.ResourceTasks_reference, &stage.ResourceTasks_instance, &stage.ResourceTasks_referenceOrder)
+
 	__gong__clearReferences(&stage.ResourceTaskShapes_reference, &stage.ResourceTaskShapes_instance, &stage.ResourceTaskShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.Tasks_reference, &stage.Tasks_instance, &stage.Tasks_referenceOrder)
@@ -717,6 +737,8 @@ func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
 
 	__gong__clearReferences(&stage.ResourceShapes_reference, &stage.ResourceShapes_instance, &stage.ResourceShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.ResourceTasks_reference, &stage.ResourceTasks_instance, &stage.ResourceTasks_referenceOrder)
+
 	__gong__clearReferences(&stage.ResourceTaskShapes_reference, &stage.ResourceTaskShapes_instance, &stage.ResourceTaskShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.Tasks_reference, &stage.Tasks_instance, &stage.Tasks_referenceOrder)
@@ -775,6 +797,8 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 	__gong__compactStructOrders(stage, stage.ResourceCompositionShapes, stage.ResourceCompositionShape_stagedOrder, stage.ResourceCompositionShape_orderStaged, &stage.ResourceCompositionShapeOrder, "project", "ResourceCompositionShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.ResourceShapes, stage.ResourceShape_stagedOrder, stage.ResourceShape_orderStaged, &stage.ResourceShapeOrder, "project", "ResourceShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.ResourceTasks, stage.ResourceTask_stagedOrder, stage.ResourceTask_orderStaged, &stage.ResourceTaskOrder, "project", "ResourceTask", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.ResourceTaskShapes, stage.ResourceTaskShape_stagedOrder, stage.ResourceTaskShape_orderStaged, &stage.ResourceTaskShapeOrder, "project", "ResourceTaskShape", keepExportIdents)
 
@@ -845,6 +869,8 @@ func (stage *Stage) recomputeOrders() {
 	stage.ResourceCompositionShapeOrder = __gong__recomputeOrder(stage, stage.ResourceCompositionShape_stagedOrder)
 
 	stage.ResourceShapeOrder = __gong__recomputeOrder(stage, stage.ResourceShape_stagedOrder)
+
+	stage.ResourceTaskOrder = __gong__recomputeOrder(stage, stage.ResourceTask_stagedOrder)
 
 	stage.ResourceTaskShapeOrder = __gong__recomputeOrder(stage, stage.ResourceTaskShape_stagedOrder)
 
@@ -1158,6 +1184,26 @@ func (*ResourceShape) GongGetInstancesSet(stage *Stage) any {
 
 func (*ResourceShape) GongNewInstance() any {
 	return new(ResourceShape)
+}
+
+func (*ResourceTask) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.ResourceTasks, stage.ResourceTask_stagedOrder)
+}
+
+func (*ResourceTask) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.ResourceTask_orderStaged[order]
+}
+
+func (*ResourceTask) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.ResourceTasks_mapString
+}
+
+func (*ResourceTask) GongGetInstancesSet(stage *Stage) any {
+	return &stage.ResourceTasks
+}
+
+func (*ResourceTask) GongNewInstance() any {
+	return new(ResourceTask)
 }
 
 func (*ResourceTaskShape) GongGetInstancesByOrder(stage *Stage) any {
@@ -1664,6 +1710,9 @@ func NewStage(name string) (stage *Stage) {
 		ResourceShapes:           make(map[*ResourceShape]struct{}),
 		ResourceShapes_mapString: make(map[string]*ResourceShape),
 
+		ResourceTasks:           make(map[*ResourceTask]struct{}),
+		ResourceTasks_mapString: make(map[string]*ResourceTask),
+
 		ResourceTaskShapes:           make(map[*ResourceTaskShape]struct{}),
 		ResourceTaskShapes_mapString: make(map[string]*ResourceTaskShape),
 
@@ -1755,6 +1804,10 @@ func NewStage(name string) (stage *Stage) {
 		ResourceShape_orderStaged: make(map[uint]*ResourceShape),
 		ResourceShapes_reference:  make(map[*ResourceShape]*ResourceShape),
 
+		ResourceTask_stagedOrder: make(map[*ResourceTask]uint),
+		ResourceTask_orderStaged: make(map[uint]*ResourceTask),
+		ResourceTasks_reference:  make(map[*ResourceTask]*ResourceTask),
+
 		ResourceTaskShape_stagedOrder: make(map[*ResourceTaskShape]uint),
 		ResourceTaskShape_orderStaged: make(map[uint]*ResourceTaskShape),
 		ResourceTaskShapes_reference:  make(map[*ResourceTaskShape]*ResourceTaskShape),
@@ -1820,6 +1873,8 @@ func NewStage(name string) (stage *Stage) {
 			"ResourceCompositionShape": &ResourceCompositionShapeUnmarshaller{},
 
 			"ResourceShape": &ResourceShapeUnmarshaller{},
+
+			"ResourceTask": &ResourceTaskUnmarshaller{},
 
 			"ResourceTaskShape": &ResourceTaskShapeUnmarshaller{},
 
@@ -1952,6 +2007,7 @@ func (stage *Stage) ComputeInstancesNb() {
 	stage.Map_GongStructName_InstancesNb["Resource"] = len(stage.Resources)
 	stage.Map_GongStructName_InstancesNb["ResourceCompositionShape"] = len(stage.ResourceCompositionShapes)
 	stage.Map_GongStructName_InstancesNb["ResourceShape"] = len(stage.ResourceShapes)
+	stage.Map_GongStructName_InstancesNb["ResourceTask"] = len(stage.ResourceTasks)
 	stage.Map_GongStructName_InstancesNb["ResourceTaskShape"] = len(stage.ResourceTaskShapes)
 	stage.Map_GongStructName_InstancesNb["Task"] = len(stage.Tasks)
 	stage.Map_GongStructName_InstancesNb["TaskCompositionShape"] = len(stage.TaskCompositionShapes)
@@ -2611,6 +2667,49 @@ func (resourceshape *ResourceShape) SetName(name string) {
 	resourceshape.Name = name
 }
 
+// Stage puts resourcetask to the model stage
+func (resourcetask *ResourceTask) Stage(stage *Stage) *ResourceTask {
+	__gong__stage(stage.ResourceTasks, stage.ResourceTask_stagedOrder, stage.ResourceTask_orderStaged, &stage.ResourceTaskOrder, stage.ResourceTasks_mapString, resourcetask, resourcetask.Name)
+	return resourcetask
+}
+
+// StagePreserveOrder puts resourcetask to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.ResourceTaskOrder
+// - update stage.ResourceTaskOrder accordingly
+func (resourcetask *ResourceTask) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.ResourceTasks, stage.ResourceTask_stagedOrder, stage.ResourceTask_orderStaged, &stage.ResourceTaskOrder, stage.ResourceTasks_mapString, resourcetask, order, resourcetask.Name)
+}
+
+// Unstage removes resourcetask off the model stage
+func (resourcetask *ResourceTask) Unstage(stage *Stage) *ResourceTask {
+	__gong__unstage(stage.ResourceTasks, stage.ResourceTasks_mapString, resourcetask, resourcetask.Name)
+	return resourcetask
+}
+
+// UnstageVoid removes resourcetask off the model stage
+func (resourcetask *ResourceTask) UnstageVoid(stage *Stage) {
+	resourcetask.Unstage(stage)
+}
+
+func (resourcetask *ResourceTask) StageVoid(stage *Stage) {
+	resourcetask.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (resourcetask *ResourceTask) GetName() (res string) {
+	if resourcetask == nil {
+		return ""
+	}
+	return resourcetask.Name
+}
+
+// for satisfaction of GongStruct interface
+func (resourcetask *ResourceTask) SetName(name string) {
+	resourcetask.Name = name
+}
+
 // Stage puts resourcetaskshape to the model stage
 func (resourcetaskshape *ResourceTaskShape) Stage(stage *Stage) *ResourceTaskShape {
 	__gong__stage(stage.ResourceTaskShapes, stage.ResourceTaskShape_stagedOrder, stage.ResourceTaskShape_orderStaged, &stage.ResourceTaskShapeOrder, stage.ResourceTaskShapes_mapString, resourcetaskshape, resourcetaskshape.Name)
@@ -3031,6 +3130,8 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 
 	__gong__resetStageType(&stage.ResourceShapes, &stage.ResourceShapes_mapString, &stage.ResourceShape_stagedOrder, &stage.ResourceShapeOrder)
 
+	__gong__resetStageType(&stage.ResourceTasks, &stage.ResourceTasks_mapString, &stage.ResourceTask_stagedOrder, &stage.ResourceTaskOrder)
+
 	__gong__resetStageType(&stage.ResourceTaskShapes, &stage.ResourceTaskShapes_mapString, &stage.ResourceTaskShape_stagedOrder, &stage.ResourceTaskShapeOrder)
 
 	__gong__resetStageType(&stage.Tasks, &stage.Tasks_mapString, &stage.Task_stagedOrder, &stage.TaskOrder)
@@ -3192,6 +3293,11 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 			return nil, false
 		}
 		return inst, true
+	case *ResourceTask:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
 	case *ResourceTaskShape:
 		if inst == nil {
 			return nil, false
@@ -3311,6 +3417,7 @@ func (Diagram) GongGetAssociationName() any {
 			TasksWhoseInputNodeIsExpanded: []*Task{{Name: "TasksWhoseInputNodeIsExpanded"}},
 			TasksWhoseOutputNodeIsExpanded: []*Task{{Name: "TasksWhoseOutputNodeIsExpanded"}},
 			TasksWhosePredecessorNodeIsExpanded: []*Task{{Name: "TasksWhosePredecessorNodeIsExpanded"}},
+			TasksWhoseResourceNodeIsExpanded: []*Task{{Name: "TasksWhoseResourceNodeIsExpanded"}},
 			TaskGroupShapes: []*TaskGroupShape{{Name: "TaskGroupShapes"}},
 			TaskGroupsWhoseNodeIsExpanded: []*TaskGroup{{Name: "TaskGroupsWhoseNodeIsExpanded"}},
 			TaskComposition_Shapes: []*TaskCompositionShape{{Name: "TaskComposition_Shapes"}},
@@ -3324,6 +3431,7 @@ func (Diagram) GongGetAssociationName() any {
 			NoteResourceShapes: []*NoteResourceShape{{Name: "NoteResourceShapes"}},
 			Resource_Shapes: []*ResourceShape{{Name: "Resource_Shapes"}},
 			ResourcesWhoseNodeIsExpanded: []*Resource{{Name: "ResourcesWhoseNodeIsExpanded"}},
+			ResourcesWhoseTaskNodeIsExpanded: []*Resource{{Name: "ResourcesWhoseTaskNodeIsExpanded"}},
 			ResourceComposition_Shapes: []*ResourceCompositionShape{{Name: "ResourceComposition_Shapes"}},
 			ResourceTaskShapes: []*ResourceTaskShape{{Name: "ResourceTaskShapes"}},
 	}
@@ -3336,6 +3444,7 @@ func (Library) GongGetAssociationName() any {
 			RootTasks: []*Task{{Name: "RootTasks"}},
 			RootTaskGroups: []*TaskGroup{{Name: "RootTaskGroups"}},
 			RootResources: []*Resource{{Name: "RootResources"}},
+			ResourceTasks: []*ResourceTask{{Name: "ResourceTasks"}},
 			Notes: []*Note{{Name: "Notes"}},
 			Diagrams: []*Diagram{{Name: "Diagrams"}},
 	}
@@ -3404,7 +3513,6 @@ func (ProductShape) GongGetAssociationName() any {
 
 func (Resource) GongGetAssociationName() any {
 	return &Resource{
-			Tasks: []*Task{{Name: "Tasks"}},
 			SubResources: []*Resource{{Name: "SubResources"}},
 			ReferencedResource: &Resource{Name: "ReferencedResource"},
 	}
@@ -3422,10 +3530,16 @@ func (ResourceShape) GongGetAssociationName() any {
 	}
 }
 
-func (ResourceTaskShape) GongGetAssociationName() any {
-	return &ResourceTaskShape{
+func (ResourceTask) GongGetAssociationName() any {
+	return &ResourceTask{
 			Resource: &Resource{Name: "Resource"},
 			Task: &Task{Name: "Task"},
+	}
+}
+
+func (ResourceTaskShape) GongGetAssociationName() any {
+	return &ResourceTaskShape{
+			ResourceTask: &ResourceTask{Name: "ResourceTask"},
 	}
 }
 
@@ -3834,41 +3948,63 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 			}
 			return any(res).(map[*End][]*Start)
 		}
-	// reverse maps of direct associations of ResourceTaskShape
-	case ResourceTaskShape:
+	// reverse maps of direct associations of ResourceTask
+	case ResourceTask:
 		switch fieldname {
 		// insertion point for per direct association field
 		case "Resource":
-			res := make(map[*Resource][]*ResourceTaskShape)
-			for resourcetaskshape := range stage.ResourceTaskShapes {
-				if resourcetaskshape.Resource != nil {
-					resource_ := resourcetaskshape.Resource
-					var resourcetaskshapes []*ResourceTaskShape
+			res := make(map[*Resource][]*ResourceTask)
+			for resourcetask := range stage.ResourceTasks {
+				if resourcetask.Resource != nil {
+					resource_ := resourcetask.Resource
+					var resourcetasks []*ResourceTask
 					_, ok := res[resource_]
 					if ok {
-						resourcetaskshapes = res[resource_]
+						resourcetasks = res[resource_]
 					} else {
-						resourcetaskshapes = make([]*ResourceTaskShape, 0)
+						resourcetasks = make([]*ResourceTask, 0)
 					}
-					resourcetaskshapes = append(resourcetaskshapes, resourcetaskshape)
-					res[resource_] = resourcetaskshapes
+					resourcetasks = append(resourcetasks, resourcetask)
+					res[resource_] = resourcetasks
 				}
 			}
 			return any(res).(map[*End][]*Start)
 		case "Task":
-			res := make(map[*Task][]*ResourceTaskShape)
-			for resourcetaskshape := range stage.ResourceTaskShapes {
-				if resourcetaskshape.Task != nil {
-					task_ := resourcetaskshape.Task
-					var resourcetaskshapes []*ResourceTaskShape
+			res := make(map[*Task][]*ResourceTask)
+			for resourcetask := range stage.ResourceTasks {
+				if resourcetask.Task != nil {
+					task_ := resourcetask.Task
+					var resourcetasks []*ResourceTask
 					_, ok := res[task_]
 					if ok {
-						resourcetaskshapes = res[task_]
+						resourcetasks = res[task_]
+					} else {
+						resourcetasks = make([]*ResourceTask, 0)
+					}
+					resourcetasks = append(resourcetasks, resourcetask)
+					res[task_] = resourcetasks
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		}
+	// reverse maps of direct associations of ResourceTaskShape
+	case ResourceTaskShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		case "ResourceTask":
+			res := make(map[*ResourceTask][]*ResourceTaskShape)
+			for resourcetaskshape := range stage.ResourceTaskShapes {
+				if resourcetaskshape.ResourceTask != nil {
+					resourcetask_ := resourcetaskshape.ResourceTask
+					var resourcetaskshapes []*ResourceTaskShape
+					_, ok := res[resourcetask_]
+					if ok {
+						resourcetaskshapes = res[resourcetask_]
 					} else {
 						resourcetaskshapes = make([]*ResourceTaskShape, 0)
 					}
 					resourcetaskshapes = append(resourcetaskshapes, resourcetaskshape)
-					res[task_] = resourcetaskshapes
+					res[resourcetask_] = resourcetaskshapes
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -4169,6 +4305,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "TasksWhoseResourceNodeIsExpanded":
+			res := make(map[*Task][]*Diagram)
+			for diagram := range stage.Diagrams {
+				for _, task_ := range diagram.TasksWhoseResourceNodeIsExpanded {
+					res[task_] = append(res[task_], diagram)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		case "TaskGroupShapes":
 			res := make(map[*TaskGroupShape][]*Diagram)
 			for diagram := range stage.Diagrams {
@@ -4273,6 +4417,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "ResourcesWhoseTaskNodeIsExpanded":
+			res := make(map[*Resource][]*Diagram)
+			for diagram := range stage.Diagrams {
+				for _, resource_ := range diagram.ResourcesWhoseTaskNodeIsExpanded {
+					res[resource_] = append(res[resource_], diagram)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		case "ResourceComposition_Shapes":
 			res := make(map[*ResourceCompositionShape][]*Diagram)
 			for diagram := range stage.Diagrams {
@@ -4331,6 +4483,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 			for library := range stage.Librarys {
 				for _, resource_ := range library.RootResources {
 					res[resource_] = append(res[resource_], library)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "ResourceTasks":
+			res := make(map[*ResourceTask][]*Library)
+			for library := range stage.Librarys {
+				for _, resourcetask_ := range library.ResourceTasks {
+					res[resourcetask_] = append(res[resourcetask_], library)
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -4432,14 +4592,6 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 	case Resource:
 		switch fieldname {
 		// insertion point for per direct association field
-		case "Tasks":
-			res := make(map[*Task][]*Resource)
-			for resource := range stage.Resources {
-				for _, task_ := range resource.Tasks {
-					res[task_] = append(res[task_], resource)
-				}
-			}
-			return any(res).(map[*End][]*Start)
 		case "SubResources":
 			res := make(map[*Resource][]*Resource)
 			for resource := range stage.Resources {
@@ -4456,6 +4608,11 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 		}
 	// reverse maps of direct associations of ResourceShape
 	case ResourceShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of ResourceTask
+	case ResourceTask:
 		switch fieldname {
 		// insertion point for per direct association field
 		}
@@ -4739,6 +4896,10 @@ func (*Resource) GongGetReverseFields() []GongReverseField {
 			Fieldname: "ResourcesWhoseNodeIsExpanded",
 		},
 		{
+			GongstructName: "Diagram",
+			Fieldname: "ResourcesWhoseTaskNodeIsExpanded",
+		},
+		{
 			GongstructName: "Library",
 			Fieldname: "RootResources",
 		},
@@ -4771,6 +4932,15 @@ func (*ResourceShape) GongGetReverseFields() []GongReverseField {
 	}
 }
 
+func (*ResourceTask) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "Library",
+			Fieldname: "ResourceTasks",
+		},
+	}
+}
+
 func (*ResourceTaskShape) GongGetReverseFields() []GongReverseField {
 	return []GongReverseField{ 
 		{
@@ -4799,15 +4969,15 @@ func (*Task) GongGetReverseFields() []GongReverseField {
 			Fieldname: "TasksWhosePredecessorNodeIsExpanded",
 		},
 		{
+			GongstructName: "Diagram",
+			Fieldname: "TasksWhoseResourceNodeIsExpanded",
+		},
+		{
 			GongstructName: "Library",
 			Fieldname: "RootTasks",
 		},
 		{
 			GongstructName: "Note",
-			Fieldname: "Tasks",
-		},
-		{
-			GongstructName: "Resource",
 			Fieldname: "Tasks",
 		},
 		{
@@ -5161,6 +5331,11 @@ func (diagram *Diagram) GongGetFieldHeaders() (res []GongFieldHeader) {
 			TargetGongstructName: "Task",
 		},
 		{
+			Name:                 "TasksWhoseResourceNodeIsExpanded",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Task",
+		},
+		{
 			Name:               "IsTaskGroupsNodeExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
@@ -5234,6 +5409,11 @@ func (diagram *Diagram) GongGetFieldHeaders() (res []GongFieldHeader) {
 			TargetGongstructName: "Resource",
 		},
 		{
+			Name:                 "ResourcesWhoseTaskNodeIsExpanded",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Resource",
+		},
+		{
 			Name:               "IsResourcesNodeExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
@@ -5302,6 +5482,11 @@ func (library *Library) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:                 "RootResources",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Resource",
+		},
+		{
+			Name:                 "ResourceTasks",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "ResourceTask",
 		},
 		{
 			Name:                 "Notes",
@@ -5960,14 +6145,13 @@ func (resource *Resource) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
-			Name:                 "Tasks",
-			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
-			TargetGongstructName: "Task",
-		},
-		{
 			Name:                 "SubResources",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Resource",
+		},
+		{
+			Name:               "IsTasksNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
 			Name:               "ComputedPrefix",
@@ -6149,7 +6333,7 @@ func (resourceshape *ResourceShape) GongGetFieldHeaders() (res []GongFieldHeader
 	return
 }
 
-func (resourcetaskshape *ResourceTaskShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+func (resourcetask *ResourceTask) GongGetFieldHeaders() (res []GongFieldHeader) {
 	// insertion point for list of field headers
 	res = []GongFieldHeader{
 		{
@@ -6165,6 +6349,39 @@ func (resourcetaskshape *ResourceTaskShape) GongGetFieldHeaders() (res []GongFie
 			Name:                 "Task",
 			GongFieldValueType:   GongFieldValueTypePointer,
 			TargetGongstructName: "Task",
+		},
+		{
+			Name:                 "RACI",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "RACIEnum",
+		},
+		{
+			Name:               "ContributionPercentage",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "ComputedPrefix",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (resourcetaskshape *ResourceTaskShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "ResourceTask",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "ResourceTask",
 		},
 		{
 			Name:               "StartRatio",
@@ -6367,6 +6584,10 @@ func (task *Task) GongGetFieldHeaders() (res []GongFieldHeader) {
 		},
 		{
 			Name:               "IsOutputsNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsResourcesNodeExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
@@ -7258,6 +7479,16 @@ func (diagram *Diagram) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "TasksWhoseResourceNodeIsExpanded":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagram.TasksWhoseResourceNodeIsExpanded {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "IsTaskGroupsNodeExpanded":
 		res.valueString = fmt.Sprintf("%t", diagram.IsTaskGroupsNodeExpanded)
 		res.valueBool = diagram.IsTaskGroupsNodeExpanded
@@ -7396,6 +7627,16 @@ func (diagram *Diagram) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "ResourcesWhoseTaskNodeIsExpanded":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagram.ResourcesWhoseTaskNodeIsExpanded {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "IsResourcesNodeExpanded":
 		res.valueString = fmt.Sprintf("%t", diagram.IsResourcesNodeExpanded)
 		res.valueBool = diagram.IsResourcesNodeExpanded
@@ -7488,6 +7729,16 @@ func (library *Library) GongGetFieldValue(fieldName string, stage *Stage) (res G
 	case "RootResources":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range library.RootResources {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "ResourceTasks":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range library.ResourceTasks {
 			if idx > 0 {
 				res.valueString += "\n"
 				res.ids += ";"
@@ -8077,16 +8328,6 @@ func (resource *Resource) GongGetFieldValue(fieldName string, stage *Stage) (res
 		res.valueString = resource.Name
 	case "Description":
 		res.valueString = resource.Description
-	case "Tasks":
-		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
-		for idx, __instance__ := range resource.Tasks {
-			if idx > 0 {
-				res.valueString += "\n"
-				res.ids += ";"
-			}
-			res.valueString += __instance__.Name
-			res.ids += __instance__.GongGetUUID(stage)
-		}
 	case "SubResources":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range resource.SubResources {
@@ -8097,6 +8338,10 @@ func (resource *Resource) GongGetFieldValue(fieldName string, stage *Stage) (res
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IsTasksNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", resource.IsTasksNodeExpanded)
+		res.valueBool = resource.IsTasksNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "ComputedPrefix":
 		res.valueString = resource.ComputedPrefix
 	case "IsExpanded":
@@ -8248,22 +8493,50 @@ func (resourceshape *ResourceShape) GongGetFieldValue(fieldName string, stage *S
 	return
 }
 
+func (resourcetask *ResourceTask) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = resourcetask.Name
+	case "Resource":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if resourcetask.Resource != nil {
+			res.valueString = resourcetask.Resource.Name
+			res.ids = resourcetask.Resource.GongGetUUID(stage)
+		}
+	case "Task":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if resourcetask.Task != nil {
+			res.valueString = resourcetask.Task.Name
+			res.ids = resourcetask.Task.GongGetUUID(stage)
+		}
+	case "RACI":
+		enum := resourcetask.RACI
+		res.valueString = enum.ToCodeString()
+	case "ContributionPercentage":
+		res.valueString = fmt.Sprintf("%f", resourcetask.ContributionPercentage)
+		res.valueFloat = resourcetask.ContributionPercentage
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "ComputedPrefix":
+		res.valueString = resourcetask.ComputedPrefix
+	case "IsExpanded":
+		res.valueString = fmt.Sprintf("%t", resourcetask.IsExpanded)
+		res.valueBool = resourcetask.IsExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
 func (resourcetaskshape *ResourceTaskShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
 	switch fieldName {
 	// string value of fields
 	case "Name":
 		res.valueString = resourcetaskshape.Name
-	case "Resource":
+	case "ResourceTask":
 		res.GongFieldValueType = GongFieldValueTypePointer
-		if resourcetaskshape.Resource != nil {
-			res.valueString = resourcetaskshape.Resource.Name
-			res.ids = resourcetaskshape.Resource.GongGetUUID(stage)
-		}
-	case "Task":
-		res.GongFieldValueType = GongFieldValueTypePointer
-		if resourcetaskshape.Task != nil {
-			res.valueString = resourcetaskshape.Task.Name
-			res.ids = resourcetaskshape.Task.GongGetUUID(stage)
+		if resourcetaskshape.ResourceTask != nil {
+			res.valueString = resourcetaskshape.ResourceTask.Name
+			res.ids = resourcetaskshape.ResourceTask.GongGetUUID(stage)
 		}
 	case "StartRatio":
 		res.valueString = fmt.Sprintf("%f", resourcetaskshape.StartRatio)
@@ -8472,6 +8745,10 @@ func (task *Task) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 	case "IsOutputsNodeExpanded":
 		res.valueString = fmt.Sprintf("%t", task.IsOutputsNodeExpanded)
 		res.valueBool = task.IsOutputsNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsResourcesNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", task.IsResourcesNodeExpanded)
+		res.valueBool = task.IsResourcesNodeExpanded
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "ComputedPrefix":
 		res.valueString = task.ComputedPrefix
@@ -8985,6 +9262,10 @@ func (resourceshape *ResourceShape) GongGetGongstructName() string {
 	return "ResourceShape"
 }
 
+func (resourcetask *ResourceTask) GongGetGongstructName() string {
+	return "ResourceTask"
+}
+
 func (resourcetaskshape *ResourceTaskShape) GongGetGongstructName() string {
 	return "ResourceTaskShape"
 }
@@ -9059,6 +9340,8 @@ func (stage *Stage) ResetMapStrings() {
 	__gong__rebuildMapString(stage.ResourceCompositionShapes, &stage.ResourceCompositionShapes_mapString)
 
 	__gong__rebuildMapString(stage.ResourceShapes, &stage.ResourceShapes_mapString)
+
+	__gong__rebuildMapString(stage.ResourceTasks, &stage.ResourceTasks_mapString)
 
 	__gong__rebuildMapString(stage.ResourceTaskShapes, &stage.ResourceTaskShapes_mapString)
 

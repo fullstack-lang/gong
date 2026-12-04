@@ -229,6 +229,8 @@ func saveDiagramFields(
 			FormDivSliceOfPointersToField(_instance, "TasksWhoseOutputNodeIsExpanded", &(_instance.TasksWhoseOutputNodeIsExpanded), formDiv, probe)
 		case "TasksWhosePredecessorNodeIsExpanded":
 			FormDivSliceOfPointersToField(_instance, "TasksWhosePredecessorNodeIsExpanded", &(_instance.TasksWhosePredecessorNodeIsExpanded), formDiv, probe)
+		case "TasksWhoseResourceNodeIsExpanded":
+			FormDivSliceOfPointersToField(_instance, "TasksWhoseResourceNodeIsExpanded", &(_instance.TasksWhoseResourceNodeIsExpanded), formDiv, probe)
 		case "IsTaskGroupsNodeExpanded":
 			FormDivBasicFieldToField(&(_instance.IsTaskGroupsNodeExpanded), formDiv)
 		case "TaskGroupShapes":
@@ -259,6 +261,8 @@ func saveDiagramFields(
 			FormDivSliceOfPointersToField(_instance, "Resource_Shapes", &(_instance.Resource_Shapes), formDiv, probe)
 		case "ResourcesWhoseNodeIsExpanded":
 			FormDivSliceOfPointersToField(_instance, "ResourcesWhoseNodeIsExpanded", &(_instance.ResourcesWhoseNodeIsExpanded), formDiv, probe)
+		case "ResourcesWhoseTaskNodeIsExpanded":
+			FormDivSliceOfPointersToField(_instance, "ResourcesWhoseTaskNodeIsExpanded", &(_instance.ResourcesWhoseTaskNodeIsExpanded), formDiv, probe)
 		case "IsResourcesNodeExpanded":
 			FormDivBasicFieldToField(&(_instance.IsResourcesNodeExpanded), formDiv)
 		case "ResourceComposition_Shapes":
@@ -316,6 +320,8 @@ func saveLibraryFields(
 			FormDivSliceOfPointersToField(_instance, "RootTaskGroups", &(_instance.RootTaskGroups), formDiv, probe)
 		case "RootResources":
 			FormDivSliceOfPointersToField(_instance, "RootResources", &(_instance.RootResources), formDiv, probe)
+		case "ResourceTasks":
+			FormDivSliceOfPointersToField(_instance, "ResourceTasks", &(_instance.ResourceTasks), formDiv, probe)
 		case "Notes":
 			FormDivSliceOfPointersToField(_instance, "Notes", &(_instance.Notes), formDiv, probe)
 		case "Diagrams":
@@ -896,10 +902,10 @@ func saveResourceFields(
 			FormDivBasicFieldToField(&(_instance.Name), formDiv)
 		case "Description":
 			FormDivBasicFieldToField(&(_instance.Description), formDiv)
-		case "Tasks":
-			FormDivSliceOfPointersToField(_instance, "Tasks", &(_instance.Tasks), formDiv, probe)
 		case "SubResources":
 			FormDivSliceOfPointersToField(_instance, "SubResources", &(_instance.SubResources), formDiv, probe)
+		case "IsTasksNodeExpanded":
+			FormDivBasicFieldToField(&(_instance.IsTasksNodeExpanded), formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
@@ -912,6 +918,8 @@ func saveResourceFields(
 			FormDivSelectFieldToField(&(_instance.ReferencedResource), probe.stageOfInterest, formDiv)
 		case "Diagram:ResourcesWhoseNodeIsExpanded":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ResourcesWhoseNodeIsExpanded", func(owner *models.Diagram) *[]*models.Resource { return &owner.ResourcesWhoseNodeIsExpanded })
+		case "Diagram:ResourcesWhoseTaskNodeIsExpanded":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ResourcesWhoseTaskNodeIsExpanded", func(owner *models.Diagram) *[]*models.Resource { return &owner.ResourcesWhoseTaskNodeIsExpanded })
 		case "Library:RootResources":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "RootResources", func(owner *models.Library) *[]*models.Resource { return &owner.RootResources })
 		case "Note:Resources":
@@ -1048,6 +1056,49 @@ func saveResourceShapeFields(
 	}
 }
 
+func __gong__New__ResourceTaskFormCallback(
+	_instance *models.ResourceTask,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (resourcetaskFormCallback *FormCallback[*models.ResourceTask]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveResourceTaskFields,
+	)
+}
+
+type ResourceTaskFormCallback = FormCallback[*models.ResourceTask]
+
+func saveResourceTaskFields(
+	_instance *models.ResourceTask,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "Resource":
+			FormDivSelectFieldToField(&(_instance.Resource), probe.stageOfInterest, formDiv)
+		case "Task":
+			FormDivSelectFieldToField(&(_instance.Task), probe.stageOfInterest, formDiv)
+		case "RACI":
+			FormDivEnumStringFieldToField(&(_instance.RACI), formDiv)
+		case "ContributionPercentage":
+			FormDivBasicFieldToField(&(_instance.ContributionPercentage), formDiv)
+		case "ComputedPrefix":
+			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
+		case "IsExpanded":
+			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
+		case "Library:ResourceTasks":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ResourceTasks", func(owner *models.Library) *[]*models.ResourceTask { return &owner.ResourceTasks })
+		}
+	}
+}
+
 func __gong__New__ResourceTaskShapeFormCallback(
 	_instance *models.ResourceTaskShape,
 	probe *Probe,
@@ -1073,10 +1124,8 @@ func saveResourceTaskShapeFields(
 		// insertion point per field
 		case "Name":
 			FormDivBasicFieldToField(&(_instance.Name), formDiv)
-		case "Resource":
-			FormDivSelectFieldToField(&(_instance.Resource), probe.stageOfInterest, formDiv)
-		case "Task":
-			FormDivSelectFieldToField(&(_instance.Task), probe.stageOfInterest, formDiv)
+		case "ResourceTask":
+			FormDivSelectFieldToField(&(_instance.ResourceTask), probe.stageOfInterest, formDiv)
 		case "StartRatio":
 			FormDivBasicFieldToField(&(_instance.StartRatio), formDiv)
 		case "EndRatio":
@@ -1198,6 +1247,8 @@ func saveTaskFields(
 			FormDivBasicFieldToField(&(_instance.IsInputsNodeExpanded), formDiv)
 		case "IsOutputsNodeExpanded":
 			FormDivBasicFieldToField(&(_instance.IsOutputsNodeExpanded), formDiv)
+		case "IsResourcesNodeExpanded":
+			FormDivBasicFieldToField(&(_instance.IsResourcesNodeExpanded), formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
@@ -1212,12 +1263,12 @@ func saveTaskFields(
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "TasksWhoseOutputNodeIsExpanded", func(owner *models.Diagram) *[]*models.Task { return &owner.TasksWhoseOutputNodeIsExpanded })
 		case "Diagram:TasksWhosePredecessorNodeIsExpanded":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "TasksWhosePredecessorNodeIsExpanded", func(owner *models.Diagram) *[]*models.Task { return &owner.TasksWhosePredecessorNodeIsExpanded })
+		case "Diagram:TasksWhoseResourceNodeIsExpanded":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "TasksWhoseResourceNodeIsExpanded", func(owner *models.Diagram) *[]*models.Task { return &owner.TasksWhoseResourceNodeIsExpanded })
 		case "Library:RootTasks":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "RootTasks", func(owner *models.Library) *[]*models.Task { return &owner.RootTasks })
 		case "Note:Tasks":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Tasks", func(owner *models.Note) *[]*models.Task { return &owner.Tasks })
-		case "Resource:Tasks":
-			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Tasks", func(owner *models.Resource) *[]*models.Task { return &owner.Tasks })
 		case "Task:Predecessors":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Predecessors", func(owner *models.Task) *[]*models.Task { return &owner.Predecessors })
 		case "Task:SubTasks":

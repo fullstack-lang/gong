@@ -85,6 +85,13 @@ func (stage *Stage) ComputeReverseMaps() {
 			stage.Diagram_TasksWhosePredecessorNodeIsExpanded_reverseMap[_task] = diagram
 		}
 	}
+	stage.Diagram_TasksWhoseResourceNodeIsExpanded_reverseMap = make(map[*Task]*Diagram)
+	for diagram := range stage.Diagrams {
+		_ = diagram
+		for _, _task := range diagram.TasksWhoseResourceNodeIsExpanded {
+			stage.Diagram_TasksWhoseResourceNodeIsExpanded_reverseMap[_task] = diagram
+		}
+	}
 	stage.Diagram_TaskGroupShapes_reverseMap = make(map[*TaskGroupShape]*Diagram)
 	for diagram := range stage.Diagrams {
 		_ = diagram
@@ -176,6 +183,13 @@ func (stage *Stage) ComputeReverseMaps() {
 			stage.Diagram_ResourcesWhoseNodeIsExpanded_reverseMap[_resource] = diagram
 		}
 	}
+	stage.Diagram_ResourcesWhoseTaskNodeIsExpanded_reverseMap = make(map[*Resource]*Diagram)
+	for diagram := range stage.Diagrams {
+		_ = diagram
+		for _, _resource := range diagram.ResourcesWhoseTaskNodeIsExpanded {
+			stage.Diagram_ResourcesWhoseTaskNodeIsExpanded_reverseMap[_resource] = diagram
+		}
+	}
 	stage.Diagram_ResourceComposition_Shapes_reverseMap = make(map[*ResourceCompositionShape]*Diagram)
 	for diagram := range stage.Diagrams {
 		_ = diagram
@@ -226,6 +240,13 @@ func (stage *Stage) ComputeReverseMaps() {
 		_ = library
 		for _, _resource := range library.RootResources {
 			stage.Library_RootResources_reverseMap[_resource] = library
+		}
+	}
+	stage.Library_ResourceTasks_reverseMap = make(map[*ResourceTask]*Library)
+	for library := range stage.Librarys {
+		_ = library
+		for _, _resourcetask := range library.ResourceTasks {
+			stage.Library_ResourceTasks_reverseMap[_resourcetask] = library
 		}
 	}
 	stage.Library_Notes_reverseMap = make(map[*Note]*Library)
@@ -279,13 +300,6 @@ func (stage *Stage) ComputeReverseMaps() {
 
 	// Compute reverse map for named struct Resource
 	// insertion point per field
-	stage.Resource_Tasks_reverseMap = make(map[*Task]*Resource)
-	for resource := range stage.Resources {
-		_ = resource
-		for _, _task := range resource.Tasks {
-			stage.Resource_Tasks_reverseMap[_task] = resource
-		}
-	}
 	stage.Resource_SubResources_reverseMap = make(map[*Resource]*Resource)
 	for resource := range stage.Resources {
 		_ = resource
@@ -381,6 +395,8 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 	res = __gong__appendInstances(res, stage.ResourceCompositionShapes)
 
 	res = __gong__appendInstances(res, stage.ResourceShapes)
+
+	res = __gong__appendInstances(res, stage.ResourceTasks)
 
 	res = __gong__appendInstances(res, stage.ResourceTaskShapes)
 
@@ -485,6 +501,12 @@ func (resourcecompositionshape *ResourceCompositionShape) GongCopy() GongstructI
 func (resourceshape *ResourceShape) GongCopy() GongstructIF {
 	newInstance := new(ResourceShape)
 	resourceshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (resourcetask *ResourceTask) GongCopy() GongstructIF {
+	newInstance := new(ResourceTask)
+	resourcetask.GongCopyBasicFields(newInstance)
 	return newInstance
 }
 
@@ -597,6 +619,10 @@ func (resourcecompositionshape *ResourceCompositionShape) GongGetUUID(stage *Sta
 
 func (resourceshape *ResourceShape) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, resourceshape)
+}
+
+func (resourcetask *ResourceTask) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, resourcetask)
 }
 
 func (resourcetaskshape *ResourceTaskShape) GongGetUUID(stage *Stage) string {
@@ -975,6 +1001,23 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 	)
 	computeCommitsForType(
 		stage,
+		stage.ResourceTasks,
+		stage.ResourceTask_stagedOrder,
+		stage.ResourceTasks_reference,
+		&stage.ResourceTasks_referenceOrder,
+		stage.ResourceTasks_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
 		stage.ResourceTaskShapes,
 		stage.ResourceTaskShape_stagedOrder,
 		stage.ResourceTaskShapes_reference,
@@ -1189,6 +1232,8 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass1(stage, stage.ResourceShapes, &stage.ResourceShapes_reference, &stage.ResourceShapes_referenceOrder, &stage.ResourceShapes_instance)
 
+	__gong__computeReferencePass1(stage, stage.ResourceTasks, &stage.ResourceTasks_reference, &stage.ResourceTasks_referenceOrder, &stage.ResourceTasks_instance)
+
 	__gong__computeReferencePass1(stage, stage.ResourceTaskShapes, &stage.ResourceTaskShapes_reference, &stage.ResourceTaskShapes_referenceOrder, &stage.ResourceTaskShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.Tasks, &stage.Tasks_reference, &stage.Tasks_referenceOrder, &stage.Tasks_instance)
@@ -1235,6 +1280,8 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass2(stage.ResourceCompositionShapes, stage.ResourceCompositionShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.ResourceShapes, stage.ResourceShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.ResourceTasks, stage.ResourceTasks_reference, stage)
 
 	__gong__computeReferencePass2(stage.ResourceTaskShapes, stage.ResourceTaskShapes_reference, stage)
 
@@ -1318,6 +1365,10 @@ func (resourcecompositionshape *ResourceCompositionShape) GongGetOrder(stage *St
 
 func (resourceshape *ResourceShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.ResourceShape_stagedOrder, stage.ResourceShapes_referenceOrder, resourceshape, "ResourceShape")
+}
+
+func (resourcetask *ResourceTask) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.ResourceTask_stagedOrder, stage.ResourceTasks_referenceOrder, resourcetask, "ResourceTask")
 }
 
 func (resourcetaskshape *ResourceTaskShape) GongGetOrder(stage *Stage) uint {
@@ -1487,6 +1538,15 @@ func (resourceshape *ResourceShape) GongGetReferenceIdentifier(stage *Stage) str
 	return resourceshape.GongGetIdentifier(stage)
 }
 
+func (resourcetask *ResourceTask) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(resourcetask, resourcetask.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (resourcetask *ResourceTask) GongGetReferenceIdentifier(stage *Stage) string {
+	return resourcetask.GongGetIdentifier(stage)
+}
+
 func (resourcetaskshape *ResourceTaskShape) GongGetIdentifier(stage *Stage) string {
 	return __gong__formatIdentifier(resourcetaskshape, resourcetaskshape.GongGetOrder(stage))
 }
@@ -1627,6 +1687,10 @@ func (resourceshape *ResourceShape) GongMarshallIdentifier(stage *Stage) string 
 	return __gong__marshallIdentifier(resourceshape.GongGetIdentifier(stage), "ResourceShape", resourceshape.Name)
 }
 
+func (resourcetask *ResourceTask) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(resourcetask.GongGetIdentifier(stage), "ResourceTask", resourcetask.Name)
+}
+
 func (resourcetaskshape *ResourceTaskShape) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(resourcetaskshape.GongGetIdentifier(stage), "ResourceTaskShape", resourcetaskshape.Name)
 }
@@ -1718,6 +1782,10 @@ func (resourcecompositionshape *ResourceCompositionShape) GongMarshallUnstaging(
 
 func (resourceshape *ResourceShape) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(resourceshape.GongGetReferenceIdentifier(stage))
+}
+
+func (resourcetask *ResourceTask) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(resourcetask.GongGetReferenceIdentifier(stage))
 }
 
 func (resourcetaskshape *ResourceTaskShape) GongMarshallUnstaging(stage *Stage) string {

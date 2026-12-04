@@ -87,6 +87,7 @@ func (diagram *Diagram) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&diagram.TasksWhoseInputNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.TasksWhoseOutputNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.TasksWhosePredecessorNodeIsExpanded) || modified
+	modified = stage.CleanSlice(&diagram.TasksWhoseResourceNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.TaskGroupShapes) || modified
 	modified = stage.CleanSlice(&diagram.TaskGroupsWhoseNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.TaskComposition_Shapes) || modified
@@ -100,6 +101,7 @@ func (diagram *Diagram) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&diagram.NoteResourceShapes) || modified
 	modified = stage.CleanSlice(&diagram.Resource_Shapes) || modified
 	modified = stage.CleanSlice(&diagram.ResourcesWhoseNodeIsExpanded) || modified
+	modified = stage.CleanSlice(&diagram.ResourcesWhoseTaskNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&diagram.ResourceComposition_Shapes) || modified
 	modified = stage.CleanSlice(&diagram.ResourceTaskShapes) || modified
 	// insertion point per field
@@ -114,6 +116,7 @@ func (library *Library) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&library.RootTasks) || modified
 	modified = stage.CleanSlice(&library.RootTaskGroups) || modified
 	modified = stage.CleanSlice(&library.RootResources) || modified
+	modified = stage.CleanSlice(&library.ResourceTasks) || modified
 	modified = stage.CleanSlice(&library.Notes) || modified
 	modified = stage.CleanSlice(&library.Diagrams) || modified
 	// insertion point per field
@@ -202,7 +205,6 @@ func (productshape *ProductShape) GongClean(stage *Stage) (modified bool) {
 // Clean garbage collect unstaged instances that are referenced by Resource
 func (resource *Resource) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
-	modified = stage.CleanSlice(&resource.Tasks) || modified
 	modified = stage.CleanSlice(&resource.SubResources) || modified
 	// insertion point per field
 	modified = stage.CleanPointer(&resource.ReferencedResource) || modified
@@ -225,12 +227,20 @@ func (resourceshape *ResourceShape) GongClean(stage *Stage) (modified bool) {
 	return
 }
 
+// Clean garbage collect unstaged instances that are referenced by ResourceTask
+func (resourcetask *ResourceTask) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	// insertion point per field
+	modified = stage.CleanPointer(&resourcetask.Resource) || modified
+	modified = stage.CleanPointer(&resourcetask.Task) || modified
+	return
+}
+
 // Clean garbage collect unstaged instances that are referenced by ResourceTaskShape
 func (resourcetaskshape *ResourceTaskShape) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
 	// insertion point per field
-	modified = stage.CleanPointer(&resourcetaskshape.Resource) || modified
-	modified = stage.CleanPointer(&resourcetaskshape.Task) || modified
+	modified = stage.CleanPointer(&resourcetaskshape.ResourceTask) || modified
 	return
 }
 

@@ -466,6 +466,7 @@ Organizational Factor 2: Mischaracterization of Risk in thruster Qual Gaps leads
 	__stage_0__ResourceShape__00000012_ := (&__stage_0__.ResourceShape{Name: `PBS-Program Investigation Team (PIT)`}).Stage(stage)
 	__stage_0__ResourceShape__00000013_ := (&__stage_0__.ResourceShape{Name: `PIT focus-Program Investigation Team (PIT)`}).Stage(stage)
 	__stage_0__ResourceShape__00000014_ := (&__stage_0__.ResourceShape{Name: `RBS-Flight Control Team (FCT)`}).Stage(stage)
+	__stage_0__ResourceTask__00000000_ := (&__stage_0__.ResourceTask{Name: `Program Investigation Team (PIT) -> Mishap investigations`}).Stage(stage)
 	__stage_0__ResourceTaskShape__00000000_ := (&__stage_0__.ResourceTaskShape{Name: `PITProgram Investigation Team (PIT) to Mishap investigation`}).Stage(stage)
 	__stage_0__Task__00000000_ := (&__stage_0__.Task{Name: `Starliner Crewed Flight Test (CFT)`}).Stage(stage)
 	__stage_0__Task__00000001_ := (&__stage_0__.Task{Name: `Mishap investigations`}).Stage(stage)
@@ -2668,6 +2669,9 @@ Organizational Factor 2: Mischaracterization of Risk in thruster Qual Gaps leads
 	__stage_0__ResourceShape__00000014_.Width = 250.000000
 	__stage_0__ResourceShape__00000014_.Height = 70.000000
 	__stage_0__ResourceShape__00000014_.IsHidden = false
+	__stage_0__ResourceTask__00000000_.Name = `Program Investigation Team (PIT) -> Mishap investigations`
+	__stage_0__ResourceTask__00000000_.RACI = __stage_0__.RACI_NONE
+	__stage_0__ResourceTask__00000000_.ContributionPercentage = 0.000000
 	__stage_0__ResourceTaskShape__00000000_.Name = `PITProgram Investigation Team (PIT) to Mishap investigation`
 	__stage_0__ResourceTaskShape__00000000_.StartRatio = 0.500000
 	__stage_0__ResourceTaskShape__00000000_.EndRatio = 0.500000
@@ -3225,6 +3229,7 @@ Organizational Factor 2: Mischaracterization of Risk in thruster Qual Gaps leads
 	__stage_0__Library__00000000_.RootTasks = append(__stage_0__Library__00000000_.RootTasks, __stage_0__Task__00000003_)
 	__stage_0__Library__00000000_.RootResources = append(__stage_0__Library__00000000_.RootResources, __stage_0__Resource__00000003_)
 	__stage_0__Library__00000000_.RootResources = append(__stage_0__Library__00000000_.RootResources, __stage_0__Resource__00000006_)
+	__stage_0__Library__00000000_.ResourceTasks = append(__stage_0__Library__00000000_.ResourceTasks, __stage_0__ResourceTask__00000000_)
 	__stage_0__Library__00000000_.Notes = append(__stage_0__Library__00000000_.Notes, __stage_0__Note__00000000_)
 	__stage_0__Library__00000000_.Notes = append(__stage_0__Library__00000000_.Notes, __stage_0__Note__00000001_)
 	__stage_0__Library__00000000_.Notes = append(__stage_0__Library__00000000_.Notes, __stage_0__Note__00000002_)
@@ -3549,7 +3554,6 @@ Organizational Factor 2: Mischaracterization of Risk in thruster Qual Gaps leads
 	__stage_0__ProductShape__00000047_.Product = __stage_0__Product__00000043_
 	__stage_0__ProductShape__00000048_.Product = __stage_0__Product__00000044_
 	__stage_0__ProductShape__00000049_.Product = __stage_0__Product__00000045_
-	__stage_0__Resource__00000000_.Tasks = append(__stage_0__Resource__00000000_.Tasks, __stage_0__Task__00000001_)
 	__stage_0__Resource__00000000_.ReferencedResource = nil
 	__stage_0__Resource__00000001_.ReferencedResource = nil
 	__stage_0__Resource__00000002_.ReferencedResource = nil
@@ -3591,8 +3595,9 @@ Organizational Factor 2: Mischaracterization of Risk in thruster Qual Gaps leads
 	__stage_0__ResourceShape__00000012_.Resource = __stage_0__Resource__00000000_
 	__stage_0__ResourceShape__00000013_.Resource = __stage_0__Resource__00000000_
 	__stage_0__ResourceShape__00000014_.Resource = __stage_0__Resource__00000009_
-	__stage_0__ResourceTaskShape__00000000_.Resource = __stage_0__Resource__00000000_
-	__stage_0__ResourceTaskShape__00000000_.Task = __stage_0__Task__00000001_
+	__stage_0__ResourceTask__00000000_.Resource = __stage_0__Resource__00000000_
+	__stage_0__ResourceTask__00000000_.Task = __stage_0__Task__00000001_
+	__stage_0__ResourceTaskShape__00000000_.ResourceTask = __stage_0__ResourceTask__00000000_
 	__stage_0__Task__00000000_.SubTasks = append(__stage_0__Task__00000000_.SubTasks, __stage_0__Task__00000007_)
 	__stage_0__Task__00000000_.ReferencedTask = nil
 	__stage_0__Task__00000001_.SubTasks = append(__stage_0__Task__00000001_.SubTasks, __stage_0__Task__00000004_)

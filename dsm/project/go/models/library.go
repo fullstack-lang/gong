@@ -26,6 +26,8 @@ type Library struct {
 
 	RootResources []*Resource
 
+	ResourceTasks []*ResourceTask
+
 	Notes []*Note
 
 	Diagrams []*Diagram

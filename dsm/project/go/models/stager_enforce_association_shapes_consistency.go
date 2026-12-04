@@ -41,10 +41,10 @@ func (stager *Stager) enforceAssociationShapeConsistency() bool {
 		}
 	}
 
-	validResourceTasks := make(map[resourceTaskKey]bool)
-	for _, res := range stage.GetInstancesSorted[*Resource]() {
-		for _, task := range res.Tasks {
-			validResourceTasks[resourceTaskKey{Resource: res, Task: task}] = true
+	validResourceTasks := make(map[*ResourceTask]bool)
+	for _, rt := range stage.GetInstancesSorted[*ResourceTask]() {
+		if rt.Resource != nil && rt.Task != nil {
+			validResourceTasks[rt] = true
 		}
 	}
 
@@ -146,14 +146,12 @@ func (stager *Stager) enforceAssociationShapeConsistency() bool {
 	}
 
 	for _, shape := range stage.GetInstancesSorted[*ResourceTaskShape]() {
-		if shape.Resource != nil && shape.Task != nil {
-			if !validResourceTasks[resourceTaskKey{Resource: shape.Resource, Task: shape.Task}] {
-				shape.UnstageVoid(stage)
-				if stager.probeForm != nil {
-					stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Unstaged invalid ResourceTaskShape %s", shape.GetName()))
-				}
-				needCommit = true
+		if shape.ResourceTask == nil || !validResourceTasks[shape.ResourceTask] {
+			shape.UnstageVoid(stage)
+			if stager.probeForm != nil {
+				stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Unstaged invalid ResourceTaskShape %s", shape.GetName()))
 			}
+			needCommit = true
 		}
 	}
 

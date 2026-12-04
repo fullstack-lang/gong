@@ -34,6 +34,7 @@ func (stager *Stager) enforceDuplicateRemove() (needCommit bool) {
 		needCommit = removeDuplicatesSlice(stager, &library.RootProducts) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &library.RootTasks) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &library.RootResources) || needCommit
+		needCommit = removeDuplicatesSlice(stager, &library.ResourceTasks) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &library.Notes) || needCommit
 	}
 
@@ -60,7 +61,22 @@ func (stager *Stager) enforceDuplicateRemove() (needCommit bool) {
 
 	for resource := range *stage.GetInstancesSet[*Resource]() {
 		needCommit = removeDuplicatesSlice(stager, &resource.SubResources) || needCommit
-		needCommit = removeDuplicatesSlice(stager, &resource.Tasks) || needCommit
+	}
+
+	seenResourceTaskPairs := make(map[resourceTaskKey]bool)
+	for _, rt := range stage.GetInstancesSorted[*ResourceTask]() {
+		if rt.Resource != nil && rt.Task != nil {
+			key := resourceTaskKey{Resource: rt.Resource, Task: rt.Task}
+			if seenResourceTaskPairs[key] {
+				rt.UnstageVoid(stage)
+				if stager.probeForm != nil {
+					stager.probeForm.AddNotification(time.Now(), "Removed duplicate ResourceTask: "+rt.GetName())
+				}
+				needCommit = true
+			} else {
+				seenResourceTaskPairs[key] = true
+			}
+		}
 	}
 
 	return
@@ -79,7 +95,9 @@ func removeDuplicatesSlice[T PointerToGongstruct](stager *Stager, slicePtr *[]T)
 			list = append(list, entry)
 		} else {
 			changed = true
-			stager.probeForm.AddNotification(time.Now(), "Removed duplicate entry from slice: "+entry.GetName())
+			if stager.probeForm != nil {
+				stager.probeForm.AddNotification(time.Now(), "Removed duplicate entry from slice: "+entry.GetName())
+			}
 		}
 	}
 	if changed {

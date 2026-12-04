@@ -104,6 +104,37 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 		}
 	}
 
+	owningLib := task.GetOwningLibrary()
+	if owningLib == nil {
+		owningLib = stager.GetRootLibrary()
+	}
+	confAssignResource := ItemButtonConfiguration[
+		ResourceTask, *ResourceTask,
+		Task, *Task,
+	]{
+		parentNode:                         taskNode,
+		sliceForNewAddedItem:               &owningLib.ResourceTasks,
+		isParentNodeExpandedByAddOperation: true,
+		parentNodeExpansionType:            parentNodeExpansionTypeBySlice,
+		parentNodeExpansionSliceEncoding:   &diagram.TasksWhoseNodeIsExpanded,
+		parentElement:                      task,
+		IsButtonInMenu:                     true,
+	}
+	cbAssignResource := addCreateItemButton(stager, confAssignResource)
+	cbAssignResource.OnBeforeCommit = func() {
+		if cbAssignResource.createdItem != nil {
+			cbAssignResource.createdItem.Task = task
+			cbAssignResource.createdItem.RACI = RACI_NONE
+		}
+		if !slices.Contains(diagram.TasksWhoseResourceNodeIsExpanded, task) {
+			diagram.TasksWhoseResourceNodeIsExpanded = append(diagram.TasksWhoseResourceNodeIsExpanded, task)
+		}
+	}
+	if cbAssignResource.button != nil {
+		cbAssignResource.button.Name = "Assign Resource"
+		cbAssignResource.button.ToolTipText = "Assign a Resource to \"" + task.Name + "\""
+	}
+
 	if taskShape, ok := diagram.map_Task_TaskShape[task]; ok {
 		button := &tree.Button{
 			Name:            "Show dates on diagram",
@@ -462,6 +493,103 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 						}
 					} else {
 						predecessorNode.Buttons[0].IsDisabled = true
+					}
+				}
+			}
+		}
+	}
+
+	if len(task.resourceTasks) > 0 {
+		resourcesNode := &tree.Node{
+			Name:                 fmt.Sprintf("Resources (%d)", len(task.resourceTasks)),
+			IsExpanded:           slices.Contains(diagram.TasksWhoseResourceNodeIsExpanded, task),
+			IsNodeClickable:      true,
+			IsWithPreceedingIcon: true,
+			PreceedingIcon:       string(buttons.BUTTON_engineering),
+		}
+		taskNode.Children = append(taskNode.Children, resourcesNode)
+
+		setCallbacksExpandableNode(stager, resourcesNode, task, &diagram.TasksWhoseResourceNodeIsExpanded)
+
+		for _, rt := range task.resourceTasks {
+			resource := rt.Resource
+			displayName := "?"
+			if resource != nil {
+				displayName = resource.GetName()
+			}
+			if label := rt.FormatLabel(); label != "" {
+				displayName += " [" + label + "]"
+			}
+
+			resourceNode := &tree.Node{
+				Name:                    displayName,
+				IsExpanded:              true,
+				IsNodeClickable:         true,
+				CheckboxHasToolTip:      true,
+				CheckboxToolTipPosition: tree.Right,
+				IsWithPreceedingIcon:    true,
+				PreceedingIcon:          string(buttons.BUTTON_engineering),
+			}
+			resourcesNode.Children = append(resourcesNode.Children, resourceNode)
+
+			resourceTaskShape, shapePresent := diagram.map_ResourceTask_ResourceTaskShape[rt]
+			resourceNode.OnClick = func(frontNode *tree.Node) {
+				if stager.probeForm != nil {
+					stager.probeForm.FillUpFormFromGongstruct(rt, "ResourceTask")
+				}
+				if shapePresent && resourceTaskShape != nil {
+					fillUpShapeAppearanceForm(stager, resourceTaskShape)
+				} else {
+					clearShapeAppearanceForm(stager)
+				}
+				stager.stage.CommitWithSuspendedCallbacks()
+			}
+
+			if resource != nil {
+				if _, ok := diagram.map_Resource_ResourceShape[resource]; ok {
+					if _, ok := diagram.map_Task_TaskShape[task]; ok {
+						resourceNode.HasCheckboxButton = true
+						resourceNode.IsChecked = shapePresent
+
+						if shapePresent {
+							resourceNode.CheckboxToolTipText = "Uncheck to remove shape from diagram"
+						} else {
+							resourceNode.CheckboxToolTipText = "Check to add shape to diagram"
+						}
+
+						resourceNode.OnIsCheckedChanged = func(isChecked bool) {
+							if isChecked {
+								addResourceTaskShapeToDiagram(stager, rt, diagram)
+								stager.stage.Commit()
+							} else if resourceTaskShape != nil {
+								resourceTaskShape.UnstageVoid(stager.stage)
+								stager.stage.Commit()
+							}
+						}
+
+						resourceNode.Buttons = []*tree.Button{
+							{
+								Name:            diagram.GetName(),
+								Icon:            string(buttons.BUTTON_visibility_off),
+								ToolTipText:     "Hide link from diagram",
+								HasToolTip:      true,
+								ToolTipPosition: tree.Right,
+								OnClick: func() {
+									if resourceTaskShape != nil {
+										resourceTaskShape.SetIsHidden(!resourceTaskShape.GetIsHidden())
+										stage.Commit()
+									}
+								},
+							},
+						}
+						if shapePresent {
+							if resourceTaskShape.GetIsHidden() {
+								resourceNode.Buttons[0].Icon = string(buttons.BUTTON_visibility)
+								resourceNode.Buttons[0].ToolTipText = "Show link on diagram"
+							}
+						} else {
+							resourceNode.Buttons[0].IsDisabled = true
+						}
 					}
 				}
 			}

@@ -152,10 +152,18 @@ func (stager *Stager) enforceDiagramMaps() {
 			}
 		}
 
-		diagram.map_Resource_ResourceTaskShape = make(map[resourceTaskKey]*ResourceTaskShape)
+		diagram.map_ResourceTask_ResourceTaskShape = make(map[*ResourceTask]*ResourceTaskShape)
 		for _, shape := range diagram.ResourceTaskShapes {
-			if shape.Resource != nil && shape.Task != nil {
-				diagram.map_Resource_ResourceTaskShape[resourceTaskKey{Resource: shape.Resource, Task: shape.Task}] = shape
+			if shape.ResourceTask != nil {
+				diagram.map_ResourceTask_ResourceTaskShape[shape.ResourceTask] = shape
+				diagrams := stager.map_Element_Diagrams[shape.ResourceTask]
+				if diagrams == nil {
+					diagrams = []DiagramIF{diagram}
+				}
+				if !slices.Contains(diagrams, DiagramIF(diagram)) {
+					diagrams = append(diagrams, diagram)
+				}
+				stager.map_Element_Diagrams[shape.ResourceTask] = diagrams
 			}
 		}
 	}

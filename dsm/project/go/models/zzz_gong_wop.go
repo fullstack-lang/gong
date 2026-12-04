@@ -633,6 +633,8 @@ type Resource_WOP struct {
 
 	Description string
 
+	IsTasksNodeExpanded bool
+
 	ComputedPrefix string
 
 	IsExpanded bool
@@ -646,6 +648,7 @@ func (from *Resource) GongCopyBasicFields(to *Resource) {
 	// insertion point
 	to.Name = from.Name
 	to.Description = from.Description
+	to.IsTasksNodeExpanded = from.IsTasksNodeExpanded
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 	to.LayoutDirection = from.LayoutDirection
@@ -764,6 +767,29 @@ func (from *ResourceShape) GongCopyBasicFields(to *ResourceShape) {
 	to.FontColor = from.FontColor
 }
 
+type ResourceTask_WOP struct {
+	// insertion point
+
+	Name string
+
+	RACI RACIEnum
+
+	ContributionPercentage float64
+
+	ComputedPrefix string
+
+	IsExpanded bool
+}
+
+func (from *ResourceTask) GongCopyBasicFields(to *ResourceTask) {
+	// insertion point
+	to.Name = from.Name
+	to.RACI = from.RACI
+	to.ContributionPercentage = from.ContributionPercentage
+	to.ComputedPrefix = from.ComputedPrefix
+	to.IsExpanded = from.IsExpanded
+}
+
 type ResourceTaskShape_WOP struct {
 	// insertion point
 
@@ -869,6 +895,8 @@ type Task_WOP struct {
 
 	IsOutputsNodeExpanded bool
 
+	IsResourcesNodeExpanded bool
+
 	ComputedPrefix string
 
 	IsExpanded bool
@@ -904,6 +932,7 @@ func (from *Task) GongCopyBasicFields(to *Task) {
 	to.IsImport = from.IsImport
 	to.IsInputsNodeExpanded = from.IsInputsNodeExpanded
 	to.IsOutputsNodeExpanded = from.IsOutputsNodeExpanded
+	to.IsResourcesNodeExpanded = from.IsResourcesNodeExpanded
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 	to.LayoutDirection = from.LayoutDirection

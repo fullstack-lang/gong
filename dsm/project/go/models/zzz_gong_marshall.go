@@ -501,6 +501,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TasksWhosePredecessorNodeIsExpanded = append(%s.TasksWhosePredecessorNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
+			for _, elem := range diagram.TasksWhoseResourceNodeIsExpanded {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.TasksWhoseResourceNodeIsExpanded = append(%s.TasksWhoseResourceNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
 			for _, elem := range diagram.TaskGroupShapes {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -631,6 +641,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ResourcesWhoseNodeIsExpanded = append(%s.ResourcesWhoseNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
+			for _, elem := range diagram.ResourcesWhoseTaskNodeIsExpanded {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ResourcesWhoseTaskNodeIsExpanded = append(%s.ResourcesWhoseTaskNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
 			for _, elem := range diagram.ResourceComposition_Shapes {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -724,6 +744,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.RootResources = append(%s.RootResources, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
+			for _, elem := range library.ResourceTasks {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ResourceTasks = append(%s.ResourceTasks, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.Notes {
 				if lastStagePtr != "Stage" {
@@ -1254,6 +1284,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", resourceIdent, __gong__toRawStringLiteral(resource.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", resourceIdent, __gong__toRawStringLiteral(resource.Description)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsTasksNodeExpanded = %t", resourceIdent, resource.IsTasksNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", resourceIdent, __gong__toRawStringLiteral(resource.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", resourceIdent, resource.IsExpanded))
 			if resource.LayoutDirection.ToCodeString() != "" {
@@ -1262,16 +1293,6 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", resourceIdent))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.IsImport = %t", resourceIdent, resource.IsImport))
-			for _, elem := range resource.Tasks {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := elem.GongGetIdentifier(stage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Tasks = append(%s.Tasks, %s)", resourceIdent, resourceIdent, targetIdent))
-			}
 			for _, elem := range resource.SubResources {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -1391,6 +1412,53 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 		}
 	}
 	if stage != nil {
+		for _, resourcetask := range __gong__sortStageSetInstances(stage.ResourceTasks, stage.ResourceTask_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			resourcetaskIdent := resourcetask.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.ResourceTask{Name: %s}).Stage(stage)", resourcetaskIdent, __gong__toRawStringLiteral(resourcetask.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", resourcetaskIdent, __gong__toRawStringLiteral(resourcetask.Name)))
+			if resourcetask.RACI.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.RACI = models.%s", resourcetaskIdent, resourcetask.RACI.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.RACI = \"\"", resourcetaskIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.ContributionPercentage = %f", resourcetaskIdent, resourcetask.ContributionPercentage))
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", resourcetaskIdent, __gong__toRawStringLiteral(resourcetask.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", resourcetaskIdent, resourcetask.IsExpanded))
+			if resourcetask.Resource != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := resourcetask.Resource.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Resource = %s", resourcetaskIdent, targetIdent))
+			}
+			if resourcetask.Task != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := resourcetask.Task.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Task = %s", resourcetaskIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
 		for _, resourcetaskshape := range __gong__sortStageSetInstances(stage.ResourceTaskShapes, stage.ResourceTaskShape_stagedOrder) {
 			if lastStageDecl != "Stage" {
 				if declarations.Len() > 0 {
@@ -1428,25 +1496,15 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", resourcetaskshapeIdent, __gong__toRawStringLiteral(resourcetaskshape.StrokeDashArray)))
 			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", resourcetaskshapeIdent, __gong__toRawStringLiteral(resourcetaskshape.FontSize)))
 			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", resourcetaskshapeIdent, __gong__toRawStringLiteral(resourcetaskshape.FontColor)))
-			if resourcetaskshape.Resource != nil {
+			if resourcetaskshape.ResourceTask != nil {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
 						pointers.WriteString("\n")
 					}
 					lastStagePtr = "Stage"
 				}
-				targetIdent := resourcetaskshape.Resource.GongGetIdentifier(stage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Resource = %s", resourcetaskshapeIdent, targetIdent))
-			}
-			if resourcetaskshape.Task != nil {
-				if lastStagePtr != "Stage" {
-					if pointers.Len() > 0 {
-						pointers.WriteString("\n")
-					}
-					lastStagePtr = "Stage"
-				}
-				targetIdent := resourcetaskshape.Task.GongGetIdentifier(stage)
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Task = %s", resourcetaskshapeIdent, targetIdent))
+				targetIdent := resourcetaskshape.ResourceTask.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ResourceTask = %s", resourcetaskshapeIdent, targetIdent))
 			}
 		}
 	}
@@ -1504,6 +1562,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsImport = %t", taskIdent, task.IsImport))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsInputsNodeExpanded = %t", taskIdent, task.IsInputsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsOutputsNodeExpanded = %t", taskIdent, task.IsOutputsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsResourcesNodeExpanded = %t", taskIdent, task.IsResourcesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", taskIdent, __gong__toRawStringLiteral(task.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", taskIdent, task.IsExpanded))
 			if task.LayoutDirection.ToCodeString() != "" {
@@ -2469,6 +2528,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.TasksWhosePredecessorNodeIsExpanded = append(%s.TasksWhosePredecessorNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
+			for _, elem := range diagram.TasksWhoseResourceNodeIsExpanded {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__project__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.TasksWhoseResourceNodeIsExpanded = append(%s.TasksWhoseResourceNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
 			for _, elem := range diagram.TaskGroupShapes {
 				if elem == nil {
 					continue
@@ -2651,6 +2724,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ResourcesWhoseNodeIsExpanded = append(%s.ResourcesWhoseNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
 			}
+			for _, elem := range diagram.ResourcesWhoseTaskNodeIsExpanded {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__project__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ResourcesWhoseTaskNodeIsExpanded = append(%s.ResourcesWhoseTaskNodeIsExpanded, %s)", diagramIdent, diagramIdent, targetIdent))
+			}
 			for _, elem := range diagram.ResourceComposition_Shapes {
 				if elem == nil {
 					continue
@@ -2773,6 +2860,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__project__", 1)
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.RootResources = append(%s.RootResources, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
+			for _, elem := range library.ResourceTasks {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__project__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ResourceTasks = append(%s.ResourceTasks, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.Notes {
 				if elem == nil {
@@ -3349,6 +3450,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", resourceIdent, __gong__toRawStringLiteral(resource.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", resourceIdent, __gong__toRawStringLiteral(resource.Description)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsTasksNodeExpanded = %t", resourceIdent, resource.IsTasksNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", resourceIdent, __gong__toRawStringLiteral(resource.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", resourceIdent, resource.IsExpanded))
 			if resource.LayoutDirection.ToCodeString() != "" {
@@ -3357,20 +3459,6 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", resourceIdent))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.IsImport = %t", resourceIdent, resource.IsImport))
-			for _, elem := range resource.Tasks {
-				if elem == nil {
-					continue
-				}
-				var targetIdent string
-				if extRef, isExt := stage.GetExternalExport(elem); isExt {
-					extDataImports[extRef.ImportPath] = extRef.Alias
-					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
-					targetIdent = stage.GongGetExportIdentifier(elem)
-				} else {
-					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__project__", 1)
-				}
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Tasks = append(%s.Tasks, %s)", resourceIdent, resourceIdent, targetIdent))
-			}
 			for _, elem := range resource.SubResources {
 				if elem == nil {
 					continue
@@ -3499,6 +3587,56 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 		}
 	}
 	if stage != nil {
+		for _, resourcetask := range __gong__sortStageSetInstances(stage.ResourceTasks, stage.ResourceTask_stagedOrder) {
+			if stage.IsExternalInstance(resourcetask) {
+				continue
+			}
+			resourcetaskIdent := strings.Replace(resourcetask.GongGetIdentifier(stage), "__models__", "__project__", 1)
+			isInstExported := stage.IsForcedExportInstance(resourcetask)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(resourcetask)
+				stage.RecordKnownExport(expIdent, "ResourceTask", resourcetask.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &project.ResourceTask{Name: %s}", expIdent, __gong__toRawStringLiteral(resourcetask.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", resourcetaskIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&project.ResourceTask{Name: %s}).Stage(stage)", resourcetaskIdent, __gong__toRawStringLiteral(resourcetask.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", resourcetaskIdent, __gong__toRawStringLiteral(resourcetask.Name)))
+			if resourcetask.RACI.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.RACI = project.%s", resourcetaskIdent, resourcetask.RACI.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.RACI = \"\"", resourcetaskIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.ContributionPercentage = %f", resourcetaskIdent, resourcetask.ContributionPercentage))
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", resourcetaskIdent, __gong__toRawStringLiteral(resourcetask.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", resourcetaskIdent, resourcetask.IsExpanded))
+			if resourcetask.Resource != nil {
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(resourcetask.Resource); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(resourcetask.Resource)
+				} else {
+					targetIdent = strings.Replace(resourcetask.Resource.GongGetIdentifier(stage), "__models__", "__project__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Resource = %s", resourcetaskIdent, targetIdent))
+			}
+			if resourcetask.Task != nil {
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(resourcetask.Task); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(resourcetask.Task)
+				} else {
+					targetIdent = strings.Replace(resourcetask.Task.GongGetIdentifier(stage), "__models__", "__project__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Task = %s", resourcetaskIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
 		for _, resourcetaskshape := range __gong__sortStageSetInstances(stage.ResourceTaskShapes, stage.ResourceTaskShape_stagedOrder) {
 			if stage.IsExternalInstance(resourcetaskshape) {
 				continue
@@ -3537,27 +3675,16 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", resourcetaskshapeIdent, __gong__toRawStringLiteral(resourcetaskshape.StrokeDashArray)))
 			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", resourcetaskshapeIdent, __gong__toRawStringLiteral(resourcetaskshape.FontSize)))
 			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", resourcetaskshapeIdent, __gong__toRawStringLiteral(resourcetaskshape.FontColor)))
-			if resourcetaskshape.Resource != nil {
+			if resourcetaskshape.ResourceTask != nil {
 				var targetIdent string
-				if extRef, isExt := stage.GetExternalExport(resourcetaskshape.Resource); isExt {
+				if extRef, isExt := stage.GetExternalExport(resourcetaskshape.ResourceTask); isExt {
 					extDataImports[extRef.ImportPath] = extRef.Alias
 					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
-					targetIdent = stage.GongGetExportIdentifier(resourcetaskshape.Resource)
+					targetIdent = stage.GongGetExportIdentifier(resourcetaskshape.ResourceTask)
 				} else {
-					targetIdent = strings.Replace(resourcetaskshape.Resource.GongGetIdentifier(stage), "__models__", "__project__", 1)
+					targetIdent = strings.Replace(resourcetaskshape.ResourceTask.GongGetIdentifier(stage), "__models__", "__project__", 1)
 				}
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Resource = %s", resourcetaskshapeIdent, targetIdent))
-			}
-			if resourcetaskshape.Task != nil {
-				var targetIdent string
-				if extRef, isExt := stage.GetExternalExport(resourcetaskshape.Task); isExt {
-					extDataImports[extRef.ImportPath] = extRef.Alias
-					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
-					targetIdent = stage.GongGetExportIdentifier(resourcetaskshape.Task)
-				} else {
-					targetIdent = strings.Replace(resourcetaskshape.Task.GongGetIdentifier(stage), "__models__", "__project__", 1)
-				}
-				pointers.WriteString(fmt.Sprintf("\n\t%s.Task = %s", resourcetaskshapeIdent, targetIdent))
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ResourceTask = %s", resourcetaskshapeIdent, targetIdent))
 			}
 		}
 	}
@@ -3616,6 +3743,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsImport = %t", taskIdent, task.IsImport))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsInputsNodeExpanded = %t", taskIdent, task.IsInputsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsOutputsNodeExpanded = %t", taskIdent, task.IsOutputsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsResourcesNodeExpanded = %t", taskIdent, task.IsResourcesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", taskIdent, __gong__toRawStringLiteral(task.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", taskIdent, task.IsExpanded))
 			if task.LayoutDirection.ToCodeString() != "" {
@@ -4099,7 +4227,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			}
 		}
 	}
-	validLocalStructs := map[string]bool{"Diagram": true, "Library": true, "Note": true, "NoteProductShape": true, "NoteResourceShape": true, "NoteShape": true, "NoteTaskShape": true, "Product": true, "ProductCompositionShape": true, "ProductReferenceShape": true, "ProductShape": true, "Resource": true, "ResourceCompositionShape": true, "ResourceShape": true, "ResourceTaskShape": true, "Task": true, "TaskCompositionShape": true, "TaskGroup": true, "TaskGroupShape": true, "TaskInputShape": true, "TaskOutputShape": true, "TaskPredecessorShape": true, "TaskShape": true}
+	validLocalStructs := map[string]bool{"Diagram": true, "Library": true, "Note": true, "NoteProductShape": true, "NoteResourceShape": true, "NoteShape": true, "NoteTaskShape": true, "Product": true, "ProductCompositionShape": true, "ProductReferenceShape": true, "ProductShape": true, "Resource": true, "ResourceCompositionShape": true, "ResourceShape": true, "ResourceTask": true, "ResourceTaskShape": true, "Task": true, "TaskCompositionShape": true, "TaskGroup": true, "TaskGroupShape": true, "TaskInputShape": true, "TaskOutputShape": true, "TaskPredecessorShape": true, "TaskShape": true}
 	if stage != nil {
 		var tombstones []gong_runtime.KnownExportInfo
 		for _, ke := range stage.GetKnownExportsMap() {
@@ -4363,6 +4491,12 @@ func (diagram *Diagram) GongMarshallField(stage *Stage, fieldName string) (res s
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "TasksWhosePredecessorNodeIsExpanded", _task.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "TasksWhoseResourceNodeIsExpanded":
+		var sb strings.Builder
+		for _, _task := range diagram.TasksWhoseResourceNodeIsExpanded {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "TasksWhoseResourceNodeIsExpanded", _task.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	case "TaskGroupShapes":
 		var sb strings.Builder
 		for _, _taskgroupshape := range diagram.TaskGroupShapes {
@@ -4441,6 +4575,12 @@ func (diagram *Diagram) GongMarshallField(stage *Stage, fieldName string) (res s
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ResourcesWhoseNodeIsExpanded", _resource.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "ResourcesWhoseTaskNodeIsExpanded":
+		var sb strings.Builder
+		for _, _resource := range diagram.ResourcesWhoseTaskNodeIsExpanded {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ResourcesWhoseTaskNodeIsExpanded", _resource.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	case "ResourceComposition_Shapes":
 		var sb strings.Builder
 		for _, _resourcecompositionshape := range diagram.ResourceComposition_Shapes {
@@ -4504,6 +4644,12 @@ func (library *Library) GongMarshallField(stage *Stage, fieldName string) (res s
 		var sb strings.Builder
 		for _, _resource := range library.RootResources {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "RootResources", _resource.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "ResourceTasks":
+		var sb strings.Builder
+		for _, _resourcetask := range library.ResourceTasks {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ResourceTasks", _resourcetask.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	case "Notes":
@@ -4965,6 +5111,8 @@ func (resource *Resource) GongMarshallField(stage *Stage, fieldName string) (res
 		res = __gong__marshallString(ident, "Name", resource.Name)
 	case "Description":
 		res = __gong__marshallString(ident, "Description", resource.Description)
+	case "IsTasksNodeExpanded":
+		res = __gong__marshallBool(ident, "IsTasksNodeExpanded", resource.IsTasksNodeExpanded)
 	case "ComputedPrefix":
 		res = __gong__marshallString(ident, "ComputedPrefix", resource.ComputedPrefix)
 	case "IsExpanded":
@@ -4974,12 +5122,6 @@ func (resource *Resource) GongMarshallField(stage *Stage, fieldName string) (res
 	case "IsImport":
 		res = __gong__marshallBool(ident, "IsImport", resource.IsImport)
 
-	case "Tasks":
-		var sb strings.Builder
-		for _, _task := range resource.Tasks {
-			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Tasks", _task.GongGetIdentifier(stage)))
-		}
-		res = sb.String()
 	case "SubResources":
 		var sb strings.Builder
 		for _, _resource := range resource.SubResources {
@@ -5096,6 +5238,39 @@ func (resourceshape *ResourceShape) GongMarshallField(stage *Stage, fieldName st
 	return
 }
 
+func (resourcetask *ResourceTask) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := resourcetask.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", resourcetask.Name)
+	case "RACI":
+		res = __gong__marshallEnumString(ident, "RACI", resourcetask.RACI.ToCodeString())
+	case "ContributionPercentage":
+		res = __gong__marshallFloat(ident, "ContributionPercentage", resourcetask.ContributionPercentage)
+	case "ComputedPrefix":
+		res = __gong__marshallString(ident, "ComputedPrefix", resourcetask.ComputedPrefix)
+	case "IsExpanded":
+		res = __gong__marshallBool(ident, "IsExpanded", resourcetask.IsExpanded)
+
+	case "Resource":
+		if resourcetask.Resource != nil {
+			res = __gong__marshallPointer(ident, "Resource", resourcetask.Resource.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "Resource", "nil")
+		}
+	case "Task":
+		if resourcetask.Task != nil {
+			res = __gong__marshallPointer(ident, "Task", resourcetask.Task.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "Task", "nil")
+		}
+	default:
+		log.Panicf("Unknown field %s for Gongstruct ResourceTask", fieldName)
+	}
+	return
+}
+
 func (resourcetaskshape *ResourceTaskShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
 	ident := resourcetaskshape.GongGetIdentifier(stage)
 	_ = ident
@@ -5129,17 +5304,11 @@ func (resourcetaskshape *ResourceTaskShape) GongMarshallField(stage *Stage, fiel
 	case "FontColor":
 		res = __gong__marshallString(ident, "FontColor", resourcetaskshape.FontColor)
 
-	case "Resource":
-		if resourcetaskshape.Resource != nil {
-			res = __gong__marshallPointer(ident, "Resource", resourcetaskshape.Resource.GongGetIdentifier(stage))
+	case "ResourceTask":
+		if resourcetaskshape.ResourceTask != nil {
+			res = __gong__marshallPointer(ident, "ResourceTask", resourcetaskshape.ResourceTask.GongGetIdentifier(stage))
 		} else {
-			res = __gong__marshallPointer(ident, "Resource", "nil")
-		}
-	case "Task":
-		if resourcetaskshape.Task != nil {
-			res = __gong__marshallPointer(ident, "Task", resourcetaskshape.Task.GongGetIdentifier(stage))
-		} else {
-			res = __gong__marshallPointer(ident, "Task", "nil")
+			res = __gong__marshallPointer(ident, "ResourceTask", "nil")
 		}
 	default:
 		log.Panicf("Unknown field %s for Gongstruct ResourceTaskShape", fieldName)
@@ -5203,6 +5372,8 @@ func (task *Task) GongMarshallField(stage *Stage, fieldName string) (res string)
 		res = __gong__marshallBool(ident, "IsInputsNodeExpanded", task.IsInputsNodeExpanded)
 	case "IsOutputsNodeExpanded":
 		res = __gong__marshallBool(ident, "IsOutputsNodeExpanded", task.IsOutputsNodeExpanded)
+	case "IsResourcesNodeExpanded":
+		res = __gong__marshallBool(ident, "IsResourcesNodeExpanded", task.IsResourcesNodeExpanded)
 	case "ComputedPrefix":
 		res = __gong__marshallString(ident, "ComputedPrefix", task.ComputedPrefix)
 	case "IsExpanded":
@@ -5661,6 +5832,7 @@ func (diagram *Diagram) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "TasksWhoseInputNodeIsExpanded"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "TasksWhoseOutputNodeIsExpanded"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "TasksWhosePredecessorNodeIsExpanded"))
+		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "TasksWhoseResourceNodeIsExpanded"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsTaskGroupsNodeExpanded"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "TaskGroupShapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "TaskGroupsWhoseNodeIsExpanded"))
@@ -5676,6 +5848,7 @@ func (diagram *Diagram) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "NoteResourceShapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "Resource_Shapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ResourcesWhoseNodeIsExpanded"))
+		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ResourcesWhoseTaskNodeIsExpanded"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsResourcesNodeExpanded"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ResourceComposition_Shapes"))
 		pointersInitializesStatements.WriteString(diagram.GongMarshallField(stage, "ResourceTaskShapes"))
@@ -5700,6 +5873,7 @@ func (library *Library) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "RootTasks"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "RootTaskGroups"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "RootResources"))
+		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "ResourceTasks"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "Notes"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "Diagrams"))
 	}
@@ -5939,8 +6113,8 @@ func (resource *Resource) GongMarshallAllFields(stage *Stage) (initRes string, p
 	{ // Insertion point for basic fields value assignment
 		initializerStatements.WriteString(resource.GongMarshallField(stage, "Name"))
 		initializerStatements.WriteString(resource.GongMarshallField(stage, "Description"))
-		pointersInitializesStatements.WriteString(resource.GongMarshallField(stage, "Tasks"))
 		pointersInitializesStatements.WriteString(resource.GongMarshallField(stage, "SubResources"))
+		initializerStatements.WriteString(resource.GongMarshallField(stage, "IsTasksNodeExpanded"))
 		initializerStatements.WriteString(resource.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(resource.GongMarshallField(stage, "IsExpanded"))
 		initializerStatements.WriteString(resource.GongMarshallField(stage, "LayoutDirection"))
@@ -6005,14 +6179,30 @@ func (resourceshape *ResourceShape) GongMarshallAllFields(stage *Stage) (initRes
 	ptrRes = pointersInitializesStatements.String()
 	return
 }
+func (resourcetask *ResourceTask) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(resourcetask.GongMarshallField(stage, "Name"))
+		pointersInitializesStatements.WriteString(resourcetask.GongMarshallField(stage, "Resource"))
+		pointersInitializesStatements.WriteString(resourcetask.GongMarshallField(stage, "Task"))
+		initializerStatements.WriteString(resourcetask.GongMarshallField(stage, "RACI"))
+		initializerStatements.WriteString(resourcetask.GongMarshallField(stage, "ContributionPercentage"))
+		initializerStatements.WriteString(resourcetask.GongMarshallField(stage, "ComputedPrefix"))
+		initializerStatements.WriteString(resourcetask.GongMarshallField(stage, "IsExpanded"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
 func (resourcetaskshape *ResourceTaskShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
 
 	var initializerStatements strings.Builder
 	var pointersInitializesStatements strings.Builder
 	{ // Insertion point for basic fields value assignment
 		initializerStatements.WriteString(resourcetaskshape.GongMarshallField(stage, "Name"))
-		pointersInitializesStatements.WriteString(resourcetaskshape.GongMarshallField(stage, "Resource"))
-		pointersInitializesStatements.WriteString(resourcetaskshape.GongMarshallField(stage, "Task"))
+		pointersInitializesStatements.WriteString(resourcetaskshape.GongMarshallField(stage, "ResourceTask"))
 		initializerStatements.WriteString(resourcetaskshape.GongMarshallField(stage, "StartRatio"))
 		initializerStatements.WriteString(resourcetaskshape.GongMarshallField(stage, "EndRatio"))
 		initializerStatements.WriteString(resourcetaskshape.GongMarshallField(stage, "StartOrientation"))
@@ -6069,6 +6259,7 @@ func (task *Task) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes st
 		pointersInitializesStatements.WriteString(task.GongMarshallField(stage, "ReferencedTask"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "IsInputsNodeExpanded"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "IsOutputsNodeExpanded"))
+		initializerStatements.WriteString(task.GongMarshallField(stage, "IsResourcesNodeExpanded"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "IsExpanded"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "LayoutDirection"))

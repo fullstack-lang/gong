@@ -71,6 +71,23 @@ func (stager *Stager) enforceOrphansAbstractElement() (needCommit bool) {
 
 	needCommit = needCommit || reattachToLibraryRoots(
 		stager,
+		func() []*ResourceTask {
+			roots := make([]*ResourceTask, 0)
+			for _, library := range stager.stage.GetInstancesSorted[*Library]() {
+				roots = append(roots, library.ResourceTasks...)
+			}
+			return roots
+		},
+		func(rt *ResourceTask) {
+			rt.GetOwningLibrary().ResourceTasks = append(rt.GetOwningLibrary().ResourceTasks, rt)
+		},
+		func(rt *ResourceTask) []*ResourceTask {
+			return []*ResourceTask{}
+		},
+	)
+
+	needCommit = needCommit || reattachToLibraryRoots(
+		stager,
 		func() []*Diagram {
 			roots := make([]*Diagram, 0)
 			for _, library := range stager.stage.GetInstancesSorted[*Library]() {

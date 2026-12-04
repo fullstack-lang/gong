@@ -228,6 +228,10 @@ func (inst *Resource) GongGetReverseFieldOwnerName(stage *Stage, reverseField *G
 			if _diagram, ok := stage.Diagram_ResourcesWhoseNodeIsExpanded_reverseMap[inst]; ok {
 				res = _diagram.Name
 			}
+		case "ResourcesWhoseTaskNodeIsExpanded":
+			if _diagram, ok := stage.Diagram_ResourcesWhoseTaskNodeIsExpanded_reverseMap[inst]; ok {
+				res = _diagram.Name
+			}
 		}
 	case "Library":
 		switch reverseField.Fieldname {
@@ -286,6 +290,22 @@ func (inst *ResourceShape) GongGetReverseFieldOwnerName(stage *Stage, reverseFie
 	return
 }
 
+func (inst *ResourceTask) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "Library":
+		switch reverseField.Fieldname {
+		case "ResourceTasks":
+			if _library, ok := stage.Library_ResourceTasks_reverseMap[inst]; ok {
+				res = _library.Name
+			}
+		}
+	}
+	return
+}
+
 func (inst *ResourceTaskShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 
 	res = ""
@@ -325,6 +345,10 @@ func (inst *Task) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongR
 			if _diagram, ok := stage.Diagram_TasksWhosePredecessorNodeIsExpanded_reverseMap[inst]; ok {
 				res = _diagram.Name
 			}
+		case "TasksWhoseResourceNodeIsExpanded":
+			if _diagram, ok := stage.Diagram_TasksWhoseResourceNodeIsExpanded_reverseMap[inst]; ok {
+				res = _diagram.Name
+			}
 		}
 	case "Library":
 		switch reverseField.Fieldname {
@@ -338,13 +362,6 @@ func (inst *Task) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongR
 		case "Tasks":
 			if _note, ok := stage.Note_Tasks_reverseMap[inst]; ok {
 				res = _note.Name
-			}
-		}
-	case "Resource":
-		switch reverseField.Fieldname {
-		case "Tasks":
-			if _resource, ok := stage.Resource_Tasks_reverseMap[inst]; ok {
-				res = _resource.Name
 			}
 		}
 	case "Task":

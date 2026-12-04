@@ -588,24 +588,59 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) *svg.SVG {
 		if resourceTaskShape.GetIsHidden() {
 			continue
 		}
-		resource := resourceTaskShape.Resource
-		task := resourceTaskShape.Task
-		if resource == nil || task == nil {
-			log.Panic("There should be a resource and a task")
+		rt := resourceTaskShape.ResourceTask
+		if rt == nil || rt.Resource == nil || rt.Task == nil {
+			continue
 		}
+		resource := rt.Resource
+		task := rt.Task
 		startRect := diagram.map_Resource_Rect[resource]
 		endRect := diagram.map_Task_Rect[task]
 		if startRect == nil || endRect == nil {
 			continue
 		}
-		svgAssociationLink(
+		targetLayer := layer
+		if diagram.IsTimeDiagram && dependencyArrowsLayer != nil {
+			targetLayer = dependencyArrowsLayer
+		}
+		link := svgAssociationLinkAsCT[AbstractType](
 			stager,
 			startRect, endRect,
 			resourceTaskShape,
-			resource,
-			layer,
+			targetLayer,
 			true,
 		)
+		if link != nil {
+			if label := rt.FormatLabel(); label != "" {
+				labelText := &svg.LinkAnchoredText{
+					Name:            rt.Name + "_label",
+					Content:         label,
+					AutomaticLayout: true,
+					LinkAnchorType:  svg.LINK_LEFT_OR_TOP,
+					Presentation: svg.Presentation{
+						Color:         svg.Black.ToString(),
+						FillOpacity:   1.0,
+						Stroke:        "",
+						StrokeWidth:   0,
+						StrokeOpacity: 0,
+					},
+					TextAttributes: svg.TextAttributes{
+						FontSize: "12px",
+					},
+				}
+				if link.StartOrientation == svg.ORIENTATION_HORIZONTAL {
+					labelText.Y_Offset = 4
+				} else {
+					labelText.Y_Offset = -4
+				}
+				link.TextAtArrowStart = append(link.TextAtArrowStart, labelText)
+				syncLinkPresentation(resourceTaskShape, link)
+				for _, txt := range link.TextAtArrowStart {
+					txt.StrokeWidth = 0
+					txt.StrokeOpacity = 0
+				}
+			}
+		}
 	}
 	return svgObject
 }

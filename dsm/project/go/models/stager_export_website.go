@@ -89,13 +89,37 @@ func (stager *Stager) exportWebsite() {
 			chapter.Pages = append(chapter.Pages, page)
 		}
 
-		if len(lib.RootResources) > 0 {
+		if len(lib.RootResources) > 0 || len(lib.ResourceTasks) > 0 {
 			page := &ssg.Page{
 				Name:           "Resources",
 				MardownContent: "### Resources\n",
 			}
 			for _, r := range lib.RootResources {
 				page.MardownContent += resourceToMD(r, 0)
+			}
+			if len(lib.ResourceTasks) > 0 {
+				page.MardownContent += "\n\n#### Resource-Task Allocations (RACI & Contribution)\n\n"
+				page.MardownContent += "| Resource | Task | RACI | Contribution (%) |\n"
+				page.MardownContent += "|---|---|---|---|\n"
+				for _, rt := range lib.ResourceTasks {
+					resName := ""
+					if rt.Resource != nil {
+						resName = strings.ReplaceAll(rt.Resource.Name, "|", "\\|")
+					}
+					taskName := ""
+					if rt.Task != nil {
+						taskName = strings.ReplaceAll(rt.Task.Name, "|", "\\|")
+					}
+					raci := ""
+					if rt.RACI != "" && rt.RACI != RACI_NONE {
+						raci = string(rt.RACI)
+					}
+					contrib := ""
+					if rt.ContributionPercentage > 0 {
+						contrib = fmt.Sprintf("%g%%", rt.ContributionPercentage)
+					}
+					page.MardownContent += fmt.Sprintf("| %s | %s | %s | %s |\n", resName, taskName, raci, contrib)
+				}
 			}
 			chapter.Pages = append(chapter.Pages, page)
 		}
@@ -265,6 +289,22 @@ func taskToMD(t *Task, depth int) string {
 		}
 		md += fmt.Sprintf("%s  - TaskGroups: %s\n", indent, strings.Join(groups, ", "))
 	}
+	if len(t.resourceTasks) > 0 {
+		var resources []string
+		for _, rt := range t.resourceTasks {
+			if rt.Resource == nil {
+				continue
+			}
+			entry := rt.Resource.Name
+			if label := rt.FormatLabel(); label != "" {
+				entry += " (" + label + ")"
+			}
+			resources = append(resources, entry)
+		}
+		if len(resources) > 0 {
+			md += fmt.Sprintf("%s  - Resources: %s\n", indent, strings.Join(resources, ", "))
+		}
+	}
 	if len(t.SubTasks) > 0 {
 		md += fmt.Sprintf("%s  - SubTasks:\n", indent)
 		for _, sub := range t.SubTasks {
@@ -280,12 +320,21 @@ func resourceToMD(r *Resource, depth int) string {
 	if r.Description != "" {
 		md += fmt.Sprintf("%s  - Description: %s\n", indent, r.Description)
 	}
-	if len(r.Tasks) > 0 {
+	if len(r.resourceTasks) > 0 {
 		var tasks []string
-		for _, t := range r.Tasks {
-			tasks = append(tasks, t.Name)
+		for _, rt := range r.resourceTasks {
+			if rt.Task == nil {
+				continue
+			}
+			entry := rt.Task.Name
+			if label := rt.FormatLabel(); label != "" {
+				entry += " (" + label + ")"
+			}
+			tasks = append(tasks, entry)
 		}
-		md += fmt.Sprintf("%s  - Tasks: %s\n", indent, strings.Join(tasks, ", "))
+		if len(tasks) > 0 {
+			md += fmt.Sprintf("%s  - Tasks: %s\n", indent, strings.Join(tasks, ", "))
+		}
 	}
 	if len(r.SubResources) > 0 {
 		md += fmt.Sprintf("%s  - SubResources:\n", indent)

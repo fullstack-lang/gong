@@ -191,6 +191,13 @@ func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string,
 				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
 			}
 		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*ResourceTask]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
 		for _, inst := range tmpStage.GetInstancesByOrder[*ResourceTaskShape]() {
 			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
 				ord := tmpStage.GetOrder(inst)
@@ -649,6 +656,25 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
 					}
 				}
+			case "ResourceTask":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.ResourceTaskOrder {
+							stage.ResourceTaskOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(ResourceTask)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
 			case "ResourceTaskShape":
 				if ev.IsTombstone {
 					if stage != nil {
@@ -886,6 +912,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
+		case *ResourceTask:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
 		case *ResourceTaskShape:
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
@@ -1015,6 +1045,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(ResourceCompositionShape), stage, ident.Name, instanceName, preserveOrder)
 				case "ResourceShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(ResourceShape), stage, ident.Name, instanceName, preserveOrder)
+				case "ResourceTask":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(ResourceTask), stage, ident.Name, instanceName, preserveOrder)
 				case "ResourceTaskShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(ResourceTaskShape), stage, ident.Name, instanceName, preserveOrder)
 				case "Task":
@@ -1165,6 +1197,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.TasksWhoseOutputNodeIsExpanded, rhs, identifierMap)
 					case "TasksWhosePredecessorNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.TasksWhosePredecessorNodeIsExpanded, rhs, identifierMap)
+					case "TasksWhoseResourceNodeIsExpanded":
+						__gong__assignSliceOfPointers(&inst.TasksWhoseResourceNodeIsExpanded, rhs, identifierMap)
 					case "IsTaskGroupsNodeExpanded":
 						inst.IsTaskGroupsNodeExpanded = GongExtractBool(rhs)
 					case "TaskGroupShapes":
@@ -1195,6 +1229,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.Resource_Shapes, rhs, identifierMap)
 					case "ResourcesWhoseNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.ResourcesWhoseNodeIsExpanded, rhs, identifierMap)
+					case "ResourcesWhoseTaskNodeIsExpanded":
+						__gong__assignSliceOfPointers(&inst.ResourcesWhoseTaskNodeIsExpanded, rhs, identifierMap)
 					case "IsResourcesNodeExpanded":
 						inst.IsResourcesNodeExpanded = GongExtractBool(rhs)
 					case "ResourceComposition_Shapes":
@@ -1226,6 +1262,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.RootTaskGroups, rhs, identifierMap)
 					case "RootResources":
 						__gong__assignSliceOfPointers(&inst.RootResources, rhs, identifierMap)
+					case "ResourceTasks":
+						__gong__assignSliceOfPointers(&inst.ResourceTasks, rhs, identifierMap)
 					case "Notes":
 						__gong__assignSliceOfPointers(&inst.Notes, rhs, identifierMap)
 					case "Diagrams":
@@ -1534,10 +1572,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
-					case "Tasks":
-						__gong__assignSliceOfPointers(&inst.Tasks, rhs, identifierMap)
 					case "SubResources":
 						__gong__assignSliceOfPointers(&inst.SubResources, rhs, identifierMap)
+					case "IsTasksNodeExpanded":
+						inst.IsTasksNodeExpanded = GongExtractBool(rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
@@ -1623,7 +1661,7 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					case "FontColor":
 						inst.FontColor = GongExtractString(rhs)
 					}
-				case *ResourceTaskShape:
+				case *ResourceTask:
 					switch fieldName {
 					case "Name":
 						inst.Name = GongExtractString(rhs)
@@ -1631,6 +1669,21 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignPointer(&inst.Resource, rhs, identifierMap)
 					case "Task":
 						__gong__assignPointer(&inst.Task, rhs, identifierMap)
+					case "RACI":
+						GongUnmarshallEnum(&inst.RACI, rhs)
+					case "ContributionPercentage":
+						inst.ContributionPercentage = GongExtractFloat(rhs)
+					case "ComputedPrefix":
+						inst.ComputedPrefix = GongExtractString(rhs)
+					case "IsExpanded":
+						inst.IsExpanded = GongExtractBool(rhs)
+					}
+				case *ResourceTaskShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "ResourceTask":
+						__gong__assignPointer(&inst.ResourceTask, rhs, identifierMap)
 					case "StartRatio":
 						inst.StartRatio = GongExtractFloat(rhs)
 					case "EndRatio":
@@ -1726,6 +1779,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsInputsNodeExpanded = GongExtractBool(rhs)
 					case "IsOutputsNodeExpanded":
 						inst.IsOutputsNodeExpanded = GongExtractBool(rhs)
+					case "IsResourcesNodeExpanded":
+						inst.IsResourcesNodeExpanded = GongExtractBool(rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
@@ -2275,6 +2330,8 @@ func (u *DiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		GongUnmarshallSliceOfPointers(&instance.TasksWhoseOutputNodeIsExpanded, valueExpr, identifierMap)
 	case "TasksWhosePredecessorNodeIsExpanded":
 		GongUnmarshallSliceOfPointers(&instance.TasksWhosePredecessorNodeIsExpanded, valueExpr, identifierMap)
+	case "TasksWhoseResourceNodeIsExpanded":
+		GongUnmarshallSliceOfPointers(&instance.TasksWhoseResourceNodeIsExpanded, valueExpr, identifierMap)
 	case "IsTaskGroupsNodeExpanded":
 		instance.IsTaskGroupsNodeExpanded = GongExtractBool(valueExpr)
 	case "TaskGroupShapes":
@@ -2305,6 +2362,8 @@ func (u *DiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		GongUnmarshallSliceOfPointers(&instance.Resource_Shapes, valueExpr, identifierMap)
 	case "ResourcesWhoseNodeIsExpanded":
 		GongUnmarshallSliceOfPointers(&instance.ResourcesWhoseNodeIsExpanded, valueExpr, identifierMap)
+	case "ResourcesWhoseTaskNodeIsExpanded":
+		GongUnmarshallSliceOfPointers(&instance.ResourcesWhoseTaskNodeIsExpanded, valueExpr, identifierMap)
 	case "IsResourcesNodeExpanded":
 		instance.IsResourcesNodeExpanded = GongExtractBool(valueExpr)
 	case "ResourceComposition_Shapes":
@@ -2348,6 +2407,8 @@ func (u *LibraryUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		GongUnmarshallSliceOfPointers(&instance.RootTaskGroups, valueExpr, identifierMap)
 	case "RootResources":
 		GongUnmarshallSliceOfPointers(&instance.RootResources, valueExpr, identifierMap)
+	case "ResourceTasks":
+		GongUnmarshallSliceOfPointers(&instance.ResourceTasks, valueExpr, identifierMap)
 	case "Notes":
 		GongUnmarshallSliceOfPointers(&instance.Notes, valueExpr, identifierMap)
 	case "Diagrams":
@@ -2776,10 +2837,10 @@ func (u *ResourceUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fie
 		instance.Name = GongExtractString(valueExpr)
 	case "Description":
 		instance.Description = GongExtractString(valueExpr)
-	case "Tasks":
-		GongUnmarshallSliceOfPointers(&instance.Tasks, valueExpr, identifierMap)
 	case "SubResources":
 		GongUnmarshallSliceOfPointers(&instance.SubResources, valueExpr, identifierMap)
+	case "IsTasksNodeExpanded":
+		instance.IsTasksNodeExpanded = GongExtractBool(valueExpr)
 	case "ComputedPrefix":
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
@@ -2892,6 +2953,35 @@ func (u *ResourceShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 	return nil
 }
 
+type ResourceTaskUnmarshaller struct{}
+
+func (u *ResourceTaskUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(ResourceTask), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *ResourceTaskUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*ResourceTask)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "Resource":
+		GongUnmarshallPointer(&instance.Resource, valueExpr, identifierMap)
+	case "Task":
+		GongUnmarshallPointer(&instance.Task, valueExpr, identifierMap)
+	case "RACI":
+		GongUnmarshallEnum(&instance.RACI, valueExpr)
+	case "ContributionPercentage":
+		instance.ContributionPercentage = GongExtractFloat(valueExpr)
+	case "ComputedPrefix":
+		instance.ComputedPrefix = GongExtractString(valueExpr)
+	case "IsExpanded":
+		instance.IsExpanded = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
 type ResourceTaskShapeUnmarshaller struct{}
 
 func (u *ResourceTaskShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
@@ -2905,10 +2995,8 @@ func (u *ResourceTaskShapeUnmarshaller) UnmarshallField(stage *Stage, i Gongstru
 	// insertion point per field
 	case "Name":
 		instance.Name = GongExtractString(valueExpr)
-	case "Resource":
-		GongUnmarshallPointer(&instance.Resource, valueExpr, identifierMap)
-	case "Task":
-		GongUnmarshallPointer(&instance.Task, valueExpr, identifierMap)
+	case "ResourceTask":
+		GongUnmarshallPointer(&instance.ResourceTask, valueExpr, identifierMap)
 	case "StartRatio":
 		instance.StartRatio = GongExtractFloat(valueExpr)
 	case "EndRatio":
@@ -3016,6 +3104,8 @@ func (u *TaskUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		instance.IsInputsNodeExpanded = GongExtractBool(valueExpr)
 	case "IsOutputsNodeExpanded":
 		instance.IsOutputsNodeExpanded = GongExtractBool(valueExpr)
+	case "IsResourcesNodeExpanded":
+		instance.IsResourcesNodeExpanded = GongExtractBool(valueExpr)
 	case "ComputedPrefix":
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":

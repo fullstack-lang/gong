@@ -85,6 +85,11 @@ func (resourceshape *ResourceShape) GongIsStaged(stage *Stage) bool {
 	return ok
 }
 
+func (resourcetask *ResourceTask) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.ResourceTasks[resourcetask]
+	return ok
+}
+
 func (resourcetaskshape *ResourceTaskShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.ResourceTaskShapes[resourcetaskshape]
 	return ok
@@ -177,6 +182,9 @@ func (diagram *Diagram) GongStageBranch(stage *Stage) {
 	for _, _task := range diagram.TasksWhosePredecessorNodeIsExpanded {
 		stage.StageBranch(_task)
 	}
+	for _, _task := range diagram.TasksWhoseResourceNodeIsExpanded {
+		stage.StageBranch(_task)
+	}
 	for _, _taskgroupshape := range diagram.TaskGroupShapes {
 		stage.StageBranch(_taskgroupshape)
 	}
@@ -216,6 +224,9 @@ func (diagram *Diagram) GongStageBranch(stage *Stage) {
 	for _, _resource := range diagram.ResourcesWhoseNodeIsExpanded {
 		stage.StageBranch(_resource)
 	}
+	for _, _resource := range diagram.ResourcesWhoseTaskNodeIsExpanded {
+		stage.StageBranch(_resource)
+	}
 	for _, _resourcecompositionshape := range diagram.ResourceComposition_Shapes {
 		stage.StageBranch(_resourcecompositionshape)
 	}
@@ -251,6 +262,9 @@ func (library *Library) GongStageBranch(stage *Stage) {
 	}
 	for _, _resource := range library.RootResources {
 		stage.StageBranch(_resource)
+	}
+	for _, _resourcetask := range library.ResourceTasks {
+		stage.StageBranch(_resourcetask)
 	}
 	for _, _note := range library.Notes {
 		stage.StageBranch(_note)
@@ -459,9 +473,6 @@ func (resource *Resource) GongStageBranch(stage *Stage) {
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
-	for _, _task := range resource.Tasks {
-		stage.StageBranch(_task)
-	}
 	for _, _resource := range resource.SubResources {
 		stage.StageBranch(_resource)
 	}
@@ -504,6 +515,27 @@ func (resourceshape *ResourceShape) GongStageBranch(stage *Stage) {
 
 }
 
+func (resourcetask *ResourceTask) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(resourcetask) {
+		return
+	}
+
+	resourcetask.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if resourcetask.Resource != nil {
+		stage.StageBranch(resourcetask.Resource)
+	}
+	if resourcetask.Task != nil {
+		stage.StageBranch(resourcetask.Task)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (resourcetaskshape *ResourceTaskShape) GongStageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -514,11 +546,8 @@ func (resourcetaskshape *ResourceTaskShape) GongStageBranch(stage *Stage) {
 	resourcetaskshape.Stage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
-	if resourcetaskshape.Resource != nil {
-		stage.StageBranch(resourcetaskshape.Resource)
-	}
-	if resourcetaskshape.Task != nil {
-		stage.StageBranch(resourcetaskshape.Task)
+	if resourcetaskshape.ResourceTask != nil {
+		stage.StageBranch(resourcetaskshape.ResourceTask)
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -763,6 +792,10 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 		toT := GongCopyBranchResourceShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
+	case *ResourceTask:
+		toT := GongCopyBranchResourceTask(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
 	case *ResourceTaskShape:
 		toT := GongCopyBranchResourceTaskShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
@@ -844,6 +877,9 @@ func GongCopyBranchDiagram(mapOrigCopy map[any]any, diagramFrom *Diagram) (diagr
 	for _, _task := range diagramFrom.TasksWhosePredecessorNodeIsExpanded {
 		diagramTo.TasksWhosePredecessorNodeIsExpanded = append(diagramTo.TasksWhosePredecessorNodeIsExpanded, GongCopyBranchTask(mapOrigCopy, _task))
 	}
+	for _, _task := range diagramFrom.TasksWhoseResourceNodeIsExpanded {
+		diagramTo.TasksWhoseResourceNodeIsExpanded = append(diagramTo.TasksWhoseResourceNodeIsExpanded, GongCopyBranchTask(mapOrigCopy, _task))
+	}
 	for _, _taskgroupshape := range diagramFrom.TaskGroupShapes {
 		diagramTo.TaskGroupShapes = append(diagramTo.TaskGroupShapes, GongCopyBranchTaskGroupShape(mapOrigCopy, _taskgroupshape))
 	}
@@ -883,6 +919,9 @@ func GongCopyBranchDiagram(mapOrigCopy map[any]any, diagramFrom *Diagram) (diagr
 	for _, _resource := range diagramFrom.ResourcesWhoseNodeIsExpanded {
 		diagramTo.ResourcesWhoseNodeIsExpanded = append(diagramTo.ResourcesWhoseNodeIsExpanded, GongCopyBranchResource(mapOrigCopy, _resource))
 	}
+	for _, _resource := range diagramFrom.ResourcesWhoseTaskNodeIsExpanded {
+		diagramTo.ResourcesWhoseTaskNodeIsExpanded = append(diagramTo.ResourcesWhoseTaskNodeIsExpanded, GongCopyBranchResource(mapOrigCopy, _resource))
+	}
 	for _, _resourcecompositionshape := range diagramFrom.ResourceComposition_Shapes {
 		diagramTo.ResourceComposition_Shapes = append(diagramTo.ResourceComposition_Shapes, GongCopyBranchResourceCompositionShape(mapOrigCopy, _resourcecompositionshape))
 	}
@@ -918,6 +957,9 @@ func GongCopyBranchLibrary(mapOrigCopy map[any]any, libraryFrom *Library) (libra
 	}
 	for _, _resource := range libraryFrom.RootResources {
 		libraryTo.RootResources = append(libraryTo.RootResources, GongCopyBranchResource(mapOrigCopy, _resource))
+	}
+	for _, _resourcetask := range libraryFrom.ResourceTasks {
+		libraryTo.ResourceTasks = append(libraryTo.ResourceTasks, GongCopyBranchResourceTask(mapOrigCopy, _resourcetask))
 	}
 	for _, _note := range libraryFrom.Notes {
 		libraryTo.Notes = append(libraryTo.Notes, GongCopyBranchNote(mapOrigCopy, _note))
@@ -1126,9 +1168,6 @@ func GongCopyBranchResource(mapOrigCopy map[any]any, resourceFrom *Resource) (re
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
-	for _, _task := range resourceFrom.Tasks {
-		resourceTo.Tasks = append(resourceTo.Tasks, GongCopyBranchTask(mapOrigCopy, _task))
-	}
 	for _, _resource := range resourceFrom.SubResources {
 		resourceTo.SubResources = append(resourceTo.SubResources, GongCopyBranchResource(mapOrigCopy, _resource))
 	}
@@ -1172,6 +1211,27 @@ func GongCopyBranchResourceShape(mapOrigCopy map[any]any, resourceshapeFrom *Res
 	return
 }
 
+func GongCopyBranchResourceTask(mapOrigCopy map[any]any, resourcetaskFrom *ResourceTask) (resourcetaskTo *ResourceTask) {
+	var alreadyCopied bool
+	resourcetaskTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, resourcetaskFrom)
+	if alreadyCopied {
+		return
+	}
+	resourcetaskFrom.GongCopyBasicFields(resourcetaskTo)
+
+	//insertion point for the staging of instances referenced by pointers
+	if resourcetaskFrom.Resource != nil {
+		resourcetaskTo.Resource = GongCopyBranchResource(mapOrigCopy, resourcetaskFrom.Resource)
+	}
+	if resourcetaskFrom.Task != nil {
+		resourcetaskTo.Task = GongCopyBranchTask(mapOrigCopy, resourcetaskFrom.Task)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
 func GongCopyBranchResourceTaskShape(mapOrigCopy map[any]any, resourcetaskshapeFrom *ResourceTaskShape) (resourcetaskshapeTo *ResourceTaskShape) {
 	var alreadyCopied bool
 	resourcetaskshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, resourcetaskshapeFrom)
@@ -1181,11 +1241,8 @@ func GongCopyBranchResourceTaskShape(mapOrigCopy map[any]any, resourcetaskshapeF
 	resourcetaskshapeFrom.GongCopyBasicFields(resourcetaskshapeTo)
 
 	//insertion point for the staging of instances referenced by pointers
-	if resourcetaskshapeFrom.Resource != nil {
-		resourcetaskshapeTo.Resource = GongCopyBranchResource(mapOrigCopy, resourcetaskshapeFrom.Resource)
-	}
-	if resourcetaskshapeFrom.Task != nil {
-		resourcetaskshapeTo.Task = GongCopyBranchTask(mapOrigCopy, resourcetaskshapeFrom.Task)
+	if resourcetaskshapeFrom.ResourceTask != nil {
+		resourcetaskshapeTo.ResourceTask = GongCopyBranchResourceTask(mapOrigCopy, resourcetaskshapeFrom.ResourceTask)
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -1415,6 +1472,9 @@ func (diagram *Diagram) GongUnstageBranch(stage *Stage) {
 	for _, _task := range diagram.TasksWhosePredecessorNodeIsExpanded {
 		stage.UnstageBranch(_task)
 	}
+	for _, _task := range diagram.TasksWhoseResourceNodeIsExpanded {
+		stage.UnstageBranch(_task)
+	}
 	for _, _taskgroupshape := range diagram.TaskGroupShapes {
 		stage.UnstageBranch(_taskgroupshape)
 	}
@@ -1454,6 +1514,9 @@ func (diagram *Diagram) GongUnstageBranch(stage *Stage) {
 	for _, _resource := range diagram.ResourcesWhoseNodeIsExpanded {
 		stage.UnstageBranch(_resource)
 	}
+	for _, _resource := range diagram.ResourcesWhoseTaskNodeIsExpanded {
+		stage.UnstageBranch(_resource)
+	}
 	for _, _resourcecompositionshape := range diagram.ResourceComposition_Shapes {
 		stage.UnstageBranch(_resourcecompositionshape)
 	}
@@ -1489,6 +1552,9 @@ func (library *Library) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _resource := range library.RootResources {
 		stage.UnstageBranch(_resource)
+	}
+	for _, _resourcetask := range library.ResourceTasks {
+		stage.UnstageBranch(_resourcetask)
 	}
 	for _, _note := range library.Notes {
 		stage.UnstageBranch(_note)
@@ -1697,9 +1763,6 @@ func (resource *Resource) GongUnstageBranch(stage *Stage) {
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
-	for _, _task := range resource.Tasks {
-		stage.UnstageBranch(_task)
-	}
 	for _, _resource := range resource.SubResources {
 		stage.UnstageBranch(_resource)
 	}
@@ -1742,6 +1805,27 @@ func (resourceshape *ResourceShape) GongUnstageBranch(stage *Stage) {
 
 }
 
+func (resourcetask *ResourceTask) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(resourcetask) {
+		return
+	}
+
+	resourcetask.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if resourcetask.Resource != nil {
+		stage.UnstageBranch(resourcetask.Resource)
+	}
+	if resourcetask.Task != nil {
+		stage.UnstageBranch(resourcetask.Task)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (resourcetaskshape *ResourceTaskShape) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -1752,11 +1836,8 @@ func (resourcetaskshape *ResourceTaskShape) GongUnstageBranch(stage *Stage) {
 	resourcetaskshape.Unstage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
-	if resourcetaskshape.Resource != nil {
-		stage.UnstageBranch(resourcetaskshape.Resource)
-	}
-	if resourcetaskshape.Task != nil {
-		stage.UnstageBranch(resourcetaskshape.Task)
+	if resourcetaskshape.ResourceTask != nil {
+		stage.UnstageBranch(resourcetaskshape.ResourceTask)
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
@@ -1947,6 +2028,7 @@ func (reference *Diagram) GongReconstructPointersFromReferences(stage *Stage, in
 	__gong__reconstructSliceOfPointersFromReferences(&reference.TasksWhoseInputNodeIsExpanded, stage.Tasks_reference, instance.TasksWhoseInputNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.TasksWhoseOutputNodeIsExpanded, stage.Tasks_reference, instance.TasksWhoseOutputNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.TasksWhosePredecessorNodeIsExpanded, stage.Tasks_reference, instance.TasksWhosePredecessorNodeIsExpanded)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.TasksWhoseResourceNodeIsExpanded, stage.Tasks_reference, instance.TasksWhoseResourceNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.TaskGroupShapes, stage.TaskGroupShapes_reference, instance.TaskGroupShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.TaskGroupsWhoseNodeIsExpanded, stage.TaskGroups_reference, instance.TaskGroupsWhoseNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.TaskComposition_Shapes, stage.TaskCompositionShapes_reference, instance.TaskComposition_Shapes)
@@ -1960,6 +2042,7 @@ func (reference *Diagram) GongReconstructPointersFromReferences(stage *Stage, in
 	__gong__reconstructSliceOfPointersFromReferences(&reference.NoteResourceShapes, stage.NoteResourceShapes_reference, instance.NoteResourceShapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Resource_Shapes, stage.ResourceShapes_reference, instance.Resource_Shapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ResourcesWhoseNodeIsExpanded, stage.Resources_reference, instance.ResourcesWhoseNodeIsExpanded)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ResourcesWhoseTaskNodeIsExpanded, stage.Resources_reference, instance.ResourcesWhoseTaskNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ResourceComposition_Shapes, stage.ResourceCompositionShapes_reference, instance.ResourceComposition_Shapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ResourceTaskShapes, stage.ResourceTaskShapes_reference, instance.ResourceTaskShapes)
 }
@@ -1972,6 +2055,7 @@ func (reference *Library) GongReconstructPointersFromReferences(stage *Stage, in
 	__gong__reconstructSliceOfPointersFromReferences(&reference.RootTasks, stage.Tasks_reference, instance.RootTasks)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.RootTaskGroups, stage.TaskGroups_reference, instance.RootTaskGroups)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.RootResources, stage.Resources_reference, instance.RootResources)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ResourceTasks, stage.ResourceTasks_reference, instance.ResourceTasks)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Notes, stage.Notes_reference, instance.Notes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Diagrams, stage.Diagrams_reference, instance.Diagrams)
 }
@@ -2041,7 +2125,6 @@ func (reference *Resource) GongReconstructPointersFromReferences(stage *Stage, i
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.ReferencedResource, stage.Resources_reference, instance.ReferencedResource)
 	// insertion point for slice of pointers field
-	__gong__reconstructSliceOfPointersFromReferences(&reference.Tasks, stage.Tasks_reference, instance.Tasks)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.SubResources, stage.Resources_reference, instance.SubResources)
 }
 
@@ -2057,10 +2140,16 @@ func (reference *ResourceShape) GongReconstructPointersFromReferences(stage *Sta
 	// insertion point for slice of pointers field
 }
 
-func (reference *ResourceTaskShape) GongReconstructPointersFromReferences(stage *Stage, instance *ResourceTaskShape) {
+func (reference *ResourceTask) GongReconstructPointersFromReferences(stage *Stage, instance *ResourceTask) {
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.Resource, stage.Resources_reference, instance.Resource)
 	__gong__reconstructPointer(&reference.Task, stage.Tasks_reference, instance.Task)
+	// insertion point for slice of pointers field
+}
+
+func (reference *ResourceTaskShape) GongReconstructPointersFromReferences(stage *Stage, instance *ResourceTaskShape) {
+	// insertion point for pointers field
+	__gong__reconstructPointer(&reference.ResourceTask, stage.ResourceTasks_reference, instance.ResourceTask)
 	// insertion point for slice of pointers field
 }
 
@@ -2134,6 +2223,7 @@ func (reference *Diagram) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.TasksWhoseInputNodeIsExpanded, stage.Tasks_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.TasksWhoseOutputNodeIsExpanded, stage.Tasks_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.TasksWhosePredecessorNodeIsExpanded, stage.Tasks_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.TasksWhoseResourceNodeIsExpanded, stage.Tasks_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.TaskGroupShapes, stage.TaskGroupShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.TaskGroupsWhoseNodeIsExpanded, stage.TaskGroups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.TaskComposition_Shapes, stage.TaskCompositionShapes_instance)
@@ -2147,6 +2237,7 @@ func (reference *Diagram) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.NoteResourceShapes, stage.NoteResourceShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Resource_Shapes, stage.ResourceShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ResourcesWhoseNodeIsExpanded, stage.Resources_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ResourcesWhoseTaskNodeIsExpanded, stage.Resources_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ResourceComposition_Shapes, stage.ResourceCompositionShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ResourceTaskShapes, stage.ResourceTaskShapes_instance)
 }
@@ -2159,6 +2250,7 @@ func (reference *Library) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.RootTasks, stage.Tasks_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.RootTaskGroups, stage.TaskGroups_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.RootResources, stage.Resources_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ResourceTasks, stage.ResourceTasks_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Notes, stage.Notes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Diagrams, stage.Diagrams_instance)
 }
@@ -2228,7 +2320,6 @@ func (reference *Resource) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.ReferencedResource, stage.Resources_instance)
 	// insertion point for slice of pointers fields
-	__gong__reconstructSliceOfPointersFromInstances(&reference.Tasks, stage.Tasks_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.SubResources, stage.Resources_instance)
 }
 
@@ -2244,10 +2335,16 @@ func (reference *ResourceShape) GongReconstructPointersFromInstances(stage *Stag
 	// insertion point for slice of pointers fields
 }
 
-func (reference *ResourceTaskShape) GongReconstructPointersFromInstances(stage *Stage) {
+func (reference *ResourceTask) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.Resource, stage.Resources_instance)
 	__gong__reconstructPointerFromInstance(&reference.Task, stage.Tasks_instance)
+	// insertion point for slice of pointers fields
+}
+
+func (reference *ResourceTaskShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	__gong__reconstructPointerFromInstance(&reference.ResourceTask, stage.ResourceTasks_instance)
 	// insertion point for slice of pointers fields
 }
 
@@ -2487,6 +2584,9 @@ func (diagram *Diagram) GongDiff(stage *Stage, diagramOther *Diagram) (diffs []s
 	if ops := __gong__diffSliceOfPointers(stage, diagram, "TasksWhosePredecessorNodeIsExpanded", diagramOther.TasksWhosePredecessorNodeIsExpanded, diagram.TasksWhosePredecessorNodeIsExpanded); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if ops := __gong__diffSliceOfPointers(stage, diagram, "TasksWhoseResourceNodeIsExpanded", diagramOther.TasksWhoseResourceNodeIsExpanded, diagram.TasksWhoseResourceNodeIsExpanded); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if diagram.IsTaskGroupsNodeExpanded != diagramOther.IsTaskGroupsNodeExpanded {
 		diffs = append(diffs, diagram.GongMarshallField(stage, "IsTaskGroupsNodeExpanded"))
 	}
@@ -2530,6 +2630,9 @@ func (diagram *Diagram) GongDiff(stage *Stage, diagramOther *Diagram) (diffs []s
 		diffs = append(diffs, ops)
 	}
 	if ops := __gong__diffSliceOfPointers(stage, diagram, "ResourcesWhoseNodeIsExpanded", diagramOther.ResourcesWhoseNodeIsExpanded, diagram.ResourcesWhoseNodeIsExpanded); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, diagram, "ResourcesWhoseTaskNodeIsExpanded", diagramOther.ResourcesWhoseTaskNodeIsExpanded, diagram.ResourcesWhoseTaskNodeIsExpanded); ops != "" {
 		diffs = append(diffs, ops)
 	}
 	if diagram.IsResourcesNodeExpanded != diagramOther.IsResourcesNodeExpanded {
@@ -2580,6 +2683,9 @@ func (library *Library) GongDiff(stage *Stage, libraryOther *Library) (diffs []s
 		diffs = append(diffs, ops)
 	}
 	if ops := __gong__diffSliceOfPointers(stage, library, "RootResources", libraryOther.RootResources, library.RootResources); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if ops := __gong__diffSliceOfPointers(stage, library, "ResourceTasks", libraryOther.ResourceTasks, library.ResourceTasks); ops != "" {
 		diffs = append(diffs, ops)
 	}
 	if ops := __gong__diffSliceOfPointers(stage, library, "Notes", libraryOther.Notes, library.Notes); ops != "" {
@@ -3079,11 +3185,11 @@ func (resource *Resource) GongDiff(stage *Stage, resourceOther *Resource) (diffs
 	if resource.Description != resourceOther.Description {
 		diffs = append(diffs, resource.GongMarshallField(stage, "Description"))
 	}
-	if ops := __gong__diffSliceOfPointers(stage, resource, "Tasks", resourceOther.Tasks, resource.Tasks); ops != "" {
-		diffs = append(diffs, ops)
-	}
 	if ops := __gong__diffSliceOfPointers(stage, resource, "SubResources", resourceOther.SubResources, resource.SubResources); ops != "" {
 		diffs = append(diffs, ops)
+	}
+	if resource.IsTasksNodeExpanded != resourceOther.IsTasksNodeExpanded {
+		diffs = append(diffs, resource.GongMarshallField(stage, "IsTasksNodeExpanded"))
 	}
 	if resource.ComputedPrefix != resourceOther.ComputedPrefix {
 		diffs = append(diffs, resource.GongMarshallField(stage, "ComputedPrefix"))
@@ -3224,16 +3330,42 @@ func (resourceshape *ResourceShape) GongDiff(stage *Stage, resourceshapeOther *R
 
 // GongDiff computes the diff between the instance and another instance of same gong struct type
 // and returns the list of differences as strings
+func (resourcetask *ResourceTask) GongDiff(stage *Stage, resourcetaskOther *ResourceTask) (diffs []string) {
+	// insertion point for field diffs
+	if resourcetask.Name != resourcetaskOther.Name {
+		diffs = append(diffs, resourcetask.GongMarshallField(stage, "Name"))
+	}
+	if resourcetask.Resource != resourcetaskOther.Resource {
+		diffs = append(diffs, resourcetask.GongMarshallField(stage, "Resource"))
+	}
+	if resourcetask.Task != resourcetaskOther.Task {
+		diffs = append(diffs, resourcetask.GongMarshallField(stage, "Task"))
+	}
+	if resourcetask.RACI != resourcetaskOther.RACI {
+		diffs = append(diffs, resourcetask.GongMarshallField(stage, "RACI"))
+	}
+	if resourcetask.ContributionPercentage != resourcetaskOther.ContributionPercentage {
+		diffs = append(diffs, resourcetask.GongMarshallField(stage, "ContributionPercentage"))
+	}
+	if resourcetask.ComputedPrefix != resourcetaskOther.ComputedPrefix {
+		diffs = append(diffs, resourcetask.GongMarshallField(stage, "ComputedPrefix"))
+	}
+	if resourcetask.IsExpanded != resourcetaskOther.IsExpanded {
+		diffs = append(diffs, resourcetask.GongMarshallField(stage, "IsExpanded"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
 func (resourcetaskshape *ResourceTaskShape) GongDiff(stage *Stage, resourcetaskshapeOther *ResourceTaskShape) (diffs []string) {
 	// insertion point for field diffs
 	if resourcetaskshape.Name != resourcetaskshapeOther.Name {
 		diffs = append(diffs, resourcetaskshape.GongMarshallField(stage, "Name"))
 	}
-	if resourcetaskshape.Resource != resourcetaskshapeOther.Resource {
-		diffs = append(diffs, resourcetaskshape.GongMarshallField(stage, "Resource"))
-	}
-	if resourcetaskshape.Task != resourcetaskshapeOther.Task {
-		diffs = append(diffs, resourcetaskshape.GongMarshallField(stage, "Task"))
+	if resourcetaskshape.ResourceTask != resourcetaskshapeOther.ResourceTask {
+		diffs = append(diffs, resourcetaskshape.GongMarshallField(stage, "ResourceTask"))
 	}
 	if resourcetaskshape.StartRatio != resourcetaskshapeOther.StartRatio {
 		diffs = append(diffs, resourcetaskshape.GongMarshallField(stage, "StartRatio"))
@@ -3380,6 +3512,9 @@ func (task *Task) GongDiff(stage *Stage, taskOther *Task) (diffs []string) {
 	}
 	if task.IsOutputsNodeExpanded != taskOther.IsOutputsNodeExpanded {
 		diffs = append(diffs, task.GongMarshallField(stage, "IsOutputsNodeExpanded"))
+	}
+	if task.IsResourcesNodeExpanded != taskOther.IsResourcesNodeExpanded {
+		diffs = append(diffs, task.GongMarshallField(stage, "IsResourcesNodeExpanded"))
 	}
 	if task.ComputedPrefix != taskOther.ComputedPrefix {
 		diffs = append(diffs, task.GongMarshallField(stage, "ComputedPrefix"))
@@ -3989,6 +4124,10 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 		if inst != nil {
 			return stage.ResourceShapes_reference[inst]
 		}
+	case *ResourceTask:
+		if inst != nil {
+			return stage.ResourceTasks_reference[inst]
+		}
 	case *ResourceTaskShape:
 		if inst != nil {
 			return stage.ResourceTaskShapes_reference[inst]
@@ -4114,6 +4253,12 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 	case *ResourceShape:
 		if ref != nil {
 			if inst, ok := stage.ResourceShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *ResourceTask:
+		if ref != nil {
+			if inst, ok := stage.ResourceTasks_instance[ref]; ok {
 				return inst
 			}
 		}

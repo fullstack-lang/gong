@@ -113,6 +113,7 @@ type Diagram struct {
 	TasksWhoseInputNodeIsExpanded       []*Task
 	TasksWhoseOutputNodeIsExpanded      []*Task
 	TasksWhosePredecessorNodeIsExpanded []*Task
+	TasksWhoseResourceNodeIsExpanded    []*Task
 
 	IsTaskGroupsNodeExpanded      bool
 	TaskGroupShapes               []*TaskGroupShape
@@ -145,16 +146,17 @@ type Diagram struct {
 	NoteResourceShapes         []*NoteResourceShape
 	map_Note_NoteResourceShape map[noteResourceKey]*NoteResourceShape
 
-	Resource_Shapes              []*ResourceShape
-	map_Resource_ResourceShape   map[*Resource]*ResourceShape
-	ResourcesWhoseNodeIsExpanded []*Resource
-	IsResourcesNodeExpanded      bool
+	Resource_Shapes                  []*ResourceShape
+	map_Resource_ResourceShape       map[*Resource]*ResourceShape
+	ResourcesWhoseNodeIsExpanded     []*Resource
+	ResourcesWhoseTaskNodeIsExpanded []*Resource
+	IsResourcesNodeExpanded          bool
 
 	ResourceComposition_Shapes            []*ResourceCompositionShape
 	map_Resource_ResourceCompositionShape map[*Resource]*ResourceCompositionShape
 
-	ResourceTaskShapes             []*ResourceTaskShape
-	map_Resource_ResourceTaskShape map[resourceTaskKey]*ResourceTaskShape
+	ResourceTaskShapes                 []*ResourceTaskShape
+	map_ResourceTask_ResourceTaskShape map[*ResourceTask]*ResourceTaskShape
 
 	map_Product_Rect  map[*Product]*svg.Rect
 	map_Task_Rect     map[*Task]*svg.Rect

@@ -1,6 +1,8 @@
 package models
 
 import (
+	"fmt"
+	"strings"
 	"time"
 )
 
@@ -82,8 +84,13 @@ type Task struct {
 	IsImport       bool
 	ReferencedTask *Task
 
-	IsInputsNodeExpanded  bool
-	IsOutputsNodeExpanded bool
+	IsInputsNodeExpanded    bool
+	IsOutputsNodeExpanded   bool
+	IsResourcesNodeExpanded bool
+
+	// resourceTasks are computed from [models.ResourceTask]
+	// this is a computed field, therefore, not exported
+	resourceTasks []*ResourceTask
 
 	// parentTask is a computed field
 	// since a Task belongs to at most one WBS,
@@ -203,9 +210,13 @@ type Resource struct {
 	//gong:text width:300 height:300
 	Description string
 
-	Tasks []*Task
-
 	SubResources []*Resource
+
+	IsTasksNodeExpanded bool
+
+	// resourceTasks are computed from [models.ResourceTask]
+	// this is a computed field, therefore, not exported
+	resourceTasks []*ResourceTask
 
 	// parentResource is a computed field
 	// since a Resource belongs to at most one RBS,
@@ -221,11 +232,59 @@ type Resource struct {
 	ReferencedResource *Resource
 }
 
+// RACIEnum defines standard RACI responsibility assignment roles
+type RACIEnum string
+
+const (
+	RACI_NONE                    RACIEnum = "NONE"
+	RACI_RESPONSIBLE             RACIEnum = "R"
+	RACI_ACCOUNTABLE             RACIEnum = "A"
+	RACI_RESPONSIBLE_ACCOUNTABLE RACIEnum = "R/A"
+	RACI_CONSULTED               RACIEnum = "C"
+	RACI_INFORMED                RACIEnum = "I"
+)
+
+// ResourceTask represents the association between a Resource and a Task,
+// optionally carrying RACI responsibility and contribution percentage.
+type ResourceTask struct {
+	//gong:text
+	Name string
+
+	Resource *Resource
+	Task     *Task
+
+	RACI RACIEnum
+
+	// ContributionPercentage is the percentage of the resource's time contributed
+	// during the task duration (e.g. 20 for 20%).
+	ContributionPercentage float64
+
+	LibraryAbstractFields
+	AbstractTypeFields
+}
+
+// FormatLabel returns a concise summary of RACI and ContributionPercentage (e.g. "R (20%)"),
+// or an empty string if neither is set.
+func (rt *ResourceTask) FormatLabel() string {
+	if rt == nil {
+		return ""
+	}
+	var parts []string
+	if rt.RACI != "" && rt.RACI != RACI_NONE {
+		parts = append(parts, string(rt.RACI))
+	}
+	if rt.ContributionPercentage > 0 {
+		parts = append(parts, fmt.Sprintf("%g%%", rt.ContributionPercentage))
+	}
+	return strings.Join(parts, " - ")
+}
+
 var (
 	_ AbstractType = (*Product)(nil)
 	_ AbstractType = (*Library)(nil)
 	_ AbstractType = (*Task)(nil)
 	_ AbstractType = (*Note)(nil)
 	_ AbstractType = (*Resource)(nil)
+	_ AbstractType = (*ResourceTask)(nil)
 	_ AbstractType = (*TaskGroup)(nil)
 )

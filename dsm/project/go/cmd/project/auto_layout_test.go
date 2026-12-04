@@ -193,10 +193,14 @@ func TestAutoLayoutIgnoreFlags(t *testing.T) {
 	lib.RootTasks = []*models.Task{tRoot}
 
 	res := (&models.Resource{
-		Name:  "Lead Engineer",
-		Tasks: []*models.Task{tChild1},
+		Name: "Lead Engineer",
 	}).Stage(stage)
 	lib.RootResources = []*models.Resource{res}
+	rt := (&models.ResourceTask{
+		Resource: res,
+		Task:     tChild1,
+	}).Stage(stage)
+	lib.ResourceTasks = []*models.ResourceTask{rt}
 
 	diag := (&models.Diagram{
 		Name:                  "WBSMixedDiagram",

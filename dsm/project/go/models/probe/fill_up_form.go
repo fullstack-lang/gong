@@ -146,6 +146,7 @@ func FillUpForm(
 		AssociationSliceToForm("TasksWhoseInputNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.TasksWhoseInputNodeIsExpanded, formGroup, probe)
 		AssociationSliceToForm("TasksWhoseOutputNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.TasksWhoseOutputNodeIsExpanded, formGroup, probe)
 		AssociationSliceToForm("TasksWhosePredecessorNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.TasksWhosePredecessorNodeIsExpanded, formGroup, probe)
+		AssociationSliceToForm("TasksWhoseResourceNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.TasksWhoseResourceNodeIsExpanded, formGroup, probe)
 		BasicFieldtoForm("IsTaskGroupsNodeExpanded", instanceWithInferedType.IsTaskGroupsNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		AssociationSliceToForm("TaskGroupShapes", instanceWithInferedType, &instanceWithInferedType.TaskGroupShapes, formGroup, probe)
@@ -163,6 +164,7 @@ func FillUpForm(
 		AssociationSliceToForm("NoteResourceShapes", instanceWithInferedType, &instanceWithInferedType.NoteResourceShapes, formGroup, probe)
 		AssociationSliceToForm("Resource_Shapes", instanceWithInferedType, &instanceWithInferedType.Resource_Shapes, formGroup, probe)
 		AssociationSliceToForm("ResourcesWhoseNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ResourcesWhoseNodeIsExpanded, formGroup, probe)
+		AssociationSliceToForm("ResourcesWhoseTaskNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ResourcesWhoseTaskNodeIsExpanded, formGroup, probe)
 		BasicFieldtoForm("IsResourcesNodeExpanded", instanceWithInferedType.IsResourcesNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		AssociationSliceToForm("ResourceComposition_Shapes", instanceWithInferedType, &instanceWithInferedType.ResourceComposition_Shapes, formGroup, probe)
@@ -201,6 +203,7 @@ func FillUpForm(
 		AssociationSliceToForm("RootTasks", instanceWithInferedType, &instanceWithInferedType.RootTasks, formGroup, probe)
 		AssociationSliceToForm("RootTaskGroups", instanceWithInferedType, &instanceWithInferedType.RootTaskGroups, formGroup, probe)
 		AssociationSliceToForm("RootResources", instanceWithInferedType, &instanceWithInferedType.RootResources, formGroup, probe)
+		AssociationSliceToForm("ResourceTasks", instanceWithInferedType, &instanceWithInferedType.ResourceTasks, formGroup, probe)
 		AssociationSliceToForm("Notes", instanceWithInferedType, &instanceWithInferedType.Notes, formGroup, probe)
 		AssociationSliceToForm("Diagrams", instanceWithInferedType, &instanceWithInferedType.Diagrams, formGroup, probe)
 		formDivDivider := (&form.FormDiv{
@@ -673,8 +676,9 @@ func FillUpForm(
 			true, false, 0, false, 0, false)
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
-		AssociationSliceToForm("Tasks", instanceWithInferedType, &instanceWithInferedType.Tasks, formGroup, probe)
 		AssociationSliceToForm("SubResources", instanceWithInferedType, &instanceWithInferedType.SubResources, formGroup, probe)
+		BasicFieldtoForm("IsTasksNodeExpanded", instanceWithInferedType.IsTasksNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		BasicFieldtoForm("ComputedPrefix", instanceWithInferedType.ComputedPrefix, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
@@ -696,6 +700,15 @@ func FillUpForm(
 			probe,
 			func(owner *models.Diagram) []*models.Resource {
 				return owner.ResourcesWhoseNodeIsExpanded
+			})
+		AssociationReverseSliceToForm(
+			"Diagram",
+			"ResourcesWhoseTaskNodeIsExpanded",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Diagram) []*models.Resource {
+				return owner.ResourcesWhoseTaskNodeIsExpanded
 			})
 		AssociationReverseSliceToForm(
 			"Library",
@@ -823,12 +836,39 @@ func FillUpForm(
 				return owner.Resource_Shapes
 			})
 
+	case *models.ResourceTask:
+		// insertion point
+		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
+			true, false, 0, false, 0, false)
+		AssociationFieldToForm("Resource", instanceWithInferedType.Resource, formGroup, probe)
+		AssociationFieldToForm("Task", instanceWithInferedType.Task, formGroup, probe)
+		EnumTypeStringToForm("RACI", instanceWithInferedType.RACI, instanceWithInferedType, probe.formStage, formGroup)
+		BasicFieldtoForm("ContributionPercentage", instanceWithInferedType.ContributionPercentage, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("ComputedPrefix", instanceWithInferedType.ComputedPrefix, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		formDivDivider := (&form.FormDiv{
+			Name:       "",
+			IsADivider: true,
+		}).Stage(probe.formStage)
+		formGroup.FormDivs = append(formGroup.FormDivs, formDivDivider)
+		AssociationReverseSliceToForm(
+			"Library",
+			"ResourceTasks",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Library) []*models.ResourceTask {
+				return owner.ResourceTasks
+			})
+
 	case *models.ResourceTaskShape:
 		// insertion point
 		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
-		AssociationFieldToForm("Resource", instanceWithInferedType.Resource, formGroup, probe)
-		AssociationFieldToForm("Task", instanceWithInferedType.Task, formGroup, probe)
+		AssociationFieldToForm("ResourceTask", instanceWithInferedType.ResourceTask, formGroup, probe)
 		BasicFieldtoForm("StartRatio", instanceWithInferedType.StartRatio, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("EndRatio", instanceWithInferedType.EndRatio, instanceWithInferedType, probe.formStage, formGroup,
@@ -958,6 +998,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsOutputsNodeExpanded", instanceWithInferedType.IsOutputsNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsResourcesNodeExpanded", instanceWithInferedType.IsResourcesNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		BasicFieldtoForm("ComputedPrefix", instanceWithInferedType.ComputedPrefix, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
@@ -1005,6 +1047,15 @@ func FillUpForm(
 				return owner.TasksWhosePredecessorNodeIsExpanded
 			})
 		AssociationReverseSliceToForm(
+			"Diagram",
+			"TasksWhoseResourceNodeIsExpanded",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Diagram) []*models.Task {
+				return owner.TasksWhoseResourceNodeIsExpanded
+			})
+		AssociationReverseSliceToForm(
 			"Library",
 			"RootTasks",
 			instanceWithInferedType,
@@ -1020,15 +1071,6 @@ func FillUpForm(
 			formGroup,
 			probe,
 			func(owner *models.Note) []*models.Task {
-				return owner.Tasks
-			})
-		AssociationReverseSliceToForm(
-			"Resource",
-			"Tasks",
-			instanceWithInferedType,
-			formGroup,
-			probe,
-			func(owner *models.Resource) []*models.Task {
 				return owner.Tasks
 			})
 		AssociationReverseSliceToForm(

@@ -384,6 +384,129 @@ func (orientationtype OrientationType) CodeValues() (res []string) {
 	return
 }
 
+// Utility function for RACIEnum
+// if enum values are string, it is stored with the value
+// if enum values are int, they are stored with the code of the value
+func (racienum RACIEnum) ToString() (res string) {
+
+	// migration of former implementation of enum
+	switch racienum {
+	// insertion code per enum code
+	case RACI_NONE:
+		res = "NONE"
+	case RACI_RESPONSIBLE:
+		res = "R"
+	case RACI_ACCOUNTABLE:
+		res = "A"
+	case RACI_RESPONSIBLE_ACCOUNTABLE:
+		res = "R/A"
+	case RACI_CONSULTED:
+		res = "C"
+	case RACI_INFORMED:
+		res = "I"
+	}
+	return
+}
+
+func (racienum *RACIEnum) FromString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "NONE":
+		*racienum = RACI_NONE
+		return
+	case "R":
+		*racienum = RACI_RESPONSIBLE
+		return
+	case "A":
+		*racienum = RACI_ACCOUNTABLE
+		return
+	case "R/A":
+		*racienum = RACI_RESPONSIBLE_ACCOUNTABLE
+		return
+	case "C":
+		*racienum = RACI_CONSULTED
+		return
+	case "I":
+		*racienum = RACI_INFORMED
+		return
+	default:
+		return errUnkownEnum
+	}
+}
+
+func (racienum *RACIEnum) FromCodeString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "RACI_NONE":
+		*racienum = RACI_NONE
+	case "RACI_RESPONSIBLE":
+		*racienum = RACI_RESPONSIBLE
+	case "RACI_ACCOUNTABLE":
+		*racienum = RACI_ACCOUNTABLE
+	case "RACI_RESPONSIBLE_ACCOUNTABLE":
+		*racienum = RACI_RESPONSIBLE_ACCOUNTABLE
+	case "RACI_CONSULTED":
+		*racienum = RACI_CONSULTED
+	case "RACI_INFORMED":
+		*racienum = RACI_INFORMED
+	default:
+		err = errUnkownEnum
+	}
+	return
+}
+
+func (racienum *RACIEnum) ToCodeString() (res string) {
+
+	switch *racienum {
+	// insertion code per enum code
+	case RACI_NONE:
+		res = "RACI_NONE"
+	case RACI_RESPONSIBLE:
+		res = "RACI_RESPONSIBLE"
+	case RACI_ACCOUNTABLE:
+		res = "RACI_ACCOUNTABLE"
+	case RACI_RESPONSIBLE_ACCOUNTABLE:
+		res = "RACI_RESPONSIBLE_ACCOUNTABLE"
+	case RACI_CONSULTED:
+		res = "RACI_CONSULTED"
+	case RACI_INFORMED:
+		res = "RACI_INFORMED"
+	}
+	return
+}
+
+func (racienum RACIEnum) Codes() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "RACI_NONE")
+	res = append(res, "RACI_RESPONSIBLE")
+	res = append(res, "RACI_ACCOUNTABLE")
+	res = append(res, "RACI_RESPONSIBLE_ACCOUNTABLE")
+	res = append(res, "RACI_CONSULTED")
+	res = append(res, "RACI_INFORMED")
+
+	return
+}
+
+func (racienum RACIEnum) CodeValues() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "NONE")
+	res = append(res, "R")
+	res = append(res, "A")
+	res = append(res, "R/A")
+	res = append(res, "C")
+	res = append(res, "I")
+
+	return
+}
+
 // Utility function for TextPositionEnum
 // if enum values are string, it is stored with the value
 // if enum values are int, they are stored with the code of the value

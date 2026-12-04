@@ -186,7 +186,7 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 		Resource, *Resource, // AT, PAT (Added Element)
 		Resource, *Resource, // ParentAT, PParentAT (Parent Element)
 		ResourceShape, *ResourceShape, // CT, PCT (Concrete Shape)
-		ResourceTaskShape, *ResourceTaskShape, // ACT, PACT (Association Shape)
+		ResourceCompositionShape, *ResourceCompositionShape, // ACT, PACT (Association Shape)
 	]{
 
 		parentNode:                         diagramNode,
@@ -197,7 +197,7 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 		IsButtonInMenu:                     true,
 		receivingDiagram:                   diagram,
 		sliceForNewAddedShape:              &diagram.Resource_Shapes,
-		sliceForNewCompositionShapes:       &diagram.ResourceTaskShapes,
+		sliceForNewCompositionShapes:       &diagram.ResourceComposition_Shapes,
 	}
 	callbacksRBS := addCreateItemShapeAndLinkButton(stager, confRBS)
 	callbacksRBS.OnBeforeCommit = func() {
@@ -451,7 +451,7 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 			Resource, *Resource, // AT, PAT (Added Element)
 			Resource, *Resource, // ParentAT, PParentAT (Parent Element)
 			ResourceShape, *ResourceShape, // CT, PCT (Concrete Shape)
-			ResourceTaskShape, *ResourceTaskShape, // ACT, PACT (Association Shape)
+			ResourceCompositionShape, *ResourceCompositionShape, // ACT, PACT (Association Shape)
 		]{
 			parentNode:                         resourcesNode,
 			sliceForNewAddedItem:               &library.RootResources,
@@ -460,7 +460,7 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 			parentNodeExpansionBooleanValue:    &diagram.IsResourcesNodeExpanded,
 			receivingDiagram:                   diagram,
 			sliceForNewAddedShape:              &diagram.Resource_Shapes,
-			sliceForNewCompositionShapes:       &diagram.ResourceTaskShapes,
+			sliceForNewCompositionShapes:       &diagram.ResourceComposition_Shapes,
 		}
 		callbacksRBSNode := addCreateItemShapeAndLinkButton(stager, confRBSNode)
 		callbacksRBSNode.OnBeforeCommit = func() {

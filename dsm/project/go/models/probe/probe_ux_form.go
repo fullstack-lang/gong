@@ -224,6 +224,19 @@ func FillUpFormFromGongstructName(
 		resourceshape := new(models.ResourceShape)
 		formGroup.HasSuppressButton = !isNewInstance
 		FillUpForm(resourceshape, formGroup, probe)
+	case "ResourceTask":
+		formGroup := (&form.FormGroup{
+			Name:  FormName,
+			Label: prefix + "ResourceTask Form",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__ResourceTaskFormCallback(
+			nil,
+			probe,
+			formGroup,
+		)
+		resourcetask := new(models.ResourceTask)
+		formGroup.HasSuppressButton = !isNewInstance
+		FillUpForm(resourcetask, formGroup, probe)
 	case "ResourceTaskShape":
 		formGroup := (&form.FormGroup{
 			Name:  FormName,

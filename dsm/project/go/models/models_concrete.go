@@ -557,33 +557,71 @@ var _ AssociationConcreteType = (*ProductCompositionShape)(nil)
 type ResourceTaskShape struct {
 	Name string
 
-	Resource *Resource
-
-	Task *Task
+	ResourceTask *ResourceTask
 
 	LinkShape
 }
 
-func (s *ResourceTaskShape) GetAbstractEndElement() AbstractType {
-	if s.Task == nil {
+func (s *ResourceTaskShape) GetAbstractElement() AbstractType {
+	if s.ResourceTask == nil {
 		return nil
 	}
-	return s.Task
+	return s.ResourceTask
+}
+
+func (s *ResourceTaskShape) SetAbstractElement(abstractElement AbstractType) {
+	if abstractElement == nil {
+		s.ResourceTask = nil
+		return
+	}
+	s.ResourceTask = abstractElement.(*ResourceTask)
+}
+
+func (s *ResourceTaskShape) GetAbstractEndElement() AbstractType {
+	if s.ResourceTask == nil || s.ResourceTask.Task == nil {
+		return nil
+	}
+	return s.ResourceTask.Task
 }
 
 func (s *ResourceTaskShape) SetAbstractEndElement(abstractElement AbstractType) {
-	s.Task = abstractElement.(*Task)
+	if s.ResourceTask != nil {
+		if task, ok := abstractElement.(*Task); ok {
+			s.ResourceTask.Task = task
+		}
+	}
 }
 
 func (s *ResourceTaskShape) GetAbstractStartElement() AbstractType {
-	if s.Resource == nil {
+	if s.ResourceTask == nil || s.ResourceTask.Resource == nil {
 		return nil
 	}
-	return s.Resource
+	return s.ResourceTask.Resource
 }
 
 func (s *ResourceTaskShape) SetAbstractStartElement(abstractElement AbstractType) {
-	s.Resource = abstractElement.(*Resource)
+	if s.ResourceTask != nil {
+		if resource, ok := abstractElement.(*Resource); ok {
+			s.ResourceTask.Resource = resource
+		}
+	}
 }
 
+var _ ConcreteType = (*ResourceTaskShape)(nil)
 var _ AssociationConcreteType = (*ResourceTaskShape)(nil)
+
+func addResourceTaskShapeToDiagram(stager *Stager, rt *ResourceTask, diagram *Diagram) *ResourceTaskShape {
+	shape := (&ResourceTaskShape{
+		Name:         rt.GetName(),
+		ResourceTask: rt,
+		LinkShape: LinkShape{
+			StartOrientation:  ORIENTATION_VERTICAL,
+			EndOrientation:    ORIENTATION_VERTICAL,
+			CornerOffsetRatio: 1.68,
+			StartRatio:        0.5,
+			EndRatio:          0.5,
+		},
+	}).Stage(stager.stage)
+	diagram.ResourceTaskShapes = append(diagram.ResourceTaskShapes, shape)
+	return shape
+}
