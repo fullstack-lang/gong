@@ -74,6 +74,14 @@ func (stager *Stager) createViews() {
 				stager.bookStager.BuildMainEditSplitArea(),
 			},
 		})
+
+		stager.splitStage.StageBranch(&split.View{
+			Name:      "Book Markdown",
+			Direction: split.Horizontal,
+			RootAsSplitAreas: []*split.AsSplitArea{
+				stager.bookStager.BuildMarkdownMainSplitArea(),
+			},
+		})
 	} else {
 		stager.splitStage.StageBranch(&split.View{
 			Name:           "Correspondence",
@@ -95,6 +103,20 @@ func (stager *Stager) createViews() {
 			},
 		},
 	})
+
+	if !stager.IsEmbedded() && stager.bookStager != nil && stager.bookStager.GetMarkdownStage() != nil {
+		stager.splitStage.StageBranch(&split.View{
+			Name:            "Book Markdown Probe",
+			IsSecondaryView: true,
+			RootAsSplitAreas: []*split.AsSplitArea{
+				{
+					Split: &split.Split{
+						StackName: stager.bookStager.GetMarkdownStage().GetProbeSplitStageName(),
+					},
+				},
+			},
+		})
+	}
 
 	stager.splitStage.Commit()
 }

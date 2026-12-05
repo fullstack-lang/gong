@@ -273,8 +273,15 @@ func (stager *Stager) enforceAtLeastOneDiagram() (changed bool) {
 	root := stager.getRootLibrary()
 	diagrams := stage.GetInstancesByOrder[*DiagramReq]()
 	if len(diagrams) == 0 {
+		diagramName := ""
+		if root != nil {
+			diagramName = root.Name
+		}
+		if diagramName == "" {
+			diagramName = "ReqIF Traceability Diagram"
+		}
 		diag := (&DiagramReq{
-			Name:             "ReqIF Traceability Diagram",
+			Name:             diagramName,
 			IsChecked:        true,
 			IsEditable_:      true,
 			Width:            1400,
@@ -282,7 +289,9 @@ func (stager *Stager) enforceAtLeastOneDiagram() (changed bool) {
 			DefaultBoxWidth:  290,
 			DefaultBoxHeigth: 115,
 		}).Stage(stage)
-		root.Diagrams = append(root.Diagrams, diag)
+		if root != nil {
+			root.Diagrams = append(root.Diagrams, diag)
+		}
 		return true
 	}
 

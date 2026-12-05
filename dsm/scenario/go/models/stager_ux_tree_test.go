@@ -365,3 +365,33 @@ func TestScenarioButtonClicks(t *testing.T) {
 		t.Fatalf("expected parameters count to increase by 1, got %d", len(scenario.Parameters))
 	}
 }
+
+func TestScenarioInitialDiagramNameMatchesScenario(t *testing.T) {
+	stage := NewStage("test_scenario_diag_name")
+	probe := &testMockProbe{}
+	stager := &Stager{
+		stage:                stage,
+		probeForm:            probe,
+		map_Element_Diagrams: make(map[AbstractType][]*Diagram),
+	}
+
+	analysis := (&Analysis{Name: "Transition Analysis"}).Stage(stage)
+	scNamed := (&Scenario{Name: "Baseline Transition"}).Stage(stage)
+	scInteractive := (&Scenario{Name: ""}).Stage(stage)
+	analysis.Scenarios = append(analysis.Scenarios, scNamed, scInteractive)
+
+	stager.enforceSemantic()
+
+	if len(scNamed.Diagrams) != 1 || scNamed.Diagrams[0].Name != "Baseline Transition" {
+		t.Fatalf("expected diagram named 'Baseline Transition', got %+v", scNamed.Diagrams)
+	}
+	if len(scInteractive.Diagrams) != 1 || scInteractive.Diagrams[0].Name != "Default Diagram" {
+		t.Fatalf("expected placeholder 'Default Diagram', got %+v", scInteractive.Diagrams)
+	}
+
+	scInteractive.Name = "Accelerated Transition"
+	stager.enforceSemantic()
+	if scInteractive.Diagrams[0].Name != "Accelerated Transition" {
+		t.Fatalf("expected synced diagram name 'Accelerated Transition', got %q", scInteractive.Diagrams[0].Name)
+	}
+}

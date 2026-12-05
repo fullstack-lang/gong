@@ -573,6 +573,167 @@ func loadEmbeddedPackages(
 			}
 		}
 	}
+
+	// Link cross-package GongInterface implementations (both explicit var _ pkg.IF = (*T)(nil) and method sets)
+	ifacesByPkgPathAndName := make(map[string]*gong.GongInterface)
+	ifacesByPkgAndName := make(map[string]*gong.GongInterface)
+	ifacesByName := make(map[string]*gong.GongInterface)
+	for gi := range *stage.GetInstancesSet[*gong.GongInterface]() {
+		if _, exists := ifacesByName[gi.Name]; !exists {
+			ifacesByName[gi.Name] = gi
+		}
+		if gi.ModelPkg != nil {
+			if gi.ModelPkg.PkgPath != "" {
+				ifacesByPkgPathAndName[gi.ModelPkg.PkgPath+"."+gi.Name] = gi
+				if alias, ok := pkgPathToAlias[gi.ModelPkg.PkgPath]; ok && alias != "" {
+					ifacesByPkgAndName[alias+"."+gi.Name] = gi
+				}
+			}
+			if gi.ModelPkg.PkgGoName != "" {
+				if _, exists := ifacesByPkgAndName[gi.ModelPkg.PkgGoName+"."+gi.Name]; !exists || gi.ModelPkg.PkgPath == rootPkgPath {
+					ifacesByPkgAndName[gi.ModelPkg.PkgGoName+"."+gi.Name] = gi
+				}
+			}
+		}
+	}
+
+	resolveTargetGI := func(owningPkgPath string, owningPkgName string, fileImports map[string]string, expr ast.Expr) *gong.GongInterface {
+		switch x := expr.(type) {
+		case *ast.SelectorExpr:
+			pkgIdent, isIdent := x.X.(*ast.Ident)
+			targetName := x.Sel.Name
+			if isIdent {
+				if impPath, ok := fileImports[pkgIdent.Name]; ok {
+					if gi := ifacesByPkgPathAndName[impPath+"."+targetName]; gi != nil {
+						return gi
+					}
+				}
+				if gi := ifacesByPkgAndName[pkgIdent.Name+"."+targetName]; gi != nil {
+					return gi
+				}
+			}
+			return ifacesByName[targetName]
+		case *ast.Ident:
+			if owningPkgPath != "" {
+				if gi := ifacesByPkgPathAndName[owningPkgPath+"."+x.Name]; gi != nil {
+					return gi
+				}
+			}
+			if gi := ifacesByPkgAndName[owningPkgName+"."+x.Name]; gi != nil {
+				return gi
+			}
+			return ifacesByName[x.Name]
+		}
+		return nil
+	}
+
+	addImplementor := func(gi *gong.GongInterface, gs *gong.GongStruct) {
+		if gi == nil || gs == nil || slices.Contains(gi.ImplementingGongStructs, gs) {
+			return
+		}
+		gi.ImplementingGongStructs = append(gi.ImplementingGongStructs, gs)
+	}
+
+	methodsByGS := make(map[*gong.GongStruct]map[string]bool)
+	for gs := range *stage.GetInstancesSet[*gong.GongStruct]() {
+		methodsByGS[gs] = map[string]bool{"GetName": true}
+	}
+
+	extractStructIdentFromNilCast := func(expr ast.Expr) ast.Expr {
+		call, ok := expr.(*ast.CallExpr)
+		if !ok {
+			return nil
+		}
+		paren, ok := call.Fun.(*ast.ParenExpr)
+		if !ok {
+			return nil
+		}
+		star, ok := paren.X.(*ast.StarExpr)
+		if !ok {
+			return nil
+		}
+		return star.X
+	}
+
+	for _, pkgs := range allPkgs {
+		for _, astPkg := range pkgs {
+			owningPkgPath := modelPkgByAstPkg[astPkg]
+			for _, file := range astPkg.Files {
+				fileImports := make(map[string]string)
+				for _, imp := range file.Imports {
+					impP := strings.Trim(imp.Path.Value, "\"`")
+					alias := filepath.Base(impP)
+					if imp.Name != nil && imp.Name.Name != "_" && imp.Name.Name != "." {
+						alias = imp.Name.Name
+					}
+					fileImports[alias] = impP
+				}
+
+				for _, decl := range file.Decls {
+					switch d := decl.(type) {
+					case *ast.FuncDecl:
+						if d.Recv == nil || len(d.Recv.List) == 0 || d.Name == nil {
+							continue
+						}
+						recvExpr := d.Recv.List[0].Type
+						if star, ok := recvExpr.(*ast.StarExpr); ok {
+							recvExpr = star.X
+						}
+						if gs := resolveTargetGS(owningPkgPath, astPkg.Name, fileImports, recvExpr); gs != nil {
+							methodsByGS[gs][d.Name.Name] = true
+						}
+					case *ast.GenDecl:
+						if d.Tok != token.VAR {
+							continue
+						}
+						for _, spec := range d.Specs {
+							vs, ok := spec.(*ast.ValueSpec)
+							if !ok || vs.Type == nil || len(vs.Values) == 0 {
+								continue
+							}
+							gi := resolveTargetGI(owningPkgPath, astPkg.Name, fileImports, vs.Type)
+							if gi == nil {
+								continue
+							}
+							for _, val := range vs.Values {
+								if structExpr := extractStructIdentFromNilCast(val); structExpr != nil {
+									if gs := resolveTargetGS(owningPkgPath, astPkg.Name, fileImports, structExpr); gs != nil {
+										addImplementor(gi, gs)
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	for gi := range *stage.GetInstancesSet[*gong.GongInterface]() {
+		if len(gi.GongInterfaceMethods) > 0 {
+			for gs, mset := range methodsByGS {
+				allFound := true
+				for _, m := range gi.GongInterfaceMethods {
+					if !mset[m.Name] {
+						allFound = false
+						break
+					}
+				}
+				if allFound {
+					addImplementor(gi, gs)
+				}
+			}
+		}
+		slices.SortFunc(gi.ImplementingGongStructs, func(a, b *gong.GongStruct) int {
+			return strings.Compare(a.Name, b.Name)
+		})
+	}
+	for gif := range *stage.GetInstancesSet[*gong.GongInterfaceField]() {
+		if gif.GongInterface != nil && len(gif.GongInterface.ImplementingGongStructs) > 0 {
+			gif.ImplementingGongStructs = gif.GongInterface.ImplementingGongStructs
+		}
+	}
+
 	stage.Commit()
 }
 

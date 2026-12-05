@@ -58,6 +58,7 @@ func (stager *Stager) enforceSemanticOnePass(needCommit bool, stage *Stage) bool
 
 		// concrete semantic check
 
+		{"enforceAtLeastOneDiagramPerScenario", stager.enforceAtLeastOneDiagramPerScenario},
 		{"enforceShapesAbstractConsistency", stager.enforceShapesAbstractConsistency},
 	}
 

@@ -43,6 +43,14 @@ func (stager *Stager) enforceSemanticOnePass(needCommit bool, stage *Stage) bool
 
 func (stager *Stager) enforceSemanticShapeWithCorrectMEtaIDentifiers() (needCommit bool) {
 
+	var rootPkgPath string
+	for _, imp := range stager.stage.MetaPackageImports {
+		if imp.Alias == "ref_models" {
+			rootPkgPath = strings.Trim(imp.Path, "\"")
+			break
+		}
+	}
+
 	map_Pkg_StructName_GongStruct := make(map[string]*gong.GongStruct)
 	map_StructName_GongStruct := make(map[string]*gong.GongStruct)
 	for gongStruct := range *stager.gongStage.GetInstancesSet[*gong.GongStruct]() {
@@ -50,8 +58,20 @@ func (stager *Stager) enforceSemanticShapeWithCorrectMEtaIDentifiers() (needComm
 		if gongStruct.ModelPkg != nil && gongStruct.ModelPkg.PkgGoName != "" {
 			pkgName = gongStruct.ModelPkg.PkgGoName
 		}
-		map_Pkg_StructName_GongStruct[pkgName+"."+gongStruct.Name] = gongStruct
-		if _, exists := map_StructName_GongStruct[gongStruct.Name]; !exists {
+		isRoot := gongStruct.ModelPkg != nil && rootPkgPath != "" && gongStruct.ModelPkg.PkgPath == rootPkgPath
+		if _, exists := map_Pkg_StructName_GongStruct[pkgName+"."+gongStruct.Name]; !exists || isRoot {
+			map_Pkg_StructName_GongStruct[pkgName+"."+gongStruct.Name] = gongStruct
+		}
+		if len(stager.stage.MetaPackageImports) > 0 && gongStruct.ModelPkg != nil {
+			for _, imp := range stager.stage.MetaPackageImports {
+				cleanPath := strings.Trim(imp.Path, "\"")
+				if cleanPath == gongStruct.ModelPkg.PkgPath {
+					aliasPkg := strings.TrimPrefix(imp.Alias, "ref_")
+					map_Pkg_StructName_GongStruct[aliasPkg+"."+gongStruct.Name] = gongStruct
+				}
+			}
+		}
+		if _, exists := map_StructName_GongStruct[gongStruct.Name]; !exists || isRoot {
 			map_StructName_GongStruct[gongStruct.Name] = gongStruct
 		}
 	}
@@ -71,8 +91,20 @@ func (stager *Stager) enforceSemanticShapeWithCorrectMEtaIDentifiers() (needComm
 		if gongInterface.ModelPkg != nil && gongInterface.ModelPkg.PkgGoName != "" {
 			pkgName = gongInterface.ModelPkg.PkgGoName
 		}
-		map_Pkg_InterfaceName_GongInterface[pkgName+"."+gongInterface.Name] = gongInterface
-		if _, exists := map_InterfaceName_GongInterface[gongInterface.Name]; !exists {
+		isRoot := gongInterface.ModelPkg != nil && rootPkgPath != "" && gongInterface.ModelPkg.PkgPath == rootPkgPath
+		if _, exists := map_Pkg_InterfaceName_GongInterface[pkgName+"."+gongInterface.Name]; !exists || isRoot {
+			map_Pkg_InterfaceName_GongInterface[pkgName+"."+gongInterface.Name] = gongInterface
+		}
+		if len(stager.stage.MetaPackageImports) > 0 && gongInterface.ModelPkg != nil {
+			for _, imp := range stager.stage.MetaPackageImports {
+				cleanPath := strings.Trim(imp.Path, "\"")
+				if cleanPath == gongInterface.ModelPkg.PkgPath {
+					aliasPkg := strings.TrimPrefix(imp.Alias, "ref_")
+					map_Pkg_InterfaceName_GongInterface[aliasPkg+"."+gongInterface.Name] = gongInterface
+				}
+			}
+		}
+		if _, exists := map_InterfaceName_GongInterface[gongInterface.Name]; !exists || isRoot {
 			map_InterfaceName_GongInterface[gongInterface.Name] = gongInterface
 		}
 	}
@@ -380,9 +412,23 @@ func (stager *Stager) computeExpectedInterfaceIdentifierMeta(targetGI *gong.Gong
 
 	if currentFieldTypeIdentifierMeta != nil {
 		currentPkg, currentName := IdentifierMetaToPackageAndGongStructName(currentFieldTypeIdentifierMeta)
-		if currentName == targetIfaceName && (currentPkg == targetPkgName || currentPkg == "") {
-			if str, ok := currentFieldTypeIdentifierMeta.(string); ok {
-				return str
+		if currentName == targetIfaceName {
+			if currentPkg == targetPkgName || currentPkg == "" {
+				if str, ok := currentFieldTypeIdentifierMeta.(string); ok {
+					return str
+				}
+			}
+			for _, imp := range stager.stage.MetaPackageImports {
+				if imp.Alias == RefPrefixReferencedPackage+currentPkg {
+					cleanPath := strings.Trim(imp.Path, "\"")
+					if (targetGI.ModelPkg != nil && targetGI.ModelPkg.PkgPath != "" && cleanPath == targetGI.ModelPkg.PkgPath) ||
+						strings.HasSuffix(cleanPath, "/"+targetPkgName) ||
+						(targetPkgName == "models" && (cleanPath == "models" || strings.HasSuffix(cleanPath, "/models"))) {
+						if str, ok := currentFieldTypeIdentifierMeta.(string); ok {
+							return str
+						}
+					}
+				}
 			}
 		}
 	}
@@ -392,6 +438,15 @@ func (stager *Stager) computeExpectedInterfaceIdentifierMeta(targetGI *gong.Gong
 		if name == targetIfaceName && (pkg == targetPkgName || targetPkgName == "models" || pkg == "") {
 			if str, ok := gongInterfaceShape.IdentifierMeta.(string); ok {
 				return str
+			}
+		}
+	}
+
+	if len(stager.stage.MetaPackageImports) > 0 {
+		for _, imp := range stager.stage.MetaPackageImports {
+			cleanPath := strings.Trim(imp.Path, "\"")
+			if targetGI.ModelPkg != nil && targetGI.ModelPkg.PkgPath != "" && cleanPath == targetGI.ModelPkg.PkgPath {
+				return "new(" + imp.Alias + "." + targetIfaceName + ")"
 			}
 		}
 	}

@@ -26,14 +26,30 @@ func (stager *Stager) enforceAtLeastOneDiagramPerStateMachine() (needCommit bool
 				}
 			}
 
+			diagramName := stateMachine.Name
+			if diagramName == "" {
+				diagramName = "New Diagram"
+			}
+
 			newDiagram := (&Diagram{
-				Name:        "New Diagram",
+				Name:        diagramName,
 				IsEditable_: true,
 				IsChecked:   !hasCheckedDiagram,
 			}).Stage(stage)
 			stateMachine.Diagrams = append(stateMachine.Diagrams, newDiagram)
 
 			needCommit = true
+			continue
+		}
+
+		// When a StateMachine was created interactively with an empty Name (inline rename mode)
+		// and then named on the next commit, update its placeholder "New Diagram" name to match.
+		if len(stateMachine.Diagrams) == 1 && stateMachine.Name != "" {
+			diag := stateMachine.Diagrams[0]
+			if diag != nil && !diag.GetIsInRenameMode() && diag.Name == "New Diagram" {
+				diag.Name = stateMachine.Name
+				needCommit = true
+			}
 		}
 	}
 

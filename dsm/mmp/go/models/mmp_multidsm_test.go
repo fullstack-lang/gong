@@ -13,6 +13,9 @@ import (
 
 	book "github.com/fullstack-lang/gong/dsm/book/go/models"
 	capture "github.com/fullstack-lang/gong/dsm/capture/go/models"
+	load "github.com/fullstack-lang/gong/lib/load/go/models"
+	markdown "github.com/fullstack-lang/gong/lib/markdown/go/models"
+	split "github.com/fullstack-lang/gong/lib/split/go/models"
 	svg "github.com/fullstack-lang/gong/lib/svg/go/models"
 	tree_buttons "github.com/fullstack-lang/gong/lib/tree/go/buttons"
 	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
@@ -125,6 +128,40 @@ func TestMMPMultiDSMCompositionPersistenceAndWebsiteExport(t *testing.T) {
 	}
 	if !foundSVGFile && !strings.Contains(htmlCorpus, "<svg") {
 		t.Fatalf("expected exported Book website to include rendered Capture SVG figure")
+	}
+
+	// 3b. Verify live Book Markdown stage & standalone .md export weave Capture correspondences and rendered SVGs
+	mdStage := stager.GetBookStager().GetMarkdownStage()
+	if mdStage == nil {
+		t.Fatalf("expected embedded BookStager to expose markdownStage")
+	}
+	mdContents := mdStage.GetInstancesSorted[*markdown.Content]()
+	if len(mdContents) != 1 || !strings.Contains(mdContents[0].Content, "Chief Systems Architect") || !strings.Contains(mdContents[0].Content, "(svg:") {
+		t.Fatalf("expected embedded Book markdownStage to contain woven Capture prose and svg: figure reference, got: %+v", mdContents)
+	}
+	if len(mdStage.GetInstancesSorted[*markdown.SvgImage]()) == 0 {
+		t.Fatalf("expected embedded Book markdownStage to stage rendered Capture SvgImage")
+	}
+	foundBookMarkdownView := false
+	for _, v := range stager.GetSplitStage().GetInstancesSorted[*split.View]() {
+		if v.Name == "Book Markdown" {
+			foundBookMarkdownView = true
+			break
+		}
+	}
+	if !foundBookMarkdownView {
+		t.Fatalf("expected 'Book Markdown' split.View in dsm/mmp")
+	}
+	exportedMD, err := stager.ExportBookMarkdown()
+	if err != nil {
+		t.Fatalf("ExportBookMarkdown failed: %v", err)
+	}
+	if !strings.Contains(exportedMD, "Chief Systems Architect") || !strings.Contains(exportedMD, "data:image/svg+xml;base64,") {
+		t.Fatalf("expected exported MMP Markdown to include Capture correspondences and inline SVG data URI")
+	}
+	extDownloads := stager.loadStage.GetInstancesSorted[*load.FileToDownload]()
+	if len(extDownloads) != 1 || !strings.HasSuffix(extDownloads[0].Name, ".md") {
+		t.Fatalf("expected .md FileToDownload staged on MMP external loadStage, got %+v", extDownloads)
 	}
 
 	// 4. Verify Multi-DSM Directory Persistence (stage_capture.go, stage_book.go, stage_mmp.go)

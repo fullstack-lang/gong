@@ -254,8 +254,12 @@ func (stager *Stager) enforceAtLeastOneDiagram() (changed bool) {
 
 	diagrams := stage.GetInstancesByOrder[*DiagramBook]()
 	if len(diagrams) == 0 {
+		diagramName := root.Name
+		if diagramName == "" {
+			diagramName = "Book Structure Overview"
+		}
 		diag := (&DiagramBook{
-			Name:                     "Book Structure Overview",
+			Name:                     diagramName,
 			IsChecked:                true,
 			IsEditable_:              true,
 			IsShowPrefix:             true,

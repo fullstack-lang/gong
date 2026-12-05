@@ -174,8 +174,12 @@ func (stager *Stager) enforceAtLeastOneDiagram() (changed bool) {
 
 	diagrams := stage.GetInstancesByOrder[*DiagramMmp]()
 	if len(diagrams) == 0 {
+		diagramName := root.Name
+		if diagramName == "" {
+			diagramName = "Capture-Book MMP Correspondence View"
+		}
 		diag := (&DiagramMmp{
-			Name:                                 "Capture-Book MMP Correspondence View",
+			Name:                                 diagramName,
 			IsChecked:                            true,
 			IsEditable_:                          true,
 			Width:                                1320,

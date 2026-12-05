@@ -92,6 +92,19 @@ func (stager *Stager) ExportBookWebsite() (string, error) {
 	return "", nil
 }
 
+// ExportBookMarkdown synchronizes reverse interfaces and rendered Capture diagram SVGs,
+// then delegates standalone Markdown (.md) export to the Book DSM Stager.
+func (stager *Stager) ExportBookMarkdown() (string, error) {
+	if stager.stage != nil {
+		stager.stage.SyncReverseInterfaces()
+	}
+	stager.syncDiagramCorrespondenceSVGs()
+	if stager.bookStager != nil {
+		return stager.bookStager.ExportMarkdown()
+	}
+	return "", nil
+}
+
 // syncDiagramCorrespondenceSVGs renders linked Capture diagrams into DiagramCorrespondence.renderedSVG
 // (and syncs empty TargetImages[i].SvgContent) so Book website exports always reflect live diagrams.
 func (stager *Stager) syncDiagramCorrespondenceSVGs() {

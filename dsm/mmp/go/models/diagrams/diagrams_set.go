@@ -31,11 +31,28 @@ func _(stage *models.Stage) {
 	// ------------------------------------------------------------------------
 	// Phase 1: Declarations (in topological order: leaves first)
 	// ------------------------------------------------------------------------
+	__models__Classdiagram__00000000_ := (&models.Classdiagram{Name: `Default`}).Stage(stage)
 	__models__DiagramPackage__00000000_ := (&models.DiagramPackage{Name: `Diagram Package created the 2026-12-03T00:42:50Z`}).Stage(stage)
 
 	// ------------------------------------------------------------------------
 	// Phase 2: Value Initializations
 	// ------------------------------------------------------------------------
+	__models__Classdiagram__00000000_.Name = `Default`
+	__models__Classdiagram__00000000_.Description = ``
+	__models__Classdiagram__00000000_.IsIncludedInStaticWebSite = false
+	__models__Classdiagram__00000000_.ShowNbInstances = false
+	__models__Classdiagram__00000000_.ShowMultiplicity = false
+	__models__Classdiagram__00000000_.ShowLinkNames = false
+	__models__Classdiagram__00000000_.IsInRenameMode = false
+	__models__Classdiagram__00000000_.IsExpanded = true
+	__models__Classdiagram__00000000_.NodeGongStructsIsExpanded = true
+	__models__Classdiagram__00000000_.NodeGongStructNodeExpansion = ``
+	__models__Classdiagram__00000000_.NodeGongInterfacesIsExpanded = false
+	__models__Classdiagram__00000000_.NodeGongInterfaceNodeExpansion = ``
+	__models__Classdiagram__00000000_.NodeGongEnumsIsExpanded = false
+	__models__Classdiagram__00000000_.NodeGongEnumNodeExpansion = ``
+	__models__Classdiagram__00000000_.NodeGongNotesIsExpanded = false
+	__models__Classdiagram__00000000_.NodeGongNoteNodeExpansion = ``
 	__models__DiagramPackage__00000000_.Name = `Diagram Package created the 2026-12-03T00:42:50Z`
 	__models__DiagramPackage__00000000_.Path = ``
 	__models__DiagramPackage__00000000_.GongModelPath = ``
@@ -44,5 +61,7 @@ func _(stage *models.Stage) {
 	// ------------------------------------------------------------------------
 	// Phase 3: Pointer Setups (Intra-stage and Cross-stage pointers)
 	// ------------------------------------------------------------------------
+	__models__DiagramPackage__00000000_.Classdiagrams = append(__models__DiagramPackage__00000000_.Classdiagrams, __models__Classdiagram__00000000_)
+	__models__DiagramPackage__00000000_.SelectedClassdiagram = __models__Classdiagram__00000000_
 }
 

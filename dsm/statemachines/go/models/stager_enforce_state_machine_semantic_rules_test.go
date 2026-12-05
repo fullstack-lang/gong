@@ -225,8 +225,8 @@ func TestEnforceAtLeastOneDiagramPerStateMachine(t *testing.T) {
 	if len(sm.Diagrams) != 1 {
 		t.Fatalf("expected 1 diagram after enforcement, got %d", len(sm.Diagrams))
 	}
-	if sm.Diagrams[0].Name != "New Diagram" {
-		t.Errorf("expected diagram name 'New Diagram', got %q", sm.Diagrams[0].Name)
+	if sm.Diagrams[0].Name != "TrafficLight" {
+		t.Errorf("expected diagram name 'TrafficLight', got %q", sm.Diagrams[0].Name)
 	}
 	if !sm.Diagrams[0].IsChecked {
 		t.Errorf("expected first diagram to be checked")
@@ -247,6 +247,22 @@ func TestEnforceAtLeastOneDiagramPerStateMachine(t *testing.T) {
 	needCommit2 := stager.enforceAtLeastOneDiagramPerStateMachine()
 	if needCommit2 {
 		t.Errorf("expected needCommit to be false on second pass")
+	}
+
+	// Interactive empty-name StateMachine -> placeholder "New Diagram" -> synced once named
+	smInteractive := (&StateMachine{Name: ""}).Stage(stage)
+	if !stager.enforceAtLeastOneDiagramPerStateMachine() {
+		t.Fatalf("expected needCommit when creating diagram for unnamed state machine")
+	}
+	if len(smInteractive.Diagrams) != 1 || smInteractive.Diagrams[0].Name != "New Diagram" {
+		t.Fatalf("expected placeholder diagram name 'New Diagram', got %+v", smInteractive.Diagrams)
+	}
+	smInteractive.Name = "Elevator"
+	if !stager.enforceAtLeastOneDiagramPerStateMachine() {
+		t.Fatalf("expected needCommit when syncing diagram name to newly named state machine")
+	}
+	if smInteractive.Diagrams[0].Name != "Elevator" {
+		t.Errorf("expected synced diagram name 'Elevator', got %q", smInteractive.Diagrams[0].Name)
 	}
 	if len(sm.Diagrams) != 1 {
 		t.Fatalf("expected still 1 diagram, got %d", len(sm.Diagrams))

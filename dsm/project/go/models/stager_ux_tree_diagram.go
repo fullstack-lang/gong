@@ -153,6 +153,23 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 		}
 		diagramNode.Menu.Buttons = append(diagramNode.Menu.Buttons, layoutButton)
 	}
+	if !diagram.IsTimeDiagram {
+		layoutLinksButton := &tree.Button{
+			Name:            "Layout Links",
+			Icon:            string(buttons.BUTTON_route),
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			ToolTipText:     "Layout Dependency Links (experimental)",
+			OnClick: func() {
+				layoutDiagramLinks(diagram, stager)
+				stager.stage.Commit()
+			},
+		}
+		if diagramNode.Menu == nil {
+			diagramNode.Menu = &tree.Menu{Name: "Menu"}
+		}
+		diagramNode.Menu.Buttons = append(diagramNode.Menu.Buttons, layoutLinksButton)
+	}
 
 	confNotes := ItemShapeAndLinkButtonConfiguration[
 		Note, *Note, // AT, PAT (Added Element)

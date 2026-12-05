@@ -129,6 +129,17 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 	libraryNode.OnClick = onNodeClicked(stager, library)
 
 	libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
+		Name:            library.Name + "-export-mmp-md",
+		Icon:            string(tree_buttons.BUTTON_description),
+		HasToolTip:      true,
+		ToolTipText:     "Export Modelling Management Plan Markdown (.md via dsm/book)",
+		ToolTipPosition: tree.Above,
+		OnClick: func() {
+			_, _ = stager.ExportBookMarkdown()
+		},
+	})
+
+	libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
 		Name:            library.Name + "-export-mmp-ssg",
 		Icon:            string(tree_buttons.BUTTON_web),
 		HasToolTip:      true,

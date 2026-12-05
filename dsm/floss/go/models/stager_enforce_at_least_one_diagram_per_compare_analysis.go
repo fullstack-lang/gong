@@ -4,15 +4,25 @@ func (stager *Stager) enforceAtLeastOneDiagramPerCompareAnalysis() (needCommit b
 	stage := stager.stage
 
 	// enforce that there is at least one diagram per compare analysis
-	for compareAnalysis := range *stage.GetInstancesSet[*CompareAnalysis]() {
+	for _, compareAnalysis := range stage.GetInstancesSorted[*CompareAnalysis]() {
 		if len(compareAnalysis.DiagramFlossEquations) == 0 {
+			diagramName := compareAnalysis.Name
+			if diagramName == "" {
+				diagramName = "DiagramFlossEquation"
+			}
 			diagram := (&DiagramFlossEquation{
-				Name:        compareAnalysis.Name + " Equation Diagram",
+				Name:        diagramName,
 				IsEditable_: true,
 				Scale:       5.0,
 			}).Stage(stage)
 			compareAnalysis.DiagramFlossEquations = append(compareAnalysis.DiagramFlossEquations, diagram)
 			needCommit = true
+		} else if len(compareAnalysis.DiagramFlossEquations) == 1 && compareAnalysis.Name != "" {
+			diag := compareAnalysis.DiagramFlossEquations[0]
+			if diag != nil && !diag.GetIsInRenameMode() && diag.Name == "DiagramFlossEquation" {
+				diag.Name = compareAnalysis.Name
+				needCommit = true
+			}
 		}
 
 		for _, diagram := range compareAnalysis.DiagramFlossEquations {

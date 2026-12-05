@@ -134,6 +134,18 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 	libraryNode.OnNameChange = stager.onNameChange(library)
 	libraryNode.OnClick = onNodeClicked(stager, library)
 
+	// Quick-action button to export the Book as a standalone Markdown (.md) document
+	libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
+		Name:            library.Name + "-export-markdown",
+		Icon:            string(tree_buttons.BUTTON_description),
+		HasToolTip:      true,
+		ToolTipText:     "Export Book as Markdown (.md)",
+		ToolTipPosition: tree.Above,
+		OnClick: func() {
+			_, _ = stager.ExportMarkdown()
+		},
+	})
+
 	// Quick-action button to export the static HTML website via lib/ssg
 	libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
 		Name:            library.Name + "-export-ssg",

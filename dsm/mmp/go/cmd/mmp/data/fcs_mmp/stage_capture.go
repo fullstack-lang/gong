@@ -160,10 +160,10 @@ func StageCapture(stage *capture.Stage) {
 	__capture__DeliverableShape__00000000_.FontColor = `#333333`
 	__capture__Diagram__00000000_.Name = `Stakeholder Needs & Viewpoints Overview`
 	__capture__Diagram__00000000_.ComputedPrefix = `1`
-	__capture__Diagram__00000000_.IsExpanded = true
+	__capture__Diagram__00000000_.IsExpanded = false
 	__capture__Diagram__00000000_.IsChecked = true
 	__capture__Diagram__00000000_.IsEditable_ = true
-	__capture__Diagram__00000000_.IsShowPivotCorrespondences = true
+	__capture__Diagram__00000000_.IsShowPivotCorrespondences = false
 	__capture__Diagram__00000000_.ShowPrefix = true
 	__capture__Diagram__00000000_.DefaultBoxWidth = 220.000000
 	__capture__Diagram__00000000_.DefaultBoxHeigth = 70.000000

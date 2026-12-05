@@ -18,6 +18,9 @@ import (
 	ssg_stack "github.com/fullstack-lang/gong/lib/ssg/go/level1stack"
 	ssg "github.com/fullstack-lang/gong/lib/ssg/go/models"
 
+	markdown "github.com/fullstack-lang/gong/lib/markdown/go/models"
+	markdown_stack "github.com/fullstack-lang/gong/lib/markdown/go/stack"
+
 	load_fullstack "github.com/fullstack-lang/gong/lib/load/go/fullstack"
 	load "github.com/fullstack-lang/gong/lib/load/go/models"
 
@@ -33,6 +36,7 @@ type Stager struct {
 	treeStage           *tree.Stage
 	svgStage            *svg.Stage
 	ssgStage            *ssg.Stage
+	markdownStage       *markdown.Stage
 	loadStage           *load.Stage
 	loadStageMultistage *load.Stage
 	externalLoadStage   *load.Stage
@@ -69,6 +73,10 @@ func (stager *Stager) GetSsgStage() *ssg.Stage {
 	return stager.ssgStage
 }
 
+func (stager *Stager) GetMarkdownStage() *markdown.Stage {
+	return stager.markdownStage
+}
+
 // SetExternalLoadStage wires a parent composing Stager's visible loadStage so
 // ExportWebsite() delivers the downloadable site.zip even when Book runs embedded.
 func (stager *Stager) SetExternalLoadStage(ls *load.Stage) {
@@ -81,6 +89,7 @@ func (stager *Stager) SetExternalLoadStage(ls *load.Stage) {
 func (stager *Stager) RefreshViews() {
 	stager.ux_tree()
 	stager.svg()
+	stager.ux_markdown()
 	if !stager.IsEmbedded() {
 		stager.button()
 		stager.load()
@@ -141,6 +150,7 @@ func newStager(
 		}
 	})
 	stager.ssgStage = ssg_stack.NewLevel1Stack(stager.SubStackName("ssg"), "", "", true, true).Stage
+	stager.markdownStage = markdown_stack.NewStack(r, stager.SubStackName("markdown"), "", "", "", true, true).Stage
 	stager.svgStage = svg_stack.NewStack(r, stager.SubStackName("svg"), "", "", "", true, true).Stage
 	stager.loadStage, _ = load_fullstack.NewStackInstance(r, stager.SubStackName("load"))
 	stager.loadStageMultistage, _ = load_fullstack.NewStackInstance(r, stager.SubStackName("multistage"))

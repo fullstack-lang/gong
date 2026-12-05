@@ -7,6 +7,10 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	load "github.com/fullstack-lang/gong/lib/load/go/models"
+	markdown "github.com/fullstack-lang/gong/lib/markdown/go/models"
+	split "github.com/fullstack-lang/gong/lib/split/go/models"
 )
 
 func TestStandaloneBookAndSSGWebsiteExport(t *testing.T) {
@@ -62,5 +66,58 @@ func TestStandaloneBookAndSSGWebsiteExport(t *testing.T) {
 	}
 	if !foundIndex {
 		t.Fatalf("expected index.html inside exported static website zip")
+	}
+
+	// Verify live lib/markdown visualization stage
+	mdStage := stager.GetMarkdownStage()
+	if mdStage == nil {
+		t.Fatalf("expected non-nil markdownStage on Book Stager")
+	}
+	mdContents := mdStage.GetInstancesSorted[*markdown.Content]()
+	if len(mdContents) != 1 {
+		t.Fatalf("expected 1 markdown.Content in markdownStage, got %d", len(mdContents))
+	}
+	mdDoc := mdContents[0].Content
+	for _, want := range []string{
+		"# Systems Engineering Modelling Handbook",
+		"## 1 Purpose and Scope",
+		"> **Important:**",
+		"## 2 Architecture Viewpoints & Figures",
+		"![Figure 2.1 — Book, Chapter, Paragraph, and Image composition.](svg:svg_fig_1)",
+		"### 2.1 Diagram Conventions",
+		"> **Note:**",
+	} {
+		if !strings.Contains(mdDoc, want) {
+			t.Fatalf("expected live markdown preview to contain %q, got:\n%s", want, mdDoc)
+		}
+	}
+	svgImgs := mdStage.GetInstancesSorted[*markdown.SvgImage]()
+	if len(svgImgs) != 1 || !strings.Contains(svgImgs[0].Content, "<svg") {
+		t.Fatalf("expected 1 staged markdown.SvgImage with <svg>, got %+v", svgImgs)
+	}
+
+	// Verify Markdown split view is registered
+	foundMarkdownView := false
+	for _, v := range stager.GetSplitStage().GetInstancesSorted[*split.View]() {
+		if v.Name == "Markdown" {
+			foundMarkdownView = true
+			break
+		}
+	}
+	if !foundMarkdownView {
+		t.Fatalf("expected 'Markdown' split.View in standalone dsm/book")
+	}
+
+	// Verify standalone .md export and FileToDownload staging
+	exportedMD, err := stager.ExportMarkdown()
+	if err != nil {
+		t.Fatalf("ExportMarkdown failed: %v", err)
+	}
+	if !strings.Contains(exportedMD, "data:image/svg+xml;base64,") {
+		t.Fatalf("expected exported .md to inline SVG data URI, got:\n%s", exportedMD)
+	}
+	downloads := stager.loadStage.GetInstancesSorted[*load.FileToDownload]()
+	if len(downloads) != 1 || !strings.HasSuffix(downloads[0].Name, ".md") {
+		t.Fatalf("expected .md FileToDownload staged on loadStage, got %+v", downloads)
 	}
 }

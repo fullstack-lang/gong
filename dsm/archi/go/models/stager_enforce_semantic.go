@@ -158,8 +158,12 @@ func (stager *Stager) enforceAtLeastOneDiagram() (changed bool) {
 
 	diagrams := stage.GetInstancesByOrder[*DiagramArchi]()
 	if len(diagrams) == 0 {
+		diagramName := root.Name
+		if diagramName == "" {
+			diagramName = "Process-Structure Correspondence View"
+		}
 		diag := (&DiagramArchi{
-			Name:                              "Process-Structure Correspondence View",
+			Name:                              diagramName,
 			IsChecked:                         true,
 			IsEditable_:                       true,
 			Width:                             1320,
