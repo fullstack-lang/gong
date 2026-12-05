@@ -5,11 +5,10 @@ import (
 )
 
 func getPersistanceFile(stager *Stager) string {
-	if stager.stage.OnInitCommitCallback != nil {
+	if stager.stage.OnInitCommitCallback != nil && stager.persistanceFile != "" {
 		return stager.persistanceFile
-	} else {
-		return "no persistance"
 	}
+	return stager.GetPersistenceLabel()
 }
 
 func (stager *Stager) updateSelectedViewFromPlant(plant *PlantAbstract) {

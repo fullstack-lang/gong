@@ -20,6 +20,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 	switch instancesTyped := any(instance).(type) {
 	// insertion point
 	case *models.ActorState:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -33,6 +36,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.ActorStateShape:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -46,6 +52,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.ActorStateTransition:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -59,6 +68,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.ActorStateTransitionShape:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -72,6 +84,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Analysis:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -85,6 +100,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.ControlPointShape:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -98,6 +116,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Diagram:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -111,6 +132,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Document:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -124,6 +148,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.DocumentUse:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -137,6 +164,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.EvolutionDirection:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -150,6 +180,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.EvolutionDirectionShape:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -163,6 +196,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Foo:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -176,6 +212,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.GeoObject:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -189,6 +228,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.GeoObjectUse:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -202,6 +244,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Group:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -215,6 +260,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.GroupUse:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -228,6 +276,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Library:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -241,6 +292,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.MapObject:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -254,6 +308,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.MapObjectUse:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -267,6 +324,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Parameter:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -280,6 +340,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.ParameterCategory:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -293,6 +356,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.ParameterCategoryUse:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -306,6 +372,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.ParameterShape:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -319,6 +388,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.ParametersAggregate:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -332,6 +404,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.ParametersAggregateShape:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -345,6 +420,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Position:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -358,6 +436,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Repository:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -371,6 +452,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Scenario:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -384,6 +468,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.User:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -397,6 +484,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.UserUse:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),
@@ -410,6 +500,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		formGroup.HasSuppressButton = true
 		FillUpForm(instancesTyped, formGroup, probe)
 	case *models.Workspace:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),

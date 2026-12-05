@@ -2,6 +2,8 @@
 package models
 
 import (
+	"strings"
+
 	split "github.com/fullstack-lang/gong/lib/split/go/models"
 	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
 	gongprobe "github.com/fullstack-lang/gong/pkg/runtime/probe"
@@ -328,6 +330,55 @@ func (stager *Stager) buildStandardMainEditSplitArea(
 			},
 		},
 	}
+}
+
+// GetPersistenceLabel returns the active persistence file/directory path when
+// backed by a marshall-on-commit hook, the uploaded file/directory name when
+// loaded in-browser, or "no persistance" otherwise.
+func (stager *Stager) GetPersistenceLabel() string {
+	if stager == nil {
+		return "no persistance"
+	}
+	if stager.stage != nil && stager.stage.OnInitCommitCallback != nil {
+		if provider, ok := any(stager.stage.OnInitCommitCallback).(interface{ GetMarshallOnCommit() string }); ok {
+			if p := provider.GetMarshallOnCommit(); p != "" {
+				return p
+			}
+		}
+	}
+	stagerStateMutex.Lock()
+	isDir := map_Stager_isDirMode[stager]
+	dirName := map_Stager_dirName[stager]
+	stagerStateMutex.Unlock()
+	if isDir && dirName != "" {
+		return dirName
+	}
+	if stager.fileName != "" {
+		return stager.fileName
+	}
+	return "no persistance"
+}
+
+// StageTabTitle stages a browser tab split.Title ("<name> (<persistence>)") onto
+// stager.splitStage when running as a standalone (non-embedded) DSM.
+func (stager *Stager) StageTabTitle(dsmDisplayName string) {
+	if stager == nil || stager.IsEmbedded() || stager.splitStage == nil {
+		return
+	}
+	if dsmDisplayName == "" {
+		dsmDisplayName = stager.GetPkgName()
+		if dsmDisplayName == "" && stager.stage != nil {
+			dsmDisplayName = stager.stage.GetName()
+		}
+		if dsmDisplayName == "" {
+			dsmDisplayName = "DSM"
+		} else {
+			dsmDisplayName = strings.ToUpper(dsmDisplayName[:1]) + dsmDisplayName[1:]
+		}
+	}
+	(&split.Title{
+		Name: dsmDisplayName + " (" + stager.GetPersistenceLabel() + ")",
+	}).Stage(stager.splitStage)
 }
 
 func (stager *Stager) buildStandardDiagramAndTreeSplitArea(

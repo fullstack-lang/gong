@@ -38,6 +38,10 @@ func NewStager(
 	// that do not develop their specific angular component
 	stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
 
+	(&split.Title{
+		Name: stage.GetName(),
+	}).Stage(stager.splitStage)
+
 	stager.splitStage.StageBranch(&split.View{
 		Name: "Data Probe & Data Model",
 		RootAsSplitAreas: []*split.AsSplitArea{
@@ -224,6 +228,8 @@ func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
+	stager.StageTabTitle("")
+
 	stager.splitStage.StageBranch(&split.View{
 		Name:           "Working View",
 		Direction:      split.Horizontal,
@@ -243,6 +249,8 @@ func (stager *Stager) createViews() {
 			},
 		},
 	})
+
+	stager.splitStage.Commit()
 }
 
 func (stager *Stager) RefreshViews() {
@@ -305,8 +313,6 @@ func newStager(
 	stager.shapeFormStage = form_stack.NewStack(r, stager.SubStackName("shapeForm"), "", "", "", true, true).Stage
 
 	stager.createViews()
-
-	stager.splitStage.Commit()
 
 	// Setup your before commit sequence
 

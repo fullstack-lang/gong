@@ -12,6 +12,7 @@ func (stager *Stager) enforceSemantic() (needCommit bool) {
 
 	// computes fields that are not persisted
 	stager.enforceProducersConsumers()
+	stager.enforceProjectLibraryOwnership()
 	stager.enforceOwningLibraryAndObjects()
 	stager.enforceDiagramMaps()
 	stager.enforceParentAssociation()
@@ -38,6 +39,7 @@ func (stager *Stager) enforceSemantic() (needCommit bool) {
 
 	// computes fields that are not persisted
 	stager.enforceProducersConsumers()
+	stager.enforceProjectLibraryOwnership()
 	stager.enforceOwningLibraryAndObjects()
 	stager.enforceDiagramMaps()
 	stager.enforceParentAssociation()

@@ -118,6 +118,10 @@ var portableCmd = &cobra.Command{
 			os.Exit(1)
 		}
 		html := string(htmlBytes)
+		if len(pkgName) > 0 {
+			appTitle := strings.ToUpper(pkgName[:1]) + pkgName[1:]
+			html = strings.Replace(html, "<title>Ng</title>", "<title>"+appTitle+"</title>", 1)
+		}
 
 		wasmExecBytes, err := os.ReadFile(filepath.Join(buildDir, "wasm_exec.js"))
 		if err != nil {

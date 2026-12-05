@@ -15,9 +15,7 @@ func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
-	(&split.Title{
-		Name: "Archi: Process <-> Structure Composed DSM",
-	}).Stage(stager.splitStage)
+	stager.StageTabTitle("Archi: Process <-> Structure Composed DSM")
 
 	if !stager.IsEmbedded() && stager.structureStager != nil && stager.processStager != nil {
 		structArea := stager.structureStager.BuildDiagramAndTreeSplitArea()

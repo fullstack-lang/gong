@@ -15,9 +15,7 @@ func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
-	(&split.Title{
-		Name: "Book DSM: Chapters, Paragraphs, Images & Static Website Publishing",
-	}).Stage(stager.splitStage)
+	stager.StageTabTitle("Book DSM: Chapters, Paragraphs, Images & Static Website Publishing")
 
 	stager.splitStage.StageBranch(&split.View{
 		Name:           "Edit Book",

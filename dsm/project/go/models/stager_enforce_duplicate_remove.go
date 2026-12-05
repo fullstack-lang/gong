@@ -31,6 +31,7 @@ func (stager *Stager) enforceDuplicateRemove() (needCommit bool) {
 	}
 
 	for library := range *stage.GetInstancesSet[*Library]() {
+		needCommit = removeDuplicatesSlice(stager, &library.SubLibraries) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &library.RootProducts) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &library.RootTasks) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &library.RootResources) || needCommit
@@ -57,6 +58,7 @@ func (stager *Stager) enforceDuplicateRemove() (needCommit bool) {
 	for note := range *stage.GetInstancesSet[*Note]() {
 		needCommit = removeDuplicatesSlice(stager, &note.Products) || needCommit
 		needCommit = removeDuplicatesSlice(stager, &note.Tasks) || needCommit
+		needCommit = removeDuplicatesSlice(stager, &note.Resources) || needCommit
 	}
 
 	for resource := range *stage.GetInstancesSet[*Resource]() {
@@ -64,7 +66,7 @@ func (stager *Stager) enforceDuplicateRemove() (needCommit bool) {
 	}
 
 	seenResourceTaskPairs := make(map[resourceTaskKey]bool)
-	for _, rt := range stage.GetInstancesSorted[*ResourceTask]() {
+	for _, rt := range stage.GetInstancesByOrder[*ResourceTask]() {
 		if rt.Resource != nil && rt.Task != nil {
 			key := resourceTaskKey{Resource: rt.Resource, Task: rt.Task}
 			if seenResourceTaskPairs[key] {

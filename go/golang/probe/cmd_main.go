@@ -74,6 +74,10 @@ func executeServer() {
 	// Create root split stage for the probe
 	rootSplitStage := %s_stack.NewStack(stack.R, "", "", "", "", false, false).Stage
 
+	(&%s.Title{
+		Name: "{{PkgName}} Probe",
+	}).Stage(rootSplitStage)
+
 	rootSplitStage.StageBranch(&%s.View{
 		Name: "Data Probe & Data Model",
 		RootAsSplitAreas: []*%s.AsSplitArea{
@@ -199,6 +203,7 @@ func main() {
 		splitPkg,
 		splitPkg,
 		splitPkg,
+		splitPkg,
 	)
 }
 
@@ -260,6 +265,10 @@ func executeServer() {
 
 	// Create root split stage for the probe
 	rootSplitStage := split_stack.NewStack(r, "", "", "", "", false, false).Stage
+
+	(&split.Title{
+		Name: "{{PkgName}} Probe",
+	}).Stage(rootSplitStage)
 
 	rootSplitStage.StageBranch(&split.View{
 		Name: "Data Probe & Data Model",

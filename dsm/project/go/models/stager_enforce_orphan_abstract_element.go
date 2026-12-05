@@ -123,3 +123,86 @@ func (stager *Stager) enforceOrphansAbstractElement() (needCommit bool) {
 
 	return
 }
+
+// enforceProjectLibraryOwnership propagates each Library as the owning library
+// of all abstract elements reachable from that library's root collections
+// (including sub-libraries), before enforceOwningLibraryAndObjects assigns
+// any remaining orphans to the root library.
+func (stager *Stager) enforceProjectLibraryOwnership() {
+	var setProductLib func(p *Product, lib *Library, visited map[*Product]bool)
+	setProductLib = func(p *Product, lib *Library, visited map[*Product]bool) {
+		if p == nil || visited[p] {
+			return
+		}
+		visited[p] = true
+		p.SetOwningLibrary(lib)
+		for _, sub := range p.SubProducts {
+			setProductLib(sub, lib, visited)
+		}
+	}
+
+	var setTaskLib func(t *Task, lib *Library, visited map[*Task]bool)
+	setTaskLib = func(t *Task, lib *Library, visited map[*Task]bool) {
+		if t == nil || visited[t] {
+			return
+		}
+		visited[t] = true
+		t.SetOwningLibrary(lib)
+		for _, sub := range t.SubTasks {
+			setTaskLib(sub, lib, visited)
+		}
+	}
+
+	var setResourceLib func(r *Resource, lib *Library, visited map[*Resource]bool)
+	setResourceLib = func(r *Resource, lib *Library, visited map[*Resource]bool) {
+		if r == nil || visited[r] {
+			return
+		}
+		visited[r] = true
+		r.SetOwningLibrary(lib)
+		for _, sub := range r.SubResources {
+			setResourceLib(sub, lib, visited)
+		}
+	}
+
+	visitedProducts := make(map[*Product]bool)
+	visitedTasks := make(map[*Task]bool)
+	visitedResources := make(map[*Resource]bool)
+
+	for _, library := range stager.stage.GetInstancesSorted[*Library]() {
+		for _, subLib := range library.SubLibraries {
+			if subLib != nil && subLib != stager.getRootLibrary() {
+				subLib.SetOwningLibrary(library)
+			}
+		}
+		for _, p := range library.RootProducts {
+			setProductLib(p, library, visitedProducts)
+		}
+		for _, t := range library.RootTasks {
+			setTaskLib(t, library, visitedTasks)
+		}
+		for _, tg := range library.RootTaskGroups {
+			if tg != nil {
+				tg.SetOwningLibrary(library)
+			}
+		}
+		for _, r := range library.RootResources {
+			setResourceLib(r, library, visitedResources)
+		}
+		for _, rt := range library.ResourceTasks {
+			if rt != nil {
+				rt.SetOwningLibrary(library)
+			}
+		}
+		for _, n := range library.Notes {
+			if n != nil {
+				n.SetOwningLibrary(library)
+			}
+		}
+		for _, d := range library.Diagrams {
+			if d != nil {
+				d.SetOwningLibrary(library)
+			}
+		}
+	}
+}

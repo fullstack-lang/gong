@@ -42,6 +42,9 @@ var FillUpFormFromGongstructSubTemplateCode map[string]string = // new line
 map[string]string{
 	string(rune(FillUpTreeStructCase)): `
 	case *models.{{Structname}}:
+		if instancesTyped == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     instancesTyped.GetName(),

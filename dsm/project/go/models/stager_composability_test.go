@@ -70,6 +70,10 @@ func TestStagerSubStackNamespacingAndComposableSplitViews(t *testing.T) {
 	if split_controllers.GetController().Map_BackRepos["child_dsm-split"] == nil {
 		t.Fatal("expected child_dsm-split in split Map_BackRepos")
 	}
+	rootTitles := rootStager.GetSplitStage().GetInstancesSorted[*split.Title]()
+	if len(rootTitles) != 1 || rootTitles[0].Name == "" || rootTitles[0].Name == "Ng" || !strings.Contains(rootTitles[0].Name, "Project") {
+		t.Fatalf("expected standalone Project Stager to stage a specific split.Title, got %+v", rootTitles)
+	}
 	if len(*childStager.GetSplitStage().GetInstancesSet[*split.Title]()) != 0 {
 		t.Fatal("expected embedded Stager not to stage a browser tab split.Title")
 	}

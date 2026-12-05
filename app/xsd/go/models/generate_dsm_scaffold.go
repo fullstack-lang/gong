@@ -410,6 +410,12 @@ import (
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
+	if stager.stage != nil && stager.stage.GetName() != "" {
+		(&split.Title{
+			Name: stager.stage.GetName(),
+		}).Stage(stager.splitStage)
+	}
+
 	var formStageName string
 	if stager.probeForm != nil && stager.probeForm.GetFormStage() != nil {
 		formStageName = stager.probeForm.GetFormStage().GetName()

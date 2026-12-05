@@ -27,6 +27,10 @@ func NewStager(
 	// that do not develop their specific angular component
 	stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
 
+	(&split.Title{
+		Name: "GONG XSD",
+	}).Stage(stager.splitStage)
+
 	// StageBranch will stage on the the first argument
 	// all instances related to the second argument
 	stager.splitStage.StageBranch(&split.View{

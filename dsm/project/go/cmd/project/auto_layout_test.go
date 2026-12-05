@@ -266,3 +266,84 @@ func TestAutoLayoutIgnoreFlags(t *testing.T) {
 	}
 }
 
+func TestAutoLayoutEnforcesCompositionLinkRatios(t *testing.T) {
+	stack := level1stack.NewLevel1StackDelta("test_link_ratios", "", "", true, false, false)
+	stager := models.NewStager(
+		stack.R,
+		stack.Stage,
+		stack.Probe,
+		"",
+	)
+	_ = stager
+
+	stage := stack.Stage
+
+	lib := (&models.Library{
+		Name:          "EUROCONTROL",
+		IsRootLibrary: true,
+	}).Stage(stage)
+
+	rOps := (&models.Resource{
+		Name:            "Operations",
+		LayoutDirection: models.Vertical,
+	}).Stage(stage)
+	rNMOC := (&models.Resource{
+		Name:            "NMOC",
+		LayoutDirection: models.Horizontal,
+	}).Stage(stage)
+	rCell := (&models.Resource{
+		Name: "Tactical ATFCM Cell",
+	}).Stage(stage)
+
+	rOps.SubResources = []*models.Resource{rNMOC}
+	rNMOC.SubResources = []*models.Resource{rCell}
+	lib.RootResources = []*models.Resource{rOps}
+
+	diag := (&models.Diagram{
+		Name:               "NMD Directorate & Units 3/3",
+		IsInAutoLayoutMode: true,
+		IsChecked:          true,
+		IsEditable_:        true,
+	}).Stage(stage)
+	lib.Diagrams = []*models.Diagram{diag}
+
+	sOps := (&models.ResourceShape{Name: "Ops", Resource: rOps, Width: 270, Height: 70}).Stage(stage)
+	sNMOC := (&models.ResourceShape{Name: "NMOC", Resource: rNMOC, Width: 270, Height: 70}).Stage(stage)
+	sCell := (&models.ResourceShape{Name: "Cell", Resource: rCell, Width: 270, Height: 70}).Stage(stage)
+	diag.Resource_Shapes = []*models.ResourceShape{sOps, sNMOC, sCell}
+
+	// Zero-initialized StartRatio/EndRatio (0.0) and manually offset ratios (0.557)
+	compOpsNMOC := (&models.ResourceCompositionShape{
+		Name:     "Ops-NMOC",
+		Resource: rNMOC,
+		LinkShape: models.LinkShape{
+			StartRatio: 0.556937,
+			EndRatio:   0.571752,
+		},
+	}).Stage(stage)
+	compNMOCCell := (&models.ResourceCompositionShape{
+		Name:     "NMOC-Cell",
+		Resource: rCell,
+	}).Stage(stage)
+	diag.ResourceComposition_Shapes = []*models.ResourceCompositionShape{compOpsNMOC, compNMOCCell}
+
+	stage.Commit()
+
+	if compOpsNMOC.StartRatio != 0.5 || compOpsNMOC.EndRatio != 0.5 {
+		t.Errorf("Expected Ops-NMOC ratios (0.5, 0.5), got (%f, %f)", compOpsNMOC.StartRatio, compOpsNMOC.EndRatio)
+	}
+	if compOpsNMOC.StartOrientation != models.ORIENTATION_VERTICAL || compOpsNMOC.EndOrientation != models.ORIENTATION_VERTICAL {
+		t.Errorf("Expected Ops-NMOC orientations VERTICAL->VERTICAL, got %s->%s", compOpsNMOC.StartOrientation, compOpsNMOC.EndOrientation)
+	}
+	if compNMOCCell.StartRatio != 0.5 || compNMOCCell.EndRatio != 0.5 {
+		t.Errorf("Expected NMOC-Cell ratios (0.5, 0.5), got (%f, %f)", compNMOCCell.StartRatio, compNMOCCell.EndRatio)
+	}
+	if compNMOCCell.StartOrientation != models.ORIENTATION_VERTICAL || compNMOCCell.EndOrientation != models.ORIENTATION_HORIZONTAL {
+		t.Errorf("Expected NMOC-Cell orientations VERTICAL->HORIZONTAL, got %s->%s", compNMOCCell.StartOrientation, compNMOCCell.EndOrientation)
+	}
+	if compNMOCCell.CornerOffsetRatio != 1.5 {
+		t.Errorf("Expected NMOC-Cell CornerOffsetRatio 1.5, got %f", compNMOCCell.CornerOffsetRatio)
+	}
+}
+
+

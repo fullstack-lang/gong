@@ -9,9 +9,7 @@ func (stager *Stager) createViews() {
 	stage := stager.stage
 	stager.splitStage.Reset()
 
-	(&split.Title{
-		Name: "Req DSM",
-	}).Stage(stager.splitStage)
+	stager.StageTabTitle("Req DSM")
 
 	var rightPane *split.AsSplit
 	if stager.probeForm != nil && stager.probeForm.GetFormStage() != nil {

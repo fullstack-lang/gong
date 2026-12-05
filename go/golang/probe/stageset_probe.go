@@ -2222,6 +2222,9 @@ func generateStageSetFormCallback(
 	for _, si := range allStructs {
 		siAccessor := stageAccessor(si.pkgField)
 		fillUpDispatchCases.WriteString(fmt.Sprintf(`	case *%s:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),

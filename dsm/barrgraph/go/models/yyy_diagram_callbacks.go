@@ -228,8 +228,11 @@ func setCallbacksElementInDiagram[
 		if stager.probeForm != nil {
 			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
 		}
-		shape := shapesMap[element]
-		fillUpShapeAppearanceForm(stager, shape)
+		if shape, ok := shapesMap[element]; ok && shape != nil {
+			fillUpShapeAppearanceForm(stager, shape)
+		} else {
+			clearShapeAppearanceForm(stager)
+		}
 		stager.stage.CommitWithSuspendedCallbacks()
 	}
 }
@@ -312,8 +315,11 @@ func setCallbacksElementInDiagramWithoutLink[
 		if stager.probeForm != nil {
 			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
 		}
-		shape := shapesMap[element]
-		fillUpShapeAppearanceForm(stager, shape)
+		if shape, ok := shapesMap[element]; ok && shape != nil {
+			fillUpShapeAppearanceForm(stager, shape)
+		} else {
+			clearShapeAppearanceForm(stager)
+		}
 		stager.stage.CommitWithSuspendedCallbacks()
 	}
 }
@@ -461,6 +467,11 @@ func svgRect[CT interface {
 func syncRectPresentation(shape RectShapeInterface, rect *svg.Rect) {
 	if shape == nil || rect == nil {
 		return
+	}
+	if gs, ok := shape.(GongstructIF); ok {
+		if _, valid := GongUnwrapInterface(gs); !valid {
+			return
+		}
 	}
 	var title *svg.RectAnchoredText
 	if len(rect.RectAnchoredTexts) > 0 {
@@ -624,12 +635,10 @@ func onSelectRectElement[AT AbstractType](
 ) func() {
 	return func() {
 		stager.stage.CommitWithSuspendedCallbacks()
-		formName := ""
-		if any(abstractElement) != nil {
-			formName = abstractElement.GongGetGongstructName()
-		}
-		if stager.probeForm != nil {
-			stager.probeForm.FillUpFormFromGongstruct(abstractElement, formName)
+		if unwrapped, ok := GongUnwrapInterface(abstractElement); ok {
+			if stager.probeForm != nil {
+				stager.probeForm.FillUpFormFromGongstruct(abstractElement, unwrapped.GongGetGongstructName())
+			}
 		}
 		clearShapeAppearanceForm(stager)
 		// update the tree because it contains the undo/redo calls
@@ -648,14 +657,16 @@ func onSelectRectShape[AT AbstractType, CT interface {
 ) func() {
 	return func() {
 		stager.stage.CommitWithSuspendedCallbacks()
-		formName := ""
-		if any(abstractElement) != nil {
-			formName = abstractElement.GongGetGongstructName()
+		if unwrapped, ok := GongUnwrapInterface(abstractElement); ok {
+			if stager.probeForm != nil {
+				stager.probeForm.FillUpFormFromGongstruct(abstractElement, unwrapped.GongGetGongstructName())
+			}
 		}
-		if stager.probeForm != nil {
-			stager.probeForm.FillUpFormFromGongstruct(abstractElement, formName)
+		if shape != nil {
+			fillUpShapeAppearanceForm(stager, shape)
+		} else {
+			clearShapeAppearanceForm(stager)
 		}
-		fillUpShapeAppearanceForm(stager, shape)
 		// update the tree because it contains the undo/redo calls
 		stager.ux_tree()
 	}
@@ -755,14 +766,16 @@ func svgAssociationLink[AT AbstractType,
 
 	link.OnSelect = func() {
 		stager.stage.CommitWithSuspendedCallbacks()
-		formName := ""
-		if any(productOfInterest) != nil {
-			formName = productOfInterest.GongGetGongstructName()
+		if unwrapped, ok := GongUnwrapInterface(productOfInterest); ok {
+			if stager.probeForm != nil {
+				stager.probeForm.FillUpFormFromGongstruct(productOfInterest, unwrapped.GongGetGongstructName())
+			}
 		}
-		if stager.probeForm != nil {
-			stager.probeForm.FillUpFormFromGongstruct(productOfInterest, formName)
+		if shape != nil {
+			fillUpShapeAppearanceForm(stager, shape)
+		} else {
+			clearShapeAppearanceForm(stager)
 		}
-		fillUpShapeAppearanceForm(stager, shape)
 	}
 
 	link.OnChange = func(updatedLink *svg.Link) {
@@ -783,6 +796,11 @@ func svgAssociationLink[AT AbstractType,
 func syncLinkPresentation(shape LinkShapeInterface, link *svg.Link) {
 	if shape == nil || link == nil {
 		return
+	}
+	if gs, ok := shape.(GongstructIF); ok {
+		if _, valid := GongUnwrapInterface(gs); !valid {
+			return
+		}
 	}
 	if shape.GetIsPresentationOverridden() {
 		if shape.GetStroke() != "" {
@@ -881,14 +899,16 @@ func svgAssociationLinkAsCT[AT AbstractType,
 	link.OnSelect = func() {
 		stager.stage.CommitWithSuspendedCallbacks()
 		elem := shape.GetAbstractElement()
-		formName := ""
-		if elem != nil {
-			formName = elem.GongGetGongstructName()
+		if unwrapped, ok := GongUnwrapInterface(elem); ok {
+			if elemTyped, ok := unwrapped.(AT); ok && stager.probeForm != nil {
+				stager.probeForm.FillUpFormFromGongstruct(elemTyped, unwrapped.GongGetGongstructName())
+			}
 		}
-		if stager.probeForm != nil {
-			stager.probeForm.FillUpFormFromGongstruct(elem.(AT), formName)
+		if shape != nil {
+			fillUpShapeAppearanceForm(stager, shape)
+		} else {
+			clearShapeAppearanceForm(stager)
 		}
-		fillUpShapeAppearanceForm(stager, shape)
 	}
 
 	link.OnChange = func(updatedLink *svg.Link) {

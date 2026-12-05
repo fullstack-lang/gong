@@ -35,6 +35,11 @@ func (cb *rectShapeAppearanceCallback) OnSave() {
 	if cb.formStage == nil || cb.shape == nil || cb.stage == nil {
 		return
 	}
+	if gs, ok := cb.shape.(GongstructIF); ok {
+		if _, valid := GongUnwrapInterface(gs); !valid {
+			return
+		}
+	}
 	cb.formStage.Checkout()
 	for _, formDiv := range cb.formGroup.FormDivs {
 		switch formDiv.Name {
@@ -110,6 +115,11 @@ func (cb *linkShapeAppearanceCallback) OnSave() {
 	if cb.formStage == nil || cb.shape == nil || cb.stage == nil {
 		return
 	}
+	if gs, ok := cb.shape.(GongstructIF); ok {
+		if _, valid := GongUnwrapInterface(gs); !valid {
+			return
+		}
+	}
 	cb.formStage.Checkout()
 	for _, formDiv := range cb.formGroup.FormDivs {
 		switch formDiv.Name {
@@ -164,10 +174,12 @@ func fillUpShapeAppearanceForm(stager *Stager, shape GongstructIF) {
 	}
 	formStage.Reset()
 
-	if shape == nil {
+	unwrapped, ok := GongUnwrapInterface(shape)
+	if !ok || unwrapped == nil {
 		formStage.Commit()
 		return
 	}
+	shape = unwrapped
 
 	if rectShape, ok := shape.(RectShapeInterface); ok {
 		label := shape.GetName()

@@ -15,9 +15,7 @@ func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
-	(&split.Title{
-		Name: "MMP: Capture <-> Book Composed DSM (Modelling Management Plan)",
-	}).Stage(stager.splitStage)
+	stager.StageTabTitle("MMP: Capture <-> Book Composed DSM (Modelling Management Plan)")
 
 	if !stager.IsEmbedded() && stager.captureStager != nil && stager.bookStager != nil {
 		captureArea := stager.captureStager.BuildDiagramAndTreeSplitArea()

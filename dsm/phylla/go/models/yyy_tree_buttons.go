@@ -1481,7 +1481,6 @@ func (proxy *loadProxy) OnFileUpload(uploadedFile *load.FileToUpload) error {
 
 	// if the user loads a second file, we don't want the previous file to be committed
 	proxy.stager.stage.OnInitCommitCallback = nil
-	proxy.stager.createViews()
 
 	proxy.stager.stage.Reset()
 	fmt.Println("OnFileUpload (multistage): after reset")
@@ -1498,6 +1497,8 @@ func (proxy *loadProxy) OnFileUpload(uploadedFile *load.FileToUpload) error {
 	map_Stager_dirSkipGoMod[proxy.stager] = false
 	map_Stager_resetOnNextCommit[proxy.stager] = true
 	stagerStateMutex.Unlock()
+
+	proxy.stager.createViews()
 
 	proxy.stager.stage.Commit()
 	fmt.Println("OnFileUpload (multistage): after commit")
@@ -1533,7 +1534,6 @@ func (proxy *dirLoadProxy) OnDirectoryUpload(uploadedDir *load.DirectoryToUpload
 
 	proxy.stager.fileName = proxy.stager.stage.GetDirStageFileName()
 	proxy.stager.stage.OnInitCommitCallback = nil
-	proxy.stager.createViews()
 
 	proxy.stager.stage.Reset()
 	if err := proxy.stager.stage.ParseAstDirectoryFiles(files, false); err != nil {
@@ -1547,6 +1547,8 @@ func (proxy *dirLoadProxy) OnDirectoryUpload(uploadedDir *load.DirectoryToUpload
 	map_Stager_dirSkipGoMod[proxy.stager] = inferredSkipGoMod
 	map_Stager_resetOnNextCommit[proxy.stager] = true
 	stagerStateMutex.Unlock()
+
+	proxy.stager.createViews()
 
 	proxy.stager.stage.Commit()
 	fmt.Println("OnDirectoryUpload: after commit for", uploadedDir.GetName())

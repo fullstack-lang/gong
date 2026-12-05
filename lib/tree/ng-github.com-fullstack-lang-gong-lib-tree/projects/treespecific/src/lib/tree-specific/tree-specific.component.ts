@@ -380,6 +380,10 @@ export class TreeSpecificComponent implements OnInit, AfterViewChecked {
   }
 
   onNodeClick(node: FlatNode): void {
+    if (node.gongNode.IsInEditMode) {
+      return;
+    }
+
     if (this.searchString) {
       let nodesToUpdate = new Set<tree.Node>();
       this.expandPathToNode(this.originalRootNodes, node.gongNode, nodesToUpdate);

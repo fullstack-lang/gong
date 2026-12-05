@@ -67,6 +67,8 @@ func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
+	stager.StageTabTitle("Floss")
+
 	var equationChecked bool
 	for d := range *stager.stage.GetInstancesSet[*DiagramFlossEquation]() {
 		if d.IsChecked {

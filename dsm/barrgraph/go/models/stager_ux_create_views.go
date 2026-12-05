@@ -15,6 +15,8 @@ func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
+	stager.StageTabTitle("Barrgraph")
+
 	stager.splitStage.StageBranch(&split.View{
 		Name: "tree & diagram",
 

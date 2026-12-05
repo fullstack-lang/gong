@@ -142,6 +142,10 @@ type BeforeCommitImplementation struct {
 	packageName string%s
 }
 
+func (impl *BeforeCommitImplementation) GetMarshallOnCommit() string {
+	return impl.marshallOnCommit
+}
+
 func (impl *BeforeCommitImplementation) BeforeCommit(stage *models.Stage) {
 	if gong_runtime.IsDirectoryPath(impl.marshallOnCommit) {
 		if impl.stage != nil {

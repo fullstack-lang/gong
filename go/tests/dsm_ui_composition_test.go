@@ -197,10 +197,19 @@ func TestComposedProcessStructureWorkbenchAndSinglePassRefresh(t *testing.T) {
 
 	compStager.BindEmbeddedStagers(procStager, structStager, archStager)
 
-	// 1. Verify root "" splitStage belongs to compStager and NO sub-stacks collided
+	// 1. Verify root "" splitStage belongs to compStager, has a generated specific Title, and NO sub-stacks collided
 	rootSplit := compStager.GetSplitStage()
 	if rootSplit.GetName() != "" {
 		t.Fatalf("expected root splitStage name \"\", got %q", rootSplit.GetName())
+	}
+	compTitles := rootSplit.GetInstancesSorted[*split.Title]()
+	if len(compTitles) != 1 || !strings.Contains(compTitles[0].Name, "Composite") || !strings.Contains(compTitles[0].Name, persistDir) {
+		t.Fatalf("expected generated DSM Stager to stage 'Composite (%s)' title, got %+v", persistDir, compTitles)
+	}
+	for _, embSplit := range []*split.Stage{procStager.GetSplitStage(), structStager.GetSplitStage(), archStager.GetSplitStage()} {
+		if len(*embSplit.GetInstancesSet[*split.Title]()) != 0 {
+			t.Fatalf("expected embedded splitStage %q to have 0 split.Title instances", embSplit.GetName())
+		}
 	}
 	if split_controllers.GetController().Map_BackRepos[""] == nil {
 		t.Fatal("expected Map_BackRepos[\"\"] to be registered")

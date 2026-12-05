@@ -52,7 +52,7 @@
                     }
                 </div>
             } @else {
-                <span class="node-edit-container">
+                <span class="node-edit-container" (click)="$event.stopPropagation()">
                     <mat-form-field appearance="outline" class="node-edit-field">
                         <input name="nodeName" 
                                [ngModelOptions]="{standalone: true}" 

@@ -30,6 +30,18 @@ func NewStager(
 	// that do not develop their specific angular component
 	stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
 
+	tabTitle := "Req Trace"
+	if stage != nil && stage.OnInitCommitCallback != nil {
+		if provider, ok := any(stage.OnInitCommitCallback).(interface{ GetMarshallOnCommit() string }); ok {
+			if p := provider.GetMarshallOnCommit(); p != "" {
+				tabTitle += " (" + p + ")"
+			}
+		}
+	}
+	(&split.Title{
+		Name: tabTitle,
+	}).Stage(stager.splitStage)
+
 	stager.splitStage.StageBranch(&split.View{
 		Name: "Data Probe & Data Model",
 		RootAsSplitAreas: []*split.AsSplitArea{
@@ -50,6 +62,10 @@ func NewStager(
 	callbacks.BeforeCommit(stage)
 
 	return
+}
+
+func (stager *Stager) GetSplitStage() *split.Stage {
+	return stager.splitStage
 }
 
 type BeforeCommitImplementation struct {

@@ -119,6 +119,14 @@ func layoutGenericShapes[AT interface {
 		if any(link) == nil {
 			continue
 		}
+		if math.Abs(link.GetStartRatio()-0.5) > 1e-4 {
+			link.SetStartRatio(0.5)
+			hasChanged = true
+		}
+		if math.Abs(link.GetEndRatio()-0.5) > 1e-4 {
+			link.SetEndRatio(0.5)
+			hasChanged = true
+		}
 		if math.Abs(link.GetCornerOffsetRatio()-1.5) > 1e-4 {
 			link.SetCornerOffsetRatio(1.5)
 			hasChanged = true
