@@ -46,7 +46,7 @@ func (stager *Stager) enforceAtLeastOneDiagramPerStateMachine() (needCommit bool
 		// and then named on the next commit, update its placeholder "New Diagram" name to match.
 		if len(stateMachine.Diagrams) == 1 && stateMachine.Name != "" {
 			diag := stateMachine.Diagrams[0]
-			if diag != nil && !diag.GetIsInRenameMode() && diag.Name == "New Diagram" {
+			if diag != nil && !diag.isInRenameMode && diag.Name == "New Diagram" {
 				diag.Name = stateMachine.Name
 				needCommit = true
 			}

@@ -419,9 +419,9 @@ func StageMmp(stage *mmp.Stage) {
 	__mmp__Library__00000000_.NbPixPerCharacter = 8.000000
 	__mmp__Library__00000000_.LogoSVGFile = ``
 	__mmp__Library__00000000_.IsSubLibrariesNodeExpanded = false
-	__mmp__Library__00000000_.IsContentCorrespondencesNodeExpanded = true
+	__mmp__Library__00000000_.IsContentCorrespondencesNodeExpanded = false
 	__mmp__Library__00000000_.IsDiagramCorrespondencesNodeExpanded = true
-	__mmp__Library__00000000_.IsDiagramsNodeExpanded = true
+	__mmp__Library__00000000_.IsDiagramsNodeExpanded = false
 	__mmp__Library__00000000_.IsCaptureToBookNodeExpanded = false
 	__mmp__Library__00000000_.IsBookToCaptureNodeExpanded = false
 

@@ -2,6 +2,7 @@ package models
 
 import (
 	"fmt"
+	"html"
 	"strings"
 )
 
@@ -90,11 +91,11 @@ func (linkAnchoredText *LinkAnchoredText) WriteSVG(sb *strings.Builder, link *Li
 			formatFloat(x),
 			formatFloat(y),
 			anchorType,
-			linkAnchoredText.FontFamily,
-			linkAnchoredText.FontWeight,
-			linkAnchoredText.FontStyle,
-			linkAnchoredText.FontSize,
-			linkAnchoredText.LetterSpacing,
+			html.EscapeString(linkAnchoredText.FontFamily),
+			html.EscapeString(linkAnchoredText.FontWeight),
+			html.EscapeString(linkAnchoredText.FontStyle),
+			html.EscapeString(linkAnchoredText.FontSize),
+			html.EscapeString(linkAnchoredText.LetterSpacing),
 		))
 
 	linkAnchoredText.Presentation.WriteSVG(sb)
@@ -106,13 +107,14 @@ func (linkAnchoredText *LinkAnchoredText) WriteSVG(sb *strings.Builder, link *Li
 		if line == "" {
 			line = " "
 		}
+		escapedLine := html.EscapeString(line)
 
 		if i == 0 {
 			// Preserve leading/trailing spaces and make them non-breaking
-			sb.WriteString(fmt.Sprintf("		<tspan xml:space=\"preserve\">\u00A0%s\u00A0</tspan>\n", line))
+			sb.WriteString(fmt.Sprintf("		<tspan xml:space=\"preserve\">\u00A0%s\u00A0</tspan>\n", escapedLine))
 		} else {
 			// Preserve leading/trailing spaces and make them non-breaking
-			sb.WriteString(fmt.Sprintf("		<tspan xml:space=\"preserve\" x=\"%s\" dy=\"1em\">\u00A0%s\u00A0</tspan>\n", formatFloat(x), line))
+			sb.WriteString(fmt.Sprintf("		<tspan xml:space=\"preserve\" x=\"%s\" dy=\"1em\">\u00A0%s\u00A0</tspan>\n", formatFloat(x), escapedLine))
 		}
 	}
 	sb.WriteString("	</text>\n")
@@ -264,11 +266,11 @@ func (linkAnchoredText *LinkAnchoredText) WriteSVGCorner(sb *strings.Builder, li
 			formatFloat(x),
 			formatFloat(y),
 			anchorType,
-			linkAnchoredText.FontFamily,
-			linkAnchoredText.FontWeight,
-			linkAnchoredText.FontStyle,
-			linkAnchoredText.FontSize,
-			linkAnchoredText.LetterSpacing,
+			html.EscapeString(linkAnchoredText.FontFamily),
+			html.EscapeString(linkAnchoredText.FontWeight),
+			html.EscapeString(linkAnchoredText.FontStyle),
+			html.EscapeString(linkAnchoredText.FontSize),
+			html.EscapeString(linkAnchoredText.LetterSpacing),
 		))
 
 	linkAnchoredText.Presentation.WriteSVG(sb)
@@ -280,13 +282,14 @@ func (linkAnchoredText *LinkAnchoredText) WriteSVGCorner(sb *strings.Builder, li
 		if line == "" {
 			line = " "
 		}
+		escapedLine := html.EscapeString(line)
 
 		if i == 0 {
 			// Preserve leading/trailing spaces and make them non-breaking
-			sb.WriteString(fmt.Sprintf("		<tspan xml:space=\"preserve\">\u00A0%s\u00A0</tspan>\n", line))
+			sb.WriteString(fmt.Sprintf("		<tspan xml:space=\"preserve\">\u00A0%s\u00A0</tspan>\n", escapedLine))
 		} else {
 			// Preserve leading/trailing spaces and make them non-breaking
-			sb.WriteString(fmt.Sprintf("		<tspan xml:space=\"preserve\" x=\"%s\" dy=\"1em\">\u00A0%s\u00A0</tspan>\n", formatFloat(x), line))
+			sb.WriteString(fmt.Sprintf("		<tspan xml:space=\"preserve\" x=\"%s\" dy=\"1em\">\u00A0%s\u00A0</tspan>\n", formatFloat(x), escapedLine))
 		}
 	}
 	sb.WriteString("	</text>\n")

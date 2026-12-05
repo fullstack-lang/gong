@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/base64"
+	"encoding/xml"
 	"io"
 	"net/http"
 	"os"
@@ -139,8 +140,22 @@ func TestMMPMultiDSMCompositionPersistenceAndWebsiteExport(t *testing.T) {
 	if len(mdContents) != 1 || !strings.Contains(mdContents[0].Content, "Chief Systems Architect") || !strings.Contains(mdContents[0].Content, "(svg:") {
 		t.Fatalf("expected embedded Book markdownStage to contain woven Capture prose and svg: figure reference, got: %+v", mdContents)
 	}
-	if len(mdStage.GetInstancesSorted[*markdown.SvgImage]()) == 0 {
+	mmpSvgImgs := mdStage.GetInstancesSorted[*markdown.SvgImage]()
+	if len(mmpSvgImgs) == 0 {
 		t.Fatalf("expected embedded Book markdownStage to stage rendered Capture SvgImage")
+	}
+	for _, svgImg := range mmpSvgImgs {
+		dec := xml.NewDecoder(strings.NewReader(svgImg.Content))
+		dec.Strict = true
+		for {
+			_, xmlErr := dec.Token()
+			if xmlErr == io.EOF {
+				break
+			}
+			if xmlErr != nil {
+				t.Fatalf("expected strict well-formed XML in staged SvgImage %q, got XML parse error: %v\nSVG:\n%s", svgImg.Name, xmlErr, svgImg.Content)
+			}
+		}
 	}
 	foundBookMarkdownView := false
 	for _, v := range stager.GetSplitStage().GetInstancesSorted[*split.View]() {

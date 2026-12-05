@@ -44,9 +44,10 @@ func (classdiagram *Classdiagram) AddGongEnumValueShapeToDiagram(
 
 	gongEnumShape.Height = gongEnumShape.Height + HeightBetween2AttributeShapes
 
+	enumPkg, _ := IdentifierMetaToPackageAndGongStructName(gongEnumShape.IdentifierMeta)
 	gongEnumValueShape := (&GongEnumValueShape{
 		Name:           gongEnumValue.GetName(),
-		IdentifierMeta: GongEnumValueToIdentifierMeta(gongEnumValue.GetName()),
+		IdentifierMeta: GongEnumValueToIdentifierMetaWithPackage(enumPkg, gongEnumValue.GetName()),
 	}).Stage(stage)
 
 	for idx, gongEnumValue := range gongEnum.GongEnumValues {

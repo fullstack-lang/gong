@@ -380,7 +380,7 @@ func StageBook(stage *book.Stage) {
             stroke-opacity="1.000000"
             stroke-width="1.000000"
             stroke-dasharray=""
-            transform="" ><tspan x="185" text-anchor="middle">2 Airworthiness &</tspan><tspan x="185" dy="1.2em" text-anchor="middle">Safety Authority</tspan></text>
+            transform="" ><tspan x="185" text-anchor="middle">2 Airworthiness &amp;</tspan><tspan x="185" dy="1.2em" text-anchor="middle">Safety Authority</tspan></text>
   <text
 			x="50" 
 			y="160"

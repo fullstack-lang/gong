@@ -18,13 +18,24 @@ func (stager *Stager) compute_map_modelElement_shape(
 	map_ModelElement_Shape map[ModelElement]Shape) {
 	map_ModelElement_Shape = make(map[ModelElement]Shape)
 
+	var rootPkgPath string
+	for _, imp := range stager.stage.MetaPackageImports {
+		if imp.Alias == "ref_models" {
+			rootPkgPath = strings.Trim(imp.Path, "\"")
+			break
+		}
+	}
+
 	map_Pkg_StructName_GongStruct := make(map[string]*gong.GongStruct)
 	for gongStruct := range *stager.gongStage.GetInstancesSet[*gong.GongStruct]() {
 		pkgName := "models"
 		if gongStruct.ModelPkg != nil && gongStruct.ModelPkg.PkgGoName != "" {
 			pkgName = gongStruct.ModelPkg.PkgGoName
 		}
-		map_Pkg_StructName_GongStruct[pkgName+"."+gongStruct.Name] = gongStruct
+		isRoot := gongStruct.ModelPkg != nil && rootPkgPath != "" && gongStruct.ModelPkg.PkgPath == rootPkgPath
+		if _, exists := map_Pkg_StructName_GongStruct[pkgName+"."+gongStruct.Name]; !exists || isRoot {
+			map_Pkg_StructName_GongStruct[pkgName+"."+gongStruct.Name] = gongStruct
+		}
 		if len(stager.stage.MetaPackageImports) > 0 && gongStruct.ModelPkg != nil {
 			for _, imp := range stager.stage.MetaPackageImports {
 				cleanPath := strings.Trim(imp.Path, "\"")
@@ -34,7 +45,7 @@ func (stager *Stager) compute_map_modelElement_shape(
 				}
 			}
 		}
-		if _, exists := map_Pkg_StructName_GongStruct[gongStruct.Name]; !exists {
+		if _, exists := map_Pkg_StructName_GongStruct[gongStruct.Name]; !exists || isRoot {
 			map_Pkg_StructName_GongStruct[gongStruct.Name] = gongStruct
 		}
 	}
@@ -45,7 +56,10 @@ func (stager *Stager) compute_map_modelElement_shape(
 		if gongInterface.ModelPkg != nil && gongInterface.ModelPkg.PkgGoName != "" {
 			pkgName = gongInterface.ModelPkg.PkgGoName
 		}
-		map_Pkg_InterfaceName_GongInterface[pkgName+"."+gongInterface.Name] = gongInterface
+		isRoot := gongInterface.ModelPkg != nil && rootPkgPath != "" && gongInterface.ModelPkg.PkgPath == rootPkgPath
+		if _, exists := map_Pkg_InterfaceName_GongInterface[pkgName+"."+gongInterface.Name]; !exists || isRoot {
+			map_Pkg_InterfaceName_GongInterface[pkgName+"."+gongInterface.Name] = gongInterface
+		}
 		if len(stager.stage.MetaPackageImports) > 0 && gongInterface.ModelPkg != nil {
 			for _, imp := range stager.stage.MetaPackageImports {
 				cleanPath := strings.Trim(imp.Path, "\"")
@@ -55,7 +69,7 @@ func (stager *Stager) compute_map_modelElement_shape(
 				}
 			}
 		}
-		if _, exists := map_Pkg_InterfaceName_GongInterface[gongInterface.Name]; !exists {
+		if _, exists := map_Pkg_InterfaceName_GongInterface[gongInterface.Name]; !exists || isRoot {
 			map_Pkg_InterfaceName_GongInterface[gongInterface.Name] = gongInterface
 		}
 	}

@@ -4,6 +4,8 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/base64"
+	"encoding/xml"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -94,6 +96,19 @@ func TestStandaloneBookAndSSGWebsiteExport(t *testing.T) {
 	svgImgs := mdStage.GetInstancesSorted[*markdown.SvgImage]()
 	if len(svgImgs) != 1 || !strings.Contains(svgImgs[0].Content, "<svg") {
 		t.Fatalf("expected 1 staged markdown.SvgImage with <svg>, got %+v", svgImgs)
+	}
+	for _, svgImg := range svgImgs {
+		dec := xml.NewDecoder(strings.NewReader(svgImg.Content))
+		dec.Strict = true
+		for {
+			_, xmlErr := dec.Token()
+			if xmlErr == io.EOF {
+				break
+			}
+			if xmlErr != nil {
+				t.Fatalf("expected strict well-formed XML in staged SvgImage %q, got XML parse error: %v", svgImg.Name, xmlErr)
+			}
+		}
 	}
 
 	// Verify Markdown split view is registered

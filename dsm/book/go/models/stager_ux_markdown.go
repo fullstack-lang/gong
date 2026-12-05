@@ -376,7 +376,7 @@ func writeRasterMarkdown(
 }
 
 func ensureSVGXmlns(svgPayload string) string {
-	trimmed := strings.TrimSpace(svgPayload)
+	trimmed := escapeBareXMLAmpersands(strings.TrimSpace(svgPayload))
 	idx := strings.Index(trimmed, "<svg")
 	if idx == -1 {
 		return trimmed
@@ -390,6 +390,65 @@ func ensureSVGXmlns(svgPayload string) string {
 		return trimmed
 	}
 	return trimmed[:idx+4] + ` xmlns="http://www.w3.org/2000/svg"` + trimmed[idx+4:]
+}
+
+// escapeBareXMLAmpersands escapes any '&' that is not the start of a valid XML 1.0
+// predefined entity (&amp;, &lt;, &gt;, &quot;, &apos;) or numeric character reference
+// (&#123;, &#x1F;), preventing strict XML parser failures in SVG <img> data URIs.
+func escapeBareXMLAmpersands(s string) string {
+	if !strings.Contains(s, "&") {
+		return s
+	}
+	var sb strings.Builder
+	sb.Grow(len(s) + 16)
+	for i := 0; i < len(s); i++ {
+		if s[i] != '&' {
+			sb.WriteByte(s[i])
+			continue
+		}
+		if isValidXMLEntityAt(s[i:]) {
+			sb.WriteByte('&')
+		} else {
+			sb.WriteString("&amp;")
+		}
+	}
+	return sb.String()
+}
+
+func isValidXMLEntityAt(rest string) bool {
+	for _, named := range []string{"&amp;", "&lt;", "&gt;", "&quot;", "&apos;"} {
+		if strings.HasPrefix(rest, named) {
+			return true
+		}
+	}
+	if strings.HasPrefix(rest, "&#x") || strings.HasPrefix(rest, "&#X") {
+		semi := strings.IndexByte(rest, ';')
+		if semi <= 3 {
+			return false
+		}
+		for k := 3; k < semi; k++ {
+			c := rest[k]
+			isHex := (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
+			if !isHex {
+				return false
+			}
+		}
+		return true
+	}
+	if strings.HasPrefix(rest, "&#") {
+		semi := strings.IndexByte(rest, ';')
+		if semi <= 2 {
+			return false
+		}
+		for k := 2; k < semi; k++ {
+			c := rest[k]
+			if c < '0' || c > '9' {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
 
 func cleanBase64Payload(raw string) string {

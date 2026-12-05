@@ -2,6 +2,7 @@ package models
 
 import (
 	"fmt"
+	"html"
 	"strings"
 )
 
@@ -132,9 +133,9 @@ func (rect *Rect) WriteSVG(sb *strings.Builder) (maxX, maxY float64) {
 	if rect.URLPath != "" {
 		targetAttr := ""
 		if rect.URLTarget != "" {
-			targetAttr = fmt.Sprintf(` target="%s"`, rect.URLTarget)
+			targetAttr = fmt.Sprintf(` target="%s"`, html.EscapeString(string(rect.URLTarget)))
 		}
-		sb.WriteString(fmt.Sprintf(`  <a href="%s"%s>`+"\n", rect.URLPath, targetAttr))
+		sb.WriteString(fmt.Sprintf(`  <a href="%s"%s>`+"\n", html.EscapeString(rect.URLPath), targetAttr))
 	}
 
 	sb.WriteString(

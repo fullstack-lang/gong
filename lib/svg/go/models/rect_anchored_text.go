@@ -2,6 +2,7 @@ package models
 
 import (
 	"fmt"
+	"html"
 	"strings"
 )
 
@@ -159,9 +160,9 @@ func (rectAnchoredText *RectAnchoredText) WriteSVG(sb *strings.Builder, x, y flo
 	if rectAnchoredText.URLPath != "" {
 		targetAttr := ""
 		if rectAnchoredText.URLTarget != "" {
-			targetAttr = fmt.Sprintf(` target="%s"`, rectAnchoredText.URLTarget)
+			targetAttr = fmt.Sprintf(` target="%s"`, html.EscapeString(string(rectAnchoredText.URLTarget)))
 		}
-		sb.WriteString(fmt.Sprintf(`  <a href="%s"%s>`+"\n", rectAnchoredText.URLPath, targetAttr))
+		sb.WriteString(fmt.Sprintf(`  <a href="%s"%s>`+"\n", html.EscapeString(rectAnchoredText.URLPath), targetAttr))
 	}
 
 	sb.WriteString(
@@ -182,11 +183,11 @@ func (rectAnchoredText *RectAnchoredText) WriteSVG(sb *strings.Builder, x, y flo
 			rectAnchoredText.WritingMode.ToString(),
 			rectAnchoredText.DominantBaseline.ToString(),
 			rectAnchoredText.TextAnchorType.ToString(),
-			rectAnchoredText.FontFamily,
-			rectAnchoredText.FontWeight,
-			rectAnchoredText.FontStyle,
-			rectAnchoredText.FontSize,
-			rectAnchoredText.LetterSpacing,
+			html.EscapeString(rectAnchoredText.FontFamily),
+			html.EscapeString(rectAnchoredText.FontWeight),
+			html.EscapeString(rectAnchoredText.FontStyle),
+			html.EscapeString(rectAnchoredText.FontSize),
+			html.EscapeString(rectAnchoredText.LetterSpacing),
 		))
 
 	rectAnchoredText.Presentation.WriteSVG(sb)
@@ -199,18 +200,19 @@ func (rectAnchoredText *RectAnchoredText) WriteSVG(sb *strings.Builder, x, y flo
 		if line == "" {
 			line = " "
 		}
+		escapedLine := html.EscapeString(line)
 
 		if i == 0 {
 			sb.WriteString(fmt.Sprintf("<tspan x=\"%s\" text-anchor=\"%s\">%s</tspan>",
 				formatFloat(x+rectAnchoredText.X_Offset),
 				rectAnchoredText.TextAnchorType.ToString(),
-				line,
+				escapedLine,
 			))
 		} else {
 			sb.WriteString(fmt.Sprintf("<tspan x=\"%s\" dy=\"1.2em\" text-anchor=\"%s\">%s</tspan>",
 				formatFloat(x+rectAnchoredText.X_Offset),
 				rectAnchoredText.TextAnchorType.ToString(),
-				line,
+				escapedLine,
 			))
 		}
 	}

@@ -262,7 +262,7 @@ func buildSSGImageSection(img *Image) *ssg.Section {
 			sec.IsImage = true
 			sec.SvgImage = &ssg.SvgImage{
 				Name:    img.Name + ".svg",
-				Content: svgPayload,
+				Content: ensureSVGXmlns(svgPayload),
 			}
 		}
 	}
@@ -292,7 +292,7 @@ func appendSourceSVGSections(sections *[]*ssg.Section, sources []IF_to_source) {
 				IsImage: true,
 				SvgImage: &ssg.SvgImage{
 					Name:    src.GetName() + ".svg",
-					Content: svgContent,
+					Content: ensureSVGXmlns(svgContent),
 				},
 			})
 		}
