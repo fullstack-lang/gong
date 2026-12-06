@@ -51,4 +51,17 @@ func TestMirrorGeometryAndExports(t *testing.T) {
 	if !strings.Contains(dxf, "MIRROR_CORE") || !strings.Contains(dxf, "MIRROR_PETALS") {
 		t.Fatalf("unexpected Mirror 2D DXF output (len=%d)", len(dxf))
 	}
+
+	py := GenerateMirrorMuseumBlenderPy(stager, plant)
+	for _, snippet := range []string{
+		"MIRROR_CORE_VERTS = [",
+		"MIRROR_PETALS_VERTS = [",
+		"01_Mirror_Front_Gallery_View",
+		"02_Mirror_Three_Quarter_View",
+		"PHYLLA_OUT_DIR",
+	} {
+		if !strings.Contains(py, snippet) {
+			t.Errorf("Mirror Blender script missing %q", snippet)
+		}
+	}
 }

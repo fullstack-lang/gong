@@ -24,6 +24,9 @@ const (
 	RaytraceSceneTerracePlanter RaytraceSceneKind = "terrace_planter"
 	RaytraceSceneStoolHaussmann RaytraceSceneKind = "stool_haussmann"
 	RaytraceSceneClockMuseum    RaytraceSceneKind = "clock_museum"
+	RaytraceSceneMirrorMuseum   RaytraceSceneKind = "mirror_museum"
+	RaytraceSceneTableSalon     RaytraceSceneKind = "table_salon"
+	RaytraceSceneSofaMuseum     RaytraceSceneKind = "sofa_museum"
 	RaytraceSceneGalleryMuseum  RaytraceSceneKind = "gallery_museum"
 )
 
@@ -109,6 +112,12 @@ func (kind RaytraceSceneKind) TitleAndExpectedScenes() (string, int) {
 		return "Haussmannian Salon Monolithic Walnut Stool", 1
 	case RaytraceSceneClockMuseum:
 		return "Museum Wall Clock Presentation (3 Views)", 3
+	case RaytraceSceneMirrorMuseum:
+		return "Parisian Museum Wall Mirror (2 Views)", 2
+	case RaytraceSceneTableSalon:
+		return "Parisian Salon Modular Low Table", 1
+	case RaytraceSceneSofaMuseum:
+		return "Museum Anamorphic Perspective Sofa (2 Views)", 2
 	case RaytraceSceneGalleryMuseum:
 		return "Gallery Museum Complete Exhibition", 1
 	default:
@@ -181,6 +190,24 @@ func (stager *Stager) StartRaytraceRender(kind RaytraceSceneKind, plant *PlantAb
 			subjectName = plant.Name
 			precision = stager.ResolvePlantRenderingPrecision(plant)
 			pyScript = stager.GenerateClockMuseumBlenderPy(plant)
+		}
+	case RaytraceSceneMirrorMuseum:
+		if plant != nil {
+			subjectName = plant.Name
+			precision = stager.ResolvePlantRenderingPrecision(plant)
+			pyScript = stager.GenerateMirrorMuseumBlenderPy(plant)
+		}
+	case RaytraceSceneTableSalon:
+		if plant != nil {
+			subjectName = plant.Name
+			precision = stager.ResolvePlantRenderingPrecision(plant)
+			pyScript = stager.GenerateTableMuseumBlenderPy(plant)
+		}
+	case RaytraceSceneSofaMuseum:
+		if plant != nil {
+			subjectName = plant.Name
+			precision = stager.ResolvePlantRenderingPrecision(plant)
+			pyScript = stager.GenerateSofaMuseumBlenderPy(plant)
 		}
 	case RaytraceSceneGalleryMuseum:
 		if root := stager.GetRootLibrary(); root != nil && root.Name != "" {
@@ -681,6 +708,33 @@ func (stager *Stager) ux_button_render() {
 					"Render 3-View Wall Clock Museum Presentation via headless Blender Cycles",
 					button.MatButtonPaletteTypePrimary,
 					func() { stager.StartRaytraceRender(RaytraceSceneClockMuseum, p) },
+				)
+			case Mirror:
+				p := plant
+				addBtn(
+					"Render Museum Mirror",
+					string(buttons.BUTTON_photo_camera),
+					"Render 2-View Parisian Museum Wall Mirror via headless Blender Cycles",
+					button.MatButtonPaletteTypePrimary,
+					func() { stager.StartRaytraceRender(RaytraceSceneMirrorMuseum, p) },
+				)
+			case Table:
+				p := plant
+				addBtn(
+					"Render Salon Low Table",
+					string(buttons.BUTTON_photo_camera),
+					"Render Modular Phyllotactic Low Table in Parisian Salon via headless Blender Cycles",
+					button.MatButtonPaletteTypePrimary,
+					func() { stager.StartRaytraceRender(RaytraceSceneTableSalon, p) },
+				)
+			case Sofa:
+				p := plant
+				addBtn(
+					"Render Anamorphic Sofa",
+					string(buttons.BUTTON_photo_camera),
+					"Render 2-View Museum Anamorphic Perspective Sofa via headless Blender Cycles",
+					button.MatButtonPaletteTypePrimary,
+					func() { stager.StartRaytraceRender(RaytraceSceneSofaMuseum, p) },
 				)
 			}
 		}

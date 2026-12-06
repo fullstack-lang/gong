@@ -1023,10 +1023,29 @@ func (stager *Stager) createViews() {
 		},
 	}
 	if stager.selectedLibrary != nil || plant != nil {
+		raytracedSliderStackName := stager.sliderStage.GetName()
+		if stager.selectedLibrary == nil && plant != nil {
+			switch plant.PlantType {
+			case Stool:
+				raytracedSliderStackName = stager.sliderStoolStage.GetName()
+			case ClockLegacy:
+				raytracedSliderStackName = stager.sliderClockLegacyStage.GetName()
+			case Clock:
+				raytracedSliderStackName = stager.sliderClockStage.GetName()
+			case Mirror:
+				raytracedSliderStackName = stager.sliderMirrorStage.GetName()
+			case Table:
+				raytracedSliderStackName = stager.sliderTableStage.GetName()
+			case Sofa:
+				raytracedSliderStackName = stager.sliderSofaStage.GetName()
+			case Music:
+				raytracedSliderStackName = stager.sliderMusicStage.GetName()
+			}
+		}
 		raytracedAreas = append(raytracedAreas, &split.AsSplitArea{
 			Size: 480,
 			Form: &split.Form{
-				StackName: stager.sliderStage.GetName(),
+				StackName: raytracedSliderStackName,
 			},
 		})
 	}

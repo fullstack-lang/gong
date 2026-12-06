@@ -76,6 +76,7 @@ type Mirror3DStageUpdaterInterface interface {
 	GenerateMirrorOBJ(stager *Stager, plant *PlantAbstract) string
 	GenerateMirrorSTL(stager *Stager, plant *PlantAbstract) string
 	GenerateMirror2DDXF(stager *Stager, plant *PlantAbstract) string
+	GenerateMirrorMuseumBlenderPy(stager *Stager, plant *PlantAbstract) string
 }
 
 type Table3DStageUpdaterInterface interface {
@@ -83,6 +84,7 @@ type Table3DStageUpdaterInterface interface {
 	GenerateTableOBJ(stager *Stager, plant *PlantAbstract) string
 	GenerateTableSTL(stager *Stager, plant *PlantAbstract) string
 	GenerateTable2DDXF(stager *Stager, plant *PlantAbstract) string
+	GenerateTableMuseumBlenderPy(stager *Stager, plant *PlantAbstract) string
 }
 
 type Sofa3DStageUpdaterInterface interface {
@@ -90,6 +92,7 @@ type Sofa3DStageUpdaterInterface interface {
 	GenerateSofaOBJ(stager *Stager, plant *PlantAbstract) string
 	GenerateSofaSTL(stager *Stager, plant *PlantAbstract) string
 	GenerateSofa2DDXF(stager *Stager, plant *PlantAbstract) string
+	GenerateSofaMuseumBlenderPy(stager *Stager, plant *PlantAbstract) string
 }
 
 type Plant3DStageUpdaterInterface interface {
@@ -642,6 +645,13 @@ func (stager *Stager) GenerateMirror2DDXF(plant *PlantAbstract) string {
 	return ""
 }
 
+func (stager *Stager) GenerateMirrorMuseumBlenderPy(plant *PlantAbstract) string {
+	if stager.mirror3DUpdater != nil {
+		return stager.mirror3DUpdater.GenerateMirrorMuseumBlenderPy(stager, plant)
+	}
+	return ""
+}
+
 func (stager *Stager) GetMirror3dStage() *threejs.Stage {
 	return stager.mirror3dStage
 }
@@ -682,6 +692,13 @@ func (stager *Stager) GenerateTable2DDXF(plant *PlantAbstract) string {
 	return ""
 }
 
+func (stager *Stager) GenerateTableMuseumBlenderPy(plant *PlantAbstract) string {
+	if stager.table3DUpdater != nil {
+		return stager.table3DUpdater.GenerateTableMuseumBlenderPy(stager, plant)
+	}
+	return ""
+}
+
 func (stager *Stager) GetTable3dStage() *threejs.Stage {
 	return stager.table3dStage
 }
@@ -718,6 +735,13 @@ func (stager *Stager) GenerateSofaSTL(plant *PlantAbstract) string {
 func (stager *Stager) GenerateSofa2DDXF(plant *PlantAbstract) string {
 	if stager.sofa3DUpdater != nil {
 		return stager.sofa3DUpdater.GenerateSofa2DDXF(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateSofaMuseumBlenderPy(plant *PlantAbstract) string {
+	if stager.sofa3DUpdater != nil {
+		return stager.sofa3DUpdater.GenerateSofaMuseumBlenderPy(stager, plant)
 	}
 	return ""
 }

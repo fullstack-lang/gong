@@ -172,17 +172,23 @@ func TestFlowerPotVsVaseTrapezeInlineRenderButtonAndToolbarLabels(t *testing.T) 
 	stager.renderButtonStage = button_stack.NewStack(mux, "testRenderButton", "", "", "", true, true).Stage
 	stager.enforceSemantic()
 
-	var vaseTrapeze, flowerPot *PlantAbstract
+	var vaseTrapeze, flowerPot, mirrorPlant, tablePlant, sofaPlant *PlantAbstract
 	for p := range stage.PlantAbstracts {
 		switch p.Name {
 		case "Vase Trapeze":
 			vaseTrapeze = p
 		case "Flower Pot":
 			flowerPot = p
+		case "Mirror":
+			mirrorPlant = p
+		case "Table":
+			tablePlant = p
+		case "Sofa":
+			sofaPlant = p
 		}
 	}
-	if vaseTrapeze == nil || flowerPot == nil {
-		t.Fatalf("expected both 'Vase Trapeze' and 'Flower Pot' in stage.go")
+	if vaseTrapeze == nil || flowerPot == nil || mirrorPlant == nil || tablePlant == nil || sofaPlant == nil {
+		t.Fatalf("expected Vase Trapeze, Flower Pot, Mirror, Table, and Sofa in stage.go")
 	}
 
 	if IsFlowerPotPlanter(vaseTrapeze) {
@@ -192,29 +198,30 @@ func TestFlowerPotVsVaseTrapezeInlineRenderButtonAndToolbarLabels(t *testing.T) 
 		t.Fatalf("expected 'Flower Pot' IsFlowerPotPlanter=true")
 	}
 
-	var potNodes []*tree.Node
-	stager.treePlant(flowerPot, &potNodes, VIEW_PLANT_2D)
-	if len(potNodes) == 0 || len(potNodes[0].Buttons) == 0 {
-		t.Fatalf("expected inline buttons on Flower Pot node")
-	}
-	if potNodes[0].Buttons[0].Name != "render Terrace Planter (Cycles)" {
-		t.Fatalf("expected Flower Pot inline camera button to be 'render Terrace Planter (Cycles)', got %q", potNodes[0].Buttons[0].Name)
-	}
-
-	var vaseNodes []*tree.Node
-	stager.treePlant(vaseTrapeze, &vaseNodes, VIEW_PLANT_2D)
-	if len(vaseNodes) == 0 || len(vaseNodes[0].Buttons) == 0 {
-		t.Fatalf("expected inline buttons on Vase Trapeze node")
-	}
-	if vaseNodes[0].Buttons[0].Name != "render Crystal Vase (Cycles)" {
-		t.Fatalf("expected Vase Trapeze inline camera button to be 'render Crystal Vase (Cycles)', got %q", vaseNodes[0].Buttons[0].Name)
+	assertInlineRenderBtn := func(p *PlantAbstract, expectedBtnName string) {
+		var nodes []*tree.Node
+		stager.treePlant(p, &nodes, VIEW_PLANT_2D)
+		if len(nodes) == 0 || len(nodes[0].Buttons) == 0 {
+			t.Fatalf("expected inline buttons on %q node", p.Name)
+		}
+		if nodes[0].Buttons[0].Name != expectedBtnName {
+			t.Fatalf("expected %q inline camera button %q, got %q", p.Name, expectedBtnName, nodes[0].Buttons[0].Name)
+		}
 	}
 
-	stager.SetCurrentPlant(flowerPot)
-	stager.ux_button_render()
-	for btn := range stager.renderButtonStage.Buttons {
-		if strings.Contains(btn.Label, "headless Blender") {
-			t.Fatalf("expected short button Label (not tooltip sentence), got Label=%q", btn.Label)
+	assertInlineRenderBtn(flowerPot, "render Terrace Planter (Cycles)")
+	assertInlineRenderBtn(vaseTrapeze, "render Crystal Vase (Cycles)")
+	assertInlineRenderBtn(mirrorPlant, "render Mirror Museum (Cycles)")
+	assertInlineRenderBtn(tablePlant, "render Salon Low Table (Cycles)")
+	assertInlineRenderBtn(sofaPlant, "render Sofa Museum (Cycles)")
+
+	for _, p := range []*PlantAbstract{flowerPot, mirrorPlant, tablePlant, sofaPlant} {
+		stager.SetCurrentPlant(p)
+		stager.ux_button_render()
+		for btn := range stager.renderButtonStage.Buttons {
+			if strings.Contains(btn.Label, "headless Blender") {
+				t.Fatalf("expected short button Label (not tooltip sentence), got Label=%q", btn.Label)
+			}
 		}
 	}
 }

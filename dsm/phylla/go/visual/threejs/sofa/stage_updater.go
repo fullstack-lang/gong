@@ -23,3 +23,7 @@ func (u *Sofa3DStageUpdater) GenerateSofaSTL(stager *models.Stager, plant *model
 func (u *Sofa3DStageUpdater) GenerateSofa2DDXF(stager *models.Stager, plant *models.PlantAbstract) string {
 	return GenerateSofa2DDXF(stager, plant)
 }
+
+func (u *Sofa3DStageUpdater) GenerateSofaMuseumBlenderPy(stager *models.Stager, plant *models.PlantAbstract) string {
+	return GenerateSofaMuseumBlenderPy(stager, plant)
+}

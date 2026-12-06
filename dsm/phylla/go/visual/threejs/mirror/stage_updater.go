@@ -25,3 +25,7 @@ func (u *Mirror3DStageUpdater) GenerateMirrorSTL(stager *models.Stager, plant *m
 func (u *Mirror3DStageUpdater) GenerateMirror2DDXF(stager *models.Stager, plant *models.PlantAbstract) string {
 	return GenerateMirror2DDXF(stager, plant)
 }
+
+func (u *Mirror3DStageUpdater) GenerateMirrorMuseumBlenderPy(stager *models.Stager, plant *models.PlantAbstract) string {
+	return GenerateMirrorMuseumBlenderPy(stager, plant)
+}

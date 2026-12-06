@@ -768,17 +768,86 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			addDownloadTextBtn("export Clock 2D DXF", string(buttons.BUTTON_layers), "export Clock 2D laser/CNC contours (.dxf)", "-clock-2d.dxf", func() string { return stager.GenerateClock2DDXF(plant) })
 			addDownloadTextBtn("export Clock Museum Blender (.py)", string(buttons.BUTTON_blender), "export Blender Python script (.py) rendering the Wall Clock in Museum Gold, Alabaster & Platinum across 3 standard wall-clock views", "-clock-museum-blender.py", func() string { return stager.GenerateClockMuseumBlenderPy(plant) })
 		case Mirror:
+			renderMirrorInlineBtn := &tree.Button{
+				Name:            "render Mirror Museum (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render 2-view Parisian Museum Wall Mirror inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneMirrorMuseum, plant)
+				},
+			}
+			plantNode.Buttons = append([]*tree.Button{renderMirrorInlineBtn}, plantNode.Buttons...)
+			renderMirrorMenuBtn := &tree.Button{
+				Name:            "render Mirror Museum (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render 2-view Parisian Museum Wall Mirror inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneMirrorMuseum, plant)
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderMirrorMenuBtn)
 			addDownloadTextBtn("export Mirror OBJ", string(buttons.BUTTON_blender), "export Mirror OBJ (Wavefront for Blender)", "-mirror.obj", func() string { return stager.GenerateMirrorOBJ(plant) })
 			addDownloadTextBtn("export Mirror STL", string(buttons.BUTTON_download), "export Mirror STL", "-mirror.stl", func() string { return stager.GenerateMirrorSTL(plant) })
 			addDownloadTextBtn("export Mirror 2D DXF", string(buttons.BUTTON_layers), "export Mirror 2D laser/CNC contours (.dxf)", "-mirror-2d.dxf", func() string { return stager.GenerateMirror2DDXF(plant) })
+			addDownloadTextBtn("export Mirror Museum Blender (.py)", string(buttons.BUTTON_blender), "export Blender Python script (.py) rendering the Wall Mirror in optical silver & Venetian rose across 2 museum views", "-mirror-museum-blender.py", func() string { return stager.GenerateMirrorMuseumBlenderPy(plant) })
 		case Table:
+			renderTableInlineBtn := &tree.Button{
+				Name:            "render Salon Low Table (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render Modular Phyllotactic Low Table in Parisian salon inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneTableSalon, plant)
+				},
+			}
+			plantNode.Buttons = append([]*tree.Button{renderTableInlineBtn}, plantNode.Buttons...)
+			renderTableMenuBtn := &tree.Button{
+				Name:            "render Salon Low Table (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render Modular Phyllotactic Low Table in Parisian salon inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneTableSalon, plant)
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderTableMenuBtn)
 			addDownloadTextBtn("export Table OBJ", string(buttons.BUTTON_blender), "export Table OBJ (Wavefront for Blender)", "-table.obj", func() string { return stager.GenerateTableOBJ(plant) })
 			addDownloadTextBtn("export Table STL", string(buttons.BUTTON_download), "export Table STL", "-table.stl", func() string { return stager.GenerateTableSTL(plant) })
 			addDownloadTextBtn("export Table 2D DXF", string(buttons.BUTTON_layers), "export Table 2D CNC tabletop contours (.dxf)", "-table-2d.dxf", func() string { return stager.GenerateTable2DDXF(plant) })
+			addDownloadTextBtn("export Salon Low Table Blender (.py)", string(buttons.BUTTON_blender), "export Blender Python script (.py) rendering the Modular Phyllotactic Low Table in Blonde & Golden Ash", "-low-table-salon-blender.py", func() string { return stager.GenerateTableMuseumBlenderPy(plant) })
 		case Sofa:
+			renderSofaInlineBtn := &tree.Button{
+				Name:            "render Sofa Museum (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render 2-view Anamorphic Perspective Sofa (spectator right-eye & 3/4 sculptural) inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneSofaMuseum, plant)
+				},
+			}
+			plantNode.Buttons = append([]*tree.Button{renderSofaInlineBtn}, plantNode.Buttons...)
+			renderSofaMenuBtn := &tree.Button{
+				Name:            "render Sofa Museum (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render 2-view Anamorphic Perspective Sofa (spectator right-eye & 3/4 sculptural) inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneSofaMuseum, plant)
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderSofaMenuBtn)
 			addDownloadTextBtn("export Sofa OBJ", string(buttons.BUTTON_blender), "export Sofa OBJ (Wavefront for Blender)", "-sofa.obj", func() string { return stager.GenerateSofaOBJ(plant) })
 			addDownloadTextBtn("export Sofa STL", string(buttons.BUTTON_download), "export Sofa STL", "-sofa.stl", func() string { return stager.GenerateSofaSTL(plant) })
 			addDownloadTextBtn("export Sofa 2D DXF", string(buttons.BUTTON_layers), "export Sofa 2D profiles (.dxf)", "-sofa-2d.dxf", func() string { return stager.GenerateSofa2DDXF(plant) })
+			addDownloadTextBtn("export Sofa Museum Blender (.py)", string(buttons.BUTTON_blender), "export Blender Python script (.py) rendering the Anamorphic Sofa from Spectator Right-Eye & 3/4 Sculptural views", "-sofa-museum-blender.py", func() string { return stager.GenerateSofaMuseumBlenderPy(plant) })
 		}
 	} else {
 		downloadBtn := &tree.Button{

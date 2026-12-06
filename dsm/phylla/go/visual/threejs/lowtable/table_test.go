@@ -60,4 +60,17 @@ func TestTableGeometryAndExports(t *testing.T) {
 	if stackedData == nil || stackedData.topY <= data.topY {
 		t.Fatalf("expected stacked table topY (%.2f) > unstacked topY (%.2f)", stackedData.topY, data.topY)
 	}
+
+	py := GenerateTableMuseumBlenderPy(stager, plant)
+	for _, snippet := range []string{
+		"TABLE_INNER_VERTS = [",
+		"TABLE_EXT_VERTS = [",
+		"TABLE_LEGS_VERTS = [",
+		"Parisian_Salon_Low_Table",
+		"PHYLLA_OUT_DIR",
+	} {
+		if !strings.Contains(py, snippet) {
+			t.Errorf("Low Table Blender script missing %q", snippet)
+		}
+	}
 }

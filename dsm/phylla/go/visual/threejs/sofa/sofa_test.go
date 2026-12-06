@@ -187,11 +187,25 @@ func TestAnamorphicSofa20CornersAndPerspectiveInvariance(t *testing.T) {
 		}
 	}
 
-	// 4. Verify OBJ, STL, and 2D DXF exports
+	// 4. Verify OBJ, STL, 2D DXF, and Blender Cycles exports
 	obj := GenerateSofaOBJ(nil, plant)
 	stl := GenerateSofaSTL(nil, plant)
 	dxf := GenerateSofa2DDXF(nil, plant)
 	if !strings.Contains(obj, "Sofa_20Corner_Body") || !strings.Contains(stl, "solid Phylla_Sofa") || !strings.Contains(dxf, "SOFA_FRONT_8_CORNERS") {
 		t.Errorf("unexpected OBJ/STL/DXF export output: obj=%d stl=%d dxf=%d", len(obj), len(stl), len(dxf))
+	}
+
+	py := GenerateSofaMuseumBlenderPy(nil, plant)
+	for _, snippet := range []string{
+		"SOFA_VERTS = [",
+		"SOFA_DEFORMED_CORNERS = [",
+		"SPECTATOR_EYE_XYZ =",
+		"01_Sofa_Spectator_RightEye_View",
+		"02_Sofa_Oblique_Sculptural_View",
+		"PHYLLA_OUT_DIR",
+	} {
+		if !strings.Contains(py, snippet) {
+			t.Errorf("Sofa Blender script missing %q", snippet)
+		}
 	}
 }
