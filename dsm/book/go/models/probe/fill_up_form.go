@@ -69,6 +69,7 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		EnumTypeIntToForm("LayoutDirection", instanceWithInferedType.LayoutDirection, instanceWithInferedType, probe.formStage, formGroup)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -203,6 +204,7 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		EnumTypeIntToForm("LayoutDirection", instanceWithInferedType.LayoutDirection, instanceWithInferedType, probe.formStage, formGroup)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
@@ -432,6 +434,24 @@ func FillUpForm(
 				return owner.Images
 			})
 		AssociationReverseSliceToForm(
+			"Library",
+			"Images",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Library) []*models.Image {
+				return owner.Images
+			})
+		AssociationReverseSliceToForm(
+			"Library",
+			"ImagesWhoseNodeIsExpanded",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Library) []*models.Image {
+				return owner.ImagesWhoseNodeIsExpanded
+			})
+		AssociationReverseSliceToForm(
 			"Paragraph",
 			"Images",
 			instanceWithInferedType,
@@ -507,6 +527,7 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		AssociationSliceToForm("SubLibraries", instanceWithInferedType, &instanceWithInferedType.SubLibraries, formGroup, probe)
 		AssociationSliceToForm("Books", instanceWithInferedType, &instanceWithInferedType.Books, formGroup, probe)
+		AssociationSliceToForm("Images", instanceWithInferedType, &instanceWithInferedType.Images, formGroup, probe)
 		AssociationSliceToForm("Diagrams", instanceWithInferedType, &instanceWithInferedType.Diagrams, formGroup, probe)
 		BasicFieldtoForm("IsRootLibrary", instanceWithInferedType.IsRootLibrary, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
@@ -520,6 +541,9 @@ func FillUpForm(
 		BasicFieldtoForm("IsBooksNodeExpanded", instanceWithInferedType.IsBooksNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		AssociationSliceToForm("BooksWhoseNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.BooksWhoseNodeIsExpanded, formGroup, probe)
+		BasicFieldtoForm("IsImagesNodeExpanded", instanceWithInferedType.IsImagesNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationSliceToForm("ImagesWhoseNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.ImagesWhoseNodeIsExpanded, formGroup, probe)
 		BasicFieldtoForm("IsDiagramsNodeExpanded", instanceWithInferedType.IsDiagramsNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		AssociationSliceToForm("DiagramsWhoseNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.DiagramsWhoseNodeIsExpanded, formGroup, probe)
@@ -551,6 +575,8 @@ func FillUpForm(
 		// insertion point
 		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
+		BasicFieldtoForm("IsShowNameInMarkdown", instanceWithInferedType.IsShowNameInMarkdown, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		EnumTypeStringToForm("Style", instanceWithInferedType.Style, instanceWithInferedType, probe.formStage, formGroup)
 		BasicFieldtoForm("MarkdownText", instanceWithInferedType.MarkdownText, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
@@ -587,6 +613,7 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		EnumTypeIntToForm("LayoutDirection", instanceWithInferedType.LayoutDirection, instanceWithInferedType, probe.formStage, formGroup)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,

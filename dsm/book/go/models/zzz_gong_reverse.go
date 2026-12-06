@@ -134,6 +134,17 @@ func (inst *Image) GongGetReverseFieldOwnerName(stage *Stage, reverseField *Gong
 				res = _diagrambook.Name
 			}
 		}
+	case "Library":
+		switch reverseField.Fieldname {
+		case "Images":
+			if _library, ok := stage.Library_Images_reverseMap[inst]; ok {
+				res = _library.Name
+			}
+		case "ImagesWhoseNodeIsExpanded":
+			if _library, ok := stage.Library_ImagesWhoseNodeIsExpanded_reverseMap[inst]; ok {
+				res = _library.Name
+			}
+		}
 	case "Paragraph":
 		switch reverseField.Fieldname {
 		case "Images":

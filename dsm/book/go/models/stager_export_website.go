@@ -178,8 +178,10 @@ func buildSSGChapter(ch *Chapter) *ssg.Chapter {
 
 func buildSSGParagraphPage(p *Paragraph) *ssg.Page {
 	var md strings.Builder
-	if p.Name != "" {
-		md.WriteString("### " + p.Name + "\n\n")
+	if p.IsShowNameInMarkdown {
+		if pName := strings.TrimSpace(p.Name); pName != "" {
+			md.WriteString("### " + pName + "\n\n")
+		}
 	}
 
 	body := strings.TrimSpace(p.MarkdownText)

@@ -135,6 +135,8 @@ func saveBookFields(
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
+		case "LayoutDirection":
+			FormDivEnumIntFieldToField(&(_instance.LayoutDirection), formDiv)
 		case "DiagramBook:Books":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Books", func(owner *models.DiagramBook) *[]*models.Book { return &owner.Books })
 		case "Library:Books":
@@ -257,6 +259,8 @@ func saveChapterFields(
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
+		case "LayoutDirection":
+			FormDivEnumIntFieldToField(&(_instance.LayoutDirection), formDiv)
 		case "Book:Chapters":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Chapters", func(owner *models.Book) *[]*models.Chapter { return &owner.Chapters })
 		case "Book:ChaptersWhoseNodeIsExpanded":
@@ -458,6 +462,10 @@ func saveImageFields(
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Images", func(owner *models.Chapter) *[]*models.Image { return &owner.Images })
 		case "DiagramBook:Images":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Images", func(owner *models.DiagramBook) *[]*models.Image { return &owner.Images })
+		case "Library:Images":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Images", func(owner *models.Library) *[]*models.Image { return &owner.Images })
+		case "Library:ImagesWhoseNodeIsExpanded":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ImagesWhoseNodeIsExpanded", func(owner *models.Library) *[]*models.Image { return &owner.ImagesWhoseNodeIsExpanded })
 		case "Paragraph:Images":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Images", func(owner *models.Paragraph) *[]*models.Image { return &owner.Images })
 		}
@@ -566,6 +574,8 @@ func saveLibraryFields(
 			FormDivSliceOfPointersToField(_instance, "SubLibraries", &(_instance.SubLibraries), formDiv, probe)
 		case "Books":
 			FormDivSliceOfPointersToField(_instance, "Books", &(_instance.Books), formDiv, probe)
+		case "Images":
+			FormDivSliceOfPointersToField(_instance, "Images", &(_instance.Images), formDiv, probe)
 		case "Diagrams":
 			FormDivSliceOfPointersToField(_instance, "Diagrams", &(_instance.Diagrams), formDiv, probe)
 		case "IsRootLibrary":
@@ -582,6 +592,10 @@ func saveLibraryFields(
 			FormDivBasicFieldToField(&(_instance.IsBooksNodeExpanded), formDiv)
 		case "BooksWhoseNodeIsExpanded":
 			FormDivSliceOfPointersToField(_instance, "BooksWhoseNodeIsExpanded", &(_instance.BooksWhoseNodeIsExpanded), formDiv, probe)
+		case "IsImagesNodeExpanded":
+			FormDivBasicFieldToField(&(_instance.IsImagesNodeExpanded), formDiv)
+		case "ImagesWhoseNodeIsExpanded":
+			FormDivSliceOfPointersToField(_instance, "ImagesWhoseNodeIsExpanded", &(_instance.ImagesWhoseNodeIsExpanded), formDiv, probe)
 		case "IsDiagramsNodeExpanded":
 			FormDivBasicFieldToField(&(_instance.IsDiagramsNodeExpanded), formDiv)
 		case "DiagramsWhoseNodeIsExpanded":
@@ -619,6 +633,8 @@ func saveParagraphFields(
 		// insertion point per field
 		case "Name":
 			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "IsShowNameInMarkdown":
+			FormDivBasicFieldToField(&(_instance.IsShowNameInMarkdown), formDiv)
 		case "Style":
 			FormDivEnumStringFieldToField(&(_instance.Style), formDiv)
 		case "MarkdownText":
@@ -631,6 +647,8 @@ func saveParagraphFields(
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
+		case "LayoutDirection":
+			FormDivEnumIntFieldToField(&(_instance.LayoutDirection), formDiv)
 		case "Chapter:Paragraphs":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Paragraphs", func(owner *models.Chapter) *[]*models.Paragraph { return &owner.Paragraphs })
 		case "DiagramBook:Paragraphs":

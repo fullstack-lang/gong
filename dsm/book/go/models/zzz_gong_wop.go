@@ -27,6 +27,8 @@ type Book_WOP struct {
 	ComputedPrefix string
 
 	IsExpanded bool
+
+	LayoutDirection LayoutDirection
 }
 
 func (from *Book) GongCopyBasicFields(to *Book) {
@@ -40,6 +42,7 @@ func (from *Book) GongCopyBasicFields(to *Book) {
 	to.IsChaptersNodeExpanded = from.IsChaptersNodeExpanded
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
+	to.LayoutDirection = from.LayoutDirection
 }
 
 type BookShape_WOP struct {
@@ -122,6 +125,8 @@ type Chapter_WOP struct {
 	ComputedPrefix string
 
 	IsExpanded bool
+
+	LayoutDirection LayoutDirection
 }
 
 func (from *Chapter) GongCopyBasicFields(to *Chapter) {
@@ -134,6 +139,7 @@ func (from *Chapter) GongCopyBasicFields(to *Chapter) {
 	to.IsSubChaptersNodeExpanded = from.IsSubChaptersNodeExpanded
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
+	to.LayoutDirection = from.LayoutDirection
 }
 
 type ChapterShape_WOP struct {
@@ -369,6 +375,8 @@ type Library_WOP struct {
 
 	IsBooksNodeExpanded bool
 
+	IsImagesNodeExpanded bool
+
 	IsDiagramsNodeExpanded bool
 }
 
@@ -383,6 +391,7 @@ func (from *Library) GongCopyBasicFields(to *Library) {
 	to.LogoSVGFile = from.LogoSVGFile
 	to.IsSubLibrariesNodeExpanded = from.IsSubLibrariesNodeExpanded
 	to.IsBooksNodeExpanded = from.IsBooksNodeExpanded
+	to.IsImagesNodeExpanded = from.IsImagesNodeExpanded
 	to.IsDiagramsNodeExpanded = from.IsDiagramsNodeExpanded
 }
 
@@ -390,6 +399,8 @@ type Paragraph_WOP struct {
 	// insertion point
 
 	Name string
+
+	IsShowNameInMarkdown bool
 
 	Style ParagraphStyle
 
@@ -400,16 +411,20 @@ type Paragraph_WOP struct {
 	ComputedPrefix string
 
 	IsExpanded bool
+
+	LayoutDirection LayoutDirection
 }
 
 func (from *Paragraph) GongCopyBasicFields(to *Paragraph) {
 	// insertion point
 	to.Name = from.Name
+	to.IsShowNameInMarkdown = from.IsShowNameInMarkdown
 	to.Style = from.Style
 	to.MarkdownText = from.MarkdownText
 	to.IsImagesNodeExpanded = from.IsImagesNodeExpanded
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
+	to.LayoutDirection = from.LayoutDirection
 }
 
 type ParagraphShape_WOP struct {

@@ -59,9 +59,11 @@ type Book struct {
 
 	LibraryAbstractFields
 	AbstractTypeFields
+	TreeAbstractTypeFields
 }
 
 var _ AbstractType = (*Book)(nil)
+var _ TreeAbstractType = (*Book)(nil)
 
 // Chapter models an ordered chapter or recursive sub-chapter in a Book.
 //
@@ -88,9 +90,11 @@ type Chapter struct {
 
 	LibraryAbstractFields
 	AbstractTypeFields
+	TreeAbstractTypeFields
 }
 
 var _ AbstractType = (*Chapter)(nil)
+var _ TreeAbstractType = (*Chapter)(nil)
 
 // Paragraph models a narrative prose block, callout, or markdown table inside a Chapter.
 //
@@ -98,6 +102,8 @@ var _ AbstractType = (*Chapter)(nil)
 type Paragraph struct {
 	//gong:text width:350 height:80
 	Name string
+
+	IsShowNameInMarkdown bool
 
 	Style ParagraphStyle
 
@@ -113,9 +119,11 @@ type Paragraph struct {
 
 	LibraryAbstractFields
 	AbstractTypeFields
+	TreeAbstractTypeFields
 }
 
 var _ AbstractType = (*Paragraph)(nil)
+var _ TreeAbstractType = (*Paragraph)(nil)
 
 // Image models an SVG diagram/figure or raster image (PNG/JPG) with a caption in a Book.
 //

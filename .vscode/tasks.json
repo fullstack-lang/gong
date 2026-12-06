@@ -410,6 +410,23 @@
             ],
             "group": "build"
         },
+                {
+            "label": "dsm - mmp: go run . edit --dir --skip-go-mod data/simple_mmp",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/mmp/go/cmd/mmp"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+                "--dir",
+                "--skip-go-mod",
+                "data/simple_mmp"
+            ],
+            "group": "build"
+        },
         {
             "label": "dsm - mmp: go run . edit data/stage.go",
             "type": "shell",

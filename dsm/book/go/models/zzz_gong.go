@@ -255,11 +255,15 @@ type Stage struct {
 
 	Library_Books_reverseMap map[*Book]*Library
 
+	Library_Images_reverseMap map[*Image]*Library
+
 	Library_Diagrams_reverseMap map[*DiagramBook]*Library
 
 	Library_SubLibrariesWhoseNodeIsExpanded_reverseMap map[*Library]*Library
 
 	Library_BooksWhoseNodeIsExpanded_reverseMap map[*Book]*Library
+
+	Library_ImagesWhoseNodeIsExpanded_reverseMap map[*Image]*Library
 
 	Library_DiagramsWhoseNodeIsExpanded_reverseMap map[*DiagramBook]*Library
 
@@ -1981,9 +1985,11 @@ func (Library) GongGetAssociationName() any {
 	return &Library{
 			SubLibraries: []*Library{{Name: "SubLibraries"}},
 			Books: []*Book{{Name: "Books"}},
+			Images: []*Image{{Name: "Images"}},
 			Diagrams: []*DiagramBook{{Name: "Diagrams"}},
 			SubLibrariesWhoseNodeIsExpanded: []*Library{{Name: "SubLibrariesWhoseNodeIsExpanded"}},
 			BooksWhoseNodeIsExpanded: []*Book{{Name: "BooksWhoseNodeIsExpanded"}},
+			ImagesWhoseNodeIsExpanded: []*Image{{Name: "ImagesWhoseNodeIsExpanded"}},
 			DiagramsWhoseNodeIsExpanded: []*DiagramBook{{Name: "DiagramsWhoseNodeIsExpanded"}},
 	}
 }
@@ -2310,6 +2316,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "Images":
+			res := make(map[*Image][]*Library)
+			for library := range stage.Librarys {
+				for _, image_ := range library.Images {
+					res[image_] = append(res[image_], library)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		case "Diagrams":
 			res := make(map[*DiagramBook][]*Library)
 			for library := range stage.Librarys {
@@ -2331,6 +2345,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 			for library := range stage.Librarys {
 				for _, book_ := range library.BooksWhoseNodeIsExpanded {
 					res[book_] = append(res[book_], library)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "ImagesWhoseNodeIsExpanded":
+			res := make(map[*Image][]*Library)
+			for library := range stage.Librarys {
+				for _, image_ := range library.ImagesWhoseNodeIsExpanded {
+					res[image_] = append(res[image_], library)
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -2490,6 +2512,14 @@ func (*Image) GongGetReverseFields() []GongReverseField {
 			Fieldname: "Images",
 		},
 		{
+			GongstructName: "Library",
+			Fieldname: "Images",
+		},
+		{
+			GongstructName: "Library",
+			Fieldname: "ImagesWhoseNodeIsExpanded",
+		},
+		{
 			GongstructName: "Paragraph",
 			Fieldname: "Images",
 		},
@@ -2607,6 +2637,11 @@ func (book *Book) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "IsExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "LayoutDirection",
+			GongFieldValueType:   GongFieldValueTypeInt,
+			TargetGongstructName: "LayoutDirection",
 		},
 	}
 	return
@@ -2750,6 +2785,11 @@ func (chapter *Chapter) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "IsExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "LayoutDirection",
+			GongFieldValueType:   GongFieldValueTypeInt,
+			TargetGongstructName: "LayoutDirection",
 		},
 	}
 	return
@@ -3109,6 +3149,11 @@ func (library *Library) GongGetFieldHeaders() (res []GongFieldHeader) {
 			TargetGongstructName: "Book",
 		},
 		{
+			Name:                 "Images",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Image",
+		},
+		{
 			Name:                 "Diagrams",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "DiagramBook",
@@ -3144,6 +3189,15 @@ func (library *Library) GongGetFieldHeaders() (res []GongFieldHeader) {
 			TargetGongstructName: "Book",
 		},
 		{
+			Name:               "IsImagesNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "ImagesWhoseNodeIsExpanded",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Image",
+		},
+		{
 			Name:               "IsDiagramsNodeExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
@@ -3162,6 +3216,10 @@ func (paragraph *Paragraph) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "Name",
 			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsShowNameInMarkdown",
+			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
 			Name:                 "Style",
@@ -3193,6 +3251,11 @@ func (paragraph *Paragraph) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "IsExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "LayoutDirection",
+			GongFieldValueType:   GongFieldValueTypeInt,
+			TargetGongstructName: "LayoutDirection",
 		},
 	}
 	return
@@ -3408,6 +3471,9 @@ func (book *Book) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 		res.valueString = fmt.Sprintf("%t", book.IsExpanded)
 		res.valueBool = book.IsExpanded
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "LayoutDirection":
+		enum := book.LayoutDirection
+		res.valueString = enum.ToCodeString()
 	}
 	return
 }
@@ -3562,6 +3628,9 @@ func (chapter *Chapter) GongGetFieldValue(fieldName string, stage *Stage) (res G
 		res.valueString = fmt.Sprintf("%t", chapter.IsExpanded)
 		res.valueBool = chapter.IsExpanded
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "LayoutDirection":
+		enum := chapter.LayoutDirection
+		res.valueString = enum.ToCodeString()
 	}
 	return
 }
@@ -3936,6 +4005,16 @@ func (library *Library) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "Images":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range library.Images {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "Diagrams":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range library.Diagrams {
@@ -3984,6 +4063,20 @@ func (library *Library) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IsImagesNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", library.IsImagesNodeExpanded)
+		res.valueBool = library.IsImagesNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "ImagesWhoseNodeIsExpanded":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range library.ImagesWhoseNodeIsExpanded {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "IsDiagramsNodeExpanded":
 		res.valueString = fmt.Sprintf("%t", library.IsDiagramsNodeExpanded)
 		res.valueBool = library.IsDiagramsNodeExpanded
@@ -4007,6 +4100,10 @@ func (paragraph *Paragraph) GongGetFieldValue(fieldName string, stage *Stage) (r
 	// string value of fields
 	case "Name":
 		res.valueString = paragraph.Name
+	case "IsShowNameInMarkdown":
+		res.valueString = fmt.Sprintf("%t", paragraph.IsShowNameInMarkdown)
+		res.valueBool = paragraph.IsShowNameInMarkdown
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "Style":
 		enum := paragraph.Style
 		res.valueString = enum.ToCodeString()
@@ -4054,6 +4151,9 @@ func (paragraph *Paragraph) GongGetFieldValue(fieldName string, stage *Stage) (r
 		res.valueString = fmt.Sprintf("%t", paragraph.IsExpanded)
 		res.valueBool = paragraph.IsExpanded
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "LayoutDirection":
+		enum := paragraph.LayoutDirection
+		res.valueString = enum.ToCodeString()
 	}
 	return
 }

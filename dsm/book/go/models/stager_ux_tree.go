@@ -160,6 +160,7 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 
 	stager.treeDiagramsFolder(library, &libraryNode.Children)
 	stager.treeBooksFolder(library, &libraryNode.Children)
+	stager.treeImagesFolder(library, &libraryNode.Children)
 
 	confSubLibraries := ItemButtonConfiguration[
 		Library, *Library,
@@ -203,6 +204,7 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 				IsChecked:                true,
 				IsEditable_:              true,
 				IsShowPrefix:             true,
+				IsInAutoLayoutMode:       true,
 				Width:                    1240,
 				Height:                   820,
 				DefaultBoxWidth:          250,
@@ -253,6 +255,68 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 			},
 		})
 
+		{
+			showPrefixButton := &tree.Button{
+				Name:            "Show Prefix",
+				Icon:            string(tree_buttons.BUTTON_label),
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				ToolTipText:     "Show Prefix",
+				OnClick: func() {
+					diag.IsShowPrefix = !diag.IsShowPrefix
+					stager.stage.Commit()
+				},
+			}
+			if diag.IsShowPrefix {
+				showPrefixButton.Icon = string(tree_buttons.BUTTON_label_off)
+				showPrefixButton.Name = "Hide Prefix"
+				showPrefixButton.ToolTipText = "Hide Prefix"
+			}
+			if dNode.Menu == nil {
+				dNode.Menu = &tree.Menu{Name: "Menu"}
+			}
+			dNode.Menu.Buttons = append(dNode.Menu.Buttons, showPrefixButton)
+		}
+		{
+			autoLayoutButton := &tree.Button{
+				Name:            "Enable Auto Layout",
+				Icon:            string(tree_buttons.BUTTON_auto_fix_off),
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				ToolTipText:     "Enable Auto Layout",
+				OnClick: func() {
+					diag.IsInAutoLayoutMode = !diag.IsInAutoLayoutMode
+					stager.stage.Commit()
+				},
+			}
+			if diag.IsInAutoLayoutMode {
+				autoLayoutButton.Icon = string(tree_buttons.BUTTON_auto_mode)
+				autoLayoutButton.Name = "Disable Auto Layout"
+				autoLayoutButton.ToolTipText = "Disable Auto Layout"
+			}
+			if dNode.Menu == nil {
+				dNode.Menu = &tree.Menu{Name: "Menu"}
+			}
+			dNode.Menu.Buttons = append(dNode.Menu.Buttons, autoLayoutButton)
+		}
+		{
+			layoutButton := &tree.Button{
+				Name:            "Layout",
+				Icon:            string(tree_buttons.BUTTON_format_align_justify),
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				ToolTipText:     "Layout Diagram",
+				OnClick: func() {
+					layoutDiagram(diag, stager)
+					stager.stage.Commit()
+				},
+			}
+			if dNode.Menu == nil {
+				dNode.Menu = &tree.Menu{Name: "Menu"}
+			}
+			dNode.Menu.Buttons = append(dNode.Menu.Buttons, layoutButton)
+		}
+
 		if len(library.Diagrams) > 1 {
 			addDeleteBookMenuButton(dNode, "Delete Diagram", func() {
 				library.Diagrams = slices.DeleteFunc(library.Diagrams, func(cand *DiagramBook) bool { return cand == diag })
@@ -272,13 +336,14 @@ func (stager *Stager) treeDiagramElements(diag *DiagramBook, parentChildren *[]*
 	books := stager.stage.GetInstancesByOrder[*Book]()
 	for bIdx, b := range books {
 		book := b
-		isBookOnDiag := false
+		var bookShape *BookShape
 		for _, sh := range diag.Book_Shapes {
 			if sh != nil && sh.Book == book && !sh.GetIsHidden() {
-				isBookOnDiag = true
+				bookShape = sh
 				break
 			}
 		}
+		isBookOnDiag := bookShape != nil
 		key := fmt.Sprintf("diag-%s-book-%d", diag.Name, bIdx)
 		bNode := &tree.Node{
 			Name:               "Book: " + book.Name,
@@ -293,11 +358,47 @@ func (stager *Stager) treeDiagramElements(diag *DiagramBook, parentChildren *[]*
 				stager.stage.Commit()
 			},
 		}
+		addLayoutButtons(stager, diag, bNode, book, bookShape, isBookOnDiag)
 		*parentChildren = append(*parentChildren, bNode)
 
 		for chIdx, ch := range book.Chapters {
 			stager.treeDiagramChapterNode(diag, ch, chIdx, 1, &bNode.Children)
 		}
+	}
+
+	images := stager.stage.GetInstancesByOrder[*Image]()
+	imgFolder := &tree.Node{
+		Name:               fmt.Sprintf("Images (%d)", len(images)),
+		FontStyle:          tree.ITALIC,
+		IsExpanded:         diag.IsImagesNodeExpanded,
+		OnIsExpandedChange: stager.onIsExpandedChangeBool(&diag.IsImagesNodeExpanded),
+	}
+	*parentChildren = append(*parentChildren, imgFolder)
+
+	for imgIdx, img := range images {
+		image := img
+		imgOnDiag := false
+		for _, sh := range diag.Image_Shapes {
+			if sh != nil && sh.Image == image && !sh.GetIsHidden() {
+				imgOnDiag = true
+				break
+			}
+		}
+		imgFolder.Children = append(imgFolder.Children, &tree.Node{
+			Name:                 "Image: " + image.Name,
+			IsNodeClickable:      true,
+			HasCheckboxButton:    true,
+			IsChecked:            imgOnDiag,
+			IsWithPreceedingIcon: true,
+			PreceedingIcon:       string(tree_buttons.BUTTON_image),
+			OnClick:              onNodeClicked(stager, image),
+			OnIsCheckedChanged: func(isChecked bool) {
+				x := 620.0
+				y := 305.0 + float64(imgIdx)*100.0
+				toggleImageShapeOnDiagram(stager.stage, diag, image, isChecked, x, y)
+				stager.stage.Commit()
+			},
+		})
 	}
 }
 
@@ -305,13 +406,14 @@ func (stager *Stager) treeDiagramChapterNode(diag *DiagramBook, ch *Chapter, idx
 	if ch == nil {
 		return
 	}
-	isOnDiag := false
+	var chapterShape *ChapterShape
 	for _, sh := range diag.Chapter_Shapes {
 		if sh != nil && sh.Chapter == ch && !sh.GetIsHidden() {
-			isOnDiag = true
+			chapterShape = sh
 			break
 		}
 	}
+	isOnDiag := chapterShape != nil
 	label := ch.Name
 	if ch.GetComputedPrefix() != "" {
 		label = ch.GetComputedPrefix() + " " + ch.Name
@@ -332,30 +434,60 @@ func (stager *Stager) treeDiagramChapterNode(diag *DiagramBook, ch *Chapter, idx
 			stager.stage.Commit()
 		},
 	}
+	addLayoutButtons(stager, diag, chNode, ch, chapterShape, isOnDiag)
 	*parentChildren = append(*parentChildren, chNode)
 
 	for pIdx, p := range ch.Paragraphs {
 		para := p
-		pOnDiag := false
+		var paraShape *ParagraphShape
 		for _, sh := range diag.Paragraph_Shapes {
 			if sh != nil && sh.Paragraph == para && !sh.GetIsHidden() {
-				pOnDiag = true
+				paraShape = sh
 				break
 			}
 		}
-		chNode.Children = append(chNode.Children, &tree.Node{
-			Name:              "Paragraph: " + para.Name,
-			IsNodeClickable:   true,
-			HasCheckboxButton: true,
-			IsChecked:         pOnDiag,
-			OnClick:           onNodeClicked(stager, para),
+		pOnDiag := paraShape != nil
+		pKey := fmt.Sprintf("diag-%s-para-%s-%d", diag.Name, para.GetComputedPrefix(), pIdx)
+		pNode := &tree.Node{
+			Name:               "Paragraph: " + para.Name,
+			IsExpanded:         stager.isTreeKeyExpanded(pKey, false),
+			IsNodeClickable:    true,
+			HasCheckboxButton:  true,
+			IsChecked:          pOnDiag,
+			OnClick:            onNodeClicked(stager, para),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(pKey),
 			OnIsCheckedChanged: func(isChecked bool) {
 				x := 60.0 + float64(idx)*300.0
 				y := 300.0 + float64(pIdx)*100.0
 				toggleParagraphShapeOnDiagram(stager.stage, diag, para, isChecked, x, y)
 				stager.stage.Commit()
 			},
-		})
+		}
+		addLayoutButtons(stager, diag, pNode, para, paraShape, pOnDiag)
+		for pImgIdx, pImg := range para.Images {
+			image := pImg
+			imgOnDiag := false
+			for _, sh := range diag.Image_Shapes {
+				if sh != nil && sh.Image == image && !sh.GetIsHidden() {
+					imgOnDiag = true
+					break
+				}
+			}
+			pNode.Children = append(pNode.Children, &tree.Node{
+				Name:              "Image: " + image.Name,
+				IsNodeClickable:   true,
+				HasCheckboxButton: true,
+				IsChecked:         imgOnDiag,
+				OnClick:           onNodeClicked(stager, image),
+				OnIsCheckedChanged: func(isChecked bool) {
+					x := 180.0 + float64(idx)*300.0
+					y := 420.0 + float64(pImgIdx)*100.0
+					toggleImageShapeOnDiagram(stager.stage, diag, image, isChecked, x, y)
+					stager.stage.Commit()
+				},
+			})
+		}
+		chNode.Children = append(chNode.Children, pNode)
 	}
 
 	for imgIdx, img := range ch.Images {
@@ -522,6 +654,7 @@ func (stager *Stager) treeBooksFolder(library *Library, parentChildren *[]*tree.
 		}
 		setCallbacksExpandableNode(stager, bNode, book, &library.BooksWhoseNodeIsExpanded)
 		addRenameButton(book, bNode, stager)
+		addLayoutButtons[*Book, *BookShape](stager, stager.getCurrentDiagram(), bNode, book, nil, false)
 
 		bNode.Buttons = append(bNode.Buttons, &tree.Button{
 			Name:            book.Name + "-add-chapter",
@@ -590,6 +723,7 @@ func (stager *Stager) treeChapterNode(
 		OnIsExpandedChange:   stager.onIsExpandedChangeBool(&chapter.IsExpanded),
 	}
 	addRenameButton(chapter, chNode, stager)
+	addLayoutButtons[*Chapter, *ChapterShape](stager, stager.getCurrentDiagram(), chNode, chapter, nil, false)
 
 	// Quick buttons: Add Paragraph, Add Image, Add SubChapter
 	chNode.Buttons = append(chNode.Buttons,
@@ -622,6 +756,8 @@ func (stager *Stager) treeChapterNode(
 					Format: IMAGE_SVG,
 				}).Stage(stager.stage)
 				img.SetOwningLibrary(library)
+				library.Images = append(library.Images, img)
+				library.IsImagesNodeExpanded = true
 				chapter.Images = append(chapter.Images, img)
 				chapter.IsExpanded = true
 				stager.stage.Commit()
@@ -709,6 +845,7 @@ func (stager *Stager) treeParagraphNode(
 		OnIsExpandedChange:   stager.onIsExpandedChangeBool(&para.IsExpanded),
 	}
 	addRenameButton(para, pNode, stager)
+	addLayoutButtons[*Paragraph, *ParagraphShape](stager, stager.getCurrentDiagram(), pNode, para, nil, false)
 
 	pNode.Buttons = append(pNode.Buttons, &tree.Button{
 		Name:            para.Name + "-add-img",
@@ -722,10 +859,23 @@ func (stager *Stager) treeParagraphNode(
 				Format: IMAGE_SVG,
 			}).Stage(stager.stage)
 			img.SetOwningLibrary(library)
+			library.Images = append(library.Images, img)
+			library.IsImagesNodeExpanded = true
 			para.Images = append(para.Images, img)
 			para.IsExpanded = true
 			stager.stage.Commit()
 		},
+	})
+
+	toggleNameLabel := "Show Name in Markdown"
+	toggleNameIcon := string(tree_buttons.BUTTON_title)
+	if para.IsShowNameInMarkdown {
+		toggleNameLabel = "Hide Name in Markdown"
+		toggleNameIcon = string(tree_buttons.BUTTON_label_off)
+	}
+	addMenuActionButton(pNode, toggleNameLabel, toggleNameIcon, func() {
+		para.IsShowNameInMarkdown = !para.IsShowNameInMarkdown
+		stager.stage.Commit()
 	})
 
 	if idx > 0 {
@@ -801,8 +951,97 @@ func (stager *Stager) treeImageNode(
 		})
 	}
 
+	addMenuActionButton(imgNode, "Remove Image", string(tree_buttons.BUTTON_link_off), func() {
+		*ownerSlice = slices.DeleteFunc(*ownerSlice, func(cand *Image) bool { return cand == image })
+		stager.stage.Commit()
+	})
+
 	addDeleteBookMenuButton(imgNode, "Delete Image", func() {
 		*ownerSlice = slices.DeleteFunc(*ownerSlice, func(cand *Image) bool { return cand == image })
+		image.Unstage(stager.stage)
+		stager.stage.Clean()
+		stager.stage.Commit()
+	})
+
+	EnsureRenameIsFirst(imgNode)
+	*parentChildren = append(*parentChildren, imgNode)
+}
+
+func (stager *Stager) treeImagesFolder(library *Library, parentChildren *[]*tree.Node) {
+	folder := &tree.Node{
+		Name:               fmt.Sprintf("Images (%d)", len(library.Images)),
+		FontStyle:          tree.ITALIC,
+		IsExpanded:         library.IsImagesNodeExpanded,
+		OnIsExpandedChange: stager.onIsExpandedChangeBool(&library.IsImagesNodeExpanded),
+	}
+	folder.Buttons = append(folder.Buttons, &tree.Button{
+		Name:            library.Name + "-add-image",
+		Icon:            string(tree_buttons.BUTTON_add),
+		HasToolTip:      true,
+		ToolTipText:     "Add Image",
+		ToolTipPosition: tree.Above,
+		OnClick: func() {
+			img := (&Image{
+				Name:   fmt.Sprintf("Image %d", len(library.Images)+1),
+				Format: IMAGE_SVG,
+			}).Stage(stager.stage)
+			img.SetOwningLibrary(library)
+			library.Images = append(library.Images, img)
+			library.IsImagesNodeExpanded = true
+			if stager.probeForm != nil {
+				stager.probeForm.FillUpFormFromGongstruct(img, "Image")
+			}
+			stager.stage.Commit()
+		},
+	})
+	*parentChildren = append(*parentChildren, folder)
+
+	for imgIdx, img := range library.Images {
+		stager.treeLibraryImageNode(library, img, imgIdx, &folder.Children)
+	}
+}
+
+func (stager *Stager) treeLibraryImageNode(
+	library *Library,
+	img *Image,
+	idx int,
+	parentChildren *[]*tree.Node,
+) {
+	if img == nil {
+		return
+	}
+	image := img
+	label := withBookTreeBadge(image.Name, image.GetIsInRenameMode(), formatSourceHooks(image.IF_to_sources))
+	imgNode := &tree.Node{
+		Name:                 label,
+		IsNodeClickable:      true,
+		IsInEditMode:         image.GetIsInRenameMode(),
+		IsWithPreceedingIcon: true,
+		PreceedingIcon:       string(tree_buttons.BUTTON_image),
+		OnClick:              onNodeClicked(stager, image),
+		OnNameChange:         stager.onNameChange(image),
+	}
+	addRenameButton(image, imgNode, stager)
+
+	if idx > 0 {
+		addMenuActionButton(imgNode, "Move Up", string(tree_buttons.BUTTON_arrow_upward), func() {
+			if idx > 0 && idx < len(library.Images) {
+				library.Images[idx-1], library.Images[idx] = library.Images[idx], library.Images[idx-1]
+				stager.stage.Commit()
+			}
+		})
+	}
+	if idx < len(library.Images)-1 {
+		addMenuActionButton(imgNode, "Move Down", string(tree_buttons.BUTTON_arrow_downward), func() {
+			if idx >= 0 && idx < len(library.Images)-1 {
+				library.Images[idx], library.Images[idx+1] = library.Images[idx+1], library.Images[idx]
+				stager.stage.Commit()
+			}
+		})
+	}
+
+	addDeleteBookMenuButton(imgNode, "Delete Image", func() {
+		library.Images = slices.DeleteFunc(library.Images, func(cand *Image) bool { return cand == image })
 		image.Unstage(stager.stage)
 		stager.stage.Clean()
 		stager.stage.Commit()
@@ -829,4 +1068,93 @@ func addMenuActionButton(node *tree.Node, tooltip, icon string, onClick func()) 
 
 func addDeleteBookMenuButton(node *tree.Node, tooltip string, onClick func()) {
 	addMenuActionButton(node, tooltip, string(tree_buttons.BUTTON_delete), onClick)
+}
+
+func addLayoutButtons[AT interface {
+	AbstractType
+	comparable
+}, CT LayoutConcreteType](
+	stager *Stager,
+	diagram *DiagramBook,
+	node *tree.Node,
+	abstractElement AT,
+	concreteShape CT,
+	hasConcreteShape bool,
+) {
+	recomputeLayout := func() {
+		if diagram != nil {
+			diagram.Layout(stager)
+		} else if activeDiag := stager.getCurrentDiagram(); activeDiag != nil {
+			activeDiag.Layout(stager)
+		}
+	}
+
+	if treeNode, ok := any(abstractElement).(TreeAbstractType); ok {
+		toggleAbstractLayoutButton := &tree.Button{
+			Name: "Toggle Abstract Layout Direction to " + func() string {
+				if treeNode.GetLayoutDirection() == Vertical {
+					return "Horizontal"
+				}
+				return "Vertical"
+			}(),
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				if treeNode.GetLayoutDirection() == Vertical {
+					treeNode.SetLayoutDirection(Horizontal)
+				} else {
+					treeNode.SetLayoutDirection(Vertical)
+				}
+				recomputeLayout()
+				stager.stage.Commit()
+			},
+		}
+
+		if treeNode.GetLayoutDirection() == Vertical {
+			toggleAbstractLayoutButton.Icon = string(tree_buttons.BUTTON_swap_horiz)
+			toggleAbstractLayoutButton.ToolTipText = "Set layout to Horizontal"
+		} else {
+			toggleAbstractLayoutButton.Icon = string(tree_buttons.BUTTON_swap_vert)
+			toggleAbstractLayoutButton.ToolTipText = "Set layout to Vertical"
+		}
+
+		if node.Menu == nil {
+			node.Menu = &tree.Menu{Name: "Menu"}
+		}
+		node.Menu.Buttons = append(node.Menu.Buttons, toggleAbstractLayoutButton)
+	}
+
+	if hasConcreteShape {
+		isDifferent := concreteShape.GetIsLayoutDirectionDifferent()
+		concreteLayout := GetConcreteLayoutDirection(concreteShape)
+
+		targetLayout := "Horizontal"
+		if concreteLayout == Horizontal {
+			targetLayout = "Vertical"
+		}
+
+		toggleDifferentButton := &tree.Button{
+			Name:            "Toggle Layout Direction Difference from Abstract",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				concreteShape.SetIsLayoutDirectionDifferent(!concreteShape.GetIsLayoutDirectionDifferent())
+				recomputeLayout()
+				stager.stage.Commit()
+			},
+		}
+
+		if isDifferent {
+			toggleDifferentButton.Icon = string(tree_buttons.BUTTON_check_box)
+			toggleDifferentButton.ToolTipText = "Layout direction differs from abstract (currently " + concreteLayout.String() + "). Click to follow abstract layout (" + targetLayout + ")"
+		} else {
+			toggleDifferentButton.Icon = string(tree_buttons.BUTTON_check_box_outline_blank)
+			toggleDifferentButton.ToolTipText = "Layout direction follows abstract (currently " + concreteLayout.String() + "). Click to invert to " + targetLayout
+		}
+
+		if node.Menu == nil {
+			node.Menu = &tree.Menu{Name: "Menu"}
+		}
+		node.Menu.Buttons = append(node.Menu.Buttons, toggleDifferentButton)
+	}
 }

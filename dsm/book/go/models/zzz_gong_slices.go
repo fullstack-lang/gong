@@ -136,6 +136,13 @@ func (stage *Stage) ComputeReverseMaps() {
 			stage.Library_Books_reverseMap[_book] = library
 		}
 	}
+	stage.Library_Images_reverseMap = make(map[*Image]*Library)
+	for library := range stage.Librarys {
+		_ = library
+		for _, _image := range library.Images {
+			stage.Library_Images_reverseMap[_image] = library
+		}
+	}
 	stage.Library_Diagrams_reverseMap = make(map[*DiagramBook]*Library)
 	for library := range stage.Librarys {
 		_ = library
@@ -155,6 +162,13 @@ func (stage *Stage) ComputeReverseMaps() {
 		_ = library
 		for _, _book := range library.BooksWhoseNodeIsExpanded {
 			stage.Library_BooksWhoseNodeIsExpanded_reverseMap[_book] = library
+		}
+	}
+	stage.Library_ImagesWhoseNodeIsExpanded_reverseMap = make(map[*Image]*Library)
+	for library := range stage.Librarys {
+		_ = library
+		for _, _image := range library.ImagesWhoseNodeIsExpanded {
+			stage.Library_ImagesWhoseNodeIsExpanded_reverseMap[_image] = library
 		}
 	}
 	stage.Library_DiagramsWhoseNodeIsExpanded_reverseMap = make(map[*DiagramBook]*Library)

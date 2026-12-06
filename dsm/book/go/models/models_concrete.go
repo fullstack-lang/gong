@@ -26,6 +26,7 @@ func (s *BookShape) SetAbstractElement(abstractElement AbstractType) {
 }
 
 var _ ConcreteType = (*BookShape)(nil)
+var _ LayoutConcreteType = (*BookShape)(nil)
 
 // ChapterShape is the concrete visual rectangle representing a Chapter on a DiagramBook.
 type ChapterShape struct {
@@ -53,6 +54,7 @@ func (s *ChapterShape) SetAbstractElement(abstractElement AbstractType) {
 }
 
 var _ ConcreteType = (*ChapterShape)(nil)
+var _ LayoutConcreteType = (*ChapterShape)(nil)
 
 // ParagraphShape is the concrete visual rectangle representing a Paragraph on a DiagramBook.
 type ParagraphShape struct {
@@ -80,6 +82,7 @@ func (s *ParagraphShape) SetAbstractElement(abstractElement AbstractType) {
 }
 
 var _ ConcreteType = (*ParagraphShape)(nil)
+var _ LayoutConcreteType = (*ParagraphShape)(nil)
 
 // ImageShape is the concrete visual rectangle representing an Image on a DiagramBook.
 type ImageShape struct {
@@ -107,3 +110,4 @@ func (s *ImageShape) SetAbstractElement(abstractElement AbstractType) {
 }
 
 var _ ConcreteType = (*ImageShape)(nil)
+var _ LayoutConcreteType = (*ImageShape)(nil)

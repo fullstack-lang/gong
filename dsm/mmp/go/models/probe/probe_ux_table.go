@@ -19038,6 +19038,11 @@ func updateStageSetTable_Book_BookStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "LayoutDirection"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.BookTargetBookShape) -> Book"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -19198,6 +19203,12 @@ func updateStageSetTable_Book_BookStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsExpanded"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "LayoutDirection"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.LayoutDirection)}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -19678,6 +19689,11 @@ func updateStageSetTable_Chapter_BookStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "LayoutDirection"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.BookTargetChapterShape) -> Chapter"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -19854,6 +19870,12 @@ func updateStageSetTable_Chapter_BookStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsExpanded"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "LayoutDirection"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.LayoutDirection)}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -20803,6 +20825,16 @@ func updateStageSetTable_Image_BookStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "(book.Library) -> Images"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(book.Library) -> ImagesWhoseNodeIsExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(book.Paragraph) -> Images"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -20972,6 +21004,38 @@ func updateStageSetTable_Image_BookStage(probe *Probe) {
 			for src := range probe.stageOfInterest.BookStage.ImageShapes {
 				if src.Image == structInstance {
 					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(book.Library) -> Images"}
+			var refNames []string
+			for src := range probe.stageOfInterest.BookStage.Librarys {
+				for _, target := range src.Images {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(book.Library) -> ImagesWhoseNodeIsExpanded"}
+			var refNames []string
+			for src := range probe.stageOfInterest.BookStage.Librarys {
+				for _, target := range src.ImagesWhoseNodeIsExpanded {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
 				}
 			}
 			sort.Strings(refNames)
@@ -21352,6 +21416,11 @@ func updateStageSetTable_Library_BookStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "Images"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "Diagrams"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -21388,6 +21457,16 @@ func updateStageSetTable_Library_BookStage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "BooksWhoseNodeIsExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsImagesNodeExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ImagesWhoseNodeIsExpanded"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -21502,6 +21581,18 @@ func updateStageSetTable_Library_BookStage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "Images"}
+			var names []string
+			for _, elem := range structInstance.Images {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "Diagrams"}
 			var names []string
 			for _, elem := range structInstance.Diagrams {
@@ -21559,6 +21650,24 @@ func updateStageSetTable_Library_BookStage(probe *Probe) {
 			cell := &table_models.Cell{Name: "BooksWhoseNodeIsExpanded"}
 			var names []string
 			for _, elem := range structInstance.BooksWhoseNodeIsExpanded {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsImagesNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsImagesNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ImagesWhoseNodeIsExpanded"}
+			var names []string
+			for _, elem := range structInstance.ImagesWhoseNodeIsExpanded {
 				if elem != nil {
 					names = append(names, elem.GetName())
 				}
@@ -21648,6 +21757,11 @@ func updateStageSetTable_Paragraph_BookStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsShowNameInMarkdown"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "Style"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -21679,6 +21793,11 @@ func updateStageSetTable_Paragraph_BookStage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "LayoutDirection"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -21756,6 +21875,12 @@ func updateStageSetTable_Paragraph_BookStage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "IsShowNameInMarkdown"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsShowNameInMarkdown}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "Style"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Style)}
 			row.Cells = append(row.Cells, cell)
@@ -21808,6 +21933,12 @@ func updateStageSetTable_Paragraph_BookStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsExpanded"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "LayoutDirection"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.LayoutDirection)}
 			row.Cells = append(row.Cells, cell)
 		}
 

@@ -138,9 +138,11 @@ func (library *Library) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
 	modified = stage.CleanSlice(&library.SubLibraries) || modified
 	modified = stage.CleanSlice(&library.Books) || modified
+	modified = stage.CleanSlice(&library.Images) || modified
 	modified = stage.CleanSlice(&library.Diagrams) || modified
 	modified = stage.CleanSlice(&library.SubLibrariesWhoseNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&library.BooksWhoseNodeIsExpanded) || modified
+	modified = stage.CleanSlice(&library.ImagesWhoseNodeIsExpanded) || modified
 	modified = stage.CleanSlice(&library.DiagramsWhoseNodeIsExpanded) || modified
 	// insertion point per field
 	return

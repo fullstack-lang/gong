@@ -2775,6 +2775,8 @@ func saveStageSet_Book_BookStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "LayoutDirection":
+			StageSetFormDivEnumIntFieldToField(&inst.LayoutDirection, formDiv)
 		case "models.ContentCorrespondence:TargetBooks":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "TargetBooks", func() []*models.ContentCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.ContentCorrespondence]() }, func(owner *models.ContentCorrespondence) *[]*book.Book { return &owner.TargetBooks }, formDiv, probe)
 		case "book.DiagramBook:Books":
@@ -2867,6 +2869,8 @@ func saveStageSet_Chapter_BookStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "LayoutDirection":
+			StageSetFormDivEnumIntFieldToField(&inst.LayoutDirection, formDiv)
 		case "models.ContentCorrespondence:TargetChapters":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "TargetChapters", func() []*models.ContentCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.ContentCorrespondence]() }, func(owner *models.ContentCorrespondence) *[]*book.Chapter { return &owner.TargetChapters }, formDiv, probe)
 		case "models.DiagramCorrespondence:TargetChapters":
@@ -3026,6 +3030,10 @@ func saveStageSet_Image_BookStage(
 			StageSetFormDivReverseSliceOfPointersToField(inst, "Images", func() []*book.Chapter { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Chapter]() }, func(owner *book.Chapter) *[]*book.Image { return &owner.Images }, formDiv, probe)
 		case "book.DiagramBook:Images":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "Images", func() []*book.DiagramBook { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.DiagramBook]() }, func(owner *book.DiagramBook) *[]*book.Image { return &owner.Images }, formDiv, probe)
+		case "book.Library:Images":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Images", func() []*book.Library { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Library]() }, func(owner *book.Library) *[]*book.Image { return &owner.Images }, formDiv, probe)
+		case "book.Library:ImagesWhoseNodeIsExpanded":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "ImagesWhoseNodeIsExpanded", func() []*book.Library { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Library]() }, func(owner *book.Library) *[]*book.Image { return &owner.ImagesWhoseNodeIsExpanded }, formDiv, probe)
 		case "book.Paragraph:Images":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "Images", func() []*book.Paragraph { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Paragraph]() }, func(owner *book.Paragraph) *[]*book.Image { return &owner.Images }, formDiv, probe)
 		}
@@ -3102,6 +3110,8 @@ func saveStageSet_Library_BookStage(
 			StageSetFormDivSliceOfPointersToField(inst, "SubLibraries", &inst.SubLibraries, func() []*book.Library { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Library]() }, formDiv, probe)
 		case "Books":
 			StageSetFormDivSliceOfPointersToField(inst, "Books", &inst.Books, func() []*book.Book { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Book]() }, formDiv, probe)
+		case "Images":
+			StageSetFormDivSliceOfPointersToField(inst, "Images", &inst.Images, func() []*book.Image { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Image]() }, formDiv, probe)
 		case "Diagrams":
 			StageSetFormDivSliceOfPointersToField(inst, "Diagrams", &inst.Diagrams, func() []*book.DiagramBook { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.DiagramBook]() }, formDiv, probe)
 		case "IsRootLibrary":
@@ -3118,6 +3128,10 @@ func saveStageSet_Library_BookStage(
 			FormDivBasicFieldToField(&inst.IsBooksNodeExpanded, formDiv)
 		case "BooksWhoseNodeIsExpanded":
 			StageSetFormDivSliceOfPointersToField(inst, "BooksWhoseNodeIsExpanded", &inst.BooksWhoseNodeIsExpanded, func() []*book.Book { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Book]() }, formDiv, probe)
+		case "IsImagesNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsImagesNodeExpanded, formDiv)
+		case "ImagesWhoseNodeIsExpanded":
+			StageSetFormDivSliceOfPointersToField(inst, "ImagesWhoseNodeIsExpanded", &inst.ImagesWhoseNodeIsExpanded, func() []*book.Image { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Image]() }, formDiv, probe)
 		case "IsDiagramsNodeExpanded":
 			FormDivBasicFieldToField(&inst.IsDiagramsNodeExpanded, formDiv)
 		case "DiagramsWhoseNodeIsExpanded":
@@ -3139,6 +3153,8 @@ func saveStageSet_Paragraph_BookStage(
 		switch formDiv.Name {
 		case "Name":
 			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "IsShowNameInMarkdown":
+			FormDivBasicFieldToField(&inst.IsShowNameInMarkdown, formDiv)
 		case "Style":
 			StageSetFormDivEnumStringFieldToField(&inst.Style, formDiv)
 		case "MarkdownText":
@@ -3151,6 +3167,8 @@ func saveStageSet_Paragraph_BookStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "LayoutDirection":
+			StageSetFormDivEnumIntFieldToField(&inst.LayoutDirection, formDiv)
 		case "models.ContentCorrespondence:TargetParagraphs":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "TargetParagraphs", func() []*models.ContentCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.ContentCorrespondence]() }, func(owner *models.ContentCorrespondence) *[]*book.Paragraph { return &owner.TargetParagraphs }, formDiv, probe)
 		case "book.Chapter:Paragraphs":

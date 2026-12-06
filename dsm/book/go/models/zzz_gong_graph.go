@@ -244,6 +244,9 @@ func (library *Library) GongStageBranch(stage *Stage) {
 	for _, _book := range library.Books {
 		stage.StageBranch(_book)
 	}
+	for _, _image := range library.Images {
+		stage.StageBranch(_image)
+	}
 	for _, _diagrambook := range library.Diagrams {
 		stage.StageBranch(_diagrambook)
 	}
@@ -252,6 +255,9 @@ func (library *Library) GongStageBranch(stage *Stage) {
 	}
 	for _, _book := range library.BooksWhoseNodeIsExpanded {
 		stage.StageBranch(_book)
+	}
+	for _, _image := range library.ImagesWhoseNodeIsExpanded {
+		stage.StageBranch(_image)
 	}
 	for _, _diagrambook := range library.DiagramsWhoseNodeIsExpanded {
 		stage.StageBranch(_diagrambook)
@@ -523,6 +529,9 @@ func GongCopyBranchLibrary(mapOrigCopy map[any]any, libraryFrom *Library) (libra
 	for _, _book := range libraryFrom.Books {
 		libraryTo.Books = append(libraryTo.Books, GongCopyBranchBook(mapOrigCopy, _book))
 	}
+	for _, _image := range libraryFrom.Images {
+		libraryTo.Images = append(libraryTo.Images, GongCopyBranchImage(mapOrigCopy, _image))
+	}
 	for _, _diagrambook := range libraryFrom.Diagrams {
 		libraryTo.Diagrams = append(libraryTo.Diagrams, GongCopyBranchDiagramBook(mapOrigCopy, _diagrambook))
 	}
@@ -531,6 +540,9 @@ func GongCopyBranchLibrary(mapOrigCopy map[any]any, libraryFrom *Library) (libra
 	}
 	for _, _book := range libraryFrom.BooksWhoseNodeIsExpanded {
 		libraryTo.BooksWhoseNodeIsExpanded = append(libraryTo.BooksWhoseNodeIsExpanded, GongCopyBranchBook(mapOrigCopy, _book))
+	}
+	for _, _image := range libraryFrom.ImagesWhoseNodeIsExpanded {
+		libraryTo.ImagesWhoseNodeIsExpanded = append(libraryTo.ImagesWhoseNodeIsExpanded, GongCopyBranchImage(mapOrigCopy, _image))
 	}
 	for _, _diagrambook := range libraryFrom.DiagramsWhoseNodeIsExpanded {
 		libraryTo.DiagramsWhoseNodeIsExpanded = append(libraryTo.DiagramsWhoseNodeIsExpanded, GongCopyBranchDiagramBook(mapOrigCopy, _diagrambook))
@@ -758,6 +770,9 @@ func (library *Library) GongUnstageBranch(stage *Stage) {
 	for _, _book := range library.Books {
 		stage.UnstageBranch(_book)
 	}
+	for _, _image := range library.Images {
+		stage.UnstageBranch(_image)
+	}
 	for _, _diagrambook := range library.Diagrams {
 		stage.UnstageBranch(_diagrambook)
 	}
@@ -766,6 +781,9 @@ func (library *Library) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _book := range library.BooksWhoseNodeIsExpanded {
 		stage.UnstageBranch(_book)
+	}
+	for _, _image := range library.ImagesWhoseNodeIsExpanded {
+		stage.UnstageBranch(_image)
 	}
 	for _, _diagrambook := range library.DiagramsWhoseNodeIsExpanded {
 		stage.UnstageBranch(_diagrambook)
@@ -866,9 +884,11 @@ func (reference *Library) GongReconstructPointersFromReferences(stage *Stage, in
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.SubLibraries, stage.Librarys_reference, instance.SubLibraries)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Books, stage.Books_reference, instance.Books)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.Images, stage.Images_reference, instance.Images)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Diagrams, stage.DiagramBooks_reference, instance.Diagrams)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.SubLibrariesWhoseNodeIsExpanded, stage.Librarys_reference, instance.SubLibrariesWhoseNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.BooksWhoseNodeIsExpanded, stage.Books_reference, instance.BooksWhoseNodeIsExpanded)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.ImagesWhoseNodeIsExpanded, stage.Images_reference, instance.ImagesWhoseNodeIsExpanded)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.DiagramsWhoseNodeIsExpanded, stage.DiagramBooks_reference, instance.DiagramsWhoseNodeIsExpanded)
 }
 
@@ -941,9 +961,11 @@ func (reference *Library) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.SubLibraries, stage.Librarys_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Books, stage.Books_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.Images, stage.Images_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Diagrams, stage.DiagramBooks_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.SubLibrariesWhoseNodeIsExpanded, stage.Librarys_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.BooksWhoseNodeIsExpanded, stage.Books_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.ImagesWhoseNodeIsExpanded, stage.Images_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.DiagramsWhoseNodeIsExpanded, stage.DiagramBooks_instance)
 }
 
@@ -996,6 +1018,9 @@ func (book *Book) GongDiff(stage *Stage, bookOther *Book) (diffs []string) {
 	}
 	if book.IsExpanded != bookOther.IsExpanded {
 		diffs = append(diffs, book.GongMarshallField(stage, "IsExpanded"))
+	}
+	if book.LayoutDirection != bookOther.LayoutDirection {
+		diffs = append(diffs, book.GongMarshallField(stage, "LayoutDirection"))
 	}
 
 	return
@@ -1102,6 +1127,9 @@ func (chapter *Chapter) GongDiff(stage *Stage, chapterOther *Chapter) (diffs []s
 	}
 	if chapter.IsExpanded != chapterOther.IsExpanded {
 		diffs = append(diffs, chapter.GongMarshallField(stage, "IsExpanded"))
+	}
+	if chapter.LayoutDirection != chapterOther.LayoutDirection {
+		diffs = append(diffs, chapter.GongMarshallField(stage, "LayoutDirection"))
 	}
 
 	return
@@ -1371,6 +1399,9 @@ func (library *Library) GongDiff(stage *Stage, libraryOther *Library) (diffs []s
 	if ops := __gong__diffSliceOfPointers(stage, library, "Books", libraryOther.Books, library.Books); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if ops := __gong__diffSliceOfPointers(stage, library, "Images", libraryOther.Images, library.Images); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if ops := __gong__diffSliceOfPointers(stage, library, "Diagrams", libraryOther.Diagrams, library.Diagrams); ops != "" {
 		diffs = append(diffs, ops)
 	}
@@ -1395,6 +1426,12 @@ func (library *Library) GongDiff(stage *Stage, libraryOther *Library) (diffs []s
 	if ops := __gong__diffSliceOfPointers(stage, library, "BooksWhoseNodeIsExpanded", libraryOther.BooksWhoseNodeIsExpanded, library.BooksWhoseNodeIsExpanded); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if library.IsImagesNodeExpanded != libraryOther.IsImagesNodeExpanded {
+		diffs = append(diffs, library.GongMarshallField(stage, "IsImagesNodeExpanded"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, library, "ImagesWhoseNodeIsExpanded", libraryOther.ImagesWhoseNodeIsExpanded, library.ImagesWhoseNodeIsExpanded); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if library.IsDiagramsNodeExpanded != libraryOther.IsDiagramsNodeExpanded {
 		diffs = append(diffs, library.GongMarshallField(stage, "IsDiagramsNodeExpanded"))
 	}
@@ -1411,6 +1448,9 @@ func (paragraph *Paragraph) GongDiff(stage *Stage, paragraphOther *Paragraph) (d
 	// insertion point for field diffs
 	if paragraph.Name != paragraphOther.Name {
 		diffs = append(diffs, paragraph.GongMarshallField(stage, "Name"))
+	}
+	if paragraph.IsShowNameInMarkdown != paragraphOther.IsShowNameInMarkdown {
+		diffs = append(diffs, paragraph.GongMarshallField(stage, "IsShowNameInMarkdown"))
 	}
 	if paragraph.Style != paragraphOther.Style {
 		diffs = append(diffs, paragraph.GongMarshallField(stage, "Style"))
@@ -1429,6 +1469,9 @@ func (paragraph *Paragraph) GongDiff(stage *Stage, paragraphOther *Paragraph) (d
 	}
 	if paragraph.IsExpanded != paragraphOther.IsExpanded {
 		diffs = append(diffs, paragraph.GongMarshallField(stage, "IsExpanded"))
+	}
+	if paragraph.LayoutDirection != paragraphOther.LayoutDirection {
+		diffs = append(diffs, paragraph.GongMarshallField(stage, "LayoutDirection"))
 	}
 
 	return

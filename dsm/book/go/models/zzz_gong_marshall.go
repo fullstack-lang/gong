@@ -360,6 +360,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChaptersNodeExpanded = %t", bookIdent, book.IsChaptersNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", bookIdent, __gong__toRawStringLiteral(book.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", bookIdent, book.IsExpanded))
+			if book.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = models.%s", bookIdent, book.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", bookIdent))
+			}
 			for _, elem := range book.Chapters {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -452,6 +457,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSubChaptersNodeExpanded = %t", chapterIdent, chapter.IsSubChaptersNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", chapterIdent, __gong__toRawStringLiteral(chapter.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", chapterIdent, chapter.IsExpanded))
+			if chapter.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = models.%s", chapterIdent, chapter.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", chapterIdent))
+			}
 			for _, elem := range chapter.Paragraphs {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -745,6 +755,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.LogoSVGFile = %s", libraryIdent, __gong__toRawStringLiteral(library.LogoSVGFile)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSubLibrariesNodeExpanded = %t", libraryIdent, library.IsSubLibrariesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsBooksNodeExpanded = %t", libraryIdent, library.IsBooksNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsImagesNodeExpanded = %t", libraryIdent, library.IsImagesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDiagramsNodeExpanded = %t", libraryIdent, library.IsDiagramsNodeExpanded))
 			for _, elem := range library.SubLibraries {
 				if lastStagePtr != "Stage" {
@@ -765,6 +776,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Books = append(%s.Books, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
+			for _, elem := range library.Images {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Images = append(%s.Images, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.Diagrams {
 				if lastStagePtr != "Stage" {
@@ -796,6 +817,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.BooksWhoseNodeIsExpanded = append(%s.BooksWhoseNodeIsExpanded, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
+			for _, elem := range library.ImagesWhoseNodeIsExpanded {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ImagesWhoseNodeIsExpanded = append(%s.ImagesWhoseNodeIsExpanded, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
 			for _, elem := range library.DiagramsWhoseNodeIsExpanded {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -825,6 +856,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				lastStageVal = "Stage"
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", paragraphIdent, __gong__toRawStringLiteral(paragraph.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsShowNameInMarkdown = %t", paragraphIdent, paragraph.IsShowNameInMarkdown))
 			if paragraph.Style.ToCodeString() != "" {
 				values.WriteString(fmt.Sprintf("\n\t%s.Style = models.%s", paragraphIdent, paragraph.Style.ToCodeString()))
 			} else {
@@ -834,6 +866,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsImagesNodeExpanded = %t", paragraphIdent, paragraph.IsImagesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", paragraphIdent, __gong__toRawStringLiteral(paragraph.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", paragraphIdent, paragraph.IsExpanded))
+			if paragraph.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = models.%s", paragraphIdent, paragraph.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", paragraphIdent))
+			}
 			for _, elem := range paragraph.Images {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -1242,6 +1279,11 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChaptersNodeExpanded = %t", bookIdent, book.IsChaptersNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", bookIdent, __gong__toRawStringLiteral(book.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", bookIdent, book.IsExpanded))
+			if book.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = book.%s", bookIdent, book.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", bookIdent))
+			}
 			for _, elem := range book.Chapters {
 				if elem == nil {
 					continue
@@ -1345,6 +1387,11 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSubChaptersNodeExpanded = %t", chapterIdent, chapter.IsSubChaptersNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", chapterIdent, __gong__toRawStringLiteral(chapter.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", chapterIdent, chapter.IsExpanded))
+			if chapter.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = book.%s", chapterIdent, chapter.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", chapterIdent))
+			}
 			for _, elem := range chapter.Paragraphs {
 				if elem == nil {
 					continue
@@ -1689,6 +1736,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.LogoSVGFile = %s", libraryIdent, __gong__toRawStringLiteral(library.LogoSVGFile)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSubLibrariesNodeExpanded = %t", libraryIdent, library.IsSubLibrariesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsBooksNodeExpanded = %t", libraryIdent, library.IsBooksNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsImagesNodeExpanded = %t", libraryIdent, library.IsImagesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDiagramsNodeExpanded = %t", libraryIdent, library.IsDiagramsNodeExpanded))
 			for _, elem := range library.SubLibraries {
 				if elem == nil {
@@ -1717,6 +1765,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__book__", 1)
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Books = append(%s.Books, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
+			for _, elem := range library.Images {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__book__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Images = append(%s.Images, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.Diagrams {
 				if elem == nil {
@@ -1760,6 +1822,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.BooksWhoseNodeIsExpanded = append(%s.BooksWhoseNodeIsExpanded, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
+			for _, elem := range library.ImagesWhoseNodeIsExpanded {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__book__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ImagesWhoseNodeIsExpanded = append(%s.ImagesWhoseNodeIsExpanded, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
 			for _, elem := range library.DiagramsWhoseNodeIsExpanded {
 				if elem == nil {
 					continue
@@ -1794,6 +1870,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&book.Paragraph{Name: %s}).Stage(stage)", paragraphIdent, __gong__toRawStringLiteral(paragraph.Name)))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", paragraphIdent, __gong__toRawStringLiteral(paragraph.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsShowNameInMarkdown = %t", paragraphIdent, paragraph.IsShowNameInMarkdown))
 			if paragraph.Style.ToCodeString() != "" {
 				values.WriteString(fmt.Sprintf("\n\t%s.Style = book.%s", paragraphIdent, paragraph.Style.ToCodeString()))
 			} else {
@@ -1803,6 +1880,11 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsImagesNodeExpanded = %t", paragraphIdent, paragraph.IsImagesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", paragraphIdent, __gong__toRawStringLiteral(paragraph.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", paragraphIdent, paragraph.IsExpanded))
+			if paragraph.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = book.%s", paragraphIdent, paragraph.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", paragraphIdent))
+			}
 			for _, elem := range paragraph.Images {
 				if elem == nil {
 					continue
@@ -1990,6 +2072,8 @@ func (book *Book) GongMarshallField(stage *Stage, fieldName string) (res string)
 		res = __gong__marshallString(ident, "ComputedPrefix", book.ComputedPrefix)
 	case "IsExpanded":
 		res = __gong__marshallBool(ident, "IsExpanded", book.IsExpanded)
+	case "LayoutDirection":
+		res = __gong__marshallEnumInt(ident, "LayoutDirection", book.LayoutDirection.ToCodeString())
 
 	case "Chapters":
 		var sb strings.Builder
@@ -2084,6 +2168,8 @@ func (chapter *Chapter) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = __gong__marshallString(ident, "ComputedPrefix", chapter.ComputedPrefix)
 	case "IsExpanded":
 		res = __gong__marshallBool(ident, "IsExpanded", chapter.IsExpanded)
+	case "LayoutDirection":
+		res = __gong__marshallEnumInt(ident, "LayoutDirection", chapter.LayoutDirection.ToCodeString())
 
 	case "Paragraphs":
 		var sb strings.Builder
@@ -2359,6 +2445,8 @@ func (library *Library) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = __gong__marshallBool(ident, "IsSubLibrariesNodeExpanded", library.IsSubLibrariesNodeExpanded)
 	case "IsBooksNodeExpanded":
 		res = __gong__marshallBool(ident, "IsBooksNodeExpanded", library.IsBooksNodeExpanded)
+	case "IsImagesNodeExpanded":
+		res = __gong__marshallBool(ident, "IsImagesNodeExpanded", library.IsImagesNodeExpanded)
 	case "IsDiagramsNodeExpanded":
 		res = __gong__marshallBool(ident, "IsDiagramsNodeExpanded", library.IsDiagramsNodeExpanded)
 
@@ -2372,6 +2460,12 @@ func (library *Library) GongMarshallField(stage *Stage, fieldName string) (res s
 		var sb strings.Builder
 		for _, _book := range library.Books {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Books", _book.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "Images":
+		var sb strings.Builder
+		for _, _image := range library.Images {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Images", _image.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	case "Diagrams":
@@ -2392,6 +2486,12 @@ func (library *Library) GongMarshallField(stage *Stage, fieldName string) (res s
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "BooksWhoseNodeIsExpanded", _book.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "ImagesWhoseNodeIsExpanded":
+		var sb strings.Builder
+		for _, _image := range library.ImagesWhoseNodeIsExpanded {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ImagesWhoseNodeIsExpanded", _image.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	case "DiagramsWhoseNodeIsExpanded":
 		var sb strings.Builder
 		for _, _diagrambook := range library.DiagramsWhoseNodeIsExpanded {
@@ -2410,6 +2510,8 @@ func (paragraph *Paragraph) GongMarshallField(stage *Stage, fieldName string) (r
 	switch fieldName {
 	case "Name":
 		res = __gong__marshallString(ident, "Name", paragraph.Name)
+	case "IsShowNameInMarkdown":
+		res = __gong__marshallBool(ident, "IsShowNameInMarkdown", paragraph.IsShowNameInMarkdown)
 	case "Style":
 		res = __gong__marshallEnumString(ident, "Style", paragraph.Style.ToCodeString())
 	case "MarkdownText":
@@ -2420,6 +2522,8 @@ func (paragraph *Paragraph) GongMarshallField(stage *Stage, fieldName string) (r
 		res = __gong__marshallString(ident, "ComputedPrefix", paragraph.ComputedPrefix)
 	case "IsExpanded":
 		res = __gong__marshallBool(ident, "IsExpanded", paragraph.IsExpanded)
+	case "LayoutDirection":
+		res = __gong__marshallEnumInt(ident, "LayoutDirection", paragraph.LayoutDirection.ToCodeString())
 
 	case "Images":
 		var sb strings.Builder
@@ -2505,6 +2609,7 @@ func (book *Book) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes st
 		pointersInitializesStatements.WriteString(book.GongMarshallField(stage, "ChaptersWhoseNodeIsExpanded"))
 		initializerStatements.WriteString(book.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(book.GongMarshallField(stage, "IsExpanded"))
+		initializerStatements.WriteString(book.GongMarshallField(stage, "LayoutDirection"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -2555,6 +2660,7 @@ func (chapter *Chapter) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		initializerStatements.WriteString(chapter.GongMarshallField(stage, "IsSubChaptersNodeExpanded"))
 		initializerStatements.WriteString(chapter.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(chapter.GongMarshallField(stage, "IsExpanded"))
+		initializerStatements.WriteString(chapter.GongMarshallField(stage, "LayoutDirection"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -2681,6 +2787,7 @@ func (library *Library) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsExpanded"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "SubLibraries"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "Books"))
+		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "Images"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "Diagrams"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsRootLibrary"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "NbPixPerCharacter"))
@@ -2689,6 +2796,8 @@ func (library *Library) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "SubLibrariesWhoseNodeIsExpanded"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsBooksNodeExpanded"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "BooksWhoseNodeIsExpanded"))
+		initializerStatements.WriteString(library.GongMarshallField(stage, "IsImagesNodeExpanded"))
+		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "ImagesWhoseNodeIsExpanded"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsDiagramsNodeExpanded"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "DiagramsWhoseNodeIsExpanded"))
 	}
@@ -2702,12 +2811,14 @@ func (paragraph *Paragraph) GongMarshallAllFields(stage *Stage) (initRes string,
 	var pointersInitializesStatements strings.Builder
 	{ // Insertion point for basic fields value assignment
 		initializerStatements.WriteString(paragraph.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(paragraph.GongMarshallField(stage, "IsShowNameInMarkdown"))
 		initializerStatements.WriteString(paragraph.GongMarshallField(stage, "Style"))
 		initializerStatements.WriteString(paragraph.GongMarshallField(stage, "MarkdownText"))
 		pointersInitializesStatements.WriteString(paragraph.GongMarshallField(stage, "Images"))
 		initializerStatements.WriteString(paragraph.GongMarshallField(stage, "IsImagesNodeExpanded"))
 		initializerStatements.WriteString(paragraph.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(paragraph.GongMarshallField(stage, "IsExpanded"))
+		initializerStatements.WriteString(paragraph.GongMarshallField(stage, "LayoutDirection"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

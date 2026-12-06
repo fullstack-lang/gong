@@ -2,6 +2,7 @@ package models
 
 import (
 	"fmt"
+	"math"
 	"slices"
 )
 
@@ -38,6 +39,10 @@ func (stager *Stager) enforceSemantic() (needCommit bool) {
 		}
 
 		if stager.enforceShapeNames() {
+			changed = true
+		}
+
+		if stager.enforceAutoLayout() {
 			changed = true
 		}
 
@@ -96,9 +101,51 @@ func (stager *Stager) enforceBookHierarchyAndPrefixes() (changed bool) {
 		}
 	}
 
+	ownedImages := make(map[*Image]bool)
+	for _, lib := range stage.GetInstancesSorted[*Library]() {
+		validLibImages := lib.Images[:0]
+		for _, img := range lib.Images {
+			if img != nil && stage.IsStaged(img) && !ownedImages[img] {
+				validLibImages = append(validLibImages, img)
+				ownedImages[img] = true
+				if img.GetOwningLibrary() != lib {
+					img.SetOwningLibrary(lib)
+				}
+			} else {
+				changed = true
+			}
+		}
+		lib.Images = validLibImages
+	}
+
+	for _, img := range stage.GetInstancesByOrder[*Image]() {
+		if img.Format == "" {
+			img.Format = IMAGE_SVG
+			changed = true
+		}
+		if img.Name == "" {
+			img.Name = "Figure"
+			changed = true
+		}
+		if !ownedImages[img] {
+			ownerLib := img.GetOwningLibrary()
+			if ownerLib == nil || !stage.IsStaged(ownerLib) {
+				ownerLib = root
+			}
+			if len(ownerLib.Images) == 0 {
+				ownerLib.IsImagesNodeExpanded = true
+			}
+			img.SetOwningLibrary(ownerLib)
+			ownerLib.Images = append(ownerLib.Images, img)
+			ownedImages[img] = true
+			changed = true
+		}
+	}
+
 	stager.map_Chapter_Parent = make(map[*Chapter]*Chapter)
 	stager.map_Chapter_Book = make(map[*Chapter]*Book)
 	visitedChapters := make(map[*Chapter]bool)
+	assignedImgPrefix := make(map[*Image]bool)
 
 	var cleanChapterTree func(book *Book, parent *Chapter, ch *Chapter, prefix string)
 	cleanChapterTree = func(book *Book, parent *Chapter, ch *Chapter, prefix string) {
@@ -142,7 +189,7 @@ func (stager *Stager) enforceBookHierarchyAndPrefixes() (changed bool) {
 
 			validPImgs := p.Images[:0]
 			seenPImg := make(map[*Image]bool)
-			for _, img := range p.Images {
+			for pImgIdx, img := range p.Images {
 				if img == nil || !stage.IsStaged(img) || seenPImg[img] {
 					changed = true
 					continue
@@ -155,6 +202,13 @@ func (stager *Stager) enforceBookHierarchyAndPrefixes() (changed bool) {
 				if img.Name == "" {
 					img.Name = "Figure"
 					changed = true
+				}
+				if !assignedImgPrefix[img] {
+					pImgPrefix := fmt.Sprintf("Fig %s.%d", paraPrefix, pImgIdx+1)
+					if img.GetComputedPrefix() != pImgPrefix {
+						img.SetComputedPrefix(pImgPrefix)
+					}
+					assignedImgPrefix[img] = true
 				}
 				validPImgs = append(validPImgs, img)
 			}
@@ -183,6 +237,7 @@ func (stager *Stager) enforceBookHierarchyAndPrefixes() (changed bool) {
 			if img.GetComputedPrefix() != imgPrefix {
 				img.SetComputedPrefix(imgPrefix)
 			}
+			assignedImgPrefix[img] = true
 			validImgs = append(validImgs, img)
 		}
 		ch.Images = validImgs
@@ -232,13 +287,8 @@ func (stager *Stager) enforceBookHierarchyAndPrefixes() (changed bool) {
 		}
 	}
 	for _, img := range stage.GetInstancesByOrder[*Image]() {
-		if img.Format == "" {
-			img.Format = IMAGE_SVG
-			changed = true
-		}
-		if img.Name == "" {
-			img.Name = "Figure"
-			changed = true
+		if !assignedImgPrefix[img] && img.GetComputedPrefix() != "" {
+			img.SetComputedPrefix("")
 		}
 	}
 
@@ -263,6 +313,7 @@ func (stager *Stager) enforceAtLeastOneDiagram() (changed bool) {
 			IsChecked:                true,
 			IsEditable_:              true,
 			IsShowPrefix:             true,
+			IsInAutoLayoutMode:       true,
 			Width:                    1240,
 			Height:                   820,
 			DefaultBoxWidth:          250,
@@ -513,11 +564,11 @@ func (stager *Stager) enforceDiagramSliceConsistency() (changed bool) {
 		for _, sh := range diag.Image_Shapes {
 			checkBounds(sh)
 		}
-		if diag.Height < maxBottom {
+		if math.Abs(diag.Height-maxBottom) > 1e-4 && (diag.IsInAutoLayoutMode || diag.Height < maxBottom) {
 			diag.Height = maxBottom
 			changed = true
 		}
-		if diag.Width < maxRight {
+		if math.Abs(diag.Width-maxRight) > 1e-4 && (diag.IsInAutoLayoutMode || diag.Width < maxRight) {
 			diag.Width = maxRight
 			changed = true
 		}

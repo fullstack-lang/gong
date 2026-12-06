@@ -216,8 +216,10 @@ func writeParagraphMarkdown(
 	if p == nil {
 		return
 	}
-	if pName := strings.TrimSpace(p.Name); pName != "" {
-		md.WriteString(strings.Repeat("#", headingLevel) + " " + pName + "\n\n")
+	if p.IsShowNameInMarkdown {
+		if pName := strings.TrimSpace(p.Name); pName != "" {
+			md.WriteString(strings.Repeat("#", headingLevel) + " " + pName + "\n\n")
+		}
 	}
 
 	if body := strings.TrimSpace(p.MarkdownText); body != "" {

@@ -9,6 +9,7 @@ func SeedSampleBook(stage *Stage) *Book {
 		IsRootLibrary:          true,
 		IsExpanded:             true,
 		IsBooksNodeExpanded:    true,
+		IsImagesNodeExpanded:   true,
 		IsDiagramsNodeExpanded: true,
 		NbPixPerCharacter:      8.0,
 	}).Stage(stage)
@@ -78,6 +79,7 @@ func SeedSampleBook(stage *Stage) *Book {
 			`</svg>`,
 	}).Stage(stage)
 	fig1.SetOwningLibrary(root)
+	root.Images = append(root.Images, fig1)
 	ch2.Images = append(ch2.Images, fig1)
 
 	sub21 := (&Chapter{
@@ -102,6 +104,7 @@ func SeedSampleBook(stage *Stage) *Book {
 		IsChecked:                true,
 		IsEditable_:              true,
 		IsShowPrefix:             true,
+		IsInAutoLayoutMode:       true,
 		Width:                    1240,
 		Height:                   820,
 		DefaultBoxWidth:          250,

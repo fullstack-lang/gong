@@ -2075,6 +2075,7 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("ChaptersWhoseNodeIsExpanded", &inst.ChaptersWhoseNodeIsExpanded, func() []*book.Chapter { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Chapter]() }, "book.Chapter", formGroup, probe)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
+		StageSetEnumIntFieldToForm("LayoutDirection", inst.LayoutDirection, formGroup, probe.formStage)
 
 		{
 			var refNames []string
@@ -2164,6 +2165,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsSubChaptersNodeExpanded", inst.IsSubChaptersNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
+		StageSetEnumIntFieldToForm("LayoutDirection", inst.LayoutDirection, formGroup, probe.formStage)
 
 		{
 			var refNames []string
@@ -2312,6 +2314,10 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("book.ImageShape", "Image", refNames, formGroup, probe.formStage)
 		}
 
+		StageSetAssociationReverseSliceToForm("book.Library", "Images", inst, func() []*book.Library { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Library]() }, func(owner *book.Library) *[]*book.Image { return &owner.Images }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("book.Library", "ImagesWhoseNodeIsExpanded", inst, func() []*book.Library { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Library]() }, func(owner *book.Library) *[]*book.Image { return &owner.ImagesWhoseNodeIsExpanded }, formGroup, probe)
+
 		StageSetAssociationReverseSliceToForm("book.Paragraph", "Images", inst, func() []*book.Paragraph { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Paragraph]() }, func(owner *book.Paragraph) *[]*book.Image { return &owner.Images }, formGroup, probe)
 	case *book.ImageShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
@@ -2342,6 +2348,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("SubLibraries", &inst.SubLibraries, func() []*book.Library { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Library]() }, "book.Library", formGroup, probe)
 		StageSetAssociationSliceToForm("Books", &inst.Books, func() []*book.Book { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Book]() }, "book.Book", formGroup, probe)
+		StageSetAssociationSliceToForm("Images", &inst.Images, func() []*book.Image { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Image]() }, "book.Image", formGroup, probe)
 		StageSetAssociationSliceToForm("Diagrams", &inst.Diagrams, func() []*book.DiagramBook { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.DiagramBook]() }, "book.DiagramBook", formGroup, probe)
 		StageSetBasicFieldtoForm("IsRootLibrary", inst.IsRootLibrary, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("NbPixPerCharacter", inst.NbPixPerCharacter, probe.formStage, formGroup)
@@ -2350,6 +2357,8 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("SubLibrariesWhoseNodeIsExpanded", &inst.SubLibrariesWhoseNodeIsExpanded, func() []*book.Library { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Library]() }, "book.Library", formGroup, probe)
 		StageSetBasicFieldtoForm("IsBooksNodeExpanded", inst.IsBooksNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("BooksWhoseNodeIsExpanded", &inst.BooksWhoseNodeIsExpanded, func() []*book.Book { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Book]() }, "book.Book", formGroup, probe)
+		StageSetBasicFieldtoForm("IsImagesNodeExpanded", inst.IsImagesNodeExpanded, probe.formStage, formGroup)
+		StageSetAssociationSliceToForm("ImagesWhoseNodeIsExpanded", &inst.ImagesWhoseNodeIsExpanded, func() []*book.Image { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Image]() }, "book.Image", formGroup, probe)
 		StageSetBasicFieldtoForm("IsDiagramsNodeExpanded", inst.IsDiagramsNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("DiagramsWhoseNodeIsExpanded", &inst.DiagramsWhoseNodeIsExpanded, func() []*book.DiagramBook { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.DiagramBook]() }, "book.DiagramBook", formGroup, probe)
 
@@ -2358,6 +2367,7 @@ func FillUpForm(
 		StageSetAssociationReverseSliceToForm("book.Library", "SubLibrariesWhoseNodeIsExpanded", inst, func() []*book.Library { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Library]() }, func(owner *book.Library) *[]*book.Library { return &owner.SubLibrariesWhoseNodeIsExpanded }, formGroup, probe)
 	case *book.Paragraph:
 		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
+		StageSetBasicFieldtoForm("IsShowNameInMarkdown", inst.IsShowNameInMarkdown, probe.formStage, formGroup)
 		StageSetEnumStringFieldToForm("Style", inst.Style, formGroup, probe.formStage)
 		StageSetBasicFieldtoFormWithOptions("MarkdownText", inst.MarkdownText, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetAssociationSliceToForm("Images", &inst.Images, func() []*book.Image { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Image]() }, "book.Image", formGroup, probe)
@@ -2389,6 +2399,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsImagesNodeExpanded", inst.IsImagesNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
+		StageSetEnumIntFieldToForm("LayoutDirection", inst.LayoutDirection, formGroup, probe.formStage)
 
 		{
 			var refNames []string

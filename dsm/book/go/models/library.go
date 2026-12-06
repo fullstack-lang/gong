@@ -12,6 +12,7 @@ type Library struct {
 
 	SubLibraries []*Library
 	Books        []*Book
+	Images       []*Image
 	Diagrams     []*DiagramBook
 
 	// Mandatory DSM technical fields
@@ -28,6 +29,9 @@ type Library struct {
 
 	IsBooksNodeExpanded      bool
 	BooksWhoseNodeIsExpanded []*Book
+
+	IsImagesNodeExpanded      bool
+	ImagesWhoseNodeIsExpanded []*Image
 
 	IsDiagramsNodeExpanded      bool
 	DiagramsWhoseNodeIsExpanded []*DiagramBook

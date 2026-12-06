@@ -140,6 +140,7 @@ func SeedSampleMMP(stage *Stage) {
 		IsRootLibrary:          true,
 		IsExpanded:             true,
 		IsBooksNodeExpanded:    true,
+		IsImagesNodeExpanded:   true,
 		IsDiagramsNodeExpanded: true,
 		NbPixPerCharacter:      8.0,
 	}).Stage(bookStage)
@@ -187,6 +188,7 @@ func SeedSampleMMP(stage *Stage) {
 		Format:  book.IMAGE_SVG,
 	}).Stage(bookStage)
 	figNeeds.SetOwningLibrary(bookRoot)
+	bookRoot.Images = append(bookRoot.Images, figNeeds)
 
 	ch1.Paragraphs = append(ch1.Paragraphs, p1Intro, p1Matrix)
 	ch1.Images = append(ch1.Images, figNeeds)

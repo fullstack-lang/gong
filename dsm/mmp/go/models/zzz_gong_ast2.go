@@ -2529,6 +2529,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
 						inst.IsExpanded = GongExtractBool(rhs)
+					case "LayoutDirection":
+						GongUnmarshallEnum(&inst.LayoutDirection, rhs)
 					}
 				case *book.BookShape:
 					switch fieldName {
@@ -2597,6 +2599,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
 						inst.IsExpanded = GongExtractBool(rhs)
+					case "LayoutDirection":
+						GongUnmarshallEnum(&inst.LayoutDirection, rhs)
 					}
 				case *book.ChapterShape:
 					switch fieldName {
@@ -2766,6 +2770,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.SubLibraries, rhs, identifierMap)
 					case "Books":
 						__gong__assignSliceOfPointers(&inst.Books, rhs, identifierMap)
+					case "Images":
+						__gong__assignSliceOfPointers(&inst.Images, rhs, identifierMap)
 					case "Diagrams":
 						__gong__assignSliceOfPointers(&inst.Diagrams, rhs, identifierMap)
 					case "IsRootLibrary":
@@ -2782,6 +2788,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsBooksNodeExpanded = GongExtractBool(rhs)
 					case "BooksWhoseNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.BooksWhoseNodeIsExpanded, rhs, identifierMap)
+					case "IsImagesNodeExpanded":
+						inst.IsImagesNodeExpanded = GongExtractBool(rhs)
+					case "ImagesWhoseNodeIsExpanded":
+						__gong__assignSliceOfPointers(&inst.ImagesWhoseNodeIsExpanded, rhs, identifierMap)
 					case "IsDiagramsNodeExpanded":
 						inst.IsDiagramsNodeExpanded = GongExtractBool(rhs)
 					case "DiagramsWhoseNodeIsExpanded":
@@ -2791,6 +2801,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					switch fieldName {
 					case "Name":
 						inst.Name = GongExtractString(rhs)
+					case "IsShowNameInMarkdown":
+						inst.IsShowNameInMarkdown = GongExtractBool(rhs)
 					case "Style":
 						GongUnmarshallEnum(&inst.Style, rhs)
 					case "MarkdownText":
@@ -2805,6 +2817,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
 						inst.IsExpanded = GongExtractBool(rhs)
+					case "LayoutDirection":
+						GongUnmarshallEnum(&inst.LayoutDirection, rhs)
 					}
 				case *book.ParagraphShape:
 					switch fieldName {

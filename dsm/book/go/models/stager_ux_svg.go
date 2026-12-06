@@ -68,6 +68,7 @@ func (stager *Stager) svg() {
 	svgObj.Layers = append(svgObj.Layers, linksLayer, nodesLayer)
 
 	bookRects := make(map[*Book]*svg.Rect)
+	bookShapes := make(map[*Book]*BookShape)
 	for _, sh := range activeDiag.Book_Shapes {
 		if sh == nil || sh.Book == nil || sh.GetIsHidden() {
 			continue
@@ -85,9 +86,11 @@ func (stager *Stager) svg() {
 		}
 		rect := buildBookNodeRect(stager, activeDiag, sh, b, "Book", b.Name, sub, "#EFF6FF", "#1D4ED8", nodesLayer)
 		bookRects[b] = rect
+		bookShapes[b] = sh
 	}
 
 	chapterRects := make(map[*Chapter]*svg.Rect)
+	chapterShapes := make(map[*Chapter]*ChapterShape)
 	for _, sh := range activeDiag.Chapter_Shapes {
 		if sh == nil || sh.Chapter == nil || sh.GetIsHidden() {
 			continue
@@ -105,9 +108,11 @@ func (stager *Stager) svg() {
 		}
 		rect := buildBookNodeRect(stager, activeDiag, sh, ch, "Chapter", title, sub, "#F8FAFC", "#334155", nodesLayer)
 		chapterRects[ch] = rect
+		chapterShapes[ch] = sh
 	}
 
 	paraRects := make(map[*Paragraph]*svg.Rect)
+	paraShapes := make(map[*Paragraph]*ParagraphShape)
 	for _, sh := range activeDiag.Paragraph_Shapes {
 		if sh == nil || sh.Paragraph == nil || sh.GetIsHidden() {
 			continue
@@ -129,6 +134,7 @@ func (stager *Stager) svg() {
 		}
 		rect := buildBookNodeRect(stager, activeDiag, sh, p, badge, title, sub, "#FFFBEB", "#B45309", nodesLayer)
 		paraRects[p] = rect
+		paraShapes[p] = sh
 	}
 
 	imageRects := make(map[*Image]*svg.Rect)
@@ -153,16 +159,23 @@ func (stager *Stager) svg() {
 	}
 
 	linkIdx := 0
-	addCompositionLink := func(parentRect, childRect *svg.Rect, stroke, dash string) {
+	addCompositionLink := func(parentShape LayoutConcreteType, parentRect, childRect *svg.Rect, stroke, dash string) {
 		if parentRect == nil || childRect == nil {
 			return
 		}
 		linkIdx++
 		startOrient := svg.ORIENTATION_VERTICAL
 		endOrient := svg.ORIENTATION_VERTICAL
-		cornerRatio := 1.35
+		cornerRatio := 1.5
 
-		if childRect.Y >= parentRect.Y+parentRect.Height {
+		if parentShape != nil &&
+			GetConcreteLayoutDirection(parentShape) == Horizontal &&
+			childRect.Y >= parentRect.Y+parentRect.Height &&
+			childRect.X >= parentRect.X+parentRect.Width/2.0 {
+			startOrient = svg.ORIENTATION_VERTICAL
+			endOrient = svg.ORIENTATION_HORIZONTAL
+			cornerRatio = 1.5
+		} else if childRect.Y >= parentRect.Y+parentRect.Height {
 			midY := (parentRect.Y + parentRect.Height + childRect.Y) / 2.0
 			if parentRect.Height > 0 {
 				cornerRatio = (midY - parentRect.Y) / parentRect.Height
@@ -198,28 +211,31 @@ func (stager *Stager) svg() {
 
 	for _, b := range stager.stage.GetInstancesByOrder[*Book]() {
 		bRect := bookRects[b]
+		bShape := bookShapes[b]
 		for _, ch := range b.Chapters {
-			addCompositionLink(bRect, chapterRects[ch], "#1D4ED8", "")
+			addCompositionLink(bShape, bRect, chapterRects[ch], "#1D4ED8", "")
 		}
 	}
 
 	for _, ch := range stager.stage.GetInstancesByOrder[*Chapter]() {
 		cRect := chapterRects[ch]
+		cShape := chapterShapes[ch]
 		for _, sub := range ch.SubChapters {
-			addCompositionLink(cRect, chapterRects[sub], "#334155", "")
+			addCompositionLink(cShape, cRect, chapterRects[sub], "#334155", "")
 		}
 		for _, p := range ch.Paragraphs {
-			addCompositionLink(cRect, paraRects[p], "#B45309", "4 3")
+			addCompositionLink(cShape, cRect, paraRects[p], "#B45309", "4 3")
 		}
 		for _, img := range ch.Images {
-			addCompositionLink(cRect, imageRects[img], "#047857", "4 3")
+			addCompositionLink(cShape, cRect, imageRects[img], "#047857", "4 3")
 		}
 	}
 
 	for _, p := range stager.stage.GetInstancesByOrder[*Paragraph]() {
 		pRect := paraRects[p]
+		pShape := paraShapes[p]
 		for _, img := range p.Images {
-			addCompositionLink(pRect, imageRects[img], "#047857", "3 3")
+			addCompositionLink(pShape, pRect, imageRects[img], "#047857", "3 3")
 		}
 	}
 

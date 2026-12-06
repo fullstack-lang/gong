@@ -360,6 +360,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChaptersNodeExpanded = %t", bookIdent, book.IsChaptersNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", bookIdent, __gong__toRawStringLiteral(book.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", bookIdent, book.IsExpanded))
+			if book.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = book.%s", bookIdent, book.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", bookIdent))
+			}
 			for _, elem := range book.Chapters {
 				if lastStagePtr != "BookStage" {
 					if pointers.Len() > 0 {
@@ -452,6 +457,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSubChaptersNodeExpanded = %t", chapterIdent, chapter.IsSubChaptersNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", chapterIdent, __gong__toRawStringLiteral(chapter.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", chapterIdent, chapter.IsExpanded))
+			if chapter.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = book.%s", chapterIdent, chapter.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", chapterIdent))
+			}
 			for _, elem := range chapter.Paragraphs {
 				if lastStagePtr != "BookStage" {
 					if pointers.Len() > 0 {
@@ -745,6 +755,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.LogoSVGFile = %s", libraryIdent, __gong__toRawStringLiteral(library.LogoSVGFile)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSubLibrariesNodeExpanded = %t", libraryIdent, library.IsSubLibrariesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsBooksNodeExpanded = %t", libraryIdent, library.IsBooksNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsImagesNodeExpanded = %t", libraryIdent, library.IsImagesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDiagramsNodeExpanded = %t", libraryIdent, library.IsDiagramsNodeExpanded))
 			for _, elem := range library.SubLibraries {
 				if lastStagePtr != "BookStage" {
@@ -765,6 +776,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := strings.Replace(elem.GongGetIdentifier(stage.BookStage), "__models__", "__book__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Books = append(%s.Books, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
+			for _, elem := range library.Images {
+				if lastStagePtr != "BookStage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "BookStage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage.BookStage), "__models__", "__book__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.Images = append(%s.Images, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.Diagrams {
 				if lastStagePtr != "BookStage" {
@@ -796,6 +817,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := strings.Replace(elem.GongGetIdentifier(stage.BookStage), "__models__", "__book__", 1)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.BooksWhoseNodeIsExpanded = append(%s.BooksWhoseNodeIsExpanded, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
+			for _, elem := range library.ImagesWhoseNodeIsExpanded {
+				if lastStagePtr != "BookStage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "BookStage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage.BookStage), "__models__", "__book__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.ImagesWhoseNodeIsExpanded = append(%s.ImagesWhoseNodeIsExpanded, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
 			for _, elem := range library.DiagramsWhoseNodeIsExpanded {
 				if lastStagePtr != "BookStage" {
 					if pointers.Len() > 0 {
@@ -825,6 +856,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				lastStageVal = "BookStage"
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", paragraphIdent, __gong__toRawStringLiteral(paragraph.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsShowNameInMarkdown = %t", paragraphIdent, paragraph.IsShowNameInMarkdown))
 			if paragraph.Style.ToCodeString() != "" {
 				values.WriteString(fmt.Sprintf("\n\t%s.Style = book.%s", paragraphIdent, paragraph.Style.ToCodeString()))
 			} else {
@@ -834,6 +866,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsImagesNodeExpanded = %t", paragraphIdent, paragraph.IsImagesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", paragraphIdent, __gong__toRawStringLiteral(paragraph.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", paragraphIdent, paragraph.IsExpanded))
+			if paragraph.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = book.%s", paragraphIdent, paragraph.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", paragraphIdent))
+			}
 			for _, elem := range paragraph.Images {
 				if lastStagePtr != "BookStage" {
 					if pointers.Len() > 0 {
