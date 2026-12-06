@@ -554,6 +554,99 @@ func TestMMPSimpleMmpGenericConceptSetsAndButton(t *testing.T) {
 	}
 }
 
+func findTreeButtonByName(treeStage *tree.Stage, name string) *tree.Button {
+	for btn := range *treeStage.GetInstancesSet[*tree.Button]() {
+		if btn.Name == name {
+			return btn
+		}
+	}
+	return nil
+}
+
+func TestMMPFrenchGenericGenerationAndLanguageSwitch(t *testing.T) {
+	stage := NewStage("mmp")
+	if err := stage.ParseAstFile("../cmd/mmp/data/simple_mmp", true); err != nil {
+		t.Fatalf("ParseAstFile simple_mmp failed: %v", err)
+	}
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+
+	stager := NewStager(http.NewServeMux(), stage, nil)
+
+	// 1. Trigger "Générer le PMM générique (Français)" menu button
+	frMenuBtn := findTreeButtonByName(stager.GetTreeStage(), "Générer le PMM générique (Français)")
+	if frMenuBtn == nil {
+		t.Fatalf("expected 'Générer le PMM générique (Français)' menu button on MMP root Library node")
+	}
+	frMenuBtn.OnClick()
+
+	if stage.ActiveLanguage() != LANG_FR {
+		t.Fatalf("expected ActiveLanguage() == LANG_FR, got %q", stage.ActiveLanguage())
+	}
+
+	mdFR := stager.GetBookStager().GetMarkdownStage().GetInstancesSorted[*markdown.Content]()[0].Content
+	for _, want := range []string{
+		"Plan de Management de la Modélisation",
+		"Parties prenantes et préoccupations de modélisation",
+		"Points de vue d'architecture et ontologie de modélisation",
+		"Livrables et exigences méthodologiques",
+		"Diagrammes d'architecture Capture",
+		"#### Parties prenantes",
+		"| ID | Partie prenante | Description |",
+		"Stakeholder #1", "Stakeholder #2", "Stakeholder #3",
+		"#### Préoccupations des parties prenantes",
+		"Need a simple MMP example",
+		"#### Livrables",
+		"A simple MMP deliverable",
+		"*Aucun point de vue de modélisation défini dans Capture pour le moment.*",
+	} {
+		if !strings.Contains(mdFR, want) {
+			t.Fatalf("expected French MMP Markdown to contain %q, got:\n%s", want, mdFR)
+		}
+	}
+	if strings.Contains(mdFR, "#### Stakeholders") || strings.Contains(mdFR, "| ID | Stakeholder |") {
+		t.Fatalf("did not expect leftover English table headings in French MMP Markdown:\n%s", mdFR)
+	}
+
+	// 2. Verify French ConceptSet names & round-trip directory persistence
+	stCS := stage.GetConceptSet(CONCEPT_STAKEHOLDERS)
+	if stCS == nil || stCS.Name != "Toutes les parties prenantes" {
+		t.Fatalf("expected French concept set name 'Toutes les parties prenantes', got %+v", stCS)
+	}
+
+	dir := filepath.Join(t.TempDir(), "fr_mmp_rt")
+	if err := stage.MarshallDirectory(dir, true); err != nil {
+		t.Fatalf("MarshallDirectory failed: %v", err)
+	}
+	reloaded := NewStage("reloaded_fr_mmp")
+	if err := reloaded.ParseAstFile(dir, true); err != nil {
+		t.Fatalf("ParseAstFile round-trip failed: %v", err)
+	}
+	reloadedStager := NewStager(http.NewServeMux(), reloaded, nil)
+	if reloaded.ActiveLanguage() != LANG_FR {
+		t.Fatalf("expected reloaded ActiveLanguage() == LANG_FR, got %q", reloaded.ActiveLanguage())
+	}
+	reloadedMD := reloadedStager.GetBookStager().GetMarkdownStage().GetInstancesSorted[*markdown.Content]()[0].Content
+	if !strings.Contains(reloadedMD, "#### Parties prenantes") || !strings.Contains(reloadedMD, "Plan de Management de la Modélisation") {
+		t.Fatalf("expected reloaded French MMP Markdown to remain in French:\n%s", reloadedMD)
+	}
+
+	// 3. Verify toolbar language toggle button switches back to English
+	toggleBtn := findTreeButtonByName(reloadedStager.GetTreeStage(), "Switch MMP Language")
+	if toggleBtn == nil {
+		t.Fatalf("expected 'Switch MMP Language' button on MMP root Library node")
+	}
+	toggleBtn.OnClick()
+	if reloaded.ActiveLanguage() != LANG_EN {
+		t.Fatalf("expected ActiveLanguage() == LANG_EN after toggle, got %q", reloaded.ActiveLanguage())
+	}
+	toggledMD := reloadedStager.GetBookStager().GetMarkdownStage().GetInstancesSorted[*markdown.Content]()[0].Content
+	if !strings.Contains(toggledMD, "#### Stakeholders") {
+		t.Fatalf("expected Markdown table headings to switch back to English after toggling language:\n%s", toggledMD)
+	}
+}
+
 
 
 

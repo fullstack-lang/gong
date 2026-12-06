@@ -5608,6 +5608,11 @@ func (library *Library) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
+			Name:                 "Language",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "MmpLanguage",
+		},
+		{
 			Name:               "ComputedPrefix",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
@@ -7073,6 +7078,9 @@ func (library *Library) GongGetFieldValue(fieldName string, stage *Stage) (res G
 		res.valueString = library.Name
 	case "Description":
 		res.valueString = library.Description
+	case "Language":
+		enum := library.Language
+		res.valueString = enum.ToCodeString()
 	case "ComputedPrefix":
 		res.valueString = library.ComputedPrefix
 	case "IsExpanded":

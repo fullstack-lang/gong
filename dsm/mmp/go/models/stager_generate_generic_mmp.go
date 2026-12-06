@@ -10,23 +10,49 @@ import (
 
 // GenerateGenericMMP resets the Book and MMP correspondence stages (preserving root
 // libraries and monotonic IDs for full Undo/Redo support) and scaffolds a standard,
-// customizable Modelling Management Plan wired via CaptureConceptSets to whatever
-// Capture model is currently defined.
+// customizable Modelling Management Plan in the active Library language (English or Français).
 func (stager *Stager) GenerateGenericMMP() {
 	if stager == nil || stager.stage == nil {
 		return
 	}
-	stager.stage.GenerateGenericMMP()
+	stager.GenerateGenericMMPWithLanguage(stager.stage.ActiveLanguage())
+}
+
+// GenerateGenericMMPWithLanguage sets the root MMP Library language to lang and generates
+// the standard MMP Book and Concept-Set correspondences in that language.
+func (stager *Stager) GenerateGenericMMPWithLanguage(lang MmpLanguage) {
+	if stager == nil || stager.stage == nil {
+		return
+	}
+	if lang == "" {
+		lang = LANG_EN
+	}
+	stager.stage.GenerateGenericMMPWithLanguage(lang)
 	stager.stage.Commit()
 	if stager.probeForm != nil {
-		stager.probeForm.AddNotification(time.Now(), "Generated standard Modelling Management Plan from Capture")
+		if lang == LANG_FR {
+			stager.probeForm.AddNotification(time.Now(), "Plan de Management de la Modélisation généré en français depuis Capture")
+		} else {
+			stager.probeForm.AddNotification(time.Now(), "Generated standard Modelling Management Plan from Capture")
+		}
 	}
 }
 
 func (stage *Stage) GenerateGenericMMP() {
+	if stage == nil {
+		return
+	}
+	stage.GenerateGenericMMPWithLanguage(stage.ActiveLanguage())
+}
+
+func (stage *Stage) GenerateGenericMMPWithLanguage(lang MmpLanguage) {
 	if stage == nil || stage.BookStage == nil {
 		return
 	}
+	if lang == "" {
+		lang = LANG_EN
+	}
+	isFR := lang == LANG_FR
 
 	bookStage := stage.BookStage
 
@@ -174,6 +200,7 @@ func (stage *Stage) GenerateGenericMMP() {
 			NbPixPerCharacter: 8.0,
 		}).Stage(stage)
 	}
+	mmpRoot.Language = lang
 	mmpRoot.SubLibraries = nil
 	mmpRoot.ContentCorrespondences = nil
 	mmpRoot.DiagramCorrespondences = nil
@@ -189,7 +216,7 @@ func (stage *Stage) GenerateGenericMMP() {
 
 	stage.EnsureCanonicalConceptSets(mmpRoot)
 
-	// 3. Derive naming from Capture Library if set
+	// 3. Localized template strings (English vs Français)
 	capPrefix := ""
 	if stage.CaptureStage != nil {
 		for _, cl := range stage.CaptureStage.GetInstancesByOrder[*capture.Library]() {
@@ -202,26 +229,142 @@ func (stage *Stage) GenerateGenericMMP() {
 			}
 		}
 	}
-	bookTitle := "Modelling Management Plan"
-	bookLibName := "MMP Book Library"
-	mmpLibName := "Modelling Management Plan Correspondences"
-	if capPrefix != "" {
-		bookTitle = capPrefix + " — Modelling Management Plan"
-		bookLibName = capPrefix + " — MMP Book Library"
-		mmpLibName = capPrefix + " — MMP Correspondences"
+
+	var (
+		bookTitle, bookLibName, mmpLibName string
+		bookSubtitle, bookIntro            string
+		bookDiagName, mmpDiagName          string
+
+		ch1Name, ch1Summary string
+		pStName, pStProse   string
+		pCnName, pCnProse   string
+		pNtName             string
+
+		ch2Name, ch2Summary string
+		pVwName, pVwProse   string
+		pCpName, pCpProse   string
+
+		ch3Name, ch3Summary string
+		pDlName, pDlProse   string
+		pRqName, pRqProse   string
+
+		ch4Name, ch4Summary string
+		diagCaption         string
+
+		ratSt, ratCn, ratNt, ratVw, ratCp, ratDl, ratRq string
+	)
+
+	if isFR {
+		bookTitle = "Plan de Management de la Modélisation"
+		bookLibName = "Bibliothèque PMM"
+		mmpLibName = "Correspondances du Plan de Management de la Modélisation"
+		if capPrefix != "" {
+			bookTitle = capPrefix + " — Plan de Management de la Modélisation"
+			bookLibName = capPrefix + " — Bibliothèque PMM"
+			mmpLibName = capPrefix + " — Correspondances PMM"
+		}
+		bookSubtitle = "Parties prenantes, préoccupations, points de vue d'architecture, ontologie, livrables et exigences"
+		bookIntro = "Ce **Plan de Management de la Modélisation (PMM)** est tissé dynamiquement à partir du modèle Capture " +
+			"via les correspondances par ensembles de concepts (`Toutes les parties prenantes`, `Toutes les préoccupations`, " +
+			"`Tous les points de vue`, `Tous les concepts`, `Tous les livrables`, `Toutes les exigences`, " +
+			"`Toutes les notes` et `Tous les diagrammes`). Tous les chapitres, paragraphes et correspondances peuvent être ajustés manuellement."
+		bookDiagName = "Structure du Livre PMM"
+		mmpDiagName = "Correspondances standards du PMM"
+
+		ch1Name = "Parties prenantes et préoccupations de modélisation"
+		ch1Summary = "Identifie les parties prenantes du programme ainsi que les préoccupations d'ingénierie et d'architecture encadrées par ce plan."
+		pStName = "Parties prenantes"
+		pStProse = "Parties prenantes de référence identifiées dans le modèle Capture :"
+		pCnName = "Préoccupations des parties prenantes"
+		pCnProse = "Préoccupations d'ingénierie et de gouvernance couvertes par l'effort de modélisation :"
+		pNtName = "Contexte et notes de modélisation"
+
+		ch2Name = "Points de vue d'architecture et ontologie de modélisation"
+		ch2Summary = "Définit les points de vue d'architecture retenus et les concepts de modélisation associés."
+		pVwName = "Points de vue de modélisation"
+		pVwProse = "Points de vue retenus et concepts de l'ontologie qu'ils mobilisent :"
+		pCpName = "Concepts et ontologie de modélisation"
+		pCpProse = "Concepts métier et d'architecture utilisés à travers les points de vue :"
+
+		ch3Name = "Livrables et exigences méthodologiques"
+		ch3Summary = "Spécifie les livrables de modélisation attendus ainsi que les exigences méthodologiques et d'outillage."
+		pDlName = "Livrables de modélisation"
+		pDlProse = "Artefacts et livrables de modélisation attendus :"
+		pRqName = "Exigences méthodologiques et d'outillage"
+		pRqProse = "Exigences de méthodologie, de traçabilité et d'outillage :"
+
+		ch4Name = "Diagrammes d'architecture Capture"
+		ch4Summary = "Figures SVG d'architecture et de recueil des besoins projetées dynamiquement depuis le modèle Capture."
+		diagCaption = "Diagramme(s) SVG projeté(s) dynamiquement depuis Capture."
+
+		ratSt = "Projette toutes les parties prenantes de Capture dans le chapitre 1."
+		ratCn = "Projette toutes les préoccupations des parties prenantes dans le chapitre 1."
+		ratNt = "Inclut les notes de modélisation de Capture au chapitre 1."
+		ratVw = "Projette tous les points de vue de Capture et leurs concepts associés dans le chapitre 2."
+		ratCp = "Projette tous les concepts de l'ontologie et leurs outils associés dans le chapitre 2."
+		ratDl = "Projette tous les livrables de Capture dans le chapitre 3."
+		ratRq = "Projette toutes les exigences méthodologiques et d'outillage dans le chapitre 3."
+	} else {
+		bookTitle = "Modelling Management Plan"
+		bookLibName = "MMP Book Library"
+		mmpLibName = "Modelling Management Plan Correspondences"
+		if capPrefix != "" {
+			bookTitle = capPrefix + " — Modelling Management Plan"
+			bookLibName = capPrefix + " — MMP Book Library"
+			mmpLibName = capPrefix + " — MMP Correspondences"
+		}
+		bookSubtitle = "Stakeholders, Concerns, Architecture Viewpoints, Ontology, Deliverables & Requirements"
+		bookIntro = "This **Modelling Management Plan (MMP)** is dynamically woven from the Capture model " +
+			"using concept-wide correspondences (`All Stakeholders`, `All Concerns`, `All Views`, `All Concepts`, " +
+			"`All Deliverables`, `All Requirements`, `All Notes`, and `All Diagrams`). " +
+			"All chapters, paragraphs, and correspondences can be adjusted manually."
+		bookDiagName = "MMP Book Structure"
+		mmpDiagName = "Standard MMP Correspondences"
+
+		ch1Name = "Stakeholders & Modelling Concerns"
+		ch1Summary = "Identifies the programme stakeholders and the key engineering and architecture concerns governed by this plan."
+		pStName = "Stakeholders"
+		pStProse = "Authoritative stakeholders identified in the Capture model:"
+		pCnName = "Stakeholder Concerns"
+		pCnProse = "Engineering and governance concerns addressed by the modelling effort:"
+		pNtName = "Modelling Context & Notes"
+
+		ch2Name = "Architecture Viewpoints & Modelling Ontology"
+		ch2Summary = "Defines the mandated architecture viewpoints and underlying modelling concepts framing the stakeholder concerns."
+		pVwName = "Modelling Viewpoints"
+		pVwProse = "Mandated viewpoints and the ontology concepts they mobilize:"
+		pCpName = "Modelling Concepts & Ontology"
+		pCpProse = "Core domain and architecture concepts used across viewpoints:"
+
+		ch3Name = "Deliverables & Methodological Requirements"
+		ch3Summary = "Specifies the expected modelling deliverables alongside methodological and tooling requirements."
+		pDlName = "Modelling Deliverables"
+		pDlProse = "Expected modelling artefacts and deliverables:"
+		pRqName = "Tooling & Methodological Requirements"
+		pRqProse = "Methodological, traceability, and tooling requirements:"
+
+		ch4Name = "Capture Architecture Diagrams"
+		ch4Summary = "Live SVG architecture and stakeholder-needs figures projected from the Capture model."
+		diagCaption = "Live SVG diagram(s) projected from Capture."
+
+		ratSt = "Projects all Capture stakeholders into Chapter 1."
+		ratCn = "Projects all Capture stakeholder concerns into Chapter 1."
+		ratNt = "Includes Capture modelling notes as callout blockquotes in Chapter 1."
+		ratVw = "Projects all Capture viewpoints and their linked concepts into Chapter 2."
+		ratCp = "Projects all Capture ontology concepts and supporting tools into Chapter 2."
+		ratDl = "Projects all Capture deliverables into Chapter 3."
+		ratRq = "Projects all Capture methodological and tooling requirements into Chapter 3."
 	}
+
 	bookRoot.Name = bookLibName
 	mmpRoot.Name = mmpLibName
 
 	// 4. Scaffold standard 4-chapter MMP Book & auto-laid-out DiagramBook
 	mmpBook := (&book.Book{
-		Name:        bookTitle,
-		Subtitle:    "Stakeholders, Concerns, Architecture Viewpoints, Ontology, Deliverables & Requirements",
-		VersionInfo: "1.0",
-		Introduction: "This **Modelling Management Plan (MMP)** is dynamically woven from the Capture model " +
-			"using concept-wide correspondences (`All Stakeholders`, `All Concerns`, `All Views`, `All Concepts`, " +
-			"`All Deliverables`, `All Requirements`, `All Notes`, and `All Diagrams`). " +
-			"All chapters, paragraphs, and correspondences can be adjusted manually.",
+		Name:                   bookTitle,
+		Subtitle:               bookSubtitle,
+		VersionInfo:            "1.0",
+		Introduction:           bookIntro,
 		IsChaptersNodeExpanded: true,
 		LayoutDirection:        book.Vertical,
 	}).Stage(bookStage)
@@ -257,35 +400,23 @@ func (stage *Stage) GenerateGenericMMP() {
 		return p
 	}
 
-	ch1 := makeChapter(
-		"Stakeholders & Modelling Concerns",
-		"Identifies the programme stakeholders and the key engineering and architecture concerns governed by this plan.",
-	)
-	pStakeholders := makeParagraph(ch1, "Stakeholders", book.PARA_TABLE, "Authoritative stakeholders identified in the Capture model:")
-	pConcerns := makeParagraph(ch1, "Stakeholder Concerns", book.PARA_TABLE, "Engineering and governance concerns addressed by the modelling effort:")
-	pNotes := makeParagraph(ch1, "Modelling Context & Notes", book.PARA_NORMAL, "")
+	ch1 := makeChapter(ch1Name, ch1Summary)
+	pStakeholders := makeParagraph(ch1, pStName, book.PARA_TABLE, pStProse)
+	pConcerns := makeParagraph(ch1, pCnName, book.PARA_TABLE, pCnProse)
+	pNotes := makeParagraph(ch1, pNtName, book.PARA_NORMAL, "")
 
-	ch2 := makeChapter(
-		"Architecture Viewpoints & Modelling Ontology",
-		"Defines the mandated architecture viewpoints and underlying modelling concepts framing the stakeholder concerns.",
-	)
-	pViews := makeParagraph(ch2, "Modelling Viewpoints", book.PARA_TABLE, "Mandated viewpoints and the ontology concepts they mobilize:")
-	pConcepts := makeParagraph(ch2, "Modelling Concepts & Ontology", book.PARA_TABLE, "Core domain and architecture concepts used across viewpoints:")
+	ch2 := makeChapter(ch2Name, ch2Summary)
+	pViews := makeParagraph(ch2, pVwName, book.PARA_TABLE, pVwProse)
+	pConcepts := makeParagraph(ch2, pCpName, book.PARA_TABLE, pCpProse)
 
-	ch3 := makeChapter(
-		"Deliverables & Methodological Requirements",
-		"Specifies the expected modelling deliverables alongside methodological and tooling requirements.",
-	)
-	pDeliverables := makeParagraph(ch3, "Modelling Deliverables", book.PARA_TABLE, "Expected modelling artefacts and deliverables:")
-	pRequirements := makeParagraph(ch3, "Tooling & Methodological Requirements", book.PARA_TABLE, "Methodological, traceability, and tooling requirements:")
+	ch3 := makeChapter(ch3Name, ch3Summary)
+	pDeliverables := makeParagraph(ch3, pDlName, book.PARA_TABLE, pDlProse)
+	pRequirements := makeParagraph(ch3, pRqName, book.PARA_TABLE, pRqProse)
 
-	ch4 := makeChapter(
-		"Capture Architecture Diagrams",
-		"Live SVG architecture and stakeholder-needs figures projected from the Capture model.",
-	)
+	ch4 := makeChapter(ch4Name, ch4Summary)
 
 	bookDiag := (&book.DiagramBook{
-		Name:                       "MMP Book Structure",
+		Name:                       bookDiagName,
 		IsChecked:                  true,
 		IsEditable_:                true,
 		IsShowPrefix:               true,
@@ -328,7 +459,7 @@ func (stage *Stage) GenerateGenericMMP() {
 
 	// 5. Scaffold aligned 3-column DiagramMmp & ConceptSet Correspondences
 	mmpDiag := (&DiagramMmp{
-		Name:                                 "Standard MMP Correspondences",
+		Name:                                 mmpDiagName,
 		IsChecked:                            true,
 		IsEditable_:                          true,
 		Width:                                1320,
@@ -352,13 +483,13 @@ func (stage *Stage) GenerateGenericMMP() {
 		para      *book.Paragraph
 	}
 	rows := []contentRowSpec{
-		{CONCEPT_STAKEHOLDERS, ROLE_SPECIFIES_TABLE, "Projects all Capture stakeholders into Chapter 1.", pStakeholders},
-		{CONCEPT_CONCERNS, ROLE_SPECIFIES_TABLE, "Projects all Capture stakeholder concerns into Chapter 1.", pConcerns},
-		{CONCEPT_NOTES, ROLE_SUMMARIZES, "Includes Capture modelling notes as callout blockquotes in Chapter 1.", pNotes},
-		{CONCEPT_VIEWS, ROLE_DEFINES_VIEWPOINT, "Projects all Capture viewpoints and their linked concepts into Chapter 2.", pViews},
-		{CONCEPT_CONCEPTS, ROLE_DEFINES_VIEWPOINT, "Projects all Capture ontology concepts and supporting tools into Chapter 2.", pConcepts},
-		{CONCEPT_DELIVERABLES, ROLE_SPECIFIES_TABLE, "Projects all Capture deliverables into Chapter 3.", pDeliverables},
-		{CONCEPT_REQUIREMENTS, ROLE_SPECIFIES_TABLE, "Projects all Capture methodological and tooling requirements into Chapter 3.", pRequirements},
+		{CONCEPT_STAKEHOLDERS, ROLE_SPECIFIES_TABLE, ratSt, pStakeholders},
+		{CONCEPT_CONCERNS, ROLE_SPECIFIES_TABLE, ratCn, pConcerns},
+		{CONCEPT_NOTES, ROLE_SUMMARIZES, ratNt, pNotes},
+		{CONCEPT_VIEWS, ROLE_DEFINES_VIEWPOINT, ratVw, pViews},
+		{CONCEPT_CONCEPTS, ROLE_DEFINES_VIEWPOINT, ratCp, pConcepts},
+		{CONCEPT_DELIVERABLES, ROLE_SPECIFIES_TABLE, ratDl, pDeliverables},
+		{CONCEPT_REQUIREMENTS, ROLE_SPECIFIES_TABLE, ratRq, pRequirements},
 	}
 
 	for idx, spec := range rows {
@@ -407,7 +538,7 @@ func (stage *Stage) GenerateGenericMMP() {
 	csDiags := stage.GetConceptSet(CONCEPT_DIAGRAMS)
 	diagCorr := (&DiagramCorrespondence{
 		Name:               csDiags.Name + " ⇄ " + ch4.Name,
-		CaptionOverride:    "Live SVG diagram(s) projected from Capture.",
+		CaptionOverride:    diagCaption,
 		CaptureConceptSets: []*CaptureConceptSet{csDiags},
 		TargetChapters:     []*book.Chapter{ch4},
 	}).Stage(stage)

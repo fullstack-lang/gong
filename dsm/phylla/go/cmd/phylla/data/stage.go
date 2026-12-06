@@ -436,7 +436,7 @@ func _(stage *models.Stage) {
 	__models__Library__00000000_.Name = `Herbarium`
 	__models__Library__00000000_.NbPixPerCharacter = 8.000000
 	__models__Library__00000000_.LogoSVGFile = ``
-	__models__Library__00000000_.RenderingPrecision = models.RenderingPrecisionDraft
+	__models__Library__00000000_.RenderingPrecision = models.RenderingPrecisionHigh
 	__models__Library__00000000_.ComputedPrefix = ``
 	__models__Library__00000000_.IsExpanded = true
 	__models__Library__00000000_.IsRootLibrary = true
@@ -997,7 +997,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000002_.CurrentView = models.VIEW_RAYTRACED_RENDER
 	__models__PlantAbstract__00000002_.ComputedPrefix = ``
 	__models__PlantAbstract__00000002_.IsExpanded = true
-	__models__PlantAbstract__00000002_.IsSelected = true
+	__models__PlantAbstract__00000002_.IsSelected = false
 	__models__PlantAbstract__00000002_.IsPlant2DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000002_.IsPlant3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000002_.IsVase2DDiagramsNodeExpanded = false
@@ -1109,7 +1109,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000007_.RhombusInsideAngle = 148.000000
 	__models__PlantAbstract__00000007_.RhombusSideLength = 180.000000
 	__models__PlantAbstract__00000007_.PlantType = models.Mirror
-	__models__PlantAbstract__00000007_.CurrentView = models.VIEW_MIRROR_3D
+	__models__PlantAbstract__00000007_.CurrentView = models.VIEW_RAYTRACED_RENDER
 	__models__PlantAbstract__00000007_.ComputedPrefix = ``
 	__models__PlantAbstract__00000007_.IsExpanded = true
 	__models__PlantAbstract__00000007_.IsSelected = false
@@ -1132,10 +1132,10 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000008_.RhombusInsideAngle = 151.000000
 	__models__PlantAbstract__00000008_.RhombusSideLength = 100.000000
 	__models__PlantAbstract__00000008_.PlantType = models.Table
-	__models__PlantAbstract__00000008_.CurrentView = models.VIEW_TABLE_3D
+	__models__PlantAbstract__00000008_.CurrentView = models.VIEW_RAYTRACED_RENDER
 	__models__PlantAbstract__00000008_.ComputedPrefix = ``
 	__models__PlantAbstract__00000008_.IsExpanded = true
-	__models__PlantAbstract__00000008_.IsSelected = false
+	__models__PlantAbstract__00000008_.IsSelected = true
 	__models__PlantAbstract__00000008_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.IsPlant3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.IsVase2DDiagramsNodeExpanded = false
@@ -1417,7 +1417,7 @@ func _(stage *models.Stage) {
 	__models__Stool3DDiagram__00000000_.IsHiddenSeatAndLegs3DShape = false
 	__models__Stool3DDiagram__00000000_.IsHiddenRotatedSeatAndLegs3DShape = false
 	__models__Stool3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
-	__models__Stool3DDiagram__00000000_.IsChecked = true
+	__models__Stool3DDiagram__00000000_.IsChecked = false
 	__models__Stool3DDiagram__00000000_.ComputedPrefix = ``
 	__models__Stool3DDiagram__00000000_.IsExpanded = true
 	__models__Table3DDiagram__00000000_.Name = `Table-Table3DDiagram`
@@ -1425,7 +1425,7 @@ func _(stage *models.Stage) {
 	__models__Table3DDiagram__00000000_.IsHiddenTableExtensions3DShape = false
 	__models__Table3DDiagram__00000000_.IsHiddenTableLegs3DShape = false
 	__models__Table3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
-	__models__Table3DDiagram__00000000_.IsChecked = false
+	__models__Table3DDiagram__00000000_.IsChecked = true
 	__models__Table3DDiagram__00000000_.ComputedPrefix = ``
 	__models__Table3DDiagram__00000000_.IsExpanded = true
 	__models__TopCurvePlane1Shape__00000000_.Name = `Plant 1-TubeVase3DDiagram-TopCurvePlane1Shape`

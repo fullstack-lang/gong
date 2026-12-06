@@ -327,6 +327,85 @@ func (layoutdirection LayoutDirection) CodeValues() (res []int) {
 	return
 }
 
+// Utility function for MmpLanguage
+// if enum values are string, it is stored with the value
+// if enum values are int, they are stored with the code of the value
+func (mmplanguage MmpLanguage) ToString() (res string) {
+
+	// migration of former implementation of enum
+	switch mmplanguage {
+	// insertion code per enum code
+	case LANG_EN:
+		res = "English"
+	case LANG_FR:
+		res = "Français"
+	}
+	return
+}
+
+func (mmplanguage *MmpLanguage) FromString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "English":
+		*mmplanguage = LANG_EN
+		return
+	case "Français":
+		*mmplanguage = LANG_FR
+		return
+	default:
+		return errUnkownEnum
+	}
+}
+
+func (mmplanguage *MmpLanguage) FromCodeString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "LANG_EN":
+		*mmplanguage = LANG_EN
+	case "LANG_FR":
+		*mmplanguage = LANG_FR
+	default:
+		err = errUnkownEnum
+	}
+	return
+}
+
+func (mmplanguage *MmpLanguage) ToCodeString() (res string) {
+
+	switch *mmplanguage {
+	// insertion code per enum code
+	case LANG_EN:
+		res = "LANG_EN"
+	case LANG_FR:
+		res = "LANG_FR"
+	}
+	return
+}
+
+func (mmplanguage MmpLanguage) Codes() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "LANG_EN")
+	res = append(res, "LANG_FR")
+
+	return
+}
+
+func (mmplanguage MmpLanguage) CodeValues() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "English")
+	res = append(res, "Français")
+
+	return
+}
+
 // Utility function for OrientationType
 // if enum values are string, it is stored with the value
 // if enum values are int, they are stored with the code of the value

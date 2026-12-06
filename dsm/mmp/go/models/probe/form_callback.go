@@ -986,6 +986,8 @@ func saveStageSet_Library_Stage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "Description":
 			FormDivBasicFieldToField(&inst.Description, formDiv)
+		case "Language":
+			StageSetFormDivEnumStringFieldToField(&inst.Language, formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":

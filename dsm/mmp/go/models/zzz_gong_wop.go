@@ -856,6 +856,8 @@ type Library_WOP struct {
 
 	Description string
 
+	Language MmpLanguage
+
 	ComputedPrefix string
 
 	IsExpanded bool
@@ -885,6 +887,7 @@ func (from *Library) GongCopyBasicFields(to *Library) {
 	// insertion point
 	to.Name = from.Name
 	to.Description = from.Description
+	to.Language = from.Language
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 	to.IsRootLibrary = from.IsRootLibrary

@@ -478,6 +478,7 @@ func FillUpForm(
 	case *models.Library:
 		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoFormWithOptions("Description", inst.Description, probe.formStage, formGroup, true, false, 0, false, 0, false)
+		StageSetEnumStringFieldToForm("Language", inst.Language, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("SubLibraries", inst, &inst.SubLibraries, formGroup, probe)

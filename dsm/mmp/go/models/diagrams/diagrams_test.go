@@ -523,28 +523,33 @@ func TestGenerateMMPClassDiagrams(t *testing.T) {
 	capNt2 := d2.addStruct("capture", "Note", 48, 800, 310,
 		attrDef{"Name", "string"},
 	)
+	d2.addEnum("models", "MmpLanguage", 48, 930, 310,
+		"LANG_EN",
+		"LANG_FR",
+	)
 
 	// Center column: Library, CaptureConceptSet, ContentCorrespondence, InclusionRole, CaptureConceptKind, Note03
 	lib2 := d2.addStruct("models", "Library", 570, 36, 360,
 		attrDef{"Name", "string"},
 		attrDef{"Description", "string"},
+		attrDef{"Language", "MmpLanguage"},
 	)
-	cs2 := d2.addStruct("models", "CaptureConceptSet", 570, 174, 360,
+	cs2 := d2.addStruct("models", "CaptureConceptSet", 570, 196, 360,
 		attrDef{"Name", "string"},
 		attrDef{"Kind", "CaptureConceptKind"},
 	)
-	cc2 := d2.addStruct("models", "ContentCorrespondence", 570, 326, 360,
+	cc2 := d2.addStruct("models", "ContentCorrespondence", 570, 348, 360,
 		attrDef{"Name", "string"},
 		attrDef{"Role", "InclusionRole"},
 		attrDef{"Rationale", "string"},
 	)
-	d2.addEnum("models", "InclusionRole", 570, 516, 360,
+	d2.addEnum("models", "InclusionRole", 570, 538, 360,
 		"ROLE_ADDRESSES",
 		"ROLE_SPECIFIES_TABLE",
 		"ROLE_DEFINES_VIEWPOINT",
 		"ROLE_SUMMARIZES",
 	)
-	d2.addEnum("models", "CaptureConceptKind", 570, 710, 360,
+	d2.addEnum("models", "CaptureConceptKind", 570, 732, 360,
 		"CONCEPT_STAKEHOLDERS",
 		"CONCEPT_CONCERNS",
 		"CONCEPT_DELIVERABLES",
@@ -554,7 +559,7 @@ func TestGenerateMMPClassDiagrams(t *testing.T) {
 		"CONCEPT_NOTES",
 		"CONCEPT_DIAGRAMS",
 	)
-	d2.addNote("Note03ContentWeaving", 510, 1020, 480, 170, "ContentCorrespondence", "CaptureConceptSet", "CaptureConceptKind", "InclusionRole")
+	d2.addNote("Note03ContentWeaving", 510, 1040, 480, 170, "ContentCorrespondence", "CaptureConceptSet", "CaptureConceptKind", "InclusionRole")
 
 	// Right column: Book, Chapter, Paragraph, Note04
 	bkBook2 := d2.addStruct("book", "Book", 1150, 120, 350,

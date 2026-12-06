@@ -129,11 +129,35 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 	libraryNode.OnClick = onNodeClicked(stager, library)
 
 	if library.IsRootLibrary {
+		isFR := library.Language == LANG_FR
+		langTooltip := "Language: English — Click to switch to Français"
+		genTooltip := "Generate Standard MMP Book & Concept-Set Correspondences (English)"
+		if isFR {
+			langTooltip = "Langue : Français — Cliquer pour passer en English"
+			genTooltip = "Générer le PMM standard et les correspondances par concepts (Français)"
+		}
+
+		libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
+			Name:            "Switch MMP Language",
+			Icon:            string(tree_buttons.BUTTON_translate),
+			HasToolTip:      true,
+			ToolTipText:     langTooltip,
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				if library.Language == LANG_FR {
+					library.Language = LANG_EN
+				} else {
+					library.Language = LANG_FR
+				}
+				stager.stage.Commit()
+			},
+		})
+
 		libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
 			Name:            "Generate Generic MMP",
 			Icon:            string(tree_buttons.BUTTON_auto_awesome),
 			HasToolTip:      true,
-			ToolTipText:     "Generate Standard MMP Book & Concept-Set Correspondences from Capture",
+			ToolTipText:     genTooltip,
 			ToolTipPosition: tree.Above,
 			OnClick: func() {
 				stager.GenerateGenericMMP()
@@ -168,13 +192,23 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 			libraryNode.Menu = &tree.Menu{Name: "Menu"}
 		}
 		libraryNode.Menu.Buttons = append(libraryNode.Menu.Buttons, &tree.Button{
-			Name:            "Generate Generic MMP from Capture",
+			Name:            "Generate Generic MMP (English)",
 			Icon:            string(tree_buttons.BUTTON_auto_awesome),
 			HasToolTip:      true,
-			ToolTipText:     "Reset Book & MMP correspondences to the standard concept-set MMP template",
+			ToolTipText:     "Reset Book & MMP correspondences to the standard English MMP template",
 			ToolTipPosition: tree.Right,
 			OnClick: func() {
-				stager.GenerateGenericMMP()
+				stager.GenerateGenericMMPWithLanguage(LANG_EN)
+			},
+		})
+		libraryNode.Menu.Buttons = append(libraryNode.Menu.Buttons, &tree.Button{
+			Name:            "Générer le PMM générique (Français)",
+			Icon:            string(tree_buttons.BUTTON_auto_awesome),
+			HasToolTip:      true,
+			ToolTipText:     "Réinitialiser le Livre et les correspondances selon le modèle PMM standard en français",
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				stager.GenerateGenericMMPWithLanguage(LANG_FR)
 			},
 		})
 	}

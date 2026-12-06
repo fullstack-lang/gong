@@ -19,6 +19,14 @@ const (
 	ROLE_SUMMARIZES        InclusionRole = "Summarizes"
 )
 
+// MmpLanguage selects the language used for generic MMP Book generation and rendered Markdown tables.
+type MmpLanguage string
+
+const (
+	LANG_EN MmpLanguage = "English"
+	LANG_FR MmpLanguage = "Français"
+)
+
 // CaptureConceptKind enumerates every Capture domain concept whose staged instances
 // can be selected collectively as a dynamic set in MMP correspondences.
 type CaptureConceptKind string
@@ -49,6 +57,30 @@ func AllCaptureConceptKinds() []CaptureConceptKind {
 }
 
 func ConceptSetCanonicalName(kind CaptureConceptKind) string {
+	return ConceptSetDisplayName(kind, LANG_EN)
+}
+
+func ConceptSetDisplayName(kind CaptureConceptKind, lang MmpLanguage) string {
+	if lang == LANG_FR {
+		switch kind {
+		case CONCEPT_STAKEHOLDERS:
+			return "Toutes les parties prenantes"
+		case CONCEPT_CONCERNS:
+			return "Toutes les préoccupations"
+		case CONCEPT_DELIVERABLES:
+			return "Tous les livrables"
+		case CONCEPT_VIEWS:
+			return "Tous les points de vue"
+		case CONCEPT_CONCEPTS:
+			return "Tous les concepts"
+		case CONCEPT_REQUIREMENTS:
+			return "Toutes les exigences"
+		case CONCEPT_NOTES:
+			return "Toutes les notes"
+		case CONCEPT_DIAGRAMS:
+			return "Tous les diagrammes"
+		}
+	}
 	return "All " + string(kind)
 }
 
@@ -99,6 +131,7 @@ type ContentCorrespondence struct {
 	TargetParagraphs []*book.Paragraph
 
 	captureStage *capture.Stage
+	language     MmpLanguage
 
 	LibraryAbstractFields
 	AbstractTypeFields
@@ -283,13 +316,30 @@ func (c *ContentCorrespondence) effectiveNotes() []*capture.Note {
 	return res
 }
 
+func (stage *Stage) ActiveLanguage() MmpLanguage {
+	if stage != nil {
+		for _, lib := range stage.GetInstancesByOrder[*Library]() {
+			if lib != nil && lib.IsRootLibrary && lib.Language != "" {
+				return lib.Language
+			}
+		}
+		for _, lib := range stage.GetInstancesByOrder[*Library]() {
+			if lib != nil && lib.Language != "" {
+				return lib.Language
+			}
+		}
+	}
+	return LANG_EN
+}
+
 // SyncContentCorrespondences binds each staged ContentCorrespondence and DiagramCorrespondence
-// to stage.CaptureStage and wires reverse IF_to_book_correspondences on all Capture elements
-// covered by any selected CaptureConceptSet.
+// to stage.CaptureStage (and active language) and wires reverse IF_to_book_correspondences on
+// all Capture elements covered by any selected CaptureConceptSet.
 func (stage *Stage) SyncContentCorrespondences() {
 	if stage == nil {
 		return
 	}
+	activeLang := stage.ActiveLanguage()
 	appendCorrHook := func(hooks *[]capture.IF_to_book_correspondence, corr capture.IF_to_book_correspondence) {
 		if !slices.ContainsFunc(*hooks, func(v capture.IF_to_book_correspondence) bool { return any(v) == any(corr) }) {
 			*hooks = append(*hooks, corr)
@@ -301,6 +351,7 @@ func (stage *Stage) SyncContentCorrespondences() {
 			continue
 		}
 		c.captureStage = stage.CaptureStage
+		c.language = activeLang
 		if stage.CaptureStage == nil {
 			continue
 		}
@@ -360,6 +411,7 @@ func (stage *Stage) SyncContentCorrespondences() {
 			continue
 		}
 		d.captureStage = stage.CaptureStage
+		d.language = activeLang
 		if stage.CaptureStage != nil && d.HasConceptKind(CONCEPT_DIAGRAMS) {
 			for _, diag := range stage.CaptureStage.GetInstancesByOrder[*capture.Diagram]() {
 				if diag != nil && stage.CaptureStage.IsStaged(diag) {
@@ -474,18 +526,36 @@ func escapeMDTableCell(s string) string {
 	return strings.ReplaceAll(s, "|", "\\|")
 }
 
+func (c *ContentCorrespondence) effectiveLanguage() MmpLanguage {
+	if c != nil {
+		if c.language != "" {
+			return c.language
+		}
+		if lib := c.GetOwningLibrary(); lib != nil && lib.Language != "" {
+			return lib.Language
+		}
+	}
+	return LANG_EN
+}
+
 // GetRenderedMarkdown formats the linked Capture elements (and selected concept sets)
 // as structured Markdown tables/lists for live preview and static website export.
 func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 	if c == nil {
 		return ""
 	}
+	isFR := c.effectiveLanguage() == LANG_FR
 	var md strings.Builder
 
 	stakeholders := c.effectiveStakeholders()
 	if len(stakeholders) > 0 {
-		md.WriteString("#### Stakeholders\n\n")
-		md.WriteString("| ID | Stakeholder | Description |\n|---|---|---|\n")
+		if isFR {
+			md.WriteString("#### Parties prenantes\n\n")
+			md.WriteString("| ID | Partie prenante | Description |\n|---|---|---|\n")
+		} else {
+			md.WriteString("#### Stakeholders\n\n")
+			md.WriteString("| ID | Stakeholder | Description |\n|---|---|---|\n")
+		}
 		for _, s := range stakeholders {
 			if s == nil {
 				continue
@@ -498,13 +568,22 @@ func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 		}
 		md.WriteString("\n")
 	} else if c.HasConceptKind(CONCEPT_STAKEHOLDERS) {
-		md.WriteString("#### Stakeholders\n\n*No stakeholders defined in Capture yet.*\n\n")
+		if isFR {
+			md.WriteString("#### Parties prenantes\n\n*Aucune partie prenante définie dans Capture pour le moment.*\n\n")
+		} else {
+			md.WriteString("#### Stakeholders\n\n*No stakeholders defined in Capture yet.*\n\n")
+		}
 	}
 
 	concerns := c.effectiveConcerns()
 	if len(concerns) > 0 {
-		md.WriteString("#### Stakeholder Concerns\n\n")
-		md.WriteString("| ID | Priority | Concern | Description |\n|---|---|---|---|\n")
+		if isFR {
+			md.WriteString("#### Préoccupations des parties prenantes\n\n")
+			md.WriteString("| ID | Priorité | Préoccupation | Description |\n|---|---|---|---|\n")
+		} else {
+			md.WriteString("#### Stakeholder Concerns\n\n")
+			md.WriteString("| ID | Priority | Concern | Description |\n|---|---|---|---|\n")
+		}
 		for _, cn := range concerns {
 			if cn == nil {
 				continue
@@ -518,13 +597,22 @@ func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 		}
 		md.WriteString("\n")
 	} else if c.HasConceptKind(CONCEPT_CONCERNS) {
-		md.WriteString("#### Stakeholder Concerns\n\n*No concerns defined in Capture yet.*\n\n")
+		if isFR {
+			md.WriteString("#### Préoccupations des parties prenantes\n\n*Aucune préoccupation définie dans Capture pour le moment.*\n\n")
+		} else {
+			md.WriteString("#### Stakeholder Concerns\n\n*No concerns defined in Capture yet.*\n\n")
+		}
 	}
 
 	views := c.effectiveViews()
 	if len(views) > 0 {
-		md.WriteString("#### Modelling Views\n\n")
-		md.WriteString("| View | Description | Concepts |\n|---|---|---|\n")
+		if isFR {
+			md.WriteString("#### Points de vue de modélisation\n\n")
+			md.WriteString("| Point de vue | Description | Concepts |\n|---|---|---|\n")
+		} else {
+			md.WriteString("#### Modelling Views\n\n")
+			md.WriteString("| View | Description | Concepts |\n|---|---|---|\n")
+		}
 		for _, vw := range views {
 			if vw == nil {
 				continue
@@ -543,13 +631,22 @@ func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 		}
 		md.WriteString("\n")
 	} else if c.HasConceptKind(CONCEPT_VIEWS) {
-		md.WriteString("#### Modelling Views\n\n*No modelling views defined in Capture yet.*\n\n")
+		if isFR {
+			md.WriteString("#### Points de vue de modélisation\n\n*Aucun point de vue de modélisation défini dans Capture pour le moment.*\n\n")
+		} else {
+			md.WriteString("#### Modelling Views\n\n*No modelling views defined in Capture yet.*\n\n")
+		}
 	}
 
 	concepts := c.effectiveConcepts()
 	if len(concepts) > 0 {
-		md.WriteString("#### Modelling Concepts\n\n")
-		md.WriteString("| Concept | Supporting Tools |\n|---|---|\n")
+		if isFR {
+			md.WriteString("#### Concepts de modélisation\n\n")
+			md.WriteString("| Concept | Outils associés |\n|---|---|\n")
+		} else {
+			md.WriteString("#### Modelling Concepts\n\n")
+			md.WriteString("| Concept | Supporting Tools |\n|---|---|\n")
+		}
 		for _, cp := range concepts {
 			if cp == nil {
 				continue
@@ -567,13 +664,22 @@ func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 		}
 		md.WriteString("\n")
 	} else if c.HasConceptKind(CONCEPT_CONCEPTS) {
-		md.WriteString("#### Modelling Concepts\n\n*No modelling concepts defined in Capture yet.*\n\n")
+		if isFR {
+			md.WriteString("#### Concepts de modélisation\n\n*Aucun concept de modélisation défini dans Capture pour le moment.*\n\n")
+		} else {
+			md.WriteString("#### Modelling Concepts\n\n*No modelling concepts defined in Capture yet.*\n\n")
+		}
 	}
 
 	deliverables := c.effectiveDeliverables()
 	if len(deliverables) > 0 {
-		md.WriteString("#### Deliverables\n\n")
-		md.WriteString("| Deliverable | Description |\n|---|---|\n")
+		if isFR {
+			md.WriteString("#### Livrables\n\n")
+			md.WriteString("| Livrable | Description |\n|---|---|\n")
+		} else {
+			md.WriteString("#### Deliverables\n\n")
+			md.WriteString("| Deliverable | Description |\n|---|---|\n")
+		}
 		for _, dl := range deliverables {
 			if dl == nil {
 				continue
@@ -585,13 +691,22 @@ func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 		}
 		md.WriteString("\n")
 	} else if c.HasConceptKind(CONCEPT_DELIVERABLES) {
-		md.WriteString("#### Deliverables\n\n*No deliverables defined in Capture yet.*\n\n")
+		if isFR {
+			md.WriteString("#### Livrables\n\n*Aucun livrable défini dans Capture pour le moment.*\n\n")
+		} else {
+			md.WriteString("#### Deliverables\n\n*No deliverables defined in Capture yet.*\n\n")
+		}
 	}
 
 	requirements := c.effectiveRequirements()
 	if len(requirements) > 0 {
-		md.WriteString("#### Tooling & Methodological Requirements\n\n")
-		md.WriteString("| Requirement | Addressed Concerns | Views & Concepts |\n|---|---|---|\n")
+		if isFR {
+			md.WriteString("#### Exigences méthodologiques et d'outillage\n\n")
+			md.WriteString("| Exigence | Préoccupations couvertes | Points de vue et concepts |\n|---|---|---|\n")
+		} else {
+			md.WriteString("#### Tooling & Methodological Requirements\n\n")
+			md.WriteString("| Requirement | Addressed Concerns | Views & Concepts |\n|---|---|---|\n")
+		}
 		for _, rq := range requirements {
 			if rq == nil {
 				continue
@@ -621,7 +736,11 @@ func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 		}
 		md.WriteString("\n")
 	} else if c.HasConceptKind(CONCEPT_REQUIREMENTS) {
-		md.WriteString("#### Tooling & Methodological Requirements\n\n*No requirements defined in Capture yet.*\n\n")
+		if isFR {
+			md.WriteString("#### Exigences méthodologiques et d'outillage\n\n*Aucune exigence définie dans Capture pour le moment.*\n\n")
+		} else {
+			md.WriteString("#### Tooling & Methodological Requirements\n\n*No requirements defined in Capture yet.*\n\n")
+		}
 	}
 
 	notes := c.effectiveNotes()
@@ -663,6 +782,7 @@ type DiagramCorrespondence struct {
 	TargetChapters []*book.Chapter
 
 	captureStage *capture.Stage
+	language     MmpLanguage
 	renderedSVG  string
 
 	LibraryAbstractFields
@@ -736,8 +856,14 @@ func (d *DiagramCorrespondence) GetSourceCounterpartLabel() string {
 		return ""
 	}
 	var names []string
-	if d.HasConceptKind(CONCEPT_DIAGRAMS) {
-		names = append(names, ConceptSetCanonicalName(CONCEPT_DIAGRAMS))
+	for _, cs := range d.CaptureConceptSets {
+		if cs != nil && cs.Kind == CONCEPT_DIAGRAMS {
+			if strings.TrimSpace(cs.Name) != "" {
+				names = append(names, cs.Name)
+			} else {
+				names = append(names, ConceptSetDisplayName(CONCEPT_DIAGRAMS, d.language))
+			}
+		}
 	}
 	for _, diag := range d.CaptureDiagrams {
 		if diag != nil && diag.Name != "" {

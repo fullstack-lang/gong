@@ -6212,6 +6212,11 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "Language"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -6377,6 +6382,12 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "Description"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Description)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Language"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Language)}
 			row.Cells = append(row.Cells, cell)
 		}
 

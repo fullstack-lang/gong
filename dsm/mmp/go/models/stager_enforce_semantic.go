@@ -57,7 +57,7 @@ func (stage *Stage) GetConceptSet(kind CaptureConceptKind) *CaptureConceptSet {
 		}
 	}
 	cs := (&CaptureConceptSet{
-		Name: ConceptSetCanonicalName(kind),
+		Name: ConceptSetDisplayName(kind, stage.ActiveLanguage()),
 		Kind: kind,
 	}).Stage(stage)
 	return cs
@@ -68,6 +68,10 @@ func (stage *Stage) GetConceptSet(kind CaptureConceptKind) *CaptureConceptSet {
 func (stage *Stage) EnsureCanonicalConceptSets(root *Library) (changed bool) {
 	if stage == nil || root == nil {
 		return false
+	}
+	lang := root.Language
+	if lang == "" {
+		lang = LANG_EN
 	}
 
 	canonicalByKind := make(map[CaptureConceptKind]*CaptureConceptSet)
@@ -88,7 +92,7 @@ func (stage *Stage) EnsureCanonicalConceptSets(root *Library) (changed bool) {
 			changed = true
 			continue
 		}
-		expectedName := ConceptSetCanonicalName(cs.Kind)
+		expectedName := ConceptSetDisplayName(cs.Kind, lang)
 		if cs.Name != expectedName {
 			cs.Name = expectedName
 			changed = true
@@ -102,7 +106,7 @@ func (stage *Stage) EnsureCanonicalConceptSets(root *Library) (changed bool) {
 		cs, ok := canonicalByKind[kind]
 		if !ok {
 			cs = (&CaptureConceptSet{
-				Name: ConceptSetCanonicalName(kind),
+				Name: ConceptSetDisplayName(kind, lang),
 				Kind: kind,
 			}).Stage(stage)
 			cs.SetOwningLibrary(root)
@@ -207,7 +211,15 @@ func (stager *Stager) enforceDefaultMetadataAndCollections() (changed bool) {
 	}
 
 	if root.Name == "" || root.Name == "Root Library" {
-		root.Name = "Modelling Management Plan Correspondences"
+		if root.Language == LANG_FR {
+			root.Name = "Correspondances du Plan de Management de la Modélisation"
+		} else {
+			root.Name = "Modelling Management Plan Correspondences"
+		}
+		changed = true
+	}
+	if root.Language == "" {
+		root.Language = LANG_EN
 		changed = true
 	}
 	if root.NbPixPerCharacter <= 0 {

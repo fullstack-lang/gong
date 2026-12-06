@@ -4716,6 +4716,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", libraryIdent, __gong__toRawStringLiteral(library.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", libraryIdent, __gong__toRawStringLiteral(library.Description)))
+			if library.Language.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.Language = models.%s", libraryIdent, library.Language.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.Language = \"\"", libraryIdent))
+			}
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", libraryIdent, __gong__toRawStringLiteral(library.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", libraryIdent, library.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsRootLibrary = %t", libraryIdent, library.IsRootLibrary))
@@ -6534,6 +6539,11 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", libraryIdent, __gong__toRawStringLiteral(library.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", libraryIdent, __gong__toRawStringLiteral(library.Description)))
+			if library.Language.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.Language = mmp.%s", libraryIdent, library.Language.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.Language = \"\"", libraryIdent))
+			}
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", libraryIdent, __gong__toRawStringLiteral(library.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", libraryIdent, library.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsRootLibrary = %t", libraryIdent, library.IsRootLibrary))
@@ -7726,6 +7736,8 @@ func (library *Library) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = __gong__marshallString(ident, "Name", library.Name)
 	case "Description":
 		res = __gong__marshallString(ident, "Description", library.Description)
+	case "Language":
+		res = __gong__marshallEnumString(ident, "Language", library.Language.ToCodeString())
 	case "ComputedPrefix":
 		res = __gong__marshallString(ident, "ComputedPrefix", library.ComputedPrefix)
 	case "IsExpanded":
@@ -8330,6 +8342,7 @@ func (library *Library) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 	{ // Insertion point for basic fields value assignment
 		initializerStatements.WriteString(library.GongMarshallField(stage, "Name"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "Description"))
+		initializerStatements.WriteString(library.GongMarshallField(stage, "Language"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsExpanded"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "SubLibraries"))

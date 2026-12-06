@@ -7,6 +7,8 @@ type Library struct {
 	//gong:text width:400 height:120
 	Description string
 
+	Language MmpLanguage
+
 	LibraryAbstractFields
 	AbstractTypeFields
 

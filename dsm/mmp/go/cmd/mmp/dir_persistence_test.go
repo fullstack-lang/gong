@@ -25,18 +25,20 @@ func TestFCSDirectoryPackageAndFullStackProbe(t *testing.T) {
 	fcs_data.StageMmp(stage)
 	fcs_data.StageBook(stage.BookStage)
 	fcs_data.StageCapture(stage.CaptureStage)
+	stage.SyncReverseInterfaces()
+	stage.SyncContentCorrespondences()
 
 	if len(stage.GetInstances()) == 0 || len(stage.BookStage.GetInstances()) == 0 || len(stage.CaptureStage.GetInstances()) == 0 {
 		t.Fatal("expected non-empty instances across all 3 stages from data/fcs_mmp")
 	}
 
 	chiefSH := stage.CaptureStage.GetInstancesMapByName[*capture.Stakeholder]()["Chief Systems Architect"]
-	ch1 := stage.BookStage.GetInstancesMapByName[*book.Chapter]()["Stakeholders and Modelling Concerns"]
+	ch1 := stage.BookStage.GetInstancesMapByName[*book.Chapter]()["Stakeholders & Modelling Concerns"]
 	if chiefSH == nil || len(chiefSH.IF_to_book_correspondences) == 0 {
 		t.Fatalf("expected Chief Systems Architect reverse IF_to_book_correspondences to be wired, got %+v", chiefSH)
 	}
 	if ch1 == nil {
-		t.Fatalf("expected Stakeholders and Modelling Concerns chapter in BookStage")
+		t.Fatalf("expected Stakeholders & Modelling Concerns chapter in BookStage")
 	}
 
 	// 2. Verify full level1stack + real Probe + Stager with skipGoMod=true

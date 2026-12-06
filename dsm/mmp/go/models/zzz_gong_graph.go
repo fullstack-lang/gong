@@ -2802,6 +2802,9 @@ func (library *Library) GongDiff(stage *Stage, libraryOther *Library) (diffs []s
 	if library.Description != libraryOther.Description {
 		diffs = append(diffs, library.GongMarshallField(stage, "Description"))
 	}
+	if library.Language != libraryOther.Language {
+		diffs = append(diffs, library.GongMarshallField(stage, "Language"))
+	}
 	if library.ComputedPrefix != libraryOther.ComputedPrefix {
 		diffs = append(diffs, library.GongMarshallField(stage, "ComputedPrefix"))
 	}

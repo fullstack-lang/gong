@@ -83,12 +83,17 @@ func (stager *Stager) svg() {
 		return stager.stage.BookStage == nil || stager.stage.BookStage.IsStaged(inst)
 	}
 
+	activeLang := LANG_EN
+	if stager.stage != nil {
+		activeLang = stager.stage.ActiveLanguage()
+	}
+
 	for _, sh := range activeDiag.CaptureConceptSet_Shapes {
 		if sh == nil || sh.CaptureConceptSet == nil || sh.GetIsHidden() || !stager.stage.IsStaged(sh.CaptureConceptSet) {
 			continue
 		}
 		cs := sh.CaptureConceptSet
-		badge, fill, stroke, sub := conceptSetVisualStyle(cs.Kind, stager.stage.CaptureStage)
+		badge, fill, stroke, sub := conceptSetVisualStyle(cs.Kind, stager.stage.CaptureStage, activeLang)
 		rect := buildEndpointShapeRect(stager, activeDiag, sh, badge, cs.Name, sub, fill, stroke, cs, "CaptureConceptSet", nodesLayer)
 		endpointRects[cs] = rect
 		stager.map_SvgRect_Target[rect] = cs
@@ -386,10 +391,19 @@ func (stager *Stager) drawCorrespondenceBackdrop(bgLayer *svg.Layer, canvasW, ca
 	if rightX < 884 {
 		rightX = 884
 	}
+	isFR := stager.stage != nil && stager.stage.ActiveLanguage() == LANG_FR
+	capColTitle := "CAPTURE NEEDS (Stakeholders, Concerns, Views, Diagrams)"
+	pivColTitle := "MMP CORRESPONDENCES (Content & Diagram Inclusions)"
+	bkColTitle := "BOOK PUBLICATION (Books, Chapters, Paragraphs, Figures)"
+	if isFR {
+		capColTitle = "BESOINS CAPTURE (Parties prenantes, Préoccupations, Points de vue)"
+		pivColTitle = "CORRESPONDANCES PMM (Inclusions Contenu & Diagrammes)"
+		bkColTitle = "PUBLICATION BOOK (Livres, Chapitres, Paragraphes, Figures)"
+	}
 	cols := []swimCol{
 		{
 			name:  "col-capture",
-			title: "CAPTURE NEEDS (Stakeholders, Concerns, Views, Diagrams)",
+			title: capColTitle,
 			x:     32,
 			w:     318,
 			fill:  "#F1F5F9",
@@ -397,7 +411,7 @@ func (stager *Stager) drawCorrespondenceBackdrop(bgLayer *svg.Layer, canvasW, ca
 		},
 		{
 			name:  "col-pivot",
-			title: "MMP CORRESPONDENCES (Content & Diagram Inclusions)",
+			title: pivColTitle,
 			x:     430,
 			w:     420,
 			fill:  "#EEF2FF",
@@ -405,7 +419,7 @@ func (stager *Stager) drawCorrespondenceBackdrop(bgLayer *svg.Layer, canvasW, ca
 		},
 		{
 			name:  "col-book",
-			title: "BOOK PUBLICATION (Books, Chapters, Paragraphs, Figures)",
+			title: bkColTitle,
 			x:     rightX,
 			w:     318,
 			fill:  "#F1F5F9",
@@ -742,26 +756,54 @@ func conceptSetInstanceCount(kind CaptureConceptKind, capStage *capture.Stage) i
 	}
 }
 
-func conceptSetVisualStyle(kind CaptureConceptKind, capStage *capture.Stage) (badge, fill, stroke, subtitle string) {
+func conceptSetVisualStyle(kind CaptureConceptKind, capStage *capture.Stage, lang MmpLanguage) (badge, fill, stroke, subtitle string) {
 	n := conceptSetInstanceCount(kind, capStage)
+	isFR := lang == LANG_FR
 	switch kind {
 	case CONCEPT_STAKEHOLDERS:
+		if isFR {
+			return "Ensemble Capture", "#FFFBEB", "#D97706", fmt.Sprintf("%d partie(s) prenante(s)", n)
+		}
 		return "Capture Concept Set", "#FFFBEB", "#D97706", fmt.Sprintf("%d stakeholder(s)", n)
 	case CONCEPT_CONCERNS:
+		if isFR {
+			return "Ensemble Capture", "#FEF2F2", "#DC2626", fmt.Sprintf("%d préoccupation(s)", n)
+		}
 		return "Capture Concept Set", "#FEF2F2", "#DC2626", fmt.Sprintf("%d concern(s)", n)
 	case CONCEPT_DELIVERABLES:
+		if isFR {
+			return "Ensemble Capture", "#FAF5FF", "#9333EA", fmt.Sprintf("%d livrable(s)", n)
+		}
 		return "Capture Concept Set", "#FAF5FF", "#9333EA", fmt.Sprintf("%d deliverable(s)", n)
 	case CONCEPT_REQUIREMENTS:
+		if isFR {
+			return "Ensemble Capture", "#F0FDF4", "#16A34A", fmt.Sprintf("%d exigence(s)", n)
+		}
 		return "Capture Concept Set", "#F0FDF4", "#16A34A", fmt.Sprintf("%d requirement(s)", n)
 	case CONCEPT_VIEWS:
+		if isFR {
+			return "Ensemble Capture", "#EFF6FF", "#2563EB", fmt.Sprintf("%d point(s) de vue", n)
+		}
 		return "Capture Concept Set", "#EFF6FF", "#2563EB", fmt.Sprintf("%d view(s)", n)
 	case CONCEPT_CONCEPTS:
+		if isFR {
+			return "Ensemble Capture", "#ECFEFF", "#0891B2", fmt.Sprintf("%d concept(s)", n)
+		}
 		return "Capture Concept Set", "#ECFEFF", "#0891B2", fmt.Sprintf("%d concept(s)", n)
 	case CONCEPT_NOTES:
+		if isFR {
+			return "Ensemble Capture", "#FEFCE8", "#CA8A04", fmt.Sprintf("%d note(s)", n)
+		}
 		return "Capture Concept Set", "#FEFCE8", "#CA8A04", fmt.Sprintf("%d note(s)", n)
 	case CONCEPT_DIAGRAMS:
+		if isFR {
+			return "Ensemble Capture (SVG)", "#E0E7FF", "#4338CA", fmt.Sprintf("%d diagramme(s)", n)
+		}
 		return "Capture Concept Set (SVG)", "#E0E7FF", "#4338CA", fmt.Sprintf("%d diagram(s)", n)
 	default:
+		if isFR {
+			return "Ensemble Capture", "#F8FAFC", "#475569", fmt.Sprintf("%d élément(s)", n)
+		}
 		return "Capture Concept Set", "#F8FAFC", "#475569", fmt.Sprintf("%d element(s)", n)
 	}
 }
