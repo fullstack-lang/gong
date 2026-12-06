@@ -226,6 +226,82 @@ func saveStageSet_BookTargetParagraphShape_Stage(
 	}
 }
 
+func saveStageSet_CaptureConceptSet_Stage(
+	inst *models.CaptureConceptSet,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "Kind":
+			StageSetFormDivEnumStringFieldToField(&inst.Kind, formDiv)
+		case "ComputedPrefix":
+			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
+		case "IsExpanded":
+			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "models.ContentCorrespondence:CaptureConceptSets":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "CaptureConceptSets", func() []*models.ContentCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.ContentCorrespondence]() }, func(owner *models.ContentCorrespondence) *[]*models.CaptureConceptSet { return &owner.CaptureConceptSets }, formDiv, probe)
+		case "models.DiagramCorrespondence:CaptureConceptSets":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "CaptureConceptSets", func() []*models.DiagramCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramCorrespondence]() }, func(owner *models.DiagramCorrespondence) *[]*models.CaptureConceptSet { return &owner.CaptureConceptSets }, formDiv, probe)
+		case "models.Library:CaptureConceptSets":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "CaptureConceptSets", func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.CaptureConceptSet { return &owner.CaptureConceptSets }, formDiv, probe)
+		}
+	}
+}
+
+func saveStageSet_CaptureConceptSetShape_Stage(
+	inst *models.CaptureConceptSetShape,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		case "Name":
+			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "CaptureConceptSet":
+			StageSetFormDivSelectFieldToField(&inst.CaptureConceptSet, probe.stageOfInterest.GetInstancesSet[*models.CaptureConceptSet](), formDiv)
+		case "X":
+			FormDivBasicFieldToField(&inst.X, formDiv)
+		case "Y":
+			FormDivBasicFieldToField(&inst.Y, formDiv)
+		case "Width":
+			FormDivBasicFieldToField(&inst.Width, formDiv)
+		case "Height":
+			FormDivBasicFieldToField(&inst.Height, formDiv)
+		case "IsHidden":
+			FormDivBasicFieldToField(&inst.IsHidden, formDiv)
+		case "IsPresentationOverridden":
+			FormDivBasicFieldToField(&inst.IsPresentationOverridden, formDiv)
+		case "Color":
+			FormDivBasicFieldToField(&inst.Color, formDiv)
+		case "FillOpacity":
+			FormDivBasicFieldToField(&inst.FillOpacity, formDiv)
+		case "Stroke":
+			FormDivBasicFieldToField(&inst.Stroke, formDiv)
+		case "StrokeWidth":
+			FormDivBasicFieldToField(&inst.StrokeWidth, formDiv)
+		case "StrokeOpacity":
+			FormDivBasicFieldToField(&inst.StrokeOpacity, formDiv)
+		case "StrokeDashArray":
+			FormDivBasicFieldToField(&inst.StrokeDashArray, formDiv)
+		case "RX":
+			FormDivBasicFieldToField(&inst.RX, formDiv)
+		case "FontSize":
+			FormDivBasicFieldToField(&inst.FontSize, formDiv)
+		case "FontWeight":
+			FormDivBasicFieldToField(&inst.FontWeight, formDiv)
+		case "FontColor":
+			FormDivBasicFieldToField(&inst.FontColor, formDiv)
+		case "IsLayoutDirectionDifferent":
+			FormDivBasicFieldToField(&inst.IsLayoutDirectionDifferent, formDiv)
+		case "models.DiagramMmp:CaptureConceptSet_Shapes":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "CaptureConceptSet_Shapes", func() []*models.DiagramMmp { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramMmp]() }, func(owner *models.DiagramMmp) *[]*models.CaptureConceptSetShape { return &owner.CaptureConceptSet_Shapes }, formDiv, probe)
+		}
+	}
+}
+
 func saveStageSet_CaptureConceptShape_Stage(
 	inst *models.CaptureConceptShape,
 	probe *Probe,
@@ -647,6 +723,8 @@ func saveStageSet_ContentCorrespondence_Stage(
 			StageSetFormDivEnumStringFieldToField(&inst.Role, formDiv)
 		case "Rationale":
 			FormDivBasicFieldToField(&inst.Rationale, formDiv)
+		case "CaptureConceptSets":
+			FormDivSliceOfPointersToField(inst, "CaptureConceptSets", &inst.CaptureConceptSets, formDiv, probe)
 		case "CaptureStakeholders":
 			StageSetFormDivSliceOfPointersToField(inst, "CaptureStakeholders", &inst.CaptureStakeholders, func() []*capture.Stakeholder { return probe.stageOfInterest.CaptureStage.GetInstancesByOrder[*capture.Stakeholder]() }, formDiv, probe)
 		case "CaptureConcerns":
@@ -743,6 +821,8 @@ func saveStageSet_DiagramCorrespondence_Stage(
 			FormDivBasicFieldToField(&inst.Name, formDiv)
 		case "CaptionOverride":
 			FormDivBasicFieldToField(&inst.CaptionOverride, formDiv)
+		case "CaptureConceptSets":
+			FormDivSliceOfPointersToField(inst, "CaptureConceptSets", &inst.CaptureConceptSets, formDiv, probe)
 		case "CaptureDiagrams":
 			StageSetFormDivSliceOfPointersToField(inst, "CaptureDiagrams", &inst.CaptureDiagrams, func() []*capture.Diagram { return probe.stageOfInterest.CaptureStage.GetInstancesByOrder[*capture.Diagram]() }, formDiv, probe)
 		case "TargetImages":
@@ -853,6 +933,8 @@ func saveStageSet_DiagramMmp_Stage(
 			FormDivSliceOfPointersToField(inst, "DiagramCorrespondences", &inst.DiagramCorrespondences, formDiv, probe)
 		case "DiagramCorrespondence_Shapes":
 			FormDivSliceOfPointersToField(inst, "DiagramCorrespondence_Shapes", &inst.DiagramCorrespondence_Shapes, formDiv, probe)
+		case "CaptureConceptSet_Shapes":
+			FormDivSliceOfPointersToField(inst, "CaptureConceptSet_Shapes", &inst.CaptureConceptSet_Shapes, formDiv, probe)
 		case "CaptureStakeholder_Shapes":
 			FormDivSliceOfPointersToField(inst, "CaptureStakeholder_Shapes", &inst.CaptureStakeholder_Shapes, formDiv, probe)
 		case "CaptureConcern_Shapes":
@@ -910,6 +992,8 @@ func saveStageSet_Library_Stage(
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "SubLibraries":
 			FormDivSliceOfPointersToField(inst, "SubLibraries", &inst.SubLibraries, formDiv, probe)
+		case "CaptureConceptSets":
+			FormDivSliceOfPointersToField(inst, "CaptureConceptSets", &inst.CaptureConceptSets, formDiv, probe)
 		case "ContentCorrespondences":
 			FormDivSliceOfPointersToField(inst, "ContentCorrespondences", &inst.ContentCorrespondences, formDiv, probe)
 		case "DiagramCorrespondences":
@@ -926,6 +1010,8 @@ func saveStageSet_Library_Stage(
 			FormDivBasicFieldToField(&inst.IsSubLibrariesNodeExpanded, formDiv)
 		case "SubLibrariesWhoseNodeIsExpanded":
 			FormDivSliceOfPointersToField(inst, "SubLibrariesWhoseNodeIsExpanded", &inst.SubLibrariesWhoseNodeIsExpanded, formDiv, probe)
+		case "IsConceptSetsNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsConceptSetsNodeExpanded, formDiv)
 		case "IsContentCorrespondencesNodeExpanded":
 			FormDivBasicFieldToField(&inst.IsContentCorrespondencesNodeExpanded, formDiv)
 		case "ContentCorrespondencesWhoseNodeIsExpanded":
@@ -3342,6 +3428,68 @@ func StageSetNewInstance_BookTargetParagraphShape_Stage(probe *Probe) {
 			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_BookTargetParagraphShape_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_CaptureConceptSet_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New CaptureConceptSet",
+	}).Stage(probe.formStage)
+	inst := new(models.CaptureConceptSet)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_CaptureConceptSet_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_CaptureConceptSet_Stage(probe)
+			probe.ux_tree()
+			if probe.docStager != nil {
+				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+				probe.docStager.Svg()
+				probe.docStager.Tree()
+			}
+			FillUpFormFromGongstruct(inst, probe)
+		},
+	}
+	FillUpForm(inst, formGroup, probe)
+	probe.formStage.Commit()
+}
+
+func StageSetNewInstance_CaptureConceptSetShape_Stage(probe *Probe) {
+	probe.formStage.Reset()
+	formGroup := (&form.FormGroup{
+		Name:  FormName,
+		Label: "New CaptureConceptSetShape",
+	}).Stage(probe.formStage)
+	inst := new(models.CaptureConceptSetShape)
+	formGroup.HasSuppressButton = false
+	formGroup.OnSave = &functionalStageSetFormCallback{
+		onSave: func() {
+			probe.stageOfInterest.Lock()
+			defer probe.stageOfInterest.Unlock()
+			probe.formStage.Checkout()
+			inst.Stage(probe.stageOfInterest)
+			saveStageSet_CaptureConceptSetShape_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
+			probe.stageOfInterest.Commit()
+			updateStageSetTable_CaptureConceptSetShape_Stage(probe)
 			probe.ux_tree()
 			if probe.docStager != nil {
 				probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())

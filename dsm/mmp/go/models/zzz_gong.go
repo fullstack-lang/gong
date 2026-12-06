@@ -175,6 +175,34 @@ type Stage struct {
 	OnAfterBookTargetParagraphShapeUpdateCallback GongOnAfterUpdateInterface[BookTargetParagraphShape]
 	OnAfterBookTargetParagraphShapeDeleteCallback GongOnAfterDeleteInterface[BookTargetParagraphShape]
 
+	CaptureConceptSets                map[*CaptureConceptSet]struct{}
+	CaptureConceptSets_instance       map[*CaptureConceptSet]*CaptureConceptSet
+	CaptureConceptSets_mapString      map[string]*CaptureConceptSet
+	CaptureConceptSetOrder            uint
+	CaptureConceptSet_stagedOrder     map[*CaptureConceptSet]uint
+	CaptureConceptSet_orderStaged     map[uint]*CaptureConceptSet
+	CaptureConceptSets_reference      map[*CaptureConceptSet]*CaptureConceptSet
+	CaptureConceptSets_referenceOrder map[*CaptureConceptSet]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterCaptureConceptSetCreateCallback GongOnAfterCreateInterface[CaptureConceptSet]
+	OnAfterCaptureConceptSetUpdateCallback GongOnAfterUpdateInterface[CaptureConceptSet]
+	OnAfterCaptureConceptSetDeleteCallback GongOnAfterDeleteInterface[CaptureConceptSet]
+
+	CaptureConceptSetShapes                map[*CaptureConceptSetShape]struct{}
+	CaptureConceptSetShapes_instance       map[*CaptureConceptSetShape]*CaptureConceptSetShape
+	CaptureConceptSetShapes_mapString      map[string]*CaptureConceptSetShape
+	CaptureConceptSetShapeOrder            uint
+	CaptureConceptSetShape_stagedOrder     map[*CaptureConceptSetShape]uint
+	CaptureConceptSetShape_orderStaged     map[uint]*CaptureConceptSetShape
+	CaptureConceptSetShapes_reference      map[*CaptureConceptSetShape]*CaptureConceptSetShape
+	CaptureConceptSetShapes_referenceOrder map[*CaptureConceptSetShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterCaptureConceptSetShapeCreateCallback GongOnAfterCreateInterface[CaptureConceptSetShape]
+	OnAfterCaptureConceptSetShapeUpdateCallback GongOnAfterUpdateInterface[CaptureConceptSetShape]
+	OnAfterCaptureConceptSetShapeDeleteCallback GongOnAfterDeleteInterface[CaptureConceptSetShape]
+
 	CaptureConceptShapes                map[*CaptureConceptShape]struct{}
 	CaptureConceptShapes_instance       map[*CaptureConceptShape]*CaptureConceptShape
 	CaptureConceptShapes_mapString      map[string]*CaptureConceptShape
@@ -297,6 +325,8 @@ type Stage struct {
 	ContentCorrespondences_referenceOrder map[*ContentCorrespondence]uint
 
 	// insertion point for slice of pointers maps
+	ContentCorrespondence_CaptureConceptSets_reverseMap map[*CaptureConceptSet]*ContentCorrespondence
+
 	OnAfterContentCorrespondenceCreateCallback GongOnAfterCreateInterface[ContentCorrespondence]
 	OnAfterContentCorrespondenceUpdateCallback GongOnAfterUpdateInterface[ContentCorrespondence]
 	OnAfterContentCorrespondenceDeleteCallback GongOnAfterDeleteInterface[ContentCorrespondence]
@@ -325,6 +355,8 @@ type Stage struct {
 	DiagramCorrespondences_referenceOrder map[*DiagramCorrespondence]uint
 
 	// insertion point for slice of pointers maps
+	DiagramCorrespondence_CaptureConceptSets_reverseMap map[*CaptureConceptSet]*DiagramCorrespondence
+
 	OnAfterDiagramCorrespondenceCreateCallback GongOnAfterCreateInterface[DiagramCorrespondence]
 	OnAfterDiagramCorrespondenceUpdateCallback GongOnAfterUpdateInterface[DiagramCorrespondence]
 	OnAfterDiagramCorrespondenceDeleteCallback GongOnAfterDeleteInterface[DiagramCorrespondence]
@@ -360,6 +392,8 @@ type Stage struct {
 	DiagramMmp_DiagramCorrespondences_reverseMap map[*DiagramCorrespondence]*DiagramMmp
 
 	DiagramMmp_DiagramCorrespondence_Shapes_reverseMap map[*DiagramCorrespondenceShape]*DiagramMmp
+
+	DiagramMmp_CaptureConceptSet_Shapes_reverseMap map[*CaptureConceptSetShape]*DiagramMmp
 
 	DiagramMmp_CaptureStakeholder_Shapes_reverseMap map[*CaptureStakeholderShape]*DiagramMmp
 
@@ -400,6 +434,8 @@ type Stage struct {
 
 	// insertion point for slice of pointers maps
 	Library_SubLibraries_reverseMap map[*Library]*Library
+
+	Library_CaptureConceptSets_reverseMap map[*CaptureConceptSet]*Library
 
 	Library_ContentCorrespondences_reverseMap map[*ContentCorrespondence]*Library
 
@@ -512,6 +548,10 @@ func (stage *Stage) Squash() {
 
 	__gong__clearReferences(&stage.BookTargetParagraphShapes_reference, &stage.BookTargetParagraphShapes_instance, &stage.BookTargetParagraphShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.CaptureConceptSets_reference, &stage.CaptureConceptSets_instance, &stage.CaptureConceptSets_referenceOrder)
+
+	__gong__clearReferences(&stage.CaptureConceptSetShapes_reference, &stage.CaptureConceptSetShapes_instance, &stage.CaptureConceptSetShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.CaptureConceptShapes_reference, &stage.CaptureConceptShapes_instance, &stage.CaptureConceptShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.CaptureConcernShapes_reference, &stage.CaptureConcernShapes_instance, &stage.CaptureConcernShapes_referenceOrder)
@@ -591,6 +631,10 @@ func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
 
 	__gong__clearReferences(&stage.BookTargetParagraphShapes_reference, &stage.BookTargetParagraphShapes_instance, &stage.BookTargetParagraphShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.CaptureConceptSets_reference, &stage.CaptureConceptSets_instance, &stage.CaptureConceptSets_referenceOrder)
+
+	__gong__clearReferences(&stage.CaptureConceptSetShapes_reference, &stage.CaptureConceptSetShapes_instance, &stage.CaptureConceptSetShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.CaptureConceptShapes_reference, &stage.CaptureConceptShapes_instance, &stage.CaptureConceptShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.CaptureConcernShapes_reference, &stage.CaptureConcernShapes_instance, &stage.CaptureConcernShapes_referenceOrder)
@@ -649,6 +693,10 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 	__gong__compactStructOrders(stage, stage.BookTargetImageShapes, stage.BookTargetImageShape_stagedOrder, stage.BookTargetImageShape_orderStaged, &stage.BookTargetImageShapeOrder, "mmp", "BookTargetImageShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.BookTargetParagraphShapes, stage.BookTargetParagraphShape_stagedOrder, stage.BookTargetParagraphShape_orderStaged, &stage.BookTargetParagraphShapeOrder, "mmp", "BookTargetParagraphShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CaptureConceptSets, stage.CaptureConceptSet_stagedOrder, stage.CaptureConceptSet_orderStaged, &stage.CaptureConceptSetOrder, "mmp", "CaptureConceptSet", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CaptureConceptSetShapes, stage.CaptureConceptSetShape_stagedOrder, stage.CaptureConceptSetShape_orderStaged, &stage.CaptureConceptSetShapeOrder, "mmp", "CaptureConceptSetShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.CaptureConceptShapes, stage.CaptureConceptShape_stagedOrder, stage.CaptureConceptShape_orderStaged, &stage.CaptureConceptShapeOrder, "mmp", "CaptureConceptShape", keepExportIdents)
 
@@ -897,6 +945,10 @@ func (stage *Stage) recomputeOrders() {
 
 	stage.BookTargetParagraphShapeOrder = __gong__recomputeOrder(stage, stage.BookTargetParagraphShape_stagedOrder)
 
+	stage.CaptureConceptSetOrder = __gong__recomputeOrder(stage, stage.CaptureConceptSet_stagedOrder)
+
+	stage.CaptureConceptSetShapeOrder = __gong__recomputeOrder(stage, stage.CaptureConceptSetShape_stagedOrder)
+
 	stage.CaptureConceptShapeOrder = __gong__recomputeOrder(stage, stage.CaptureConceptShape_stagedOrder)
 
 	stage.CaptureConcernShapeOrder = __gong__recomputeOrder(stage, stage.CaptureConcernShape_stagedOrder)
@@ -1019,6 +1071,46 @@ func (*BookTargetParagraphShape) GongGetInstancesSet(stage *Stage) any {
 
 func (*BookTargetParagraphShape) GongNewInstance() any {
 	return new(BookTargetParagraphShape)
+}
+
+func (*CaptureConceptSet) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.CaptureConceptSets, stage.CaptureConceptSet_stagedOrder)
+}
+
+func (*CaptureConceptSet) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.CaptureConceptSet_orderStaged[order]
+}
+
+func (*CaptureConceptSet) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.CaptureConceptSets_mapString
+}
+
+func (*CaptureConceptSet) GongGetInstancesSet(stage *Stage) any {
+	return &stage.CaptureConceptSets
+}
+
+func (*CaptureConceptSet) GongNewInstance() any {
+	return new(CaptureConceptSet)
+}
+
+func (*CaptureConceptSetShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.CaptureConceptSetShapes, stage.CaptureConceptSetShape_stagedOrder)
+}
+
+func (*CaptureConceptSetShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.CaptureConceptSetShape_orderStaged[order]
+}
+
+func (*CaptureConceptSetShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.CaptureConceptSetShapes_mapString
+}
+
+func (*CaptureConceptSetShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.CaptureConceptSetShapes
+}
+
+func (*CaptureConceptSetShape) GongNewInstance() any {
+	return new(CaptureConceptSetShape)
 }
 
 func (*CaptureConceptShape) GongGetInstancesByOrder(stage *Stage) any {
@@ -1595,6 +1687,12 @@ func NewStage(name string) (stage *Stage) {
 		BookTargetParagraphShapes:           make(map[*BookTargetParagraphShape]struct{}),
 		BookTargetParagraphShapes_mapString: make(map[string]*BookTargetParagraphShape),
 
+		CaptureConceptSets:           make(map[*CaptureConceptSet]struct{}),
+		CaptureConceptSets_mapString: make(map[string]*CaptureConceptSet),
+
+		CaptureConceptSetShapes:           make(map[*CaptureConceptSetShape]struct{}),
+		CaptureConceptSetShapes_mapString: make(map[string]*CaptureConceptSetShape),
+
 		CaptureConceptShapes:           make(map[*CaptureConceptShape]struct{}),
 		CaptureConceptShapes_mapString: make(map[string]*CaptureConceptShape),
 
@@ -1661,6 +1759,14 @@ func NewStage(name string) (stage *Stage) {
 		BookTargetParagraphShape_orderStaged: make(map[uint]*BookTargetParagraphShape),
 		BookTargetParagraphShapes_reference:  make(map[*BookTargetParagraphShape]*BookTargetParagraphShape),
 
+		CaptureConceptSet_stagedOrder: make(map[*CaptureConceptSet]uint),
+		CaptureConceptSet_orderStaged: make(map[uint]*CaptureConceptSet),
+		CaptureConceptSets_reference:  make(map[*CaptureConceptSet]*CaptureConceptSet),
+
+		CaptureConceptSetShape_stagedOrder: make(map[*CaptureConceptSetShape]uint),
+		CaptureConceptSetShape_orderStaged: make(map[uint]*CaptureConceptSetShape),
+		CaptureConceptSetShapes_reference:  make(map[*CaptureConceptSetShape]*CaptureConceptSetShape),
+
 		CaptureConceptShape_stagedOrder: make(map[*CaptureConceptShape]uint),
 		CaptureConceptShape_orderStaged: make(map[uint]*CaptureConceptShape),
 		CaptureConceptShapes_reference:  make(map[*CaptureConceptShape]*CaptureConceptShape),
@@ -1726,6 +1832,10 @@ func NewStage(name string) (stage *Stage) {
 			"BookTargetImageShape": &BookTargetImageShapeUnmarshaller{},
 
 			"BookTargetParagraphShape": &BookTargetParagraphShapeUnmarshaller{},
+
+			"CaptureConceptSet": &CaptureConceptSetUnmarshaller{},
+
+			"CaptureConceptSetShape": &CaptureConceptSetShapeUnmarshaller{},
 
 			"CaptureConceptShape": &CaptureConceptShapeUnmarshaller{},
 
@@ -1898,6 +2008,8 @@ func (stage *Stage) ComputeInstancesNb() {
 	stage.Map_GongStructName_InstancesNb["BookTargetChapterShape"] = len(stage.BookTargetChapterShapes)
 	stage.Map_GongStructName_InstancesNb["BookTargetImageShape"] = len(stage.BookTargetImageShapes)
 	stage.Map_GongStructName_InstancesNb["BookTargetParagraphShape"] = len(stage.BookTargetParagraphShapes)
+	stage.Map_GongStructName_InstancesNb["CaptureConceptSet"] = len(stage.CaptureConceptSets)
+	stage.Map_GongStructName_InstancesNb["CaptureConceptSetShape"] = len(stage.CaptureConceptSetShapes)
 	stage.Map_GongStructName_InstancesNb["CaptureConceptShape"] = len(stage.CaptureConceptShapes)
 	stage.Map_GongStructName_InstancesNb["CaptureConcernShape"] = len(stage.CaptureConcernShapes)
 	stage.Map_GongStructName_InstancesNb["CaptureDeliverableShape"] = len(stage.CaptureDeliverableShapes)
@@ -2144,6 +2256,92 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GetName() (res string)
 // for satisfaction of GongStruct interface
 func (booktargetparagraphshape *BookTargetParagraphShape) SetName(name string) {
 	booktargetparagraphshape.Name = name
+}
+
+// Stage puts captureconceptset to the model stage
+func (captureconceptset *CaptureConceptSet) Stage(stage *Stage) *CaptureConceptSet {
+	__gong__stage(stage.CaptureConceptSets, stage.CaptureConceptSet_stagedOrder, stage.CaptureConceptSet_orderStaged, &stage.CaptureConceptSetOrder, stage.CaptureConceptSets_mapString, captureconceptset, captureconceptset.Name)
+	return captureconceptset
+}
+
+// StagePreserveOrder puts captureconceptset to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.CaptureConceptSetOrder
+// - update stage.CaptureConceptSetOrder accordingly
+func (captureconceptset *CaptureConceptSet) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.CaptureConceptSets, stage.CaptureConceptSet_stagedOrder, stage.CaptureConceptSet_orderStaged, &stage.CaptureConceptSetOrder, stage.CaptureConceptSets_mapString, captureconceptset, order, captureconceptset.Name)
+}
+
+// Unstage removes captureconceptset off the model stage
+func (captureconceptset *CaptureConceptSet) Unstage(stage *Stage) *CaptureConceptSet {
+	__gong__unstage(stage.CaptureConceptSets, stage.CaptureConceptSets_mapString, captureconceptset, captureconceptset.Name)
+	return captureconceptset
+}
+
+// UnstageVoid removes captureconceptset off the model stage
+func (captureconceptset *CaptureConceptSet) UnstageVoid(stage *Stage) {
+	captureconceptset.Unstage(stage)
+}
+
+func (captureconceptset *CaptureConceptSet) StageVoid(stage *Stage) {
+	captureconceptset.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (captureconceptset *CaptureConceptSet) GetName() (res string) {
+	if captureconceptset == nil {
+		return ""
+	}
+	return captureconceptset.Name
+}
+
+// for satisfaction of GongStruct interface
+func (captureconceptset *CaptureConceptSet) SetName(name string) {
+	captureconceptset.Name = name
+}
+
+// Stage puts captureconceptsetshape to the model stage
+func (captureconceptsetshape *CaptureConceptSetShape) Stage(stage *Stage) *CaptureConceptSetShape {
+	__gong__stage(stage.CaptureConceptSetShapes, stage.CaptureConceptSetShape_stagedOrder, stage.CaptureConceptSetShape_orderStaged, &stage.CaptureConceptSetShapeOrder, stage.CaptureConceptSetShapes_mapString, captureconceptsetshape, captureconceptsetshape.Name)
+	return captureconceptsetshape
+}
+
+// StagePreserveOrder puts captureconceptsetshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.CaptureConceptSetShapeOrder
+// - update stage.CaptureConceptSetShapeOrder accordingly
+func (captureconceptsetshape *CaptureConceptSetShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.CaptureConceptSetShapes, stage.CaptureConceptSetShape_stagedOrder, stage.CaptureConceptSetShape_orderStaged, &stage.CaptureConceptSetShapeOrder, stage.CaptureConceptSetShapes_mapString, captureconceptsetshape, order, captureconceptsetshape.Name)
+}
+
+// Unstage removes captureconceptsetshape off the model stage
+func (captureconceptsetshape *CaptureConceptSetShape) Unstage(stage *Stage) *CaptureConceptSetShape {
+	__gong__unstage(stage.CaptureConceptSetShapes, stage.CaptureConceptSetShapes_mapString, captureconceptsetshape, captureconceptsetshape.Name)
+	return captureconceptsetshape
+}
+
+// UnstageVoid removes captureconceptsetshape off the model stage
+func (captureconceptsetshape *CaptureConceptSetShape) UnstageVoid(stage *Stage) {
+	captureconceptsetshape.Unstage(stage)
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) StageVoid(stage *Stage) {
+	captureconceptsetshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (captureconceptsetshape *CaptureConceptSetShape) GetName() (res string) {
+	if captureconceptsetshape == nil {
+		return ""
+	}
+	return captureconceptsetshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (captureconceptsetshape *CaptureConceptSetShape) SetName(name string) {
+	captureconceptsetshape.Name = name
 }
 
 // Stage puts captureconceptshape to the model stage
@@ -2761,6 +2959,10 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 
 	__gong__resetStageType(&stage.BookTargetParagraphShapes, &stage.BookTargetParagraphShapes_mapString, &stage.BookTargetParagraphShape_stagedOrder, &stage.BookTargetParagraphShapeOrder)
 
+	__gong__resetStageType(&stage.CaptureConceptSets, &stage.CaptureConceptSets_mapString, &stage.CaptureConceptSet_stagedOrder, &stage.CaptureConceptSetOrder)
+
+	__gong__resetStageType(&stage.CaptureConceptSetShapes, &stage.CaptureConceptSetShapes_mapString, &stage.CaptureConceptSetShape_stagedOrder, &stage.CaptureConceptSetShapeOrder)
+
 	__gong__resetStageType(&stage.CaptureConceptShapes, &stage.CaptureConceptShapes_mapString, &stage.CaptureConceptShape_stagedOrder, &stage.CaptureConceptShapeOrder)
 
 	__gong__resetStageType(&stage.CaptureConcernShapes, &stage.CaptureConcernShapes_mapString, &stage.CaptureConcernShape_stagedOrder, &stage.CaptureConcernShapeOrder)
@@ -2892,6 +3094,16 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 		}
 		return inst, true
 	case *BookTargetParagraphShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CaptureConceptSet:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CaptureConceptSetShape:
 		if inst == nil {
 			return nil, false
 		}
@@ -3049,6 +3261,17 @@ func (BookTargetParagraphShape) GongGetAssociationName() any {
 	}
 }
 
+func (CaptureConceptSet) GongGetAssociationName() any {
+	return &CaptureConceptSet{
+	}
+}
+
+func (CaptureConceptSetShape) GongGetAssociationName() any {
+	return &CaptureConceptSetShape{
+			CaptureConceptSet: &CaptureConceptSet{Name: "CaptureConceptSet"},
+	}
+}
+
 func (CaptureConceptShape) GongGetAssociationName() any {
 	return &CaptureConceptShape{
 	}
@@ -3091,6 +3314,7 @@ func (CaptureViewShape) GongGetAssociationName() any {
 
 func (ContentCorrespondence) GongGetAssociationName() any {
 	return &ContentCorrespondence{
+			CaptureConceptSets: []*CaptureConceptSet{{Name: "CaptureConceptSets"}},
 	}
 }
 
@@ -3102,6 +3326,7 @@ func (ContentCorrespondenceShape) GongGetAssociationName() any {
 
 func (DiagramCorrespondence) GongGetAssociationName() any {
 	return &DiagramCorrespondence{
+			CaptureConceptSets: []*CaptureConceptSet{{Name: "CaptureConceptSets"}},
 	}
 }
 
@@ -3117,6 +3342,7 @@ func (DiagramMmp) GongGetAssociationName() any {
 			ContentCorrespondence_Shapes: []*ContentCorrespondenceShape{{Name: "ContentCorrespondence_Shapes"}},
 			DiagramCorrespondences: []*DiagramCorrespondence{{Name: "DiagramCorrespondences"}},
 			DiagramCorrespondence_Shapes: []*DiagramCorrespondenceShape{{Name: "DiagramCorrespondence_Shapes"}},
+			CaptureConceptSet_Shapes: []*CaptureConceptSetShape{{Name: "CaptureConceptSet_Shapes"}},
 			CaptureStakeholder_Shapes: []*CaptureStakeholderShape{{Name: "CaptureStakeholder_Shapes"}},
 			CaptureConcern_Shapes: []*CaptureConcernShape{{Name: "CaptureConcern_Shapes"}},
 			CaptureDeliverable_Shapes: []*CaptureDeliverableShape{{Name: "CaptureDeliverable_Shapes"}},
@@ -3135,6 +3361,7 @@ func (DiagramMmp) GongGetAssociationName() any {
 func (Library) GongGetAssociationName() any {
 	return &Library{
 			SubLibraries: []*Library{{Name: "SubLibraries"}},
+			CaptureConceptSets: []*CaptureConceptSet{{Name: "CaptureConceptSets"}},
 			ContentCorrespondences: []*ContentCorrespondence{{Name: "ContentCorrespondences"}},
 			DiagramCorrespondences: []*DiagramCorrespondence{{Name: "DiagramCorrespondences"}},
 			Diagrams: []*DiagramMmp{{Name: "Diagrams"}},
@@ -3187,6 +3414,33 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 	case BookTargetParagraphShape:
 		switch fieldname {
 		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of CaptureConceptSet
+	case CaptureConceptSet:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of CaptureConceptSetShape
+	case CaptureConceptSetShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		case "CaptureConceptSet":
+			res := make(map[*CaptureConceptSet][]*CaptureConceptSetShape)
+			for captureconceptsetshape := range stage.CaptureConceptSetShapes {
+				if captureconceptsetshape.CaptureConceptSet != nil {
+					captureconceptset_ := captureconceptsetshape.CaptureConceptSet
+					var captureconceptsetshapes []*CaptureConceptSetShape
+					_, ok := res[captureconceptset_]
+					if ok {
+						captureconceptsetshapes = res[captureconceptset_]
+					} else {
+						captureconceptsetshapes = make([]*CaptureConceptSetShape, 0)
+					}
+					captureconceptsetshapes = append(captureconceptsetshapes, captureconceptsetshape)
+					res[captureconceptset_] = captureconceptsetshapes
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of CaptureConceptShape
 	case CaptureConceptShape:
@@ -3322,6 +3576,16 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 		switch fieldname {
 		// insertion point for per direct association field
 		}
+	// reverse maps of direct associations of CaptureConceptSet
+	case CaptureConceptSet:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of CaptureConceptSetShape
+	case CaptureConceptSetShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
 	// reverse maps of direct associations of CaptureConceptShape
 	case CaptureConceptShape:
 		switch fieldname {
@@ -3366,6 +3630,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 	case ContentCorrespondence:
 		switch fieldname {
 		// insertion point for per direct association field
+		case "CaptureConceptSets":
+			res := make(map[*CaptureConceptSet][]*ContentCorrespondence)
+			for contentcorrespondence := range stage.ContentCorrespondences {
+				for _, captureconceptset_ := range contentcorrespondence.CaptureConceptSets {
+					res[captureconceptset_] = append(res[captureconceptset_], contentcorrespondence)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of ContentCorrespondenceShape
 	case ContentCorrespondenceShape:
@@ -3376,6 +3648,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 	case DiagramCorrespondence:
 		switch fieldname {
 		// insertion point for per direct association field
+		case "CaptureConceptSets":
+			res := make(map[*CaptureConceptSet][]*DiagramCorrespondence)
+			for diagramcorrespondence := range stage.DiagramCorrespondences {
+				for _, captureconceptset_ := range diagramcorrespondence.CaptureConceptSets {
+					res[captureconceptset_] = append(res[captureconceptset_], diagramcorrespondence)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of DiagramCorrespondenceShape
 	case DiagramCorrespondenceShape:
@@ -3415,6 +3695,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 			for diagrammmp := range stage.DiagramMmps {
 				for _, diagramcorrespondenceshape_ := range diagrammmp.DiagramCorrespondence_Shapes {
 					res[diagramcorrespondenceshape_] = append(res[diagramcorrespondenceshape_], diagrammmp)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "CaptureConceptSet_Shapes":
+			res := make(map[*CaptureConceptSetShape][]*DiagramMmp)
+			for diagrammmp := range stage.DiagramMmps {
+				for _, captureconceptsetshape_ := range diagrammmp.CaptureConceptSet_Shapes {
+					res[captureconceptsetshape_] = append(res[captureconceptsetshape_], diagrammmp)
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -3524,6 +3812,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 			for library := range stage.Librarys {
 				for _, library_ := range library.SubLibraries {
 					res[library_] = append(res[library_], library)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "CaptureConceptSets":
+			res := make(map[*CaptureConceptSet][]*Library)
+			for library := range stage.Librarys {
+				for _, captureconceptset_ := range library.CaptureConceptSets {
+					res[captureconceptset_] = append(res[captureconceptset_], library)
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -3665,6 +3961,32 @@ func (*BookTargetParagraphShape) GongGetReverseFields() []GongReverseField {
 		{
 			GongstructName: "DiagramMmp",
 			Fieldname: "BookTargetParagraph_Shapes",
+		},
+	}
+}
+
+func (*CaptureConceptSet) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "ContentCorrespondence",
+			Fieldname: "CaptureConceptSets",
+		},
+		{
+			GongstructName: "DiagramCorrespondence",
+			Fieldname: "CaptureConceptSets",
+		},
+		{
+			GongstructName: "Library",
+			Fieldname: "CaptureConceptSets",
+		},
+	}
+}
+
+func (*CaptureConceptSetShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "DiagramMmp",
+			Fieldname: "CaptureConceptSet_Shapes",
 		},
 	}
 }
@@ -4076,6 +4398,114 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongGetFieldHeaders() 
 		{
 			Name:               "Name",
 			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "X",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Y",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Width",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Height",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "IsHidden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsPresentationOverridden",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "Color",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FillOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "Stroke",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "StrokeWidth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeOpacity",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrokeDashArray",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "RX",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "FontSize",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontWeight",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "FontColor",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsLayoutDirectionDifferent",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (captureconceptset *CaptureConceptSet) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "Kind",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "CaptureConceptKind",
+		},
+		{
+			Name:               "ComputedPrefix",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+	}
+	return
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "CaptureConceptSet",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "CaptureConceptSet",
 		},
 		{
 			Name:               "X",
@@ -4798,6 +5228,11 @@ func (contentcorrespondence *ContentCorrespondence) GongGetFieldHeaders() (res [
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
+			Name:                 "CaptureConceptSets",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "CaptureConceptSet",
+		},
+		{
 			Name:               "ComputedPrefix",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
@@ -4903,6 +5338,11 @@ func (diagramcorrespondence *DiagramCorrespondence) GongGetFieldHeaders() (res [
 		{
 			Name:               "CaptionOverride",
 			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "CaptureConceptSets",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "CaptureConceptSet",
 		},
 		{
 			Name:               "ComputedPrefix",
@@ -5072,6 +5512,11 @@ func (diagrammmp *DiagramMmp) GongGetFieldHeaders() (res []GongFieldHeader) {
 			TargetGongstructName: "DiagramCorrespondenceShape",
 		},
 		{
+			Name:                 "CaptureConceptSet_Shapes",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "CaptureConceptSetShape",
+		},
+		{
 			Name:                 "CaptureStakeholder_Shapes",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "CaptureStakeholderShape",
@@ -5176,6 +5621,11 @@ func (library *Library) GongGetFieldHeaders() (res []GongFieldHeader) {
 			TargetGongstructName: "Library",
 		},
 		{
+			Name:                 "CaptureConceptSets",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "CaptureConceptSet",
+		},
+		{
 			Name:                 "ContentCorrespondences",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "ContentCorrespondence",
@@ -5210,6 +5660,10 @@ func (library *Library) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:                 "SubLibrariesWhoseNodeIsExpanded",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Library",
+		},
+		{
+			Name:               "IsConceptSetsNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
 			Name:               "IsContentCorrespondencesNodeExpanded",
@@ -5564,6 +6018,95 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongGetFieldValue(fiel
 	case "IsLayoutDirectionDifferent":
 		res.valueString = fmt.Sprintf("%t", booktargetparagraphshape.IsLayoutDirectionDifferent)
 		res.valueBool = booktargetparagraphshape.IsLayoutDirectionDifferent
+		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
+func (captureconceptset *CaptureConceptSet) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = captureconceptset.Name
+	case "Kind":
+		enum := captureconceptset.Kind
+		res.valueString = enum.ToCodeString()
+	case "ComputedPrefix":
+		res.valueString = captureconceptset.ComputedPrefix
+	case "IsExpanded":
+		res.valueString = fmt.Sprintf("%t", captureconceptset.IsExpanded)
+		res.valueBool = captureconceptset.IsExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	}
+	return
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = captureconceptsetshape.Name
+	case "CaptureConceptSet":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if captureconceptsetshape.CaptureConceptSet != nil {
+			res.valueString = captureconceptsetshape.CaptureConceptSet.Name
+			res.ids = captureconceptsetshape.CaptureConceptSet.GongGetUUID(stage)
+		}
+	case "X":
+		res.valueString = fmt.Sprintf("%f", captureconceptsetshape.X)
+		res.valueFloat = captureconceptsetshape.X
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Y":
+		res.valueString = fmt.Sprintf("%f", captureconceptsetshape.Y)
+		res.valueFloat = captureconceptsetshape.Y
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Width":
+		res.valueString = fmt.Sprintf("%f", captureconceptsetshape.Width)
+		res.valueFloat = captureconceptsetshape.Width
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Height":
+		res.valueString = fmt.Sprintf("%f", captureconceptsetshape.Height)
+		res.valueFloat = captureconceptsetshape.Height
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsHidden":
+		res.valueString = fmt.Sprintf("%t", captureconceptsetshape.IsHidden)
+		res.valueBool = captureconceptsetshape.IsHidden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsPresentationOverridden":
+		res.valueString = fmt.Sprintf("%t", captureconceptsetshape.IsPresentationOverridden)
+		res.valueBool = captureconceptsetshape.IsPresentationOverridden
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Color":
+		res.valueString = captureconceptsetshape.Color
+	case "FillOpacity":
+		res.valueString = fmt.Sprintf("%f", captureconceptsetshape.FillOpacity)
+		res.valueFloat = captureconceptsetshape.FillOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "Stroke":
+		res.valueString = captureconceptsetshape.Stroke
+	case "StrokeWidth":
+		res.valueString = fmt.Sprintf("%f", captureconceptsetshape.StrokeWidth)
+		res.valueFloat = captureconceptsetshape.StrokeWidth
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeOpacity":
+		res.valueString = fmt.Sprintf("%f", captureconceptsetshape.StrokeOpacity)
+		res.valueFloat = captureconceptsetshape.StrokeOpacity
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrokeDashArray":
+		res.valueString = captureconceptsetshape.StrokeDashArray
+	case "RX":
+		res.valueString = fmt.Sprintf("%f", captureconceptsetshape.RX)
+		res.valueFloat = captureconceptsetshape.RX
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "FontSize":
+		res.valueString = captureconceptsetshape.FontSize
+	case "FontWeight":
+		res.valueString = captureconceptsetshape.FontWeight
+	case "FontColor":
+		res.valueString = captureconceptsetshape.FontColor
+	case "IsLayoutDirectionDifferent":
+		res.valueString = fmt.Sprintf("%t", captureconceptsetshape.IsLayoutDirectionDifferent)
+		res.valueBool = captureconceptsetshape.IsLayoutDirectionDifferent
 		res.GongFieldValueType = GongFieldValueTypeBool
 	}
 	return
@@ -6099,6 +6642,16 @@ func (contentcorrespondence *ContentCorrespondence) GongGetFieldValue(fieldName 
 		res.valueString = enum.ToCodeString()
 	case "Rationale":
 		res.valueString = contentcorrespondence.Rationale
+	case "CaptureConceptSets":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range contentcorrespondence.CaptureConceptSets {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "ComputedPrefix":
 		res.valueString = contentcorrespondence.ComputedPrefix
 	case "IsExpanded":
@@ -6187,6 +6740,16 @@ func (diagramcorrespondence *DiagramCorrespondence) GongGetFieldValue(fieldName 
 		res.valueString = diagramcorrespondence.Name
 	case "CaptionOverride":
 		res.valueString = diagramcorrespondence.CaptionOverride
+	case "CaptureConceptSets":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagramcorrespondence.CaptureConceptSets {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "ComputedPrefix":
 		res.valueString = diagramcorrespondence.ComputedPrefix
 	case "IsExpanded":
@@ -6346,6 +6909,16 @@ func (diagrammmp *DiagramMmp) GongGetFieldValue(fieldName string, stage *Stage) 
 	case "DiagramCorrespondence_Shapes":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range diagrammmp.DiagramCorrespondence_Shapes {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "CaptureConceptSet_Shapes":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range diagrammmp.CaptureConceptSet_Shapes {
 			if idx > 0 {
 				res.valueString += "\n"
 				res.ids += ";"
@@ -6516,6 +7089,16 @@ func (library *Library) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "CaptureConceptSets":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range library.CaptureConceptSets {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "ContentCorrespondences":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range library.ContentCorrespondences {
@@ -6570,6 +7153,10 @@ func (library *Library) GongGetFieldValue(fieldName string, stage *Stage) (res G
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IsConceptSetsNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", library.IsConceptSetsNodeExpanded)
+		res.valueBool = library.IsConceptSetsNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "IsContentCorrespondencesNodeExpanded":
 		res.valueString = fmt.Sprintf("%t", library.IsContentCorrespondencesNodeExpanded)
 		res.valueBool = library.IsContentCorrespondencesNodeExpanded
@@ -6650,6 +7237,14 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongGetGongstructName(
 	return "BookTargetParagraphShape"
 }
 
+func (captureconceptset *CaptureConceptSet) GongGetGongstructName() string {
+	return "CaptureConceptSet"
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongGetGongstructName() string {
+	return "CaptureConceptSetShape"
+}
+
 func (captureconceptshape *CaptureConceptShape) GongGetGongstructName() string {
 	return "CaptureConceptShape"
 }
@@ -6724,6 +7319,10 @@ func (stage *Stage) ResetMapStrings() {
 	__gong__rebuildMapString(stage.BookTargetImageShapes, &stage.BookTargetImageShapes_mapString)
 
 	__gong__rebuildMapString(stage.BookTargetParagraphShapes, &stage.BookTargetParagraphShapes_mapString)
+
+	__gong__rebuildMapString(stage.CaptureConceptSets, &stage.CaptureConceptSets_mapString)
+
+	__gong__rebuildMapString(stage.CaptureConceptSetShapes, &stage.CaptureConceptSetShapes_mapString)
 
 	__gong__rebuildMapString(stage.CaptureConceptShapes, &stage.CaptureConceptShapes_mapString)
 

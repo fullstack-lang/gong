@@ -295,6 +295,34 @@ func writeImageMarkdown(
 	appendSourceMarkdown(md, img.IF_to_sources)
 }
 
+func splitRenderedSVGs(payload string) []string {
+	trimmed := strings.TrimSpace(payload)
+	if trimmed == "" {
+		return nil
+	}
+	const closeTag = "</svg>"
+	var res []string
+	rem := trimmed
+	for {
+		idx := strings.Index(rem, closeTag)
+		if idx == -1 {
+			if s := strings.TrimSpace(rem); s != "" {
+				res = append(res, s)
+			}
+			break
+		}
+		end := idx + len(closeTag)
+		if chunk := strings.TrimSpace(rem[:end]); chunk != "" {
+			res = append(res, chunk)
+		}
+		rem = strings.TrimSpace(rem[end:])
+		if rem == "" {
+			break
+		}
+	}
+	return res
+}
+
 func appendSourceSVGsMarkdown(
 	md *strings.Builder,
 	mdStage *markdown.Stage,
@@ -305,7 +333,8 @@ func appendSourceSVGsMarkdown(
 		if src == nil {
 			continue
 		}
-		if svgContent := strings.TrimSpace(src.GetRenderedSVG()); svgContent != "" {
+		svgs := splitRenderedSVGs(src.GetRenderedSVG())
+		for _, svgContent := range svgs {
 			alt := strings.TrimSpace(src.GetSourceCounterpartLabel())
 			if alt == "" {
 				alt = strings.TrimSpace(src.GetName())

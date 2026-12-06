@@ -99,6 +99,7 @@ func (stager *Stager) exportWebsite() {
 func (stager *Stager) ExportBookWebsite() (string, error) {
 	if stager.stage != nil {
 		stager.stage.SyncReverseInterfaces()
+		stager.stage.SyncContentCorrespondences()
 	}
 	stager.syncDiagramCorrespondenceSVGs()
 	if stager.bookStager != nil {
@@ -112,6 +113,7 @@ func (stager *Stager) ExportBookWebsite() (string, error) {
 func (stager *Stager) ExportBookMarkdown() (string, error) {
 	if stager.stage != nil {
 		stager.stage.SyncReverseInterfaces()
+		stager.stage.SyncContentCorrespondences()
 	}
 	stager.syncDiagramCorrespondenceSVGs()
 	if stager.bookStager != nil {
@@ -126,12 +128,13 @@ func (stager *Stager) syncDiagramCorrespondenceSVGs() {
 	if stager == nil || stager.stage == nil || stager.captureStager == nil {
 		return
 	}
+	stager.stage.SyncContentCorrespondences()
 	for _, dc := range stager.stage.GetInstancesByOrder[*DiagramCorrespondence]() {
 		if dc == nil {
 			continue
 		}
 		var svgs []string
-		for _, diag := range dc.CaptureDiagrams {
+		for _, diag := range dc.effectiveDiagrams() {
 			if diag == nil {
 				continue
 			}
@@ -154,6 +157,9 @@ func (stager *Stager) syncDiagramCorrespondenceSVGs() {
 }
 
 func (stager *Stager) RefreshViews() {
+	if stager.stage != nil {
+		stager.stage.SyncContentCorrespondences()
+	}
 	stager.syncDiagramCorrespondenceSVGs()
 	stager.ux_tree()
 	stager.svg()
@@ -212,6 +218,7 @@ func newStager(
 
 	if stage != nil {
 		stage.SyncReverseInterfaces()
+		stage.SyncContentCorrespondences()
 	}
 
 	stager.splitStage = split_stack.NewStack(r, stager.RootOrEmbeddedSplitStackName(), "", "", "", false, false).Stage
@@ -248,6 +255,7 @@ func newStager(
 	}
 	afterCommit := func(stage *Stage) {
 		stage.SyncReverseInterfaces()
+		stage.SyncContentCorrespondences()
 		stager.RefreshViews()
 		if !stager.IsEmbedded() {
 			if stager.captureStager != nil {
@@ -265,6 +273,7 @@ func newStager(
 	beforeCommit(stager.stage)
 	if stage != nil {
 		stage.SyncReverseInterfaces()
+		stage.SyncContentCorrespondences()
 	}
 	stager.RefreshViews()
 	if !embedded {

@@ -83,6 +83,17 @@ func (stager *Stager) svg() {
 		return stager.stage.BookStage == nil || stager.stage.BookStage.IsStaged(inst)
 	}
 
+	for _, sh := range activeDiag.CaptureConceptSet_Shapes {
+		if sh == nil || sh.CaptureConceptSet == nil || sh.GetIsHidden() || !stager.stage.IsStaged(sh.CaptureConceptSet) {
+			continue
+		}
+		cs := sh.CaptureConceptSet
+		badge, fill, stroke, sub := conceptSetVisualStyle(cs.Kind, stager.stage.CaptureStage)
+		rect := buildEndpointShapeRect(stager, activeDiag, sh, badge, cs.Name, sub, fill, stroke, cs, "CaptureConceptSet", nodesLayer)
+		endpointRects[cs] = rect
+		stager.map_SvgRect_Target[rect] = cs
+	}
+
 	for _, sh := range activeDiag.CaptureStakeholder_Shapes {
 		if sh == nil || sh.Stakeholder == nil || sh.GetIsHidden() || !isCapStaged(sh.Stakeholder) {
 			continue
@@ -278,6 +289,9 @@ func (stager *Stager) svg() {
 		}
 		c := sh.ContentCorrespondence
 		center := contentRects[c]
+		for _, cs := range c.CaptureConceptSets {
+			addOrthogonalLink(center, endpointRects[cs], "#4F46E5", "5 4")
+		}
 		for _, x := range c.CaptureStakeholders {
 			addOrthogonalLink(center, endpointRects[x], "#4F46E5", "5 4")
 		}
@@ -316,6 +330,9 @@ func (stager *Stager) svg() {
 		}
 		d := sh.DiagramCorrespondence
 		center := diagCorrRects[d]
+		for _, cs := range d.CaptureConceptSets {
+			addOrthogonalLink(center, endpointRects[cs], "#059669", "4 3")
+		}
 		for _, x := range d.CaptureDiagrams {
 			addOrthogonalLink(center, endpointRects[x], "#059669", "4 3")
 		}
@@ -697,4 +714,54 @@ func buildEndpointShapeRect[CT interface {
 	syncRectPresentation(sh, rect)
 	layer.Rects = append(layer.Rects, rect)
 	return rect
+}
+
+func conceptSetInstanceCount(kind CaptureConceptKind, capStage *capture.Stage) int {
+	if capStage == nil {
+		return 0
+	}
+	switch kind {
+	case CONCEPT_STAKEHOLDERS:
+		return len(capStage.GetInstancesByOrder[*capture.Stakeholder]())
+	case CONCEPT_CONCERNS:
+		return len(capStage.GetInstancesByOrder[*capture.Concern]())
+	case CONCEPT_DELIVERABLES:
+		return len(capStage.GetInstancesByOrder[*capture.Deliverable]())
+	case CONCEPT_VIEWS:
+		return len(capStage.GetInstancesByOrder[*capture.View]())
+	case CONCEPT_CONCEPTS:
+		return len(capStage.GetInstancesByOrder[*capture.Concept]())
+	case CONCEPT_REQUIREMENTS:
+		return len(capStage.GetInstancesByOrder[*capture.Requirement]())
+	case CONCEPT_NOTES:
+		return len(capStage.GetInstancesByOrder[*capture.Note]())
+	case CONCEPT_DIAGRAMS:
+		return len(capStage.GetInstancesByOrder[*capture.Diagram]())
+	default:
+		return 0
+	}
+}
+
+func conceptSetVisualStyle(kind CaptureConceptKind, capStage *capture.Stage) (badge, fill, stroke, subtitle string) {
+	n := conceptSetInstanceCount(kind, capStage)
+	switch kind {
+	case CONCEPT_STAKEHOLDERS:
+		return "Capture Concept Set", "#FFFBEB", "#D97706", fmt.Sprintf("%d stakeholder(s)", n)
+	case CONCEPT_CONCERNS:
+		return "Capture Concept Set", "#FEF2F2", "#DC2626", fmt.Sprintf("%d concern(s)", n)
+	case CONCEPT_DELIVERABLES:
+		return "Capture Concept Set", "#FAF5FF", "#9333EA", fmt.Sprintf("%d deliverable(s)", n)
+	case CONCEPT_REQUIREMENTS:
+		return "Capture Concept Set", "#F0FDF4", "#16A34A", fmt.Sprintf("%d requirement(s)", n)
+	case CONCEPT_VIEWS:
+		return "Capture Concept Set", "#EFF6FF", "#2563EB", fmt.Sprintf("%d view(s)", n)
+	case CONCEPT_CONCEPTS:
+		return "Capture Concept Set", "#ECFEFF", "#0891B2", fmt.Sprintf("%d concept(s)", n)
+	case CONCEPT_NOTES:
+		return "Capture Concept Set", "#FEFCE8", "#CA8A04", fmt.Sprintf("%d note(s)", n)
+	case CONCEPT_DIAGRAMS:
+		return "Capture Concept Set (SVG)", "#E0E7FF", "#4338CA", fmt.Sprintf("%d diagram(s)", n)
+	default:
+		return "Capture Concept Set", "#F8FAFC", "#475569", fmt.Sprintf("%d element(s)", n)
+	}
 }

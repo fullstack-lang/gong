@@ -66,6 +66,52 @@ func (inst *BookTargetParagraphShape) GongGetReverseFieldOwnerName(stage *Stage,
 	return
 }
 
+func (inst *CaptureConceptSet) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "ContentCorrespondence":
+		switch reverseField.Fieldname {
+		case "CaptureConceptSets":
+			if _contentcorrespondence, ok := stage.ContentCorrespondence_CaptureConceptSets_reverseMap[inst]; ok {
+				res = _contentcorrespondence.Name
+			}
+		}
+	case "DiagramCorrespondence":
+		switch reverseField.Fieldname {
+		case "CaptureConceptSets":
+			if _diagramcorrespondence, ok := stage.DiagramCorrespondence_CaptureConceptSets_reverseMap[inst]; ok {
+				res = _diagramcorrespondence.Name
+			}
+		}
+	case "Library":
+		switch reverseField.Fieldname {
+		case "CaptureConceptSets":
+			if _library, ok := stage.Library_CaptureConceptSets_reverseMap[inst]; ok {
+				res = _library.Name
+			}
+		}
+	}
+	return
+}
+
+func (inst *CaptureConceptSetShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "DiagramMmp":
+		switch reverseField.Fieldname {
+		case "CaptureConceptSet_Shapes":
+			if _diagrammmp, ok := stage.DiagramMmp_CaptureConceptSet_Shapes_reverseMap[inst]; ok {
+				res = _diagrammmp.Name
+			}
+		}
+	}
+	return
+}
+
 func (inst *CaptureConceptShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 
 	res = ""

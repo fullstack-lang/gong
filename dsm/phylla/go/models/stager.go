@@ -133,6 +133,11 @@ type Stager struct {
 	cursorStage            *cursor.Stage
 	cursor                 *cursor.Cursor
 	markdownStage          *markdown.Stage
+	renderMarkdownStage    *markdown.Stage
+	renderButtonStage      *button.Stage
+
+	forceRaytracedView bool
+	raytraceSession    *raytraceSessionState
 
 	svgObject *svg.SVG
 
@@ -244,6 +249,8 @@ func newStager(
 	stager.sofa3dStage = threejs_stack.NewStack(r, stager.SubStackName("sofa3d"), "", "", "", true, true).Stage
 	stager.plant3dStage = threejs_stack.NewStack(r, stager.SubStackName("plant3d"), "", "", "", true, true).Stage
 	stager.markdownStage = markdown_stack.NewStack(r, stager.SubStackName("markdown"), "", "", "", true, true).Stage
+	stager.renderMarkdownStage = markdown_stack.NewStack(r, stager.SubStackName("renderMarkdown"), "", "", "", true, true).Stage
+	stager.renderButtonStage = button_stack.NewStack(r, stager.SubStackName("renderButton"), "", "", "", true, true).Stage
 
 	stager.cursor = new(cursor.Cursor).Stage(stager.cursorStage)
 	stager.cursorStage.Commit()
@@ -286,6 +293,8 @@ func (stager *Stager) RefreshViews() {
 		stager.load()
 	}
 	stager.ux_markdown()
+	stager.ux_raytraced_render()
+	stager.ux_button_render()
 	stager.updateSelectedViewFromPlant(stager.GetCurrentPlant())
 	stager.ux_slider()
 	stager.ux_slider_stool()

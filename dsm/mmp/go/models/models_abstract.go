@@ -2,6 +2,7 @@ package models
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	book "github.com/fullstack-lang/gong/dsm/book/go/models"
@@ -18,8 +19,55 @@ const (
 	ROLE_SUMMARIZES        InclusionRole = "Summarizes"
 )
 
+// CaptureConceptKind enumerates every Capture domain concept whose staged instances
+// can be selected collectively as a dynamic set in MMP correspondences.
+type CaptureConceptKind string
+
+const (
+	CONCEPT_STAKEHOLDERS CaptureConceptKind = "Stakeholders"
+	CONCEPT_CONCERNS     CaptureConceptKind = "Concerns"
+	CONCEPT_DELIVERABLES CaptureConceptKind = "Deliverables"
+	CONCEPT_VIEWS        CaptureConceptKind = "Views"
+	CONCEPT_CONCEPTS     CaptureConceptKind = "Concepts"
+	CONCEPT_REQUIREMENTS CaptureConceptKind = "Requirements"
+	CONCEPT_NOTES        CaptureConceptKind = "Notes"
+	CONCEPT_DIAGRAMS     CaptureConceptKind = "Diagrams"
+)
+
+// AllCaptureConceptKinds returns all CaptureConceptKind values in canonical MMP order.
+func AllCaptureConceptKinds() []CaptureConceptKind {
+	return []CaptureConceptKind{
+		CONCEPT_STAKEHOLDERS,
+		CONCEPT_CONCERNS,
+		CONCEPT_DELIVERABLES,
+		CONCEPT_VIEWS,
+		CONCEPT_CONCEPTS,
+		CONCEPT_REQUIREMENTS,
+		CONCEPT_NOTES,
+		CONCEPT_DIAGRAMS,
+	}
+}
+
+func ConceptSetCanonicalName(kind CaptureConceptKind) string {
+	return "All " + string(kind)
+}
+
+// CaptureConceptSet represents the dynamic collection of all staged instances of a
+// given Capture concept (e.g. "All Stakeholders", "All Concerns", "All Views", "All Diagrams").
+type CaptureConceptSet struct {
+	Name string
+
+	Kind CaptureConceptKind
+
+	LibraryAbstractFields
+	AbstractTypeFields
+}
+
+var _ AbstractType = (*CaptureConceptSet)(nil)
+
 // ContentCorrespondence establishes a typed Multi-DSM correspondence between Capture
-// stakeholder/modelling need elements and Book publication targets (Book, Chapter, Paragraph).
+// stakeholder/modelling need elements (individually or as whole concept sets) and
+// Book publication targets (Book, Chapter, Paragraph).
 //
 // It satisfies both capture.IF_to_book_correspondence and book.IF_to_source without circular imports.
 //
@@ -33,7 +81,10 @@ type ContentCorrespondence struct {
 	//gong:text width:400 height:110
 	Rationale string
 
-	// Capture-side pivot concepts
+	// Concept-wide selections: automatically include all staged elements of each selected Capture concept
+	CaptureConceptSets []*CaptureConceptSet
+
+	// Individual Capture-side pivot elements
 	CaptureStakeholders []*capture.Stakeholder
 	CaptureConcerns     []*capture.Concern
 	CaptureDeliverables []*capture.Deliverable
@@ -47,6 +98,8 @@ type ContentCorrespondence struct {
 	TargetChapters   []*book.Chapter
 	TargetParagraphs []*book.Paragraph
 
+	captureStage *capture.Stage
+
 	LibraryAbstractFields
 	AbstractTypeFields
 }
@@ -56,6 +109,266 @@ var (
 	_ capture.IF_to_book_correspondence = (*ContentCorrespondence)(nil)
 	_ book.IF_to_source                 = (*ContentCorrespondence)(nil)
 )
+
+func (c *ContentCorrespondence) HasConceptKind(kind CaptureConceptKind) bool {
+	if c == nil {
+		return false
+	}
+	for _, cs := range c.CaptureConceptSets {
+		if cs != nil && cs.Kind == kind {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *ContentCorrespondence) effectiveStakeholders() []*capture.Stakeholder {
+	if c == nil {
+		return nil
+	}
+	var res []*capture.Stakeholder
+	seen := make(map[*capture.Stakeholder]bool)
+	if c.HasConceptKind(CONCEPT_STAKEHOLDERS) && c.captureStage != nil {
+		for _, s := range c.captureStage.GetInstancesByOrder[*capture.Stakeholder]() {
+			if s != nil && c.captureStage.IsStaged(s) && !seen[s] {
+				seen[s] = true
+				res = append(res, s)
+			}
+		}
+	}
+	for _, s := range c.CaptureStakeholders {
+		if s != nil && (c.captureStage == nil || c.captureStage.IsStaged(s)) && !seen[s] {
+			seen[s] = true
+			res = append(res, s)
+		}
+	}
+	return res
+}
+
+func (c *ContentCorrespondence) effectiveConcerns() []*capture.Concern {
+	if c == nil {
+		return nil
+	}
+	var res []*capture.Concern
+	seen := make(map[*capture.Concern]bool)
+	if c.HasConceptKind(CONCEPT_CONCERNS) && c.captureStage != nil {
+		for _, x := range c.captureStage.GetInstancesByOrder[*capture.Concern]() {
+			if x != nil && c.captureStage.IsStaged(x) && !seen[x] {
+				seen[x] = true
+				res = append(res, x)
+			}
+		}
+	}
+	for _, x := range c.CaptureConcerns {
+		if x != nil && (c.captureStage == nil || c.captureStage.IsStaged(x)) && !seen[x] {
+			seen[x] = true
+			res = append(res, x)
+		}
+	}
+	return res
+}
+
+func (c *ContentCorrespondence) effectiveDeliverables() []*capture.Deliverable {
+	if c == nil {
+		return nil
+	}
+	var res []*capture.Deliverable
+	seen := make(map[*capture.Deliverable]bool)
+	if c.HasConceptKind(CONCEPT_DELIVERABLES) && c.captureStage != nil {
+		for _, x := range c.captureStage.GetInstancesByOrder[*capture.Deliverable]() {
+			if x != nil && c.captureStage.IsStaged(x) && !seen[x] {
+				seen[x] = true
+				res = append(res, x)
+			}
+		}
+	}
+	for _, x := range c.CaptureDeliverables {
+		if x != nil && (c.captureStage == nil || c.captureStage.IsStaged(x)) && !seen[x] {
+			seen[x] = true
+			res = append(res, x)
+		}
+	}
+	return res
+}
+
+func (c *ContentCorrespondence) effectiveViews() []*capture.View {
+	if c == nil {
+		return nil
+	}
+	var res []*capture.View
+	seen := make(map[*capture.View]bool)
+	if c.HasConceptKind(CONCEPT_VIEWS) && c.captureStage != nil {
+		for _, x := range c.captureStage.GetInstancesByOrder[*capture.View]() {
+			if x != nil && c.captureStage.IsStaged(x) && !seen[x] {
+				seen[x] = true
+				res = append(res, x)
+			}
+		}
+	}
+	for _, x := range c.CaptureViews {
+		if x != nil && (c.captureStage == nil || c.captureStage.IsStaged(x)) && !seen[x] {
+			seen[x] = true
+			res = append(res, x)
+		}
+	}
+	return res
+}
+
+func (c *ContentCorrespondence) effectiveConcepts() []*capture.Concept {
+	if c == nil {
+		return nil
+	}
+	var res []*capture.Concept
+	seen := make(map[*capture.Concept]bool)
+	if c.HasConceptKind(CONCEPT_CONCEPTS) && c.captureStage != nil {
+		for _, x := range c.captureStage.GetInstancesByOrder[*capture.Concept]() {
+			if x != nil && c.captureStage.IsStaged(x) && !seen[x] {
+				seen[x] = true
+				res = append(res, x)
+			}
+		}
+	}
+	for _, x := range c.CaptureConcepts {
+		if x != nil && (c.captureStage == nil || c.captureStage.IsStaged(x)) && !seen[x] {
+			seen[x] = true
+			res = append(res, x)
+		}
+	}
+	return res
+}
+
+func (c *ContentCorrespondence) effectiveRequirements() []*capture.Requirement {
+	if c == nil {
+		return nil
+	}
+	var res []*capture.Requirement
+	seen := make(map[*capture.Requirement]bool)
+	if c.HasConceptKind(CONCEPT_REQUIREMENTS) && c.captureStage != nil {
+		for _, x := range c.captureStage.GetInstancesByOrder[*capture.Requirement]() {
+			if x != nil && c.captureStage.IsStaged(x) && !seen[x] {
+				seen[x] = true
+				res = append(res, x)
+			}
+		}
+	}
+	for _, x := range c.CaptureRequirements {
+		if x != nil && (c.captureStage == nil || c.captureStage.IsStaged(x)) && !seen[x] {
+			seen[x] = true
+			res = append(res, x)
+		}
+	}
+	return res
+}
+
+func (c *ContentCorrespondence) effectiveNotes() []*capture.Note {
+	if c == nil {
+		return nil
+	}
+	var res []*capture.Note
+	seen := make(map[*capture.Note]bool)
+	if c.HasConceptKind(CONCEPT_NOTES) && c.captureStage != nil {
+		for _, x := range c.captureStage.GetInstancesByOrder[*capture.Note]() {
+			if x != nil && c.captureStage.IsStaged(x) && !seen[x] {
+				seen[x] = true
+				res = append(res, x)
+			}
+		}
+	}
+	for _, x := range c.CaptureNotes {
+		if x != nil && (c.captureStage == nil || c.captureStage.IsStaged(x)) && !seen[x] {
+			seen[x] = true
+			res = append(res, x)
+		}
+	}
+	return res
+}
+
+// SyncContentCorrespondences binds each staged ContentCorrespondence and DiagramCorrespondence
+// to stage.CaptureStage and wires reverse IF_to_book_correspondences on all Capture elements
+// covered by any selected CaptureConceptSet.
+func (stage *Stage) SyncContentCorrespondences() {
+	if stage == nil {
+		return
+	}
+	appendCorrHook := func(hooks *[]capture.IF_to_book_correspondence, corr capture.IF_to_book_correspondence) {
+		if !slices.ContainsFunc(*hooks, func(v capture.IF_to_book_correspondence) bool { return any(v) == any(corr) }) {
+			*hooks = append(*hooks, corr)
+		}
+	}
+
+	for _, c := range stage.GetInstancesByOrder[*ContentCorrespondence]() {
+		if c == nil {
+			continue
+		}
+		c.captureStage = stage.CaptureStage
+		if stage.CaptureStage == nil {
+			continue
+		}
+		if c.HasConceptKind(CONCEPT_STAKEHOLDERS) {
+			for _, x := range stage.CaptureStage.GetInstancesByOrder[*capture.Stakeholder]() {
+				if x != nil && stage.CaptureStage.IsStaged(x) {
+					appendCorrHook(&x.IF_to_book_correspondences, c)
+				}
+			}
+		}
+		if c.HasConceptKind(CONCEPT_CONCERNS) {
+			for _, x := range stage.CaptureStage.GetInstancesByOrder[*capture.Concern]() {
+				if x != nil && stage.CaptureStage.IsStaged(x) {
+					appendCorrHook(&x.IF_to_book_correspondences, c)
+				}
+			}
+		}
+		if c.HasConceptKind(CONCEPT_DELIVERABLES) {
+			for _, x := range stage.CaptureStage.GetInstancesByOrder[*capture.Deliverable]() {
+				if x != nil && stage.CaptureStage.IsStaged(x) {
+					appendCorrHook(&x.IF_to_book_correspondences, c)
+				}
+			}
+		}
+		if c.HasConceptKind(CONCEPT_VIEWS) {
+			for _, x := range stage.CaptureStage.GetInstancesByOrder[*capture.View]() {
+				if x != nil && stage.CaptureStage.IsStaged(x) {
+					appendCorrHook(&x.IF_to_book_correspondences, c)
+				}
+			}
+		}
+		if c.HasConceptKind(CONCEPT_CONCEPTS) {
+			for _, x := range stage.CaptureStage.GetInstancesByOrder[*capture.Concept]() {
+				if x != nil && stage.CaptureStage.IsStaged(x) {
+					appendCorrHook(&x.IF_to_book_correspondences, c)
+				}
+			}
+		}
+		if c.HasConceptKind(CONCEPT_REQUIREMENTS) {
+			for _, x := range stage.CaptureStage.GetInstancesByOrder[*capture.Requirement]() {
+				if x != nil && stage.CaptureStage.IsStaged(x) {
+					appendCorrHook(&x.IF_to_book_correspondences, c)
+				}
+			}
+		}
+		if c.HasConceptKind(CONCEPT_NOTES) {
+			for _, x := range stage.CaptureStage.GetInstancesByOrder[*capture.Note]() {
+				if x != nil && stage.CaptureStage.IsStaged(x) {
+					appendCorrHook(&x.IF_to_book_correspondences, c)
+				}
+			}
+		}
+	}
+
+	for _, d := range stage.GetInstancesByOrder[*DiagramCorrespondence]() {
+		if d == nil {
+			continue
+		}
+		d.captureStage = stage.CaptureStage
+		if stage.CaptureStage != nil && d.HasConceptKind(CONCEPT_DIAGRAMS) {
+			for _, diag := range stage.CaptureStage.GetInstancesByOrder[*capture.Diagram]() {
+				if diag != nil && stage.CaptureStage.IsStaged(diag) {
+					appendCorrHook(&diag.IF_to_book_correspondences, d)
+				}
+			}
+		}
+	}
+}
 
 func (c *ContentCorrespondence) GetBookCounterpartLabel() string {
 	if c == nil {
@@ -106,6 +419,15 @@ func (c *ContentCorrespondence) GetSourceCounterpartLabel() string {
 		}
 		names = append(names, s)
 	}
+	for _, cs := range c.CaptureConceptSets {
+		if cs != nil {
+			if strings.TrimSpace(cs.Name) != "" {
+				appendUnique(cs.Name)
+			} else if cs.Kind != "" {
+				appendUnique(ConceptSetCanonicalName(cs.Kind))
+			}
+		}
+	}
 	for _, st := range c.CaptureStakeholders {
 		if st != nil {
 			appendUnique(st.Name)
@@ -152,18 +474,19 @@ func escapeMDTableCell(s string) string {
 	return strings.ReplaceAll(s, "|", "\\|")
 }
 
-// GetRenderedMarkdown formats the linked Capture elements as structured Markdown tables/lists
-// for automatic inclusion when dsm/book publishes its static website via lib/ssg.
+// GetRenderedMarkdown formats the linked Capture elements (and selected concept sets)
+// as structured Markdown tables/lists for live preview and static website export.
 func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 	if c == nil {
 		return ""
 	}
 	var md strings.Builder
 
-	if len(c.CaptureStakeholders) > 0 {
+	stakeholders := c.effectiveStakeholders()
+	if len(stakeholders) > 0 {
 		md.WriteString("#### Stakeholders\n\n")
 		md.WriteString("| ID | Stakeholder | Description |\n|---|---|---|\n")
-		for _, s := range c.CaptureStakeholders {
+		for _, s := range stakeholders {
 			if s == nil {
 				continue
 			}
@@ -174,12 +497,15 @@ func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 			))
 		}
 		md.WriteString("\n")
+	} else if c.HasConceptKind(CONCEPT_STAKEHOLDERS) {
+		md.WriteString("#### Stakeholders\n\n*No stakeholders defined in Capture yet.*\n\n")
 	}
 
-	if len(c.CaptureConcerns) > 0 {
+	concerns := c.effectiveConcerns()
+	if len(concerns) > 0 {
 		md.WriteString("#### Stakeholder Concerns\n\n")
 		md.WriteString("| ID | Priority | Concern | Description |\n|---|---|---|---|\n")
-		for _, cn := range c.CaptureConcerns {
+		for _, cn := range concerns {
 			if cn == nil {
 				continue
 			}
@@ -191,12 +517,15 @@ func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 			))
 		}
 		md.WriteString("\n")
+	} else if c.HasConceptKind(CONCEPT_CONCERNS) {
+		md.WriteString("#### Stakeholder Concerns\n\n*No concerns defined in Capture yet.*\n\n")
 	}
 
-	if len(c.CaptureViews) > 0 {
+	views := c.effectiveViews()
+	if len(views) > 0 {
 		md.WriteString("#### Modelling Views\n\n")
 		md.WriteString("| View | Description | Concepts |\n|---|---|---|\n")
-		for _, vw := range c.CaptureViews {
+		for _, vw := range views {
 			if vw == nil {
 				continue
 			}
@@ -213,23 +542,39 @@ func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 			))
 		}
 		md.WriteString("\n")
+	} else if c.HasConceptKind(CONCEPT_VIEWS) {
+		md.WriteString("#### Modelling Views\n\n*No modelling views defined in Capture yet.*\n\n")
 	}
 
-	if len(c.CaptureConcepts) > 0 {
+	concepts := c.effectiveConcepts()
+	if len(concepts) > 0 {
 		md.WriteString("#### Modelling Concepts\n\n")
-		for _, cp := range c.CaptureConcepts {
+		md.WriteString("| Concept | Supporting Tools |\n|---|---|\n")
+		for _, cp := range concepts {
 			if cp == nil {
 				continue
 			}
-			md.WriteString("- **" + strings.TrimSpace(cp.Name) + "**\n")
+			var tools []string
+			for _, tl := range cp.Tools {
+				if tl != nil && strings.TrimSpace(tl.Name) != "" {
+					tools = append(tools, strings.TrimSpace(tl.Name))
+				}
+			}
+			md.WriteString(fmt.Sprintf("| **%s** | %s |\n",
+				escapeMDTableCell(cp.Name),
+				escapeMDTableCell(strings.Join(tools, ", ")),
+			))
 		}
 		md.WriteString("\n")
+	} else if c.HasConceptKind(CONCEPT_CONCEPTS) {
+		md.WriteString("#### Modelling Concepts\n\n*No modelling concepts defined in Capture yet.*\n\n")
 	}
 
-	if len(c.CaptureDeliverables) > 0 {
+	deliverables := c.effectiveDeliverables()
+	if len(deliverables) > 0 {
 		md.WriteString("#### Deliverables\n\n")
 		md.WriteString("| Deliverable | Description |\n|---|---|\n")
-		for _, dl := range c.CaptureDeliverables {
+		for _, dl := range deliverables {
 			if dl == nil {
 				continue
 			}
@@ -239,21 +584,49 @@ func (c *ContentCorrespondence) GetRenderedMarkdown() string {
 			))
 		}
 		md.WriteString("\n")
+	} else if c.HasConceptKind(CONCEPT_DELIVERABLES) {
+		md.WriteString("#### Deliverables\n\n*No deliverables defined in Capture yet.*\n\n")
 	}
 
-	if len(c.CaptureRequirements) > 0 {
+	requirements := c.effectiveRequirements()
+	if len(requirements) > 0 {
 		md.WriteString("#### Tooling & Methodological Requirements\n\n")
-		for _, rq := range c.CaptureRequirements {
+		md.WriteString("| Requirement | Addressed Concerns | Views & Concepts |\n|---|---|---|\n")
+		for _, rq := range requirements {
 			if rq == nil {
 				continue
 			}
-			md.WriteString("- **" + strings.TrimSpace(rq.Name) + "**\n")
+			var cns []string
+			for _, cn := range rq.Concerns {
+				if cn != nil && strings.TrimSpace(cn.Name) != "" {
+					cns = append(cns, strings.TrimSpace(cn.Name))
+				}
+			}
+			var vcs []string
+			for _, vw := range rq.Views {
+				if vw != nil && strings.TrimSpace(vw.Name) != "" {
+					vcs = append(vcs, strings.TrimSpace(vw.Name))
+				}
+			}
+			for _, cp := range rq.Concepts {
+				if cp != nil && strings.TrimSpace(cp.Name) != "" {
+					vcs = append(vcs, strings.TrimSpace(cp.Name))
+				}
+			}
+			md.WriteString(fmt.Sprintf("| **%s** | %s | %s |\n",
+				escapeMDTableCell(rq.Name),
+				escapeMDTableCell(strings.Join(cns, ", ")),
+				escapeMDTableCell(strings.Join(vcs, ", ")),
+			))
 		}
 		md.WriteString("\n")
+	} else if c.HasConceptKind(CONCEPT_REQUIREMENTS) {
+		md.WriteString("#### Tooling & Methodological Requirements\n\n*No requirements defined in Capture yet.*\n\n")
 	}
 
-	if len(c.CaptureNotes) > 0 {
-		for _, nt := range c.CaptureNotes {
+	notes := c.effectiveNotes()
+	if len(notes) > 0 {
+		for _, nt := range notes {
 			if nt == nil || strings.TrimSpace(nt.Name) == "" {
 				continue
 			}
@@ -268,7 +641,8 @@ func (c *ContentCorrespondence) GetRenderedSVG() string {
 	return ""
 }
 
-// DiagramCorrespondence weaves Capture Diagrams as rendered SVG figures into Book Images or Chapters.
+// DiagramCorrespondence weaves Capture Diagrams (individually or via CONCEPT_DIAGRAMS)
+// as rendered SVG figures into Book Images or Chapters.
 //
 // It satisfies both capture.IF_to_book_correspondence and book.IF_to_source.
 //
@@ -280,12 +654,16 @@ type DiagramCorrespondence struct {
 	//gong:text width:400 height:90
 	CaptionOverride string
 
+	// Concept-wide diagram selection (All Diagrams)
+	CaptureConceptSets []*CaptureConceptSet
+
 	CaptureDiagrams []*capture.Diagram
 
 	TargetImages   []*book.Image
 	TargetChapters []*book.Chapter
 
-	renderedSVG string
+	captureStage *capture.Stage
+	renderedSVG  string
 
 	LibraryAbstractFields
 	AbstractTypeFields
@@ -296,6 +674,41 @@ var (
 	_ capture.IF_to_book_correspondence = (*DiagramCorrespondence)(nil)
 	_ book.IF_to_source                 = (*DiagramCorrespondence)(nil)
 )
+
+func (d *DiagramCorrespondence) HasConceptKind(kind CaptureConceptKind) bool {
+	if d == nil {
+		return false
+	}
+	for _, cs := range d.CaptureConceptSets {
+		if cs != nil && cs.Kind == kind {
+			return true
+		}
+	}
+	return false
+}
+
+func (d *DiagramCorrespondence) effectiveDiagrams() []*capture.Diagram {
+	if d == nil {
+		return nil
+	}
+	var res []*capture.Diagram
+	seen := make(map[*capture.Diagram]bool)
+	if d.HasConceptKind(CONCEPT_DIAGRAMS) && d.captureStage != nil {
+		for _, diag := range d.captureStage.GetInstancesByOrder[*capture.Diagram]() {
+			if diag != nil && d.captureStage.IsStaged(diag) && !seen[diag] {
+				seen[diag] = true
+				res = append(res, diag)
+			}
+		}
+	}
+	for _, diag := range d.CaptureDiagrams {
+		if diag != nil && (d.captureStage == nil || d.captureStage.IsStaged(diag)) && !seen[diag] {
+			seen[diag] = true
+			res = append(res, diag)
+		}
+	}
+	return res
+}
 
 func (d *DiagramCorrespondence) GetBookCounterpartLabel() string {
 	if d == nil {
@@ -323,6 +736,9 @@ func (d *DiagramCorrespondence) GetSourceCounterpartLabel() string {
 		return ""
 	}
 	var names []string
+	if d.HasConceptKind(CONCEPT_DIAGRAMS) {
+		names = append(names, ConceptSetCanonicalName(CONCEPT_DIAGRAMS))
+	}
 	for _, diag := range d.CaptureDiagrams {
 		if diag != nil && diag.Name != "" {
 			names = append(names, diag.Name)

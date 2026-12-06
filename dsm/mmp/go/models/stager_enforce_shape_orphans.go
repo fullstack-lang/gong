@@ -9,6 +9,7 @@ func (stager *Stager) enforceShapeOrphans() (needCommit bool) {
 	reachableContentCorrShapes := make(map[*ContentCorrespondenceShape]struct{})
 	reachableDiagramCorrShapes := make(map[*DiagramCorrespondenceShape]struct{})
 
+	reachableConceptSetShapes := make(map[*CaptureConceptSetShape]struct{})
 	reachableStakeholderShapes := make(map[*CaptureStakeholderShape]struct{})
 	reachableConcernShapes := make(map[*CaptureConcernShape]struct{})
 	reachableDeliverableShapes := make(map[*CaptureDeliverableShape]struct{})
@@ -27,6 +28,7 @@ func (stager *Stager) enforceShapeOrphans() (needCommit bool) {
 		collectShapes(diagram.ContentCorrespondence_Shapes, reachableContentCorrShapes)
 		collectShapes(diagram.DiagramCorrespondence_Shapes, reachableDiagramCorrShapes)
 
+		collectShapes(diagram.CaptureConceptSet_Shapes, reachableConceptSetShapes)
 		collectShapes(diagram.CaptureStakeholder_Shapes, reachableStakeholderShapes)
 		collectShapes(diagram.CaptureConcern_Shapes, reachableConcernShapes)
 		collectShapes(diagram.CaptureDeliverable_Shapes, reachableDeliverableShapes)
@@ -45,6 +47,7 @@ func (stager *Stager) enforceShapeOrphans() (needCommit bool) {
 	needCommit = unstageUnreachableOrphans(stager, reachableContentCorrShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableDiagramCorrShapes) || needCommit
 
+	needCommit = unstageUnreachableOrphans(stager, reachableConceptSetShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableStakeholderShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableConcernShapes) || needCommit
 	needCommit = unstageUnreachableOrphans(stager, reachableDeliverableShapes) || needCommit

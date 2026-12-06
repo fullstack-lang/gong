@@ -61,6 +61,30 @@ var _ ConcreteType = (*DiagramCorrespondenceShape)(nil)
 
 // --- Capture Endpoint Shapes ---
 
+type CaptureConceptSetShape struct {
+	Name              string
+	CaptureConceptSet *CaptureConceptSet
+	RectShape
+	ConcreteTypeFields
+}
+
+func (s *CaptureConceptSetShape) GetAbstractElement() AbstractType {
+	if s.CaptureConceptSet == nil {
+		return nil
+	}
+	return s.CaptureConceptSet
+}
+
+func (s *CaptureConceptSetShape) SetAbstractElement(abstractElement AbstractType) {
+	if abstractElement == nil {
+		s.CaptureConceptSet = nil
+		return
+	}
+	s.CaptureConceptSet = abstractElement.(*CaptureConceptSet)
+}
+
+var _ ConcreteType = (*CaptureConceptSetShape)(nil)
+
 type CaptureStakeholderShape struct {
 	Name        string
 	Stakeholder *capture.Stakeholder

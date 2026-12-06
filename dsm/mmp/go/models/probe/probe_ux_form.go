@@ -19,6 +19,10 @@ func FillUpFormFromGongstructName(
 		StageSetNewInstance_BookTargetImageShape_Stage(probe)
 	case "BookTargetParagraphShape", "models.BookTargetParagraphShape":
 		StageSetNewInstance_BookTargetParagraphShape_Stage(probe)
+	case "CaptureConceptSet", "models.CaptureConceptSet":
+		StageSetNewInstance_CaptureConceptSet_Stage(probe)
+	case "CaptureConceptSetShape", "models.CaptureConceptSetShape":
+		StageSetNewInstance_CaptureConceptSetShape_Stage(probe)
 	case "CaptureConceptShape", "models.CaptureConceptShape":
 		StageSetNewInstance_CaptureConceptShape_Stage(probe)
 	case "CaptureConcernShape", "models.CaptureConcernShape":

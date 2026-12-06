@@ -26,6 +26,26 @@ func (stage *Stage) ComputeReverseMaps() {
 		stage.CaptureStage.ComputeReverseMaps()
 	}
 	// insertion point per named struct
+	// Compute reverse map for named struct ContentCorrespondence
+	// insertion point per field
+	stage.ContentCorrespondence_CaptureConceptSets_reverseMap = make(map[*CaptureConceptSet]*ContentCorrespondence)
+	for contentcorrespondence := range stage.ContentCorrespondences {
+		_ = contentcorrespondence
+		for _, _captureconceptset := range contentcorrespondence.CaptureConceptSets {
+			stage.ContentCorrespondence_CaptureConceptSets_reverseMap[_captureconceptset] = contentcorrespondence
+		}
+	}
+
+	// Compute reverse map for named struct DiagramCorrespondence
+	// insertion point per field
+	stage.DiagramCorrespondence_CaptureConceptSets_reverseMap = make(map[*CaptureConceptSet]*DiagramCorrespondence)
+	for diagramcorrespondence := range stage.DiagramCorrespondences {
+		_ = diagramcorrespondence
+		for _, _captureconceptset := range diagramcorrespondence.CaptureConceptSets {
+			stage.DiagramCorrespondence_CaptureConceptSets_reverseMap[_captureconceptset] = diagramcorrespondence
+		}
+	}
+
 	// Compute reverse map for named struct DiagramMmp
 	// insertion point per field
 	stage.DiagramMmp_ContentCorrespondences_reverseMap = make(map[*ContentCorrespondence]*DiagramMmp)
@@ -54,6 +74,13 @@ func (stage *Stage) ComputeReverseMaps() {
 		_ = diagrammmp
 		for _, _diagramcorrespondenceshape := range diagrammmp.DiagramCorrespondence_Shapes {
 			stage.DiagramMmp_DiagramCorrespondence_Shapes_reverseMap[_diagramcorrespondenceshape] = diagrammmp
+		}
+	}
+	stage.DiagramMmp_CaptureConceptSet_Shapes_reverseMap = make(map[*CaptureConceptSetShape]*DiagramMmp)
+	for diagrammmp := range stage.DiagramMmps {
+		_ = diagrammmp
+		for _, _captureconceptsetshape := range diagrammmp.CaptureConceptSet_Shapes {
+			stage.DiagramMmp_CaptureConceptSet_Shapes_reverseMap[_captureconceptsetshape] = diagrammmp
 		}
 	}
 	stage.DiagramMmp_CaptureStakeholder_Shapes_reverseMap = make(map[*CaptureStakeholderShape]*DiagramMmp)
@@ -150,6 +177,13 @@ func (stage *Stage) ComputeReverseMaps() {
 			stage.Library_SubLibraries_reverseMap[_library] = library
 		}
 	}
+	stage.Library_CaptureConceptSets_reverseMap = make(map[*CaptureConceptSet]*Library)
+	for library := range stage.Librarys {
+		_ = library
+		for _, _captureconceptset := range library.CaptureConceptSets {
+			stage.Library_CaptureConceptSets_reverseMap[_captureconceptset] = library
+		}
+	}
 	stage.Library_ContentCorrespondences_reverseMap = make(map[*ContentCorrespondence]*Library)
 	for library := range stage.Librarys {
 		_ = library
@@ -213,6 +247,10 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 
 	res = __gong__appendInstances(res, stage.BookTargetParagraphShapes)
 
+	res = __gong__appendInstances(res, stage.CaptureConceptSets)
+
+	res = __gong__appendInstances(res, stage.CaptureConceptSetShapes)
+
 	res = __gong__appendInstances(res, stage.CaptureConceptShapes)
 
 	res = __gong__appendInstances(res, stage.CaptureConcernShapes)
@@ -266,6 +304,18 @@ func (booktargetimageshape *BookTargetImageShape) GongCopy() GongstructIF {
 func (booktargetparagraphshape *BookTargetParagraphShape) GongCopy() GongstructIF {
 	newInstance := new(BookTargetParagraphShape)
 	booktargetparagraphshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (captureconceptset *CaptureConceptSet) GongCopy() GongstructIF {
+	newInstance := new(CaptureConceptSet)
+	captureconceptset.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongCopy() GongstructIF {
+	newInstance := new(CaptureConceptSetShape)
+	captureconceptsetshape.GongCopyBasicFields(newInstance)
 	return newInstance
 }
 
@@ -368,6 +418,14 @@ func (booktargetimageshape *BookTargetImageShape) GongGetUUID(stage *Stage) stri
 
 func (booktargetparagraphshape *BookTargetParagraphShape) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, booktargetparagraphshape)
+}
+
+func (captureconceptset *CaptureConceptSet) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, captureconceptset)
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, captureconceptsetshape)
 }
 
 func (captureconceptshape *CaptureConceptShape) GongGetUUID(stage *Stage) string {
@@ -584,6 +642,40 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 		stage.BookTargetParagraphShapes_reference,
 		&stage.BookTargetParagraphShapes_referenceOrder,
 		stage.BookTargetParagraphShapes_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.CaptureConceptSets,
+		stage.CaptureConceptSet_stagedOrder,
+		stage.CaptureConceptSets_reference,
+		&stage.CaptureConceptSets_referenceOrder,
+		stage.CaptureConceptSets_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
+		stage.CaptureConceptSetShapes,
+		stage.CaptureConceptSetShape_stagedOrder,
+		stage.CaptureConceptSetShapes_reference,
+		&stage.CaptureConceptSetShapes_referenceOrder,
+		stage.CaptureConceptSetShapes_instance,
 		&newInstancesSlice,
 		&fieldsEditSlice,
 		&deletedInstancesSlice,
@@ -881,6 +973,10 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass1(stage, stage.BookTargetParagraphShapes, &stage.BookTargetParagraphShapes_reference, &stage.BookTargetParagraphShapes_referenceOrder, &stage.BookTargetParagraphShapes_instance)
 
+	__gong__computeReferencePass1(stage, stage.CaptureConceptSets, &stage.CaptureConceptSets_reference, &stage.CaptureConceptSets_referenceOrder, &stage.CaptureConceptSets_instance)
+
+	__gong__computeReferencePass1(stage, stage.CaptureConceptSetShapes, &stage.CaptureConceptSetShapes_reference, &stage.CaptureConceptSetShapes_referenceOrder, &stage.CaptureConceptSetShapes_instance)
+
 	__gong__computeReferencePass1(stage, stage.CaptureConceptShapes, &stage.CaptureConceptShapes_reference, &stage.CaptureConceptShapes_referenceOrder, &stage.CaptureConceptShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.CaptureConcernShapes, &stage.CaptureConcernShapes_reference, &stage.CaptureConcernShapes_referenceOrder, &stage.CaptureConcernShapes_instance)
@@ -917,6 +1013,10 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass2(stage.BookTargetImageShapes, stage.BookTargetImageShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.BookTargetParagraphShapes, stage.BookTargetParagraphShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.CaptureConceptSets, stage.CaptureConceptSets_reference, stage)
+
+	__gong__computeReferencePass2(stage.CaptureConceptSetShapes, stage.CaptureConceptSetShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.CaptureConceptShapes, stage.CaptureConceptShapes_reference, stage)
 
@@ -970,6 +1070,14 @@ func (booktargetimageshape *BookTargetImageShape) GongGetOrder(stage *Stage) uin
 
 func (booktargetparagraphshape *BookTargetParagraphShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.BookTargetParagraphShape_stagedOrder, stage.BookTargetParagraphShapes_referenceOrder, booktargetparagraphshape, "BookTargetParagraphShape")
+}
+
+func (captureconceptset *CaptureConceptSet) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.CaptureConceptSet_stagedOrder, stage.CaptureConceptSets_referenceOrder, captureconceptset, "CaptureConceptSet")
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.CaptureConceptSetShape_stagedOrder, stage.CaptureConceptSetShapes_referenceOrder, captureconceptsetshape, "CaptureConceptSetShape")
 }
 
 func (captureconceptshape *CaptureConceptShape) GongGetOrder(stage *Stage) uint {
@@ -1067,6 +1175,24 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongGetIdentifier(stag
 // GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
 func (booktargetparagraphshape *BookTargetParagraphShape) GongGetReferenceIdentifier(stage *Stage) string {
 	return booktargetparagraphshape.GongGetIdentifier(stage)
+}
+
+func (captureconceptset *CaptureConceptSet) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(captureconceptset, captureconceptset.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (captureconceptset *CaptureConceptSet) GongGetReferenceIdentifier(stage *Stage) string {
+	return captureconceptset.GongGetIdentifier(stage)
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(captureconceptsetshape, captureconceptsetshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (captureconceptsetshape *CaptureConceptSetShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return captureconceptsetshape.GongGetIdentifier(stage)
 }
 
 func (captureconceptshape *CaptureConceptShape) GongGetIdentifier(stage *Stage) string {
@@ -1214,6 +1340,14 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongMarshallIdentifier
 	return __gong__marshallIdentifier(booktargetparagraphshape.GongGetIdentifier(stage), "BookTargetParagraphShape", booktargetparagraphshape.Name)
 }
 
+func (captureconceptset *CaptureConceptSet) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(captureconceptset.GongGetIdentifier(stage), "CaptureConceptSet", captureconceptset.Name)
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(captureconceptsetshape.GongGetIdentifier(stage), "CaptureConceptSetShape", captureconceptsetshape.Name)
+}
+
 func (captureconceptshape *CaptureConceptShape) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(captureconceptshape.GongGetIdentifier(stage), "CaptureConceptShape", captureconceptshape.Name)
 }
@@ -1285,6 +1419,14 @@ func (booktargetimageshape *BookTargetImageShape) GongMarshallUnstaging(stage *S
 
 func (booktargetparagraphshape *BookTargetParagraphShape) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(booktargetparagraphshape.GongGetReferenceIdentifier(stage))
+}
+
+func (captureconceptset *CaptureConceptSet) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(captureconceptset.GongGetReferenceIdentifier(stage))
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(captureconceptsetshape.GongGetReferenceIdentifier(stage))
 }
 
 func (captureconceptshape *CaptureConceptShape) GongMarshallUnstaging(stage *Stage) string {

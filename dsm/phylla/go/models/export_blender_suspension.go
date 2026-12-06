@@ -1455,6 +1455,10 @@ def configure_scene_render(scene, camera_obj, world, samples, exposure=0.0):
 
 
 def resolve_output_directory():
+    env_out = os.environ.get("PHYLLA_OUT_DIR", "").strip()
+    if env_out and os.path.isdir(env_out) and os.access(env_out, os.W_OK):
+        return env_out
+
     try:
         space = getattr(bpy.context, "space_data", None)
         if space is not None and getattr(space, "text", None) is not None and space.text.filepath:

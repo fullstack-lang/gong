@@ -68,6 +68,10 @@ func (stager *Stager) treeLibrary(
 	addCreateItemButton(stager, confPlants)
 
 	if library == stager.getRootLibrary() || library.IsRootLibrary {
+		triggerGalleryRender := func() {
+			stager.StartRaytraceRender(RaytraceSceneGalleryMuseum, nil)
+		}
+
 		triggerGalleryExport := func() {
 			pyContent := stager.GenerateGalleryMuseumBlenderPy()
 			if pyContent == "" {
@@ -83,6 +87,14 @@ func (stager *Stager) treeLibrary(
 			stager.load()
 		}
 
+		galleryRenderInlineBtn := &tree.Button{
+			Name:            "render Gallery Museum (Cycles)",
+			Icon:            string(buttons.BUTTON_photo_camera),
+			ToolTipText:     "render all objects in a gallery/museum setting inside Phylla via headless Blender Cycles",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			OnClick:         triggerGalleryRender,
+		}
 		galleryInlineBtn := &tree.Button{
 			Name:            "export Gallery Museum Blender (.py)",
 			Icon:            string(buttons.BUTTON_blender),
@@ -91,10 +103,18 @@ func (stager *Stager) treeLibrary(
 			ToolTipPosition: tree.Above,
 			OnClick:         triggerGalleryExport,
 		}
-		libraryNode.Buttons = append([]*tree.Button{galleryInlineBtn}, libraryNode.Buttons...)
+		libraryNode.Buttons = append([]*tree.Button{galleryRenderInlineBtn, galleryInlineBtn}, libraryNode.Buttons...)
 
 		if libraryNode.Menu == nil {
 			libraryNode.Menu = &tree.Menu{Name: "Menu"}
+		}
+		galleryRenderMenuBtn := &tree.Button{
+			Name:            "render Gallery Museum (Cycles)",
+			Icon:            string(buttons.BUTTON_photo_camera),
+			ToolTipText:     "render all objects in a gallery/museum setting inside Phylla via headless Blender Cycles",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick:         triggerGalleryRender,
 		}
 		galleryMenuBtn := &tree.Button{
 			Name:            "export Gallery Museum Blender (.py)",
@@ -104,7 +124,7 @@ func (stager *Stager) treeLibrary(
 			ToolTipPosition: tree.Right,
 			OnClick:         triggerGalleryExport,
 		}
-		libraryNode.Menu.Buttons = append(libraryNode.Menu.Buttons, galleryMenuBtn)
+		libraryNode.Menu.Buttons = append(libraryNode.Menu.Buttons, galleryRenderMenuBtn, galleryMenuBtn)
 	}
 
 	if library == stager.getRootLibrary() && DataFS != nil {

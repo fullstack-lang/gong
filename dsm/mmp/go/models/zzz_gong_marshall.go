@@ -3751,6 +3751,78 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 		}
 	}
 	if stage != nil {
+		for _, captureconceptset := range __gong__sortStageSetInstances(stage.CaptureConceptSets, stage.CaptureConceptSet_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			captureconceptsetIdent := captureconceptset.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.CaptureConceptSet{Name: %s}).Stage(stage)", captureconceptsetIdent, __gong__toRawStringLiteral(captureconceptset.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", captureconceptsetIdent, __gong__toRawStringLiteral(captureconceptset.Name)))
+			if captureconceptset.Kind.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.Kind = models.%s", captureconceptsetIdent, captureconceptset.Kind.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.Kind = \"\"", captureconceptsetIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", captureconceptsetIdent, __gong__toRawStringLiteral(captureconceptset.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", captureconceptsetIdent, captureconceptset.IsExpanded))
+		}
+	}
+	if stage != nil {
+		for _, captureconceptsetshape := range __gong__sortStageSetInstances(stage.CaptureConceptSetShapes, stage.CaptureConceptSetShape_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			captureconceptsetshapeIdent := captureconceptsetshape.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.CaptureConceptSetShape{Name: %s}).Stage(stage)", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", captureconceptsetshapeIdent, captureconceptsetshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", captureconceptsetshapeIdent, captureconceptsetshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", captureconceptsetshapeIdent, captureconceptsetshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", captureconceptsetshapeIdent, captureconceptsetshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", captureconceptsetshapeIdent, captureconceptsetshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", captureconceptsetshapeIdent, captureconceptsetshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", captureconceptsetshapeIdent, captureconceptsetshape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", captureconceptsetshapeIdent, captureconceptsetshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", captureconceptsetshapeIdent, captureconceptsetshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", captureconceptsetshapeIdent, captureconceptsetshape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", captureconceptsetshapeIdent, captureconceptsetshape.IsLayoutDirectionDifferent))
+			if captureconceptsetshape.CaptureConceptSet != nil {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := captureconceptsetshape.CaptureConceptSet.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.CaptureConceptSet = %s", captureconceptsetshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
 		for _, captureconceptshape := range __gong__sortStageSetInstances(stage.CaptureConceptShapes, stage.CaptureConceptShape_stagedOrder) {
 			if lastStageDecl != "Stage" {
 				if declarations.Len() > 0 {
@@ -4143,6 +4215,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Rationale = %s", contentcorrespondenceIdent, __gong__toRawStringLiteral(contentcorrespondence.Rationale)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", contentcorrespondenceIdent, __gong__toRawStringLiteral(contentcorrespondence.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", contentcorrespondenceIdent, contentcorrespondence.IsExpanded))
+			for _, elem := range contentcorrespondence.CaptureConceptSets {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.CaptureConceptSets = append(%s.CaptureConceptSets, %s)", contentcorrespondenceIdent, contentcorrespondenceIdent, targetIdent))
+			}
 			for _, elem := range contentcorrespondence.CaptureStakeholders {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -4321,6 +4403,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.CaptionOverride = %s", diagramcorrespondenceIdent, __gong__toRawStringLiteral(diagramcorrespondence.CaptionOverride)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", diagramcorrespondenceIdent, __gong__toRawStringLiteral(diagramcorrespondence.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", diagramcorrespondenceIdent, diagramcorrespondence.IsExpanded))
+			for _, elem := range diagramcorrespondence.CaptureConceptSets {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.CaptureConceptSets = append(%s.CaptureConceptSets, %s)", diagramcorrespondenceIdent, diagramcorrespondenceIdent, targetIdent))
+			}
 			for _, elem := range diagramcorrespondence.CaptureDiagrams {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -4474,6 +4566,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DiagramCorrespondence_Shapes = append(%s.DiagramCorrespondence_Shapes, %s)", diagrammmpIdent, diagrammmpIdent, targetIdent))
 			}
+			for _, elem := range diagrammmp.CaptureConceptSet_Shapes {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.CaptureConceptSet_Shapes = append(%s.CaptureConceptSet_Shapes, %s)", diagrammmpIdent, diagrammmpIdent, targetIdent))
+			}
 			for _, elem := range diagrammmp.CaptureStakeholder_Shapes {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -4620,6 +4722,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.NbPixPerCharacter = %f", libraryIdent, library.NbPixPerCharacter))
 			values.WriteString(fmt.Sprintf("\n\t%s.LogoSVGFile = %s", libraryIdent, __gong__toRawStringLiteral(library.LogoSVGFile)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSubLibrariesNodeExpanded = %t", libraryIdent, library.IsSubLibrariesNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsConceptSetsNodeExpanded = %t", libraryIdent, library.IsConceptSetsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsContentCorrespondencesNodeExpanded = %t", libraryIdent, library.IsContentCorrespondencesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDiagramCorrespondencesNodeExpanded = %t", libraryIdent, library.IsDiagramCorrespondencesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDiagramsNodeExpanded = %t", libraryIdent, library.IsDiagramsNodeExpanded))
@@ -4634,6 +4737,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SubLibraries = append(%s.SubLibraries, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
+			for _, elem := range library.CaptureConceptSets {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.CaptureConceptSets = append(%s.CaptureConceptSets, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.ContentCorrespondences {
 				if lastStagePtr != "Stage" {
@@ -5322,6 +5435,81 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 		}
 	}
 	if stage != nil {
+		for _, captureconceptset := range __gong__sortStageSetInstances(stage.CaptureConceptSets, stage.CaptureConceptSet_stagedOrder) {
+			if stage.IsExternalInstance(captureconceptset) {
+				continue
+			}
+			captureconceptsetIdent := strings.Replace(captureconceptset.GongGetIdentifier(stage), "__models__", "__mmp__", 1)
+			isInstExported := stage.IsForcedExportInstance(captureconceptset)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(captureconceptset)
+				stage.RecordKnownExport(expIdent, "CaptureConceptSet", captureconceptset.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &mmp.CaptureConceptSet{Name: %s}", expIdent, __gong__toRawStringLiteral(captureconceptset.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", captureconceptsetIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&mmp.CaptureConceptSet{Name: %s}).Stage(stage)", captureconceptsetIdent, __gong__toRawStringLiteral(captureconceptset.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", captureconceptsetIdent, __gong__toRawStringLiteral(captureconceptset.Name)))
+			if captureconceptset.Kind.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.Kind = mmp.%s", captureconceptsetIdent, captureconceptset.Kind.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.Kind = \"\"", captureconceptsetIdent))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", captureconceptsetIdent, __gong__toRawStringLiteral(captureconceptset.ComputedPrefix)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", captureconceptsetIdent, captureconceptset.IsExpanded))
+		}
+	}
+	if stage != nil {
+		for _, captureconceptsetshape := range __gong__sortStageSetInstances(stage.CaptureConceptSetShapes, stage.CaptureConceptSetShape_stagedOrder) {
+			if stage.IsExternalInstance(captureconceptsetshape) {
+				continue
+			}
+			captureconceptsetshapeIdent := strings.Replace(captureconceptsetshape.GongGetIdentifier(stage), "__models__", "__mmp__", 1)
+			isInstExported := stage.IsForcedExportInstance(captureconceptsetshape)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(captureconceptsetshape)
+				stage.RecordKnownExport(expIdent, "CaptureConceptSetShape", captureconceptsetshape.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &mmp.CaptureConceptSetShape{Name: %s}", expIdent, __gong__toRawStringLiteral(captureconceptsetshape.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", captureconceptsetshapeIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&mmp.CaptureConceptSetShape{Name: %s}).Stage(stage)", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.X = %f", captureconceptsetshapeIdent, captureconceptsetshape.X))
+			values.WriteString(fmt.Sprintf("\n\t%s.Y = %f", captureconceptsetshapeIdent, captureconceptsetshape.Y))
+			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", captureconceptsetshapeIdent, captureconceptsetshape.Width))
+			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", captureconceptsetshapeIdent, captureconceptsetshape.Height))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHidden = %t", captureconceptsetshapeIdent, captureconceptsetshape.IsHidden))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsPresentationOverridden = %t", captureconceptsetshapeIdent, captureconceptsetshape.IsPresentationOverridden))
+			values.WriteString(fmt.Sprintf("\n\t%s.Color = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.Color)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FillOpacity = %f", captureconceptsetshapeIdent, captureconceptsetshape.FillOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.Stroke = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.Stroke)))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeWidth = %f", captureconceptsetshapeIdent, captureconceptsetshape.StrokeWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeOpacity = %f", captureconceptsetshapeIdent, captureconceptsetshape.StrokeOpacity))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.StrokeDashArray)))
+			values.WriteString(fmt.Sprintf("\n\t%s.RX = %f", captureconceptsetshapeIdent, captureconceptsetshape.RX))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontSize = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.FontSize)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontWeight = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.FontWeight)))
+			values.WriteString(fmt.Sprintf("\n\t%s.FontColor = %s", captureconceptsetshapeIdent, __gong__toRawStringLiteral(captureconceptsetshape.FontColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLayoutDirectionDifferent = %t", captureconceptsetshapeIdent, captureconceptsetshape.IsLayoutDirectionDifferent))
+			if captureconceptsetshape.CaptureConceptSet != nil {
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(captureconceptsetshape.CaptureConceptSet); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(captureconceptsetshape.CaptureConceptSet)
+				} else {
+					targetIdent = strings.Replace(captureconceptsetshape.CaptureConceptSet.GongGetIdentifier(stage), "__models__", "__mmp__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.CaptureConceptSet = %s", captureconceptsetshapeIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
 		for _, captureconceptshape := range __gong__sortStageSetInstances(stage.CaptureConceptShapes, stage.CaptureConceptShape_stagedOrder) {
 			if stage.IsExternalInstance(captureconceptshape) {
 				continue
@@ -5723,6 +5911,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Rationale = %s", contentcorrespondenceIdent, __gong__toRawStringLiteral(contentcorrespondence.Rationale)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", contentcorrespondenceIdent, __gong__toRawStringLiteral(contentcorrespondence.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", contentcorrespondenceIdent, contentcorrespondence.IsExpanded))
+			for _, elem := range contentcorrespondence.CaptureConceptSets {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__mmp__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.CaptureConceptSets = append(%s.CaptureConceptSets, %s)", contentcorrespondenceIdent, contentcorrespondenceIdent, targetIdent))
+			}
 			for _, elem := range contentcorrespondence.CaptureStakeholders {
 				if elem == nil {
 					continue
@@ -5934,6 +6136,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.CaptionOverride = %s", diagramcorrespondenceIdent, __gong__toRawStringLiteral(diagramcorrespondence.CaptionOverride)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", diagramcorrespondenceIdent, __gong__toRawStringLiteral(diagramcorrespondence.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", diagramcorrespondenceIdent, diagramcorrespondence.IsExpanded))
+			for _, elem := range diagramcorrespondence.CaptureConceptSets {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__mmp__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.CaptureConceptSets = append(%s.CaptureConceptSets, %s)", diagramcorrespondenceIdent, diagramcorrespondenceIdent, targetIdent))
+			}
 			for _, elem := range diagramcorrespondence.CaptureDiagrams {
 				if elem == nil {
 					continue
@@ -6114,6 +6330,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__mmp__", 1)
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.DiagramCorrespondence_Shapes = append(%s.DiagramCorrespondence_Shapes, %s)", diagrammmpIdent, diagrammmpIdent, targetIdent))
+			}
+			for _, elem := range diagrammmp.CaptureConceptSet_Shapes {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__mmp__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.CaptureConceptSet_Shapes = append(%s.CaptureConceptSet_Shapes, %s)", diagrammmpIdent, diagrammmpIdent, targetIdent))
 			}
 			for _, elem := range diagrammmp.CaptureStakeholder_Shapes {
 				if elem == nil {
@@ -6310,6 +6540,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.NbPixPerCharacter = %f", libraryIdent, library.NbPixPerCharacter))
 			values.WriteString(fmt.Sprintf("\n\t%s.LogoSVGFile = %s", libraryIdent, __gong__toRawStringLiteral(library.LogoSVGFile)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSubLibrariesNodeExpanded = %t", libraryIdent, library.IsSubLibrariesNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsConceptSetsNodeExpanded = %t", libraryIdent, library.IsConceptSetsNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsContentCorrespondencesNodeExpanded = %t", libraryIdent, library.IsContentCorrespondencesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDiagramCorrespondencesNodeExpanded = %t", libraryIdent, library.IsDiagramCorrespondencesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDiagramsNodeExpanded = %t", libraryIdent, library.IsDiagramsNodeExpanded))
@@ -6328,6 +6559,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__mmp__", 1)
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SubLibraries = append(%s.SubLibraries, %s)", libraryIdent, libraryIdent, targetIdent))
+			}
+			for _, elem := range library.CaptureConceptSets {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__mmp__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.CaptureConceptSets = append(%s.CaptureConceptSets, %s)", libraryIdent, libraryIdent, targetIdent))
 			}
 			for _, elem := range library.ContentCorrespondences {
 				if elem == nil {
@@ -6429,7 +6674,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			}
 		}
 	}
-	validLocalStructs := map[string]bool{"BookTargetBookShape": true, "BookTargetChapterShape": true, "BookTargetImageShape": true, "BookTargetParagraphShape": true, "CaptureConceptShape": true, "CaptureConcernShape": true, "CaptureDeliverableShape": true, "CaptureDiagramShape": true, "CaptureNoteShape": true, "CaptureRequirementShape": true, "CaptureStakeholderShape": true, "CaptureViewShape": true, "ContentCorrespondence": true, "ContentCorrespondenceShape": true, "DiagramCorrespondence": true, "DiagramCorrespondenceShape": true, "DiagramMmp": true, "Library": true}
+	validLocalStructs := map[string]bool{"BookTargetBookShape": true, "BookTargetChapterShape": true, "BookTargetImageShape": true, "BookTargetParagraphShape": true, "CaptureConceptSet": true, "CaptureConceptSetShape": true, "CaptureConceptShape": true, "CaptureConcernShape": true, "CaptureDeliverableShape": true, "CaptureDiagramShape": true, "CaptureNoteShape": true, "CaptureRequirementShape": true, "CaptureStakeholderShape": true, "CaptureViewShape": true, "ContentCorrespondence": true, "ContentCorrespondenceShape": true, "DiagramCorrespondence": true, "DiagramCorrespondenceShape": true, "DiagramMmp": true, "Library": true}
 	if stage != nil {
 		var tombstones []gong_runtime.KnownExportInfo
 		for _, ke := range stage.GetKnownExportsMap() {
@@ -6718,6 +6963,78 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongMarshallField(stag
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct BookTargetParagraphShape", fieldName)
+	}
+	return
+}
+
+func (captureconceptset *CaptureConceptSet) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := captureconceptset.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", captureconceptset.Name)
+	case "Kind":
+		res = __gong__marshallEnumString(ident, "Kind", captureconceptset.Kind.ToCodeString())
+	case "ComputedPrefix":
+		res = __gong__marshallString(ident, "ComputedPrefix", captureconceptset.ComputedPrefix)
+	case "IsExpanded":
+		res = __gong__marshallBool(ident, "IsExpanded", captureconceptset.IsExpanded)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct CaptureConceptSet", fieldName)
+	}
+	return
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := captureconceptsetshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", captureconceptsetshape.Name)
+	case "X":
+		res = __gong__marshallFloat(ident, "X", captureconceptsetshape.X)
+	case "Y":
+		res = __gong__marshallFloat(ident, "Y", captureconceptsetshape.Y)
+	case "Width":
+		res = __gong__marshallFloat(ident, "Width", captureconceptsetshape.Width)
+	case "Height":
+		res = __gong__marshallFloat(ident, "Height", captureconceptsetshape.Height)
+	case "IsHidden":
+		res = __gong__marshallBool(ident, "IsHidden", captureconceptsetshape.IsHidden)
+	case "IsPresentationOverridden":
+		res = __gong__marshallBool(ident, "IsPresentationOverridden", captureconceptsetshape.IsPresentationOverridden)
+	case "Color":
+		res = __gong__marshallString(ident, "Color", captureconceptsetshape.Color)
+	case "FillOpacity":
+		res = __gong__marshallFloat(ident, "FillOpacity", captureconceptsetshape.FillOpacity)
+	case "Stroke":
+		res = __gong__marshallString(ident, "Stroke", captureconceptsetshape.Stroke)
+	case "StrokeWidth":
+		res = __gong__marshallFloat(ident, "StrokeWidth", captureconceptsetshape.StrokeWidth)
+	case "StrokeOpacity":
+		res = __gong__marshallFloat(ident, "StrokeOpacity", captureconceptsetshape.StrokeOpacity)
+	case "StrokeDashArray":
+		res = __gong__marshallString(ident, "StrokeDashArray", captureconceptsetshape.StrokeDashArray)
+	case "RX":
+		res = __gong__marshallFloat(ident, "RX", captureconceptsetshape.RX)
+	case "FontSize":
+		res = __gong__marshallString(ident, "FontSize", captureconceptsetshape.FontSize)
+	case "FontWeight":
+		res = __gong__marshallString(ident, "FontWeight", captureconceptsetshape.FontWeight)
+	case "FontColor":
+		res = __gong__marshallString(ident, "FontColor", captureconceptsetshape.FontColor)
+	case "IsLayoutDirectionDifferent":
+		res = __gong__marshallBool(ident, "IsLayoutDirectionDifferent", captureconceptsetshape.IsLayoutDirectionDifferent)
+
+	case "CaptureConceptSet":
+		if captureconceptsetshape.CaptureConceptSet != nil {
+			res = __gong__marshallPointer(ident, "CaptureConceptSet", captureconceptsetshape.CaptureConceptSet.GongGetIdentifier(stage))
+		} else {
+			res = __gong__marshallPointer(ident, "CaptureConceptSet", "nil")
+		}
+	default:
+		log.Panicf("Unknown field %s for Gongstruct CaptureConceptSetShape", fieldName)
 	}
 	return
 }
@@ -7113,6 +7430,12 @@ func (contentcorrespondence *ContentCorrespondence) GongMarshallField(stage *Sta
 	case "IsExpanded":
 		res = __gong__marshallBool(ident, "IsExpanded", contentcorrespondence.IsExpanded)
 
+	case "CaptureConceptSets":
+		var sb strings.Builder
+		for _, _captureconceptset := range contentcorrespondence.CaptureConceptSets {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "CaptureConceptSets", _captureconceptset.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	default:
 		log.Panicf("Unknown field %s for Gongstruct ContentCorrespondence", fieldName)
 	}
@@ -7185,6 +7508,12 @@ func (diagramcorrespondence *DiagramCorrespondence) GongMarshallField(stage *Sta
 	case "IsExpanded":
 		res = __gong__marshallBool(ident, "IsExpanded", diagramcorrespondence.IsExpanded)
 
+	case "CaptureConceptSets":
+		var sb strings.Builder
+		for _, _captureconceptset := range diagramcorrespondence.CaptureConceptSets {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "CaptureConceptSets", _captureconceptset.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	default:
 		log.Panicf("Unknown field %s for Gongstruct DiagramCorrespondence", fieldName)
 	}
@@ -7305,6 +7634,12 @@ func (diagrammmp *DiagramMmp) GongMarshallField(stage *Stage, fieldName string) 
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "DiagramCorrespondence_Shapes", _diagramcorrespondenceshape.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
+	case "CaptureConceptSet_Shapes":
+		var sb strings.Builder
+		for _, _captureconceptsetshape := range diagrammmp.CaptureConceptSet_Shapes {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "CaptureConceptSet_Shapes", _captureconceptsetshape.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	case "CaptureStakeholder_Shapes":
 		var sb strings.Builder
 		for _, _capturestakeholdershape := range diagrammmp.CaptureStakeholder_Shapes {
@@ -7403,6 +7738,8 @@ func (library *Library) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = __gong__marshallString(ident, "LogoSVGFile", library.LogoSVGFile)
 	case "IsSubLibrariesNodeExpanded":
 		res = __gong__marshallBool(ident, "IsSubLibrariesNodeExpanded", library.IsSubLibrariesNodeExpanded)
+	case "IsConceptSetsNodeExpanded":
+		res = __gong__marshallBool(ident, "IsConceptSetsNodeExpanded", library.IsConceptSetsNodeExpanded)
 	case "IsContentCorrespondencesNodeExpanded":
 		res = __gong__marshallBool(ident, "IsContentCorrespondencesNodeExpanded", library.IsContentCorrespondencesNodeExpanded)
 	case "IsDiagramCorrespondencesNodeExpanded":
@@ -7418,6 +7755,12 @@ func (library *Library) GongMarshallField(stage *Stage, fieldName string) (res s
 		var sb strings.Builder
 		for _, _library := range library.SubLibraries {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "SubLibraries", _library.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "CaptureConceptSets":
+		var sb strings.Builder
+		for _, _captureconceptset := range library.CaptureConceptSets {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "CaptureConceptSets", _captureconceptset.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	case "ContentCorrespondences":
@@ -7576,6 +7919,49 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongMarshallAllFields(
 		initializerStatements.WriteString(booktargetparagraphshape.GongMarshallField(stage, "FontWeight"))
 		initializerStatements.WriteString(booktargetparagraphshape.GongMarshallField(stage, "FontColor"))
 		initializerStatements.WriteString(booktargetparagraphshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (captureconceptset *CaptureConceptSet) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(captureconceptset.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(captureconceptset.GongMarshallField(stage, "Kind"))
+		initializerStatements.WriteString(captureconceptset.GongMarshallField(stage, "ComputedPrefix"))
+		initializerStatements.WriteString(captureconceptset.GongMarshallField(stage, "IsExpanded"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (captureconceptsetshape *CaptureConceptSetShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "Name"))
+		pointersInitializesStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "CaptureConceptSet"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "X"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "Y"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "Width"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "Height"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "IsHidden"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "IsPresentationOverridden"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "Color"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "FillOpacity"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "Stroke"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "StrokeWidth"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "StrokeOpacity"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "StrokeDashArray"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "RX"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "FontSize"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "FontWeight"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "FontColor"))
+		initializerStatements.WriteString(captureconceptsetshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -7813,6 +8199,7 @@ func (contentcorrespondence *ContentCorrespondence) GongMarshallAllFields(stage 
 		initializerStatements.WriteString(contentcorrespondence.GongMarshallField(stage, "Name"))
 		initializerStatements.WriteString(contentcorrespondence.GongMarshallField(stage, "Role"))
 		initializerStatements.WriteString(contentcorrespondence.GongMarshallField(stage, "Rationale"))
+		pointersInitializesStatements.WriteString(contentcorrespondence.GongMarshallField(stage, "CaptureConceptSets"))
 		initializerStatements.WriteString(contentcorrespondence.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(contentcorrespondence.GongMarshallField(stage, "IsExpanded"))
 	}
@@ -7856,6 +8243,7 @@ func (diagramcorrespondence *DiagramCorrespondence) GongMarshallAllFields(stage 
 	{ // Insertion point for basic fields value assignment
 		initializerStatements.WriteString(diagramcorrespondence.GongMarshallField(stage, "Name"))
 		initializerStatements.WriteString(diagramcorrespondence.GongMarshallField(stage, "CaptionOverride"))
+		pointersInitializesStatements.WriteString(diagramcorrespondence.GongMarshallField(stage, "CaptureConceptSets"))
 		initializerStatements.WriteString(diagramcorrespondence.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(diagramcorrespondence.GongMarshallField(stage, "IsExpanded"))
 	}
@@ -7913,6 +8301,7 @@ func (diagrammmp *DiagramMmp) GongMarshallAllFields(stage *Stage) (initRes strin
 		pointersInitializesStatements.WriteString(diagrammmp.GongMarshallField(stage, "ContentCorrespondence_Shapes"))
 		pointersInitializesStatements.WriteString(diagrammmp.GongMarshallField(stage, "DiagramCorrespondences"))
 		pointersInitializesStatements.WriteString(diagrammmp.GongMarshallField(stage, "DiagramCorrespondence_Shapes"))
+		pointersInitializesStatements.WriteString(diagrammmp.GongMarshallField(stage, "CaptureConceptSet_Shapes"))
 		pointersInitializesStatements.WriteString(diagrammmp.GongMarshallField(stage, "CaptureStakeholder_Shapes"))
 		pointersInitializesStatements.WriteString(diagrammmp.GongMarshallField(stage, "CaptureConcern_Shapes"))
 		pointersInitializesStatements.WriteString(diagrammmp.GongMarshallField(stage, "CaptureDeliverable_Shapes"))
@@ -7944,6 +8333,7 @@ func (library *Library) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		initializerStatements.WriteString(library.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsExpanded"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "SubLibraries"))
+		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "CaptureConceptSets"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "ContentCorrespondences"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "DiagramCorrespondences"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "Diagrams"))
@@ -7952,6 +8342,7 @@ func (library *Library) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		initializerStatements.WriteString(library.GongMarshallField(stage, "LogoSVGFile"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsSubLibrariesNodeExpanded"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "SubLibrariesWhoseNodeIsExpanded"))
+		initializerStatements.WriteString(library.GongMarshallField(stage, "IsConceptSetsNodeExpanded"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsContentCorrespondencesNodeExpanded"))
 		pointersInitializesStatements.WriteString(library.GongMarshallField(stage, "ContentCorrespondencesWhoseNodeIsExpanded"))
 		initializerStatements.WriteString(library.GongMarshallField(stage, "IsDiagramCorrespondencesNodeExpanded"))

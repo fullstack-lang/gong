@@ -131,6 +131,58 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongAfterDeleteFromFro
 	}
 }
 
+func (captureconceptset *CaptureConceptSet) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterCaptureConceptSetCreateCallback != nil {
+		stage.OnAfterCaptureConceptSetCreateCallback.OnAfterCreate(stage, captureconceptset)
+	}
+}
+
+func (captureconceptset *CaptureConceptSet) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterCaptureConceptSetUpdateCallback != nil {
+		var frontCaptureConceptSet *CaptureConceptSet
+		if front != nil {
+			frontCaptureConceptSet, _ = front.(*CaptureConceptSet)
+		}
+		stage.OnAfterCaptureConceptSetUpdateCallback.OnAfterUpdate(stage, captureconceptset, frontCaptureConceptSet)
+	}
+}
+
+func (captureconceptset *CaptureConceptSet) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterCaptureConceptSetDeleteCallback != nil {
+		var frontCaptureConceptSet *CaptureConceptSet
+		if front != nil {
+			frontCaptureConceptSet, _ = front.(*CaptureConceptSet)
+		}
+		stage.OnAfterCaptureConceptSetDeleteCallback.OnAfterDelete(stage, captureconceptset, frontCaptureConceptSet)
+	}
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterCaptureConceptSetShapeCreateCallback != nil {
+		stage.OnAfterCaptureConceptSetShapeCreateCallback.OnAfterCreate(stage, captureconceptsetshape)
+	}
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterCaptureConceptSetShapeUpdateCallback != nil {
+		var frontCaptureConceptSetShape *CaptureConceptSetShape
+		if front != nil {
+			frontCaptureConceptSetShape, _ = front.(*CaptureConceptSetShape)
+		}
+		stage.OnAfterCaptureConceptSetShapeUpdateCallback.OnAfterUpdate(stage, captureconceptsetshape, frontCaptureConceptSetShape)
+	}
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterCaptureConceptSetShapeDeleteCallback != nil {
+		var frontCaptureConceptSetShape *CaptureConceptSetShape
+		if front != nil {
+			frontCaptureConceptSetShape, _ = front.(*CaptureConceptSetShape)
+		}
+		stage.OnAfterCaptureConceptSetShapeDeleteCallback.OnAfterDelete(stage, captureconceptsetshape, frontCaptureConceptSetShape)
+	}
+}
+
 func (captureconceptshape *CaptureConceptShape) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterCaptureConceptShapeCreateCallback != nil {
 		stage.OnAfterCaptureConceptShapeCreateCallback.OnAfterCreate(stage, captureconceptshape)

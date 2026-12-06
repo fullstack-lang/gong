@@ -35,6 +35,16 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongIsStaged(stage *St
 	return ok
 }
 
+func (captureconceptset *CaptureConceptSet) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.CaptureConceptSets[captureconceptset]
+	return ok
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.CaptureConceptSetShapes[captureconceptsetshape]
+	return ok
+}
+
 func (captureconceptshape *CaptureConceptShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.CaptureConceptShapes[captureconceptshape]
 	return ok
@@ -173,6 +183,39 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongStageBranch(stage 
 
 }
 
+func (captureconceptset *CaptureConceptSet) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(captureconceptset) {
+		return
+	}
+
+	captureconceptset.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(captureconceptsetshape) {
+		return
+	}
+
+	captureconceptsetshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if captureconceptsetshape.CaptureConceptSet != nil {
+		stage.StageBranch(captureconceptsetshape.CaptureConceptSet)
+	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (captureconceptshape *CaptureConceptShape) GongStageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -305,6 +348,9 @@ func (contentcorrespondence *ContentCorrespondence) GongStageBranch(stage *Stage
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _captureconceptset := range contentcorrespondence.CaptureConceptSets {
+		stage.StageBranch(_captureconceptset)
+	}
 
 }
 
@@ -338,6 +384,9 @@ func (diagramcorrespondence *DiagramCorrespondence) GongStageBranch(stage *Stage
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _captureconceptset := range diagramcorrespondence.CaptureConceptSets {
+		stage.StageBranch(_captureconceptset)
+	}
 
 }
 
@@ -382,6 +431,9 @@ func (diagrammmp *DiagramMmp) GongStageBranch(stage *Stage) {
 	}
 	for _, _diagramcorrespondenceshape := range diagrammmp.DiagramCorrespondence_Shapes {
 		stage.StageBranch(_diagramcorrespondenceshape)
+	}
+	for _, _captureconceptsetshape := range diagrammmp.CaptureConceptSet_Shapes {
+		stage.StageBranch(_captureconceptsetshape)
 	}
 	for _, _capturestakeholdershape := range diagrammmp.CaptureStakeholder_Shapes {
 		stage.StageBranch(_capturestakeholdershape)
@@ -437,6 +489,9 @@ func (library *Library) GongStageBranch(stage *Stage) {
 	for _, _library := range library.SubLibraries {
 		stage.StageBranch(_library)
 	}
+	for _, _captureconceptset := range library.CaptureConceptSets {
+		stage.StageBranch(_captureconceptset)
+	}
 	for _, _contentcorrespondence := range library.ContentCorrespondences {
 		stage.StageBranch(_contentcorrespondence)
 	}
@@ -486,6 +541,14 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 
 	case *BookTargetParagraphShape:
 		toT := GongCopyBranchBookTargetParagraphShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *CaptureConceptSet:
+		toT := GongCopyBranchCaptureConceptSet(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *CaptureConceptSetShape:
+		toT := GongCopyBranchCaptureConceptSetShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	case *CaptureConceptShape:
@@ -605,6 +668,39 @@ func GongCopyBranchBookTargetParagraphShape(mapOrigCopy map[any]any, booktargetp
 	booktargetparagraphshapeFrom.GongCopyBasicFields(booktargetparagraphshapeTo)
 
 	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchCaptureConceptSet(mapOrigCopy map[any]any, captureconceptsetFrom *CaptureConceptSet) (captureconceptsetTo *CaptureConceptSet) {
+	var alreadyCopied bool
+	captureconceptsetTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, captureconceptsetFrom)
+	if alreadyCopied {
+		return
+	}
+	captureconceptsetFrom.GongCopyBasicFields(captureconceptsetTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchCaptureConceptSetShape(mapOrigCopy map[any]any, captureconceptsetshapeFrom *CaptureConceptSetShape) (captureconceptsetshapeTo *CaptureConceptSetShape) {
+	var alreadyCopied bool
+	captureconceptsetshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, captureconceptsetshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	captureconceptsetshapeFrom.GongCopyBasicFields(captureconceptsetshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+	if captureconceptsetshapeFrom.CaptureConceptSet != nil {
+		captureconceptsetshapeTo.CaptureConceptSet = GongCopyBranchCaptureConceptSet(mapOrigCopy, captureconceptsetshapeFrom.CaptureConceptSet)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 
@@ -742,6 +838,9 @@ func GongCopyBranchContentCorrespondence(mapOrigCopy map[any]any, contentcorresp
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _captureconceptset := range contentcorrespondenceFrom.CaptureConceptSets {
+		contentcorrespondenceTo.CaptureConceptSets = append(contentcorrespondenceTo.CaptureConceptSets, GongCopyBranchCaptureConceptSet(mapOrigCopy, _captureconceptset))
+	}
 
 	return
 }
@@ -775,6 +874,9 @@ func GongCopyBranchDiagramCorrespondence(mapOrigCopy map[any]any, diagramcorresp
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _captureconceptset := range diagramcorrespondenceFrom.CaptureConceptSets {
+		diagramcorrespondenceTo.CaptureConceptSets = append(diagramcorrespondenceTo.CaptureConceptSets, GongCopyBranchCaptureConceptSet(mapOrigCopy, _captureconceptset))
+	}
 
 	return
 }
@@ -819,6 +921,9 @@ func GongCopyBranchDiagramMmp(mapOrigCopy map[any]any, diagrammmpFrom *DiagramMm
 	}
 	for _, _diagramcorrespondenceshape := range diagrammmpFrom.DiagramCorrespondence_Shapes {
 		diagrammmpTo.DiagramCorrespondence_Shapes = append(diagrammmpTo.DiagramCorrespondence_Shapes, GongCopyBranchDiagramCorrespondenceShape(mapOrigCopy, _diagramcorrespondenceshape))
+	}
+	for _, _captureconceptsetshape := range diagrammmpFrom.CaptureConceptSet_Shapes {
+		diagrammmpTo.CaptureConceptSet_Shapes = append(diagrammmpTo.CaptureConceptSet_Shapes, GongCopyBranchCaptureConceptSetShape(mapOrigCopy, _captureconceptsetshape))
 	}
 	for _, _capturestakeholdershape := range diagrammmpFrom.CaptureStakeholder_Shapes {
 		diagrammmpTo.CaptureStakeholder_Shapes = append(diagrammmpTo.CaptureStakeholder_Shapes, GongCopyBranchCaptureStakeholderShape(mapOrigCopy, _capturestakeholdershape))
@@ -873,6 +978,9 @@ func GongCopyBranchLibrary(mapOrigCopy map[any]any, libraryFrom *Library) (libra
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _library := range libraryFrom.SubLibraries {
 		libraryTo.SubLibraries = append(libraryTo.SubLibraries, GongCopyBranchLibrary(mapOrigCopy, _library))
+	}
+	for _, _captureconceptset := range libraryFrom.CaptureConceptSets {
+		libraryTo.CaptureConceptSets = append(libraryTo.CaptureConceptSets, GongCopyBranchCaptureConceptSet(mapOrigCopy, _captureconceptset))
 	}
 	for _, _contentcorrespondence := range libraryFrom.ContentCorrespondences {
 		libraryTo.ContentCorrespondences = append(libraryTo.ContentCorrespondences, GongCopyBranchContentCorrespondence(mapOrigCopy, _contentcorrespondence))
@@ -966,6 +1074,39 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongUnstageBranch(stag
 	booktargetparagraphshape.Unstage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (captureconceptset *CaptureConceptSet) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(captureconceptset) {
+		return
+	}
+
+	captureconceptset.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (captureconceptsetshape *CaptureConceptSetShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(captureconceptsetshape) {
+		return
+	}
+
+	captureconceptsetshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+	if captureconceptsetshape.CaptureConceptSet != nil {
+		stage.UnstageBranch(captureconceptsetshape.CaptureConceptSet)
+	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
 
@@ -1103,6 +1244,9 @@ func (contentcorrespondence *ContentCorrespondence) GongUnstageBranch(stage *Sta
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _captureconceptset := range contentcorrespondence.CaptureConceptSets {
+		stage.UnstageBranch(_captureconceptset)
+	}
 
 }
 
@@ -1136,6 +1280,9 @@ func (diagramcorrespondence *DiagramCorrespondence) GongUnstageBranch(stage *Sta
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _captureconceptset := range diagramcorrespondence.CaptureConceptSets {
+		stage.UnstageBranch(_captureconceptset)
+	}
 
 }
 
@@ -1180,6 +1327,9 @@ func (diagrammmp *DiagramMmp) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _diagramcorrespondenceshape := range diagrammmp.DiagramCorrespondence_Shapes {
 		stage.UnstageBranch(_diagramcorrespondenceshape)
+	}
+	for _, _captureconceptsetshape := range diagrammmp.CaptureConceptSet_Shapes {
+		stage.UnstageBranch(_captureconceptsetshape)
 	}
 	for _, _capturestakeholdershape := range diagrammmp.CaptureStakeholder_Shapes {
 		stage.UnstageBranch(_capturestakeholdershape)
@@ -1235,6 +1385,9 @@ func (library *Library) GongUnstageBranch(stage *Stage) {
 	for _, _library := range library.SubLibraries {
 		stage.UnstageBranch(_library)
 	}
+	for _, _captureconceptset := range library.CaptureConceptSets {
+		stage.UnstageBranch(_captureconceptset)
+	}
 	for _, _contentcorrespondence := range library.ContentCorrespondences {
 		stage.UnstageBranch(_contentcorrespondence)
 	}
@@ -1277,6 +1430,17 @@ func (reference *BookTargetImageShape) GongReconstructPointersFromReferences(sta
 
 func (reference *BookTargetParagraphShape) GongReconstructPointersFromReferences(stage *Stage, instance *BookTargetParagraphShape) {
 	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *CaptureConceptSet) GongReconstructPointersFromReferences(stage *Stage, instance *CaptureConceptSet) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *CaptureConceptSetShape) GongReconstructPointersFromReferences(stage *Stage, instance *CaptureConceptSetShape) {
+	// insertion point for pointers field
+	__gong__reconstructPointer(&reference.CaptureConceptSet, stage.CaptureConceptSets_reference, instance.CaptureConceptSet)
 	// insertion point for slice of pointers field
 }
 
@@ -1323,6 +1487,7 @@ func (reference *CaptureViewShape) GongReconstructPointersFromReferences(stage *
 func (reference *ContentCorrespondence) GongReconstructPointersFromReferences(stage *Stage, instance *ContentCorrespondence) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.CaptureConceptSets, stage.CaptureConceptSets_reference, instance.CaptureConceptSets)
 }
 
 func (reference *ContentCorrespondenceShape) GongReconstructPointersFromReferences(stage *Stage, instance *ContentCorrespondenceShape) {
@@ -1334,6 +1499,7 @@ func (reference *ContentCorrespondenceShape) GongReconstructPointersFromReferenc
 func (reference *DiagramCorrespondence) GongReconstructPointersFromReferences(stage *Stage, instance *DiagramCorrespondence) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.CaptureConceptSets, stage.CaptureConceptSets_reference, instance.CaptureConceptSets)
 }
 
 func (reference *DiagramCorrespondenceShape) GongReconstructPointersFromReferences(stage *Stage, instance *DiagramCorrespondenceShape) {
@@ -1349,6 +1515,7 @@ func (reference *DiagramMmp) GongReconstructPointersFromReferences(stage *Stage,
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ContentCorrespondence_Shapes, stage.ContentCorrespondenceShapes_reference, instance.ContentCorrespondence_Shapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.DiagramCorrespondences, stage.DiagramCorrespondences_reference, instance.DiagramCorrespondences)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.DiagramCorrespondence_Shapes, stage.DiagramCorrespondenceShapes_reference, instance.DiagramCorrespondence_Shapes)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.CaptureConceptSet_Shapes, stage.CaptureConceptSetShapes_reference, instance.CaptureConceptSet_Shapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.CaptureStakeholder_Shapes, stage.CaptureStakeholderShapes_reference, instance.CaptureStakeholder_Shapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.CaptureConcern_Shapes, stage.CaptureConcernShapes_reference, instance.CaptureConcern_Shapes)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.CaptureDeliverable_Shapes, stage.CaptureDeliverableShapes_reference, instance.CaptureDeliverable_Shapes)
@@ -1367,6 +1534,7 @@ func (reference *Library) GongReconstructPointersFromReferences(stage *Stage, in
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.SubLibraries, stage.Librarys_reference, instance.SubLibraries)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.CaptureConceptSets, stage.CaptureConceptSets_reference, instance.CaptureConceptSets)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ContentCorrespondences, stage.ContentCorrespondences_reference, instance.ContentCorrespondences)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.DiagramCorrespondences, stage.DiagramCorrespondences_reference, instance.DiagramCorrespondences)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Diagrams, stage.DiagramMmps_reference, instance.Diagrams)
@@ -1394,6 +1562,17 @@ func (reference *BookTargetImageShape) GongReconstructPointersFromInstances(stag
 
 func (reference *BookTargetParagraphShape) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *CaptureConceptSet) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *CaptureConceptSetShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	__gong__reconstructPointerFromInstance(&reference.CaptureConceptSet, stage.CaptureConceptSets_instance)
 	// insertion point for slice of pointers fields
 }
 
@@ -1440,6 +1619,7 @@ func (reference *CaptureViewShape) GongReconstructPointersFromInstances(stage *S
 func (reference *ContentCorrespondence) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.CaptureConceptSets, stage.CaptureConceptSets_instance)
 }
 
 func (reference *ContentCorrespondenceShape) GongReconstructPointersFromInstances(stage *Stage) {
@@ -1451,6 +1631,7 @@ func (reference *ContentCorrespondenceShape) GongReconstructPointersFromInstance
 func (reference *DiagramCorrespondence) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.CaptureConceptSets, stage.CaptureConceptSets_instance)
 }
 
 func (reference *DiagramCorrespondenceShape) GongReconstructPointersFromInstances(stage *Stage) {
@@ -1466,6 +1647,7 @@ func (reference *DiagramMmp) GongReconstructPointersFromInstances(stage *Stage) 
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ContentCorrespondence_Shapes, stage.ContentCorrespondenceShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.DiagramCorrespondences, stage.DiagramCorrespondences_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.DiagramCorrespondence_Shapes, stage.DiagramCorrespondenceShapes_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.CaptureConceptSet_Shapes, stage.CaptureConceptSetShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.CaptureStakeholder_Shapes, stage.CaptureStakeholderShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.CaptureConcern_Shapes, stage.CaptureConcernShapes_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.CaptureDeliverable_Shapes, stage.CaptureDeliverableShapes_instance)
@@ -1484,6 +1666,7 @@ func (reference *Library) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.SubLibraries, stage.Librarys_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.CaptureConceptSets, stage.CaptureConceptSets_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ContentCorrespondences, stage.ContentCorrespondences_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.DiagramCorrespondences, stage.DiagramCorrespondences_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Diagrams, stage.DiagramMmps_instance)
@@ -1737,6 +1920,91 @@ func (booktargetparagraphshape *BookTargetParagraphShape) GongDiff(stage *Stage,
 	}
 	if booktargetparagraphshape.IsLayoutDirectionDifferent != booktargetparagraphshapeOther.IsLayoutDirectionDifferent {
 		diffs = append(diffs, booktargetparagraphshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (captureconceptset *CaptureConceptSet) GongDiff(stage *Stage, captureconceptsetOther *CaptureConceptSet) (diffs []string) {
+	// insertion point for field diffs
+	if captureconceptset.Name != captureconceptsetOther.Name {
+		diffs = append(diffs, captureconceptset.GongMarshallField(stage, "Name"))
+	}
+	if captureconceptset.Kind != captureconceptsetOther.Kind {
+		diffs = append(diffs, captureconceptset.GongMarshallField(stage, "Kind"))
+	}
+	if captureconceptset.ComputedPrefix != captureconceptsetOther.ComputedPrefix {
+		diffs = append(diffs, captureconceptset.GongMarshallField(stage, "ComputedPrefix"))
+	}
+	if captureconceptset.IsExpanded != captureconceptsetOther.IsExpanded {
+		diffs = append(diffs, captureconceptset.GongMarshallField(stage, "IsExpanded"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (captureconceptsetshape *CaptureConceptSetShape) GongDiff(stage *Stage, captureconceptsetshapeOther *CaptureConceptSetShape) (diffs []string) {
+	// insertion point for field diffs
+	if captureconceptsetshape.Name != captureconceptsetshapeOther.Name {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "Name"))
+	}
+	if captureconceptsetshape.CaptureConceptSet != captureconceptsetshapeOther.CaptureConceptSet {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "CaptureConceptSet"))
+	}
+	if captureconceptsetshape.X != captureconceptsetshapeOther.X {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "X"))
+	}
+	if captureconceptsetshape.Y != captureconceptsetshapeOther.Y {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "Y"))
+	}
+	if captureconceptsetshape.Width != captureconceptsetshapeOther.Width {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "Width"))
+	}
+	if captureconceptsetshape.Height != captureconceptsetshapeOther.Height {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "Height"))
+	}
+	if captureconceptsetshape.IsHidden != captureconceptsetshapeOther.IsHidden {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "IsHidden"))
+	}
+	if captureconceptsetshape.IsPresentationOverridden != captureconceptsetshapeOther.IsPresentationOverridden {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "IsPresentationOverridden"))
+	}
+	if captureconceptsetshape.Color != captureconceptsetshapeOther.Color {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "Color"))
+	}
+	if captureconceptsetshape.FillOpacity != captureconceptsetshapeOther.FillOpacity {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "FillOpacity"))
+	}
+	if captureconceptsetshape.Stroke != captureconceptsetshapeOther.Stroke {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "Stroke"))
+	}
+	if captureconceptsetshape.StrokeWidth != captureconceptsetshapeOther.StrokeWidth {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "StrokeWidth"))
+	}
+	if captureconceptsetshape.StrokeOpacity != captureconceptsetshapeOther.StrokeOpacity {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "StrokeOpacity"))
+	}
+	if captureconceptsetshape.StrokeDashArray != captureconceptsetshapeOther.StrokeDashArray {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "StrokeDashArray"))
+	}
+	if captureconceptsetshape.RX != captureconceptsetshapeOther.RX {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "RX"))
+	}
+	if captureconceptsetshape.FontSize != captureconceptsetshapeOther.FontSize {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "FontSize"))
+	}
+	if captureconceptsetshape.FontWeight != captureconceptsetshapeOther.FontWeight {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "FontWeight"))
+	}
+	if captureconceptsetshape.FontColor != captureconceptsetshapeOther.FontColor {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "FontColor"))
+	}
+	if captureconceptsetshape.IsLayoutDirectionDifferent != captureconceptsetshapeOther.IsLayoutDirectionDifferent {
+		diffs = append(diffs, captureconceptsetshape.GongMarshallField(stage, "IsLayoutDirectionDifferent"))
 	}
 
 	return
@@ -2251,6 +2519,9 @@ func (contentcorrespondence *ContentCorrespondence) GongDiff(stage *Stage, conte
 	if contentcorrespondence.Rationale != contentcorrespondenceOther.Rationale {
 		diffs = append(diffs, contentcorrespondence.GongMarshallField(stage, "Rationale"))
 	}
+	if ops := __gong__diffSliceOfPointers(stage, contentcorrespondence, "CaptureConceptSets", contentcorrespondenceOther.CaptureConceptSets, contentcorrespondence.CaptureConceptSets); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if contentcorrespondence.ComputedPrefix != contentcorrespondenceOther.ComputedPrefix {
 		diffs = append(diffs, contentcorrespondence.GongMarshallField(stage, "ComputedPrefix"))
 	}
@@ -2335,6 +2606,9 @@ func (diagramcorrespondence *DiagramCorrespondence) GongDiff(stage *Stage, diagr
 	}
 	if diagramcorrespondence.CaptionOverride != diagramcorrespondenceOther.CaptionOverride {
 		diffs = append(diffs, diagramcorrespondence.GongMarshallField(stage, "CaptionOverride"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, diagramcorrespondence, "CaptureConceptSets", diagramcorrespondenceOther.CaptureConceptSets, diagramcorrespondence.CaptureConceptSets); ops != "" {
+		diffs = append(diffs, ops)
 	}
 	if diagramcorrespondence.ComputedPrefix != diagramcorrespondenceOther.ComputedPrefix {
 		diffs = append(diffs, diagramcorrespondence.GongMarshallField(stage, "ComputedPrefix"))
@@ -2463,6 +2737,9 @@ func (diagrammmp *DiagramMmp) GongDiff(stage *Stage, diagrammmpOther *DiagramMmp
 	if ops := __gong__diffSliceOfPointers(stage, diagrammmp, "DiagramCorrespondence_Shapes", diagrammmpOther.DiagramCorrespondence_Shapes, diagrammmp.DiagramCorrespondence_Shapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if ops := __gong__diffSliceOfPointers(stage, diagrammmp, "CaptureConceptSet_Shapes", diagrammmpOther.CaptureConceptSet_Shapes, diagrammmp.CaptureConceptSet_Shapes); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if ops := __gong__diffSliceOfPointers(stage, diagrammmp, "CaptureStakeholder_Shapes", diagrammmpOther.CaptureStakeholder_Shapes, diagrammmp.CaptureStakeholder_Shapes); ops != "" {
 		diffs = append(diffs, ops)
 	}
@@ -2534,6 +2811,9 @@ func (library *Library) GongDiff(stage *Stage, libraryOther *Library) (diffs []s
 	if ops := __gong__diffSliceOfPointers(stage, library, "SubLibraries", libraryOther.SubLibraries, library.SubLibraries); ops != "" {
 		diffs = append(diffs, ops)
 	}
+	if ops := __gong__diffSliceOfPointers(stage, library, "CaptureConceptSets", libraryOther.CaptureConceptSets, library.CaptureConceptSets); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if ops := __gong__diffSliceOfPointers(stage, library, "ContentCorrespondences", libraryOther.ContentCorrespondences, library.ContentCorrespondences); ops != "" {
 		diffs = append(diffs, ops)
 	}
@@ -2557,6 +2837,9 @@ func (library *Library) GongDiff(stage *Stage, libraryOther *Library) (diffs []s
 	}
 	if ops := __gong__diffSliceOfPointers(stage, library, "SubLibrariesWhoseNodeIsExpanded", libraryOther.SubLibrariesWhoseNodeIsExpanded, library.SubLibrariesWhoseNodeIsExpanded); ops != "" {
 		diffs = append(diffs, ops)
+	}
+	if library.IsConceptSetsNodeExpanded != libraryOther.IsConceptSetsNodeExpanded {
+		diffs = append(diffs, library.GongMarshallField(stage, "IsConceptSetsNodeExpanded"))
 	}
 	if library.IsContentCorrespondencesNodeExpanded != libraryOther.IsContentCorrespondencesNodeExpanded {
 		diffs = append(diffs, library.GongMarshallField(stage, "IsContentCorrespondencesNodeExpanded"))
@@ -2752,6 +3035,14 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 		if inst != nil {
 			return stage.BookTargetParagraphShapes_reference[inst]
 		}
+	case *CaptureConceptSet:
+		if inst != nil {
+			return stage.CaptureConceptSets_reference[inst]
+		}
+	case *CaptureConceptSetShape:
+		if inst != nil {
+			return stage.CaptureConceptSetShapes_reference[inst]
+		}
 	case *CaptureConceptShape:
 		if inst != nil {
 			return stage.CaptureConceptShapes_reference[inst]
@@ -2837,6 +3128,18 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 	case *BookTargetParagraphShape:
 		if ref != nil {
 			if inst, ok := stage.BookTargetParagraphShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CaptureConceptSet:
+		if ref != nil {
+			if inst, ok := stage.CaptureConceptSets_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CaptureConceptSetShape:
+		if ref != nil {
+			if inst, ok := stage.CaptureConceptSetShapes_instance[ref]; ok {
 				return inst
 			}
 		}

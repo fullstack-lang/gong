@@ -75,11 +75,35 @@ type GongCleaner interface {
 }
 
 // insertion point per named struct
+// Clean garbage collect unstaged instances that are referenced by CaptureConceptSetShape
+func (captureconceptsetshape *CaptureConceptSetShape) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	// insertion point per field
+	modified = stage.CleanPointer(&captureconceptsetshape.CaptureConceptSet) || modified
+	return
+}
+
+// Clean garbage collect unstaged instances that are referenced by ContentCorrespondence
+func (contentcorrespondence *ContentCorrespondence) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	modified = stage.CleanSlice(&contentcorrespondence.CaptureConceptSets) || modified
+	// insertion point per field
+	return
+}
+
 // Clean garbage collect unstaged instances that are referenced by ContentCorrespondenceShape
 func (contentcorrespondenceshape *ContentCorrespondenceShape) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
 	// insertion point per field
 	modified = stage.CleanPointer(&contentcorrespondenceshape.ContentCorrespondence) || modified
+	return
+}
+
+// Clean garbage collect unstaged instances that are referenced by DiagramCorrespondence
+func (diagramcorrespondence *DiagramCorrespondence) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	modified = stage.CleanSlice(&diagramcorrespondence.CaptureConceptSets) || modified
+	// insertion point per field
 	return
 }
 
@@ -98,6 +122,7 @@ func (diagrammmp *DiagramMmp) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&diagrammmp.ContentCorrespondence_Shapes) || modified
 	modified = stage.CleanSlice(&diagrammmp.DiagramCorrespondences) || modified
 	modified = stage.CleanSlice(&diagrammmp.DiagramCorrespondence_Shapes) || modified
+	modified = stage.CleanSlice(&diagrammmp.CaptureConceptSet_Shapes) || modified
 	modified = stage.CleanSlice(&diagrammmp.CaptureStakeholder_Shapes) || modified
 	modified = stage.CleanSlice(&diagrammmp.CaptureConcern_Shapes) || modified
 	modified = stage.CleanSlice(&diagrammmp.CaptureDeliverable_Shapes) || modified
@@ -118,6 +143,7 @@ func (diagrammmp *DiagramMmp) GongClean(stage *Stage) (modified bool) {
 func (library *Library) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
 	modified = stage.CleanSlice(&library.SubLibraries) || modified
+	modified = stage.CleanSlice(&library.CaptureConceptSets) || modified
 	modified = stage.CleanSlice(&library.ContentCorrespondences) || modified
 	modified = stage.CleanSlice(&library.DiagramCorrespondences) || modified
 	modified = stage.CleanSlice(&library.Diagrams) || modified

@@ -29,6 +29,7 @@ type DiagramMmp struct {
 	DiagramCorrespondence_Shapes []*DiagramCorrespondenceShape
 
 	// Capture endpoint shapes (left column)
+	CaptureConceptSet_Shapes  []*CaptureConceptSetShape
 	CaptureStakeholder_Shapes []*CaptureStakeholderShape
 	CaptureConcern_Shapes     []*CaptureConcernShape
 	CaptureDeliverable_Shapes []*CaptureDeliverableShape

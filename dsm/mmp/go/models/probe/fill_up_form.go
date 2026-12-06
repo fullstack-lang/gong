@@ -113,6 +113,50 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
 
 		StageSetAssociationReverseSliceToForm("models.DiagramMmp", "BookTargetParagraph_Shapes", inst, func() []*models.DiagramMmp { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramMmp]() }, func(owner *models.DiagramMmp) *[]*models.BookTargetParagraphShape { return &owner.BookTargetParagraph_Shapes }, formGroup, probe)
+	case *models.CaptureConceptSet:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetEnumStringFieldToForm("Kind", inst.Kind, formGroup, probe.formStage)
+		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
+
+		{
+			var refNames []string
+			for src := range probe.stageOfInterest.CaptureConceptSetShapes {
+				if src.CaptureConceptSet == inst {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			StageSetAssociationReverseFieldToForm("models.CaptureConceptSetShape", "CaptureConceptSet", refNames, formGroup, probe.formStage)
+		}
+
+		StageSetAssociationReverseSliceToForm("models.ContentCorrespondence", "CaptureConceptSets", inst, func() []*models.ContentCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.ContentCorrespondence]() }, func(owner *models.ContentCorrespondence) *[]*models.CaptureConceptSet { return &owner.CaptureConceptSets }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("models.DiagramCorrespondence", "CaptureConceptSets", inst, func() []*models.DiagramCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramCorrespondence]() }, func(owner *models.DiagramCorrespondence) *[]*models.CaptureConceptSet { return &owner.CaptureConceptSets }, formGroup, probe)
+
+		StageSetAssociationReverseSliceToForm("models.Library", "CaptureConceptSets", inst, func() []*models.Library { return probe.stageOfInterest.GetInstancesByOrder[*models.Library]() }, func(owner *models.Library) *[]*models.CaptureConceptSet { return &owner.CaptureConceptSets }, formGroup, probe)
+	case *models.CaptureConceptSetShape:
+		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
+		StageSetAssociationFieldToForm("CaptureConceptSet", inst.CaptureConceptSet, formGroup, probe.stageOfInterest.GetInstancesSet[*models.CaptureConceptSet](), probe.formStage)
+		StageSetBasicFieldtoForm("X", inst.X, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Y", inst.Y, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Width", inst.Width, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Height", inst.Height, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHidden", inst.IsHidden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsPresentationOverridden", inst.IsPresentationOverridden, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Color", inst.Color, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FillOpacity", inst.FillOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Stroke", inst.Stroke, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeWidth", inst.StrokeWidth, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeOpacity", inst.StrokeOpacity, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrokeDashArray", inst.StrokeDashArray, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RX", inst.RX, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontSize", inst.FontSize, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontWeight", inst.FontWeight, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("FontColor", inst.FontColor, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsLayoutDirectionDifferent", inst.IsLayoutDirectionDifferent, probe.formStage, formGroup)
+
+		StageSetAssociationReverseSliceToForm("models.DiagramMmp", "CaptureConceptSet_Shapes", inst, func() []*models.DiagramMmp { return probe.stageOfInterest.GetInstancesByOrder[*models.DiagramMmp]() }, func(owner *models.DiagramMmp) *[]*models.CaptureConceptSetShape { return &owner.CaptureConceptSet_Shapes }, formGroup, probe)
 	case *models.CaptureConceptShape:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Concept", inst.Concept, formGroup, probe.stageOfInterest.CaptureStage.GetInstancesSet[*capture.Concept](), probe.formStage)
@@ -293,6 +337,7 @@ func FillUpForm(
 		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetEnumStringFieldToForm("Role", inst.Role, formGroup, probe.formStage)
 		StageSetBasicFieldtoFormWithOptions("Rationale", inst.Rationale, probe.formStage, formGroup, true, false, 0, false, 0, false)
+		AssociationSliceToForm("CaptureConceptSets", inst, &inst.CaptureConceptSets, formGroup, probe)
 		StageSetAssociationSliceToForm("CaptureStakeholders", &inst.CaptureStakeholders, func() []*capture.Stakeholder { return probe.stageOfInterest.CaptureStage.GetInstancesByOrder[*capture.Stakeholder]() }, "capture.Stakeholder", formGroup, probe)
 		StageSetAssociationSliceToForm("CaptureConcerns", &inst.CaptureConcerns, func() []*capture.Concern { return probe.stageOfInterest.CaptureStage.GetInstancesByOrder[*capture.Concern]() }, "capture.Concern", formGroup, probe)
 		StageSetAssociationSliceToForm("CaptureDeliverables", &inst.CaptureDeliverables, func() []*capture.Deliverable { return probe.stageOfInterest.CaptureStage.GetInstancesByOrder[*capture.Deliverable]() }, "capture.Deliverable", formGroup, probe)
@@ -347,6 +392,7 @@ func FillUpForm(
 	case *models.DiagramCorrespondence:
 		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoFormWithOptions("CaptionOverride", inst.CaptionOverride, probe.formStage, formGroup, true, false, 0, false, 0, false)
+		AssociationSliceToForm("CaptureConceptSets", inst, &inst.CaptureConceptSets, formGroup, probe)
 		StageSetAssociationSliceToForm("CaptureDiagrams", &inst.CaptureDiagrams, func() []*capture.Diagram { return probe.stageOfInterest.CaptureStage.GetInstancesByOrder[*capture.Diagram]() }, "capture.Diagram", formGroup, probe)
 		StageSetAssociationSliceToForm("TargetImages", &inst.TargetImages, func() []*book.Image { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Image]() }, "book.Image", formGroup, probe)
 		StageSetAssociationSliceToForm("TargetChapters", &inst.TargetChapters, func() []*book.Chapter { return probe.stageOfInterest.BookStage.GetInstancesByOrder[*book.Chapter]() }, "book.Chapter", formGroup, probe)
@@ -408,6 +454,7 @@ func FillUpForm(
 		AssociationSliceToForm("ContentCorrespondence_Shapes", inst, &inst.ContentCorrespondence_Shapes, formGroup, probe)
 		AssociationSliceToForm("DiagramCorrespondences", inst, &inst.DiagramCorrespondences, formGroup, probe)
 		AssociationSliceToForm("DiagramCorrespondence_Shapes", inst, &inst.DiagramCorrespondence_Shapes, formGroup, probe)
+		AssociationSliceToForm("CaptureConceptSet_Shapes", inst, &inst.CaptureConceptSet_Shapes, formGroup, probe)
 		AssociationSliceToForm("CaptureStakeholder_Shapes", inst, &inst.CaptureStakeholder_Shapes, formGroup, probe)
 		AssociationSliceToForm("CaptureConcern_Shapes", inst, &inst.CaptureConcern_Shapes, formGroup, probe)
 		AssociationSliceToForm("CaptureDeliverable_Shapes", inst, &inst.CaptureDeliverable_Shapes, formGroup, probe)
@@ -434,6 +481,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("SubLibraries", inst, &inst.SubLibraries, formGroup, probe)
+		AssociationSliceToForm("CaptureConceptSets", inst, &inst.CaptureConceptSets, formGroup, probe)
 		AssociationSliceToForm("ContentCorrespondences", inst, &inst.ContentCorrespondences, formGroup, probe)
 		AssociationSliceToForm("DiagramCorrespondences", inst, &inst.DiagramCorrespondences, formGroup, probe)
 		AssociationSliceToForm("Diagrams", inst, &inst.Diagrams, formGroup, probe)
@@ -442,6 +490,7 @@ func FillUpForm(
 		StageSetBasicFieldtoFormWithOptions("LogoSVGFile", inst.LogoSVGFile, probe.formStage, formGroup, false, true, 600, true, 300, false)
 		StageSetBasicFieldtoForm("IsSubLibrariesNodeExpanded", inst.IsSubLibrariesNodeExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("SubLibrariesWhoseNodeIsExpanded", inst, &inst.SubLibrariesWhoseNodeIsExpanded, formGroup, probe)
+		StageSetBasicFieldtoForm("IsConceptSetsNodeExpanded", inst.IsConceptSetsNodeExpanded, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsContentCorrespondencesNodeExpanded", inst.IsContentCorrespondencesNodeExpanded, probe.formStage, formGroup)
 		AssociationSliceToForm("ContentCorrespondencesWhoseNodeIsExpanded", inst, &inst.ContentCorrespondencesWhoseNodeIsExpanded, formGroup, probe)
 		StageSetBasicFieldtoForm("IsDiagramCorrespondencesNodeExpanded", inst.IsDiagramCorrespondencesNodeExpanded, probe.formStage, formGroup)

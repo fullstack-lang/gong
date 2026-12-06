@@ -49,6 +49,10 @@ func (probe *Probe) ux_table() {
 		updateStageSetTable_BookTargetImageShape_Stage(probe)
 	case "models.BookTargetParagraphShape", "BookTargetParagraphShape":
 		updateStageSetTable_BookTargetParagraphShape_Stage(probe)
+	case "models.CaptureConceptSet", "CaptureConceptSet":
+		updateStageSetTable_CaptureConceptSet_Stage(probe)
+	case "models.CaptureConceptSetShape", "CaptureConceptSetShape":
+		updateStageSetTable_CaptureConceptSetShape_Stage(probe)
 	case "models.CaptureConceptShape", "CaptureConceptShape":
 		updateStageSetTable_CaptureConceptShape_Stage(probe)
 	case "models.CaptureConcernShape", "CaptureConcernShape":
@@ -1434,6 +1438,499 @@ func updateStageSetTable_BookTargetParagraphShape_Stage(probe *Probe) {
 			var refNames []string
 			for src := range probe.stageOfInterest.DiagramMmps {
 				for _, target := range src.BookTargetParagraph_Shapes {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		tbl.Rows = append(tbl.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(tbl)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_CaptureConceptSet_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	tbl := new(table_models.Table)
+	tbl.Name = "models.CaptureConceptSet"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Kind"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ComputedPrefix"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.CaptureConceptSetShape) -> CaptureConceptSet"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.ContentCorrespondence) -> CaptureConceptSets"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.DiagramCorrespondence) -> CaptureConceptSets"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.Library) -> CaptureConceptSets"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.CaptureConceptSet]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_CaptureConceptSet_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Kind"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Kind)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ComputedPrefix"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.ComputedPrefix)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.CaptureConceptSetShape) -> CaptureConceptSet"}
+			var refNames []string
+			for src := range probe.stageOfInterest.CaptureConceptSetShapes {
+				if src.CaptureConceptSet == structInstance {
+					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.ContentCorrespondence) -> CaptureConceptSets"}
+			var refNames []string
+			for src := range probe.stageOfInterest.ContentCorrespondences {
+				for _, target := range src.CaptureConceptSets {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.DiagramCorrespondence) -> CaptureConceptSets"}
+			var refNames []string
+			for src := range probe.stageOfInterest.DiagramCorrespondences {
+				for _, target := range src.CaptureConceptSets {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.Library) -> CaptureConceptSets"}
+			var refNames []string
+			for src := range probe.stageOfInterest.Librarys {
+				for _, target := range src.CaptureConceptSets {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		tbl.Rows = append(tbl.Rows, row)
+	}
+
+	probe.tableStage.StageBranch(tbl)
+	probe.tableStage.Commit()
+}
+
+func updateStageSetTable_CaptureConceptSetShape_Stage(probe *Probe) {
+	probe.tableStage.Reset()
+
+	tbl := new(table_models.Table)
+	tbl.Name = "models.CaptureConceptSetShape"
+	tbl.HasColumnSorting = true
+	tbl.HasFiltering = true
+	tbl.HasPaginator = true
+
+	colID := new(table_models.DisplayedColumn)
+	colID.Name = "ID"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colID)
+
+	colDel := new(table_models.DisplayedColumn)
+	colDel.Name = "Delete"
+	tbl.DisplayedColumns = append(tbl.DisplayedColumns, colDel)
+
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Name"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "CaptureConceptSet"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "X"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Y"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Width"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Height"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHidden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsPresentationOverridden"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Color"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FillOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Stroke"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeWidth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeOpacity"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrokeDashArray"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RX"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontSize"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontWeight"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "FontColor"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsLayoutDirectionDifferent"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(models.DiagramMmp) -> CaptureConceptSet_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+
+	instances := probe.stageOfInterest.GetInstancesByOrder[*models.CaptureConceptSetShape]()
+
+	for _, structInstance := range instances {
+		row := new(table_models.Row)
+		row.Name = structInstance.GetName()
+
+		_captured := structInstance
+		row.Impl = &tableRowUpdater{
+			onClick: func() {
+				FillUpFormFromGongstruct(_captured, probe)
+			},
+		}
+
+		cellID := &table_models.Cell{Name: "ID"}
+		cellID.CellInt = &table_models.CellInt{Value: int(probe.stageOfInterest.GetOrder(structInstance))}
+		row.Cells = append(row.Cells, cellID)
+
+		cellDel := &table_models.Cell{Name: "Delete Icon"}
+		cellIcon := &table_models.CellIcon{
+			Name:                fmt.Sprintf("Delete %s", structInstance.GetName()),
+			Icon:                string(maticons.BUTTON_delete),
+			NeedsConfirmation:   true,
+			ConfirmationMessage: "Do you confirm you want to delete this instance?",
+		}
+		cellIcon.Impl = &table_models.FunctionalCellIconProxy{
+			OnUpdated: func(stage *table_models.Stage, ci, uci *table_models.CellIcon) {
+				_captured.UnstageVoid(probe.stageOfInterest)
+				probe.stageOfInterest.Clean()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_CaptureConceptSetShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		cellDel.CellIcon = cellIcon
+		row.Cells = append(row.Cells, cellDel)
+
+
+		{
+			cell := &table_models.Cell{Name: "Name"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Name)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "CaptureConceptSet"}
+			val := ""
+			if structInstance.CaptureConceptSet != nil {
+				val = structInstance.CaptureConceptSet.GetName()
+			}
+			cell.CellString = &table_models.CellString{Value: val}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "X"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.X)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Y"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Y)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Width"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Width)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Height"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.Height)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHidden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHidden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsPresentationOverridden"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsPresentationOverridden}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Color"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Color)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FillOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.FillOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Stroke"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Stroke)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeWidth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeWidth)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeOpacity"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrokeOpacity)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrokeDashArray"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.StrokeDashArray)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RX"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RX)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontSize"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontSize)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontWeight"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontWeight)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "FontColor"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.FontColor)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsLayoutDirectionDifferent"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsLayoutDirectionDifferent}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(models.DiagramMmp) -> CaptureConceptSet_Shapes"}
+			var refNames []string
+			for src := range probe.stageOfInterest.DiagramMmps {
+				for _, target := range src.CaptureConceptSet_Shapes {
 					if target == structInstance {
 						refNames = append(refNames, src.GetName())
 						break
@@ -3894,6 +4391,11 @@ func updateStageSetTable_ContentCorrespondence_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "CaptureConceptSets"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "CaptureStakeholders"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -4030,6 +4532,18 @@ func updateStageSetTable_ContentCorrespondence_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "Rationale"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Rationale)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "CaptureConceptSets"}
+			var names []string
+			for _, elem := range structInstance.CaptureConceptSets {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -4563,6 +5077,11 @@ func updateStageSetTable_DiagramCorrespondence_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "CaptureConceptSets"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "CaptureDiagrams"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -4658,6 +5177,18 @@ func updateStageSetTable_DiagramCorrespondence_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "CaptionOverride"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.CaptionOverride)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "CaptureConceptSets"}
+			var names []string
+			for _, elem := range structInstance.CaptureConceptSets {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -5177,6 +5708,11 @@ func updateStageSetTable_DiagramMmp_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "CaptureConceptSet_Shapes"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "CaptureStakeholder_Shapes"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -5420,6 +5956,18 @@ func updateStageSetTable_DiagramMmp_Stage(probe *Probe) {
 			cell := &table_models.Cell{Name: "DiagramCorrespondence_Shapes"}
 			var names []string
 			for _, elem := range structInstance.DiagramCorrespondence_Shapes {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "CaptureConceptSet_Shapes"}
+			var names []string
+			for _, elem := range structInstance.CaptureConceptSet_Shapes {
 				if elem != nil {
 					names = append(names, elem.GetName())
 				}
@@ -5679,6 +6227,11 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "CaptureConceptSets"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "ContentCorrespondences"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -5715,6 +6268,11 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SubLibrariesWhoseNodeIsExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsConceptSetsNodeExpanded"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -5847,6 +6405,18 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "CaptureConceptSets"}
+			var names []string
+			for _, elem := range structInstance.CaptureConceptSets {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "ContentCorrespondences"}
 			var names []string
 			for _, elem := range structInstance.ContentCorrespondences {
@@ -5915,6 +6485,12 @@ func updateStageSetTable_Library_Stage(probe *Probe) {
 				}
 			}
 			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsConceptSetsNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsConceptSetsNodeExpanded}
 			row.Cells = append(row.Cells, cell)
 		}
 

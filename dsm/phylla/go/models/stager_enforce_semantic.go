@@ -470,7 +470,7 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 		}
 	}
 
-	if stager.selectedPlant != nil {
+	if stager.selectedPlant != nil && stager.selectedPlant.CurrentView != VIEW_RAYTRACED_RENDER {
 		if stager.selectedPlant.PlantType == Plant && stager.selectedPlant.CurrentView != VIEW_PLANT_2D && stager.selectedPlant.CurrentView != VIEW_PLANT_3D && stager.selectedPlant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			stager.selectedPlant.CurrentView = VIEW_PLANT_2D
 			modified = true

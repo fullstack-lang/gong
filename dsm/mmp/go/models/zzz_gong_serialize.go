@@ -88,6 +88,26 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.CaptureConceptSets {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "CaptureConceptSet", instances, (*CaptureConceptSet)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.CaptureConceptSetShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "CaptureConceptSetShape", instances, (*CaptureConceptSetShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.CaptureConceptShapes {
 				instances = append(instances, instance)
 			}
@@ -264,6 +284,20 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 				instances = append(instances, instance)
 			}
 			stage.SerializeExcelize(f, "BookTargetParagraphShape", instances, (*BookTargetParagraphShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.CaptureConceptSets {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "CaptureConceptSet", instances, (*CaptureConceptSet)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.CaptureConceptSetShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "CaptureConceptSetShape", instances, (*CaptureConceptSetShape)(nil).GongGetFieldHeaders(), addIDs)
 		}
 		{
 			var instances []GongstructIF

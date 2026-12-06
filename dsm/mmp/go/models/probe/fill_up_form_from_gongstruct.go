@@ -146,6 +146,70 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 			},
 		}
 		FillUpForm(inst, formGroup, probe)
+	case *models.CaptureConceptSet:
+		if inst == nil {
+			break
+		}
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "CaptureConceptSet",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_CaptureConceptSet_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
+				}
+				probe.stageOfInterest.SyncReverseInterfaces()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_CaptureConceptSet_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
+	case *models.CaptureConceptSetShape:
+		if inst == nil {
+			break
+		}
+		formGroup := (&form.FormGroup{
+			Name:      formName,
+			Label:     inst.GetName(),
+			TypeLabel: "CaptureConceptSetShape",
+		}).Stage(formStage)
+		formGroup.HasSuppressButton = true
+		formGroup.OnSave = &functionalStageSetFormCallback{
+			onSave: func() {
+				probe.stageOfInterest.Lock()
+				defer probe.stageOfInterest.Unlock()
+				probe.formStage.Checkout()
+				saveStageSet_CaptureConceptSetShape_Stage(inst, probe, formGroup)
+				if formGroup.HasSuppressButtonBeenPressed {
+					inst.UnstageVoid(probe.stageOfInterest)
+					probe.stageOfInterest.Clean()
+				}
+				probe.stageOfInterest.SyncReverseInterfaces()
+				probe.stageOfInterest.Commit()
+				updateStageSetTable_CaptureConceptSetShape_Stage(probe)
+				probe.ux_tree()
+				if probe.docStager != nil {
+					probe.docStager.SetMap_GongStructName_InstancesNb(probe.ComputeInstancesNb())
+					probe.docStager.Svg()
+					probe.docStager.Tree()
+				}
+			},
+		}
+		FillUpForm(inst, formGroup, probe)
 	case *models.CaptureConceptShape:
 		if inst == nil {
 			break

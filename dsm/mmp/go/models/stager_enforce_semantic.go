@@ -26,7 +26,8 @@ func defaultRightEndpointX(canvasW float64) float64 {
 }
 
 func nextLeftSlotY(diag *DiagramMmp) float64 {
-	count := len(diag.CaptureStakeholder_Shapes) +
+	count := len(diag.CaptureConceptSet_Shapes) +
+		len(diag.CaptureStakeholder_Shapes) +
 		len(diag.CaptureConcern_Shapes) +
 		len(diag.CaptureDeliverable_Shapes) +
 		len(diag.CaptureRequirement_Shapes) +
@@ -43,6 +44,109 @@ func nextRightSlotY(diag *DiagramMmp) float64 {
 		len(diag.BookTargetParagraph_Shapes) +
 		len(diag.BookTargetImage_Shapes)
 	return 92.0 + float64(count)*(defaultEndpointHeight+defaultEndpointGap)
+}
+
+// GetConceptSet returns the canonical CaptureConceptSet for kind on stage, creating it if absent.
+func (stage *Stage) GetConceptSet(kind CaptureConceptKind) *CaptureConceptSet {
+	if stage == nil {
+		return nil
+	}
+	for _, cs := range stage.GetInstancesByOrder[*CaptureConceptSet]() {
+		if cs != nil && cs.Kind == kind {
+			return cs
+		}
+	}
+	cs := (&CaptureConceptSet{
+		Name: ConceptSetCanonicalName(kind),
+		Kind: kind,
+	}).Stage(stage)
+	return cs
+}
+
+// EnsureCanonicalConceptSets guarantees exactly one canonical CaptureConceptSet per CaptureConceptKind,
+// owned in order on root.CaptureConceptSets, and rewires/unstages any duplicates.
+func (stage *Stage) EnsureCanonicalConceptSets(root *Library) (changed bool) {
+	if stage == nil || root == nil {
+		return false
+	}
+
+	canonicalByKind := make(map[CaptureConceptKind]*CaptureConceptSet)
+	remap := make(map[*CaptureConceptSet]*CaptureConceptSet)
+
+	for _, cs := range stage.GetInstancesByOrder[*CaptureConceptSet]() {
+		if cs == nil {
+			continue
+		}
+		if !slices.Contains(AllCaptureConceptKinds(), cs.Kind) {
+			cs.Unstage(stage)
+			changed = true
+			continue
+		}
+		if existing, exists := canonicalByKind[cs.Kind]; exists {
+			remap[cs] = existing
+			cs.Unstage(stage)
+			changed = true
+			continue
+		}
+		expectedName := ConceptSetCanonicalName(cs.Kind)
+		if cs.Name != expectedName {
+			cs.Name = expectedName
+			changed = true
+		}
+		cs.SetOwningLibrary(root)
+		canonicalByKind[cs.Kind] = cs
+	}
+
+	ordered := make([]*CaptureConceptSet, 0, len(AllCaptureConceptKinds()))
+	for _, kind := range AllCaptureConceptKinds() {
+		cs, ok := canonicalByKind[kind]
+		if !ok {
+			cs = (&CaptureConceptSet{
+				Name: ConceptSetCanonicalName(kind),
+				Kind: kind,
+			}).Stage(stage)
+			cs.SetOwningLibrary(root)
+			canonicalByKind[kind] = cs
+			changed = true
+		}
+		ordered = append(ordered, cs)
+	}
+
+	if len(remap) > 0 {
+		for _, c := range stage.GetInstancesByOrder[*ContentCorrespondence]() {
+			for i, ref := range c.CaptureConceptSets {
+				if repl, ok := remap[ref]; ok {
+					c.CaptureConceptSets[i] = repl
+				}
+			}
+		}
+		for _, d := range stage.GetInstancesByOrder[*DiagramCorrespondence]() {
+			for i, ref := range d.CaptureConceptSets {
+				if repl, ok := remap[ref]; ok {
+					d.CaptureConceptSets[i] = repl
+				}
+			}
+		}
+		for _, sh := range stage.GetInstancesByOrder[*CaptureConceptSetShape]() {
+			if repl, ok := remap[sh.CaptureConceptSet]; ok {
+				sh.CaptureConceptSet = repl
+			}
+		}
+	}
+
+	if !slices.Equal(root.CaptureConceptSets, ordered) {
+		root.CaptureConceptSets = ordered
+		changed = true
+	}
+
+	for _, lib := range stage.GetInstancesSorted[*Library]() {
+		if lib != root && len(lib.CaptureConceptSets) > 0 {
+			lib.CaptureConceptSets = nil
+			changed = true
+		}
+	}
+
+	return changed
 }
 
 func (stager *Stager) enforceSemantic() (needCommit bool) {
@@ -87,6 +191,9 @@ func (stager *Stager) enforceSemantic() (needCommit bool) {
 		stage.ComputeReverseMaps()
 	}
 
+	if stager.stage != nil {
+		stager.stage.SyncContentCorrespondences()
+	}
 	stager.syncDiagramCorrespondenceSVGs()
 
 	return needCommit
@@ -105,6 +212,10 @@ func (stager *Stager) enforceDefaultMetadataAndCollections() (changed bool) {
 	}
 	if root.NbPixPerCharacter <= 0 {
 		root.NbPixPerCharacter = 8.0
+		changed = true
+	}
+
+	if stage.EnsureCanonicalConceptSets(root) {
 		changed = true
 	}
 
@@ -143,6 +254,19 @@ func (stager *Stager) enforceDefaultMetadataAndCollections() (changed bool) {
 			c.Name = "Content Correspondence"
 			changed = true
 		}
+		// Clean CaptureConceptSets on ContentCorrespondence (content concepts only, deduplicated)
+		seenCS := make(map[*CaptureConceptSet]bool)
+		validCS := c.CaptureConceptSets[:0]
+		for _, cs := range c.CaptureConceptSets {
+			if cs != nil && stage.IsStaged(cs) && cs.Kind != CONCEPT_DIAGRAMS && !seenCS[cs] {
+				seenCS[cs] = true
+				validCS = append(validCS, cs)
+			} else {
+				changed = true
+			}
+		}
+		c.CaptureConceptSets = validCS
+
 		if !ownedContent[c] {
 			root.ContentCorrespondences = append(root.ContentCorrespondences, c)
 			ownedContent[c] = true
@@ -155,6 +279,19 @@ func (stager *Stager) enforceDefaultMetadataAndCollections() (changed bool) {
 			d.Name = "Diagram Correspondence"
 			changed = true
 		}
+		// Clean CaptureConceptSets on DiagramCorrespondence (CONCEPT_DIAGRAMS only, deduplicated)
+		seenCS := make(map[*CaptureConceptSet]bool)
+		validCS := d.CaptureConceptSets[:0]
+		for _, cs := range d.CaptureConceptSets {
+			if cs != nil && stage.IsStaged(cs) && cs.Kind == CONCEPT_DIAGRAMS && !seenCS[cs] {
+				seenCS[cs] = true
+				validCS = append(validCS, cs)
+			} else {
+				changed = true
+			}
+		}
+		d.CaptureConceptSets = validCS
+
 		if !ownedDiagram[d] {
 			root.DiagramCorrespondences = append(root.DiagramCorrespondences, d)
 			ownedDiagram[d] = true
@@ -295,6 +432,7 @@ func (stager *Stager) enforceDiagramSliceConsistency() (changed bool) {
 	stagedDiagramShapes := *stage.GetInstancesSet[*DiagramCorrespondenceShape]()
 	stagedDiagCorrs := *stage.GetInstancesSet[*DiagramCorrespondence]()
 
+	stagedConceptSetShapes := *stage.GetInstancesSet[*CaptureConceptSetShape]()
 	stagedStakeholderShapes := *stage.GetInstancesSet[*CaptureStakeholderShape]()
 	stagedConcernShapes := *stage.GetInstancesSet[*CaptureConcernShape]()
 	stagedDeliverableShapes := *stage.GetInstancesSet[*CaptureDeliverableShape]()
@@ -309,6 +447,9 @@ func (stager *Stager) enforceDiagramSliceConsistency() (changed bool) {
 	stagedParaShapes := *stage.GetInstancesSet[*BookTargetParagraphShape]()
 	stagedImgShapes := *stage.GetInstancesSet[*BookTargetImageShape]()
 
+	isConceptSetValid := func(x *CaptureConceptSet) bool {
+		return x != nil && stage.IsStaged(x)
+	}
 	isStakeholderValid := func(x *capture.Stakeholder) bool {
 		return x != nil && (stage.CaptureStage == nil || stage.CaptureStage.IsStaged(x))
 	}
@@ -420,6 +561,7 @@ func (stager *Stager) enforceDiagramSliceConsistency() (changed bool) {
 			changed = true
 		}
 
+		seenConceptSet := make(map[*CaptureConceptSet]bool)
 		seenStakeholder := make(map[*capture.Stakeholder]bool)
 		seenConcern := make(map[*capture.Concern]bool)
 		seenDeliverable := make(map[*capture.Deliverable]bool)
@@ -434,6 +576,7 @@ func (stager *Stager) enforceDiagramSliceConsistency() (changed bool) {
 		seenPara := make(map[*book.Paragraph]bool)
 		seenImg := make(map[*book.Image]bool)
 
+		cleanEndpointSlice(&diag.CaptureConceptSet_Shapes, stagedConceptSetShapes, func(s *CaptureConceptSetShape) *CaptureConceptSet { return s.CaptureConceptSet }, isConceptSetValid, seenConceptSet, &changed)
 		cleanEndpointSlice(&diag.CaptureStakeholder_Shapes, stagedStakeholderShapes, func(s *CaptureStakeholderShape) *capture.Stakeholder { return s.Stakeholder }, isStakeholderValid, seenStakeholder, &changed)
 		cleanEndpointSlice(&diag.CaptureConcern_Shapes, stagedConcernShapes, func(s *CaptureConcernShape) *capture.Concern { return s.Concern }, isConcernValid, seenConcern, &changed)
 		cleanEndpointSlice(&diag.CaptureDeliverable_Shapes, stagedDeliverableShapes, func(s *CaptureDeliverableShape) *capture.Deliverable { return s.Deliverable }, isDeliverableValid, seenDeliverable, &changed)
@@ -456,6 +599,15 @@ func (stager *Stager) enforceDiagramSliceConsistency() (changed bool) {
 				continue
 			}
 			c := sh.ContentCorrespondence
+			for _, cs := range c.CaptureConceptSets {
+				if isConceptSetValid(cs) && !seenConceptSet[cs] {
+					ep := (&CaptureConceptSetShape{Name: cs.Name + "-" + diag.Name, CaptureConceptSet: cs}).Stage(stage)
+					initEndpointRect(ep, defaultLeftEndpointX, nextLeftSlotY(diag))
+					diag.CaptureConceptSet_Shapes = append(diag.CaptureConceptSet_Shapes, ep)
+					seenConceptSet[cs] = true
+					changed = true
+				}
+			}
 			for _, x := range c.CaptureStakeholders {
 				if isStakeholderValid(x) && !seenStakeholder[x] {
 					ep := (&CaptureStakeholderShape{Name: x.Name + "-" + diag.Name, Stakeholder: x}).Stage(stage)
@@ -553,6 +705,15 @@ func (stager *Stager) enforceDiagramSliceConsistency() (changed bool) {
 				continue
 			}
 			d := sh.DiagramCorrespondence
+			for _, cs := range d.CaptureConceptSets {
+				if isConceptSetValid(cs) && !seenConceptSet[cs] {
+					ep := (&CaptureConceptSetShape{Name: cs.Name + "-" + diag.Name, CaptureConceptSet: cs}).Stage(stage)
+					initEndpointRect(ep, defaultLeftEndpointX, nextLeftSlotY(diag))
+					diag.CaptureConceptSet_Shapes = append(diag.CaptureConceptSet_Shapes, ep)
+					seenConceptSet[cs] = true
+					changed = true
+				}
+			}
 			for _, x := range d.CaptureDiagrams {
 				if isCapDiagramValid(x) && !seenCapDiag[x] {
 					ep := (&CaptureDiagramShape{Name: x.Name + "-" + diag.Name, Diagram: x}).Stage(stage)
@@ -592,6 +753,9 @@ func (stager *Stager) enforceDiagramSliceConsistency() (changed bool) {
 			checkBottom(sh)
 		}
 		for _, sh := range diag.DiagramCorrespondence_Shapes {
+			checkBottom(sh)
+		}
+		for _, sh := range diag.CaptureConceptSet_Shapes {
 			checkBottom(sh)
 		}
 		for _, sh := range diag.CaptureStakeholder_Shapes {
@@ -671,6 +835,11 @@ func (stager *Stager) enforceShapeNames() (changed bool) {
 		for _, sh := range diag.DiagramCorrespondence_Shapes {
 			if sh != nil && sh.DiagramCorrespondence != nil {
 				syncExpectedShapeName(sh, sh.DiagramCorrespondence.Name, diag.Name, &changed)
+			}
+		}
+		for _, sh := range diag.CaptureConceptSet_Shapes {
+			if sh != nil && sh.CaptureConceptSet != nil {
+				syncExpectedShapeName(sh, sh.CaptureConceptSet.Name, diag.Name, &changed)
 			}
 		}
 		for _, sh := range diag.CaptureStakeholder_Shapes {

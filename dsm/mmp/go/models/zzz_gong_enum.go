@@ -2,6 +2,151 @@
 package models
 
 // insertion point of enum utility functions
+// Utility function for CaptureConceptKind
+// if enum values are string, it is stored with the value
+// if enum values are int, they are stored with the code of the value
+func (captureconceptkind CaptureConceptKind) ToString() (res string) {
+
+	// migration of former implementation of enum
+	switch captureconceptkind {
+	// insertion code per enum code
+	case CONCEPT_STAKEHOLDERS:
+		res = "Stakeholders"
+	case CONCEPT_CONCERNS:
+		res = "Concerns"
+	case CONCEPT_DELIVERABLES:
+		res = "Deliverables"
+	case CONCEPT_VIEWS:
+		res = "Views"
+	case CONCEPT_CONCEPTS:
+		res = "Concepts"
+	case CONCEPT_REQUIREMENTS:
+		res = "Requirements"
+	case CONCEPT_NOTES:
+		res = "Notes"
+	case CONCEPT_DIAGRAMS:
+		res = "Diagrams"
+	}
+	return
+}
+
+func (captureconceptkind *CaptureConceptKind) FromString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "Stakeholders":
+		*captureconceptkind = CONCEPT_STAKEHOLDERS
+		return
+	case "Concerns":
+		*captureconceptkind = CONCEPT_CONCERNS
+		return
+	case "Deliverables":
+		*captureconceptkind = CONCEPT_DELIVERABLES
+		return
+	case "Views":
+		*captureconceptkind = CONCEPT_VIEWS
+		return
+	case "Concepts":
+		*captureconceptkind = CONCEPT_CONCEPTS
+		return
+	case "Requirements":
+		*captureconceptkind = CONCEPT_REQUIREMENTS
+		return
+	case "Notes":
+		*captureconceptkind = CONCEPT_NOTES
+		return
+	case "Diagrams":
+		*captureconceptkind = CONCEPT_DIAGRAMS
+		return
+	default:
+		return errUnkownEnum
+	}
+}
+
+func (captureconceptkind *CaptureConceptKind) FromCodeString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "CONCEPT_STAKEHOLDERS":
+		*captureconceptkind = CONCEPT_STAKEHOLDERS
+	case "CONCEPT_CONCERNS":
+		*captureconceptkind = CONCEPT_CONCERNS
+	case "CONCEPT_DELIVERABLES":
+		*captureconceptkind = CONCEPT_DELIVERABLES
+	case "CONCEPT_VIEWS":
+		*captureconceptkind = CONCEPT_VIEWS
+	case "CONCEPT_CONCEPTS":
+		*captureconceptkind = CONCEPT_CONCEPTS
+	case "CONCEPT_REQUIREMENTS":
+		*captureconceptkind = CONCEPT_REQUIREMENTS
+	case "CONCEPT_NOTES":
+		*captureconceptkind = CONCEPT_NOTES
+	case "CONCEPT_DIAGRAMS":
+		*captureconceptkind = CONCEPT_DIAGRAMS
+	default:
+		err = errUnkownEnum
+	}
+	return
+}
+
+func (captureconceptkind *CaptureConceptKind) ToCodeString() (res string) {
+
+	switch *captureconceptkind {
+	// insertion code per enum code
+	case CONCEPT_STAKEHOLDERS:
+		res = "CONCEPT_STAKEHOLDERS"
+	case CONCEPT_CONCERNS:
+		res = "CONCEPT_CONCERNS"
+	case CONCEPT_DELIVERABLES:
+		res = "CONCEPT_DELIVERABLES"
+	case CONCEPT_VIEWS:
+		res = "CONCEPT_VIEWS"
+	case CONCEPT_CONCEPTS:
+		res = "CONCEPT_CONCEPTS"
+	case CONCEPT_REQUIREMENTS:
+		res = "CONCEPT_REQUIREMENTS"
+	case CONCEPT_NOTES:
+		res = "CONCEPT_NOTES"
+	case CONCEPT_DIAGRAMS:
+		res = "CONCEPT_DIAGRAMS"
+	}
+	return
+}
+
+func (captureconceptkind CaptureConceptKind) Codes() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "CONCEPT_STAKEHOLDERS")
+	res = append(res, "CONCEPT_CONCERNS")
+	res = append(res, "CONCEPT_DELIVERABLES")
+	res = append(res, "CONCEPT_VIEWS")
+	res = append(res, "CONCEPT_CONCEPTS")
+	res = append(res, "CONCEPT_REQUIREMENTS")
+	res = append(res, "CONCEPT_NOTES")
+	res = append(res, "CONCEPT_DIAGRAMS")
+
+	return
+}
+
+func (captureconceptkind CaptureConceptKind) CodeValues() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "Stakeholders")
+	res = append(res, "Concerns")
+	res = append(res, "Deliverables")
+	res = append(res, "Views")
+	res = append(res, "Concepts")
+	res = append(res, "Requirements")
+	res = append(res, "Notes")
+	res = append(res, "Diagrams")
+
+	return
+}
+
 // Utility function for InclusionRole
 // if enum values are string, it is stored with the value
 // if enum values are int, they are stored with the code of the value

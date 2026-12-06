@@ -64,7 +64,9 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		stager.selectedPlant = plant
 		plant.IsExpanded = true
 
-		if plant.PlantType == Stool {
+		if stager.forceRaytracedView || currentView == VIEW_RAYTRACED_RENDER || plant.CurrentView == VIEW_RAYTRACED_RENDER {
+			plant.CurrentView = VIEW_RAYTRACED_RENDER
+		} else if plant.PlantType == Stool {
 			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_STOOL_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 				plant.CurrentView = VIEW_STOOL_3D
 			}
@@ -352,6 +354,30 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		}
 		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, bottomRingBtn)
 
+		renderSuspensionInlineBtn := &tree.Button{
+			Name:            "render Suspension (Cycles)",
+			Icon:            string(buttons.BUTTON_photo_camera),
+			ToolTipText:     "render room suspension (daylight & void lamps) inside Phylla via headless Blender Cycles",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				stager.StartRaytraceRender(RaytraceSceneSuspension, plant)
+			},
+		}
+		plantNode.Buttons = append([]*tree.Button{renderSuspensionInlineBtn}, plantNode.Buttons...)
+
+		renderSuspensionMenuBtn := &tree.Button{
+			Name:            "render Suspension (Cycles)",
+			Icon:            string(buttons.BUTTON_photo_camera),
+			ToolTipText:     "render room suspension (daylight & void lamps) inside Phylla via headless Blender Cycles",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				stager.StartRaytraceRender(RaytraceSceneSuspension, plant)
+			},
+		}
+		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderSuspensionMenuBtn)
+
 		blenderSuspensionBtn := &tree.Button{
 			Name:            "export Suspension Blender (.py)",
 			Icon:            string(buttons.BUTTON_blender),
@@ -461,6 +487,30 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			},
 		}
 		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, dwg3DBtn)
+
+		renderHaussmannInlineBtn := &tree.Button{
+			Name:            "render Haussmannian Interior (Cycles)",
+			Icon:            string(buttons.BUTTON_photo_camera),
+			ToolTipText:     "render carved walnut stool in Haussmannian salon inside Phylla via headless Blender Cycles",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				stager.StartRaytraceRender(RaytraceSceneStoolHaussmann, plant)
+			},
+		}
+		plantNode.Buttons = append([]*tree.Button{renderHaussmannInlineBtn}, plantNode.Buttons...)
+
+		renderHaussmannMenuBtn := &tree.Button{
+			Name:            "render Haussmannian Interior (Cycles)",
+			Icon:            string(buttons.BUTTON_photo_camera),
+			ToolTipText:     "render carved walnut stool in Haussmannian salon inside Phylla via headless Blender Cycles",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				stager.StartRaytraceRender(RaytraceSceneStoolHaussmann, plant)
+			},
+		}
+		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderHaussmannMenuBtn)
 
 		blenderHaussmannBtn := &tree.Button{
 			Name:            "export Haussmannian Interior Blender (.py)",
@@ -572,6 +622,59 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		}
 		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, glbBtn)
 
+		isPlanter := IsFlowerPotPlanter(plant)
+		if isPlanter {
+			renderTerraceInlineBtn := &tree.Button{
+				Name:            "render Terrace Planter (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render Mediterranean terrace terra cotta planter inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneTerracePlanter, plant)
+				},
+			}
+			plantNode.Buttons = append([]*tree.Button{renderTerraceInlineBtn}, plantNode.Buttons...)
+		} else {
+			renderCrystalInlineBtn := &tree.Button{
+				Name:            "render Crystal Vase (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render East-of-France crystal vase & bouquet inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneCrystalVase, plant)
+				},
+			}
+			plantNode.Buttons = append([]*tree.Button{renderCrystalInlineBtn}, plantNode.Buttons...)
+		}
+
+		renderCrystalMenuBtn := &tree.Button{
+			Name:            "render Crystal Vase (Cycles)",
+			Icon:            string(buttons.BUTTON_photo_camera),
+			ToolTipText:     "render East-of-France crystal vase & bouquet inside Phylla via headless Blender Cycles",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				stager.StartRaytraceRender(RaytraceSceneCrystalVase, plant)
+			},
+		}
+		renderTerraceMenuBtn := &tree.Button{
+			Name:            "render Terrace Planter (Cycles)",
+			Icon:            string(buttons.BUTTON_photo_camera),
+			ToolTipText:     "render Mediterranean terrace terra cotta planter inside Phylla via headless Blender Cycles",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				stager.StartRaytraceRender(RaytraceSceneTerracePlanter, plant)
+			},
+		}
+		if isPlanter {
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderTerraceMenuBtn, renderCrystalMenuBtn)
+		} else {
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderCrystalMenuBtn, renderTerraceMenuBtn)
+		}
+
 		blenderTerraceBtn := &tree.Button{
 			Name:            "export Terrace Planter Blender (.py)",
 			Icon:            string(buttons.BUTTON_blender),
@@ -638,6 +741,28 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		}
 		switch plant.PlantType {
 		case Clock:
+			renderClockInlineBtn := &tree.Button{
+				Name:            "render Clock Museum (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render 3-view Wall Clock Museum presentation inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneClockMuseum, plant)
+				},
+			}
+			plantNode.Buttons = append([]*tree.Button{renderClockInlineBtn}, plantNode.Buttons...)
+			renderClockMenuBtn := &tree.Button{
+				Name:            "render Clock Museum (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render 3-view Wall Clock Museum presentation inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneClockMuseum, plant)
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderClockMenuBtn)
 			addDownloadTextBtn("export Clock OBJ", string(buttons.BUTTON_blender), "export Clock OBJ (Wavefront for Blender)", "-clock.obj", func() string { return stager.GenerateClockOBJ(plant) })
 			addDownloadTextBtn("export Clock STL", string(buttons.BUTTON_download), "export Clock STL", "-clock.stl", func() string { return stager.GenerateClockSTL(plant) })
 			addDownloadTextBtn("export Clock 2D DXF", string(buttons.BUTTON_layers), "export Clock 2D laser/CNC contours (.dxf)", "-clock-2d.dxf", func() string { return stager.GenerateClock2DDXF(plant) })
@@ -970,8 +1095,8 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			addVoiceShowToggle("Second Voice notes", &ma.ShowSecondVoiceNotes)
 			addVoiceShowToggle("Second Voice Notes Shift Right", &ma.ShowSecondVoiceNotesShiftRight)
 		}
-	case VIEW_ABOUT_SPIRAL_PLANTS:
-		// In about view, no diagram nodes are attached to plant
+	case VIEW_ABOUT_SPIRAL_PLANTS, VIEW_RAYTRACED_RENDER:
+		// In about or raytraced render view, no diagram nodes are attached to plant
 	}
 }
 

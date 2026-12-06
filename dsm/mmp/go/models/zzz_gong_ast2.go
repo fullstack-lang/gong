@@ -467,6 +467,20 @@ func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string,
 				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
 			}
 		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*CaptureConceptSet]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*CaptureConceptSetShape]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
 		for _, inst := range tmpStage.GetInstancesByOrder[*CaptureConceptShape]() {
 			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
 				ord := tmpStage.GetOrder(inst)
@@ -1746,6 +1760,44 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
 					}
 				}
+			case "CaptureConceptSet":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.CaptureConceptSetOrder {
+							stage.CaptureConceptSetOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(CaptureConceptSet)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
+			case "CaptureConceptSetShape":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.CaptureConceptSetShapeOrder {
+							stage.CaptureConceptSetShapeOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(CaptureConceptSetShape)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
 			case "CaptureConceptShape":
 				if ev.IsTombstone {
 					if stage != nil {
@@ -2230,6 +2282,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
+		case *CaptureConceptSet:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
+		case *CaptureConceptSetShape:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
 		case *CaptureConceptShape:
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
@@ -2461,6 +2521,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(BookTargetImageShape), stage, ident.Name, instanceName, preserveOrder)
 				case "BookTargetParagraphShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(BookTargetParagraphShape), stage, ident.Name, instanceName, preserveOrder)
+				case "CaptureConceptSet":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(CaptureConceptSet), stage, ident.Name, instanceName, preserveOrder)
+				case "CaptureConceptSetShape":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(CaptureConceptSetShape), stage, ident.Name, instanceName, preserveOrder)
 				case "CaptureConceptShape":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(CaptureConceptShape), stage, ident.Name, instanceName, preserveOrder)
 				case "CaptureConcernShape":
@@ -4327,6 +4391,58 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					case "IsLayoutDirectionDifferent":
 						inst.IsLayoutDirectionDifferent = GongExtractBool(rhs)
 					}
+				case *CaptureConceptSet:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Kind":
+						GongUnmarshallEnum(&inst.Kind, rhs)
+					case "ComputedPrefix":
+						inst.ComputedPrefix = GongExtractString(rhs)
+					case "IsExpanded":
+						inst.IsExpanded = GongExtractBool(rhs)
+					}
+				case *CaptureConceptSetShape:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "CaptureConceptSet":
+						__gong__assignPointer(&inst.CaptureConceptSet, rhs, identifierMap)
+					case "X":
+						inst.X = GongExtractFloat(rhs)
+					case "Y":
+						inst.Y = GongExtractFloat(rhs)
+					case "Width":
+						inst.Width = GongExtractFloat(rhs)
+					case "Height":
+						inst.Height = GongExtractFloat(rhs)
+					case "IsHidden":
+						inst.IsHidden = GongExtractBool(rhs)
+					case "IsPresentationOverridden":
+						inst.IsPresentationOverridden = GongExtractBool(rhs)
+					case "Color":
+						inst.Color = GongExtractString(rhs)
+					case "FillOpacity":
+						inst.FillOpacity = GongExtractFloat(rhs)
+					case "Stroke":
+						inst.Stroke = GongExtractString(rhs)
+					case "StrokeWidth":
+						inst.StrokeWidth = GongExtractFloat(rhs)
+					case "StrokeOpacity":
+						inst.StrokeOpacity = GongExtractFloat(rhs)
+					case "StrokeDashArray":
+						inst.StrokeDashArray = GongExtractString(rhs)
+					case "RX":
+						inst.RX = GongExtractFloat(rhs)
+					case "FontSize":
+						inst.FontSize = GongExtractString(rhs)
+					case "FontWeight":
+						inst.FontWeight = GongExtractString(rhs)
+					case "FontColor":
+						inst.FontColor = GongExtractString(rhs)
+					case "IsLayoutDirectionDifferent":
+						inst.IsLayoutDirectionDifferent = GongExtractBool(rhs)
+					}
 				case *CaptureConceptShape:
 					switch fieldName {
 					case "Name":
@@ -4663,6 +4779,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						GongUnmarshallEnum(&inst.Role, rhs)
 					case "Rationale":
 						inst.Rationale = GongExtractString(rhs)
+					case "CaptureConceptSets":
+						__gong__assignSliceOfPointers(&inst.CaptureConceptSets, rhs, identifierMap)
 					case "CaptureStakeholders":
 						__gong__assignSliceOfPointers(&inst.CaptureStakeholders, rhs, identifierMap)
 					case "CaptureConcerns":
@@ -4735,6 +4853,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Name = GongExtractString(rhs)
 					case "CaptionOverride":
 						inst.CaptionOverride = GongExtractString(rhs)
+					case "CaptureConceptSets":
+						__gong__assignSliceOfPointers(&inst.CaptureConceptSets, rhs, identifierMap)
 					case "CaptureDiagrams":
 						__gong__assignSliceOfPointers(&inst.CaptureDiagrams, rhs, identifierMap)
 					case "TargetImages":
@@ -4821,6 +4941,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.DiagramCorrespondences, rhs, identifierMap)
 					case "DiagramCorrespondence_Shapes":
 						__gong__assignSliceOfPointers(&inst.DiagramCorrespondence_Shapes, rhs, identifierMap)
+					case "CaptureConceptSet_Shapes":
+						__gong__assignSliceOfPointers(&inst.CaptureConceptSet_Shapes, rhs, identifierMap)
 					case "CaptureStakeholder_Shapes":
 						__gong__assignSliceOfPointers(&inst.CaptureStakeholder_Shapes, rhs, identifierMap)
 					case "CaptureConcern_Shapes":
@@ -4866,6 +4988,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsExpanded = GongExtractBool(rhs)
 					case "SubLibraries":
 						__gong__assignSliceOfPointers(&inst.SubLibraries, rhs, identifierMap)
+					case "CaptureConceptSets":
+						__gong__assignSliceOfPointers(&inst.CaptureConceptSets, rhs, identifierMap)
 					case "ContentCorrespondences":
 						__gong__assignSliceOfPointers(&inst.ContentCorrespondences, rhs, identifierMap)
 					case "DiagramCorrespondences":
@@ -4882,6 +5006,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsSubLibrariesNodeExpanded = GongExtractBool(rhs)
 					case "SubLibrariesWhoseNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.SubLibrariesWhoseNodeIsExpanded, rhs, identifierMap)
+					case "IsConceptSetsNodeExpanded":
+						inst.IsConceptSetsNodeExpanded = GongExtractBool(rhs)
 					case "IsContentCorrespondencesNodeExpanded":
 						inst.IsContentCorrespondencesNodeExpanded = GongExtractBool(rhs)
 					case "ContentCorrespondencesWhoseNodeIsExpanded":
@@ -5249,6 +5375,82 @@ func (u *BookTargetParagraphShapeUnmarshaller) UnmarshallField(stage *Stage, i G
 	// insertion point per field
 	case "Name":
 		instance.Name = GongExtractString(valueExpr)
+	case "X":
+		instance.X = GongExtractFloat(valueExpr)
+	case "Y":
+		instance.Y = GongExtractFloat(valueExpr)
+	case "Width":
+		instance.Width = GongExtractFloat(valueExpr)
+	case "Height":
+		instance.Height = GongExtractFloat(valueExpr)
+	case "IsHidden":
+		instance.IsHidden = GongExtractBool(valueExpr)
+	case "IsPresentationOverridden":
+		instance.IsPresentationOverridden = GongExtractBool(valueExpr)
+	case "Color":
+		instance.Color = GongExtractString(valueExpr)
+	case "FillOpacity":
+		instance.FillOpacity = GongExtractFloat(valueExpr)
+	case "Stroke":
+		instance.Stroke = GongExtractString(valueExpr)
+	case "StrokeWidth":
+		instance.StrokeWidth = GongExtractFloat(valueExpr)
+	case "StrokeOpacity":
+		instance.StrokeOpacity = GongExtractFloat(valueExpr)
+	case "StrokeDashArray":
+		instance.StrokeDashArray = GongExtractString(valueExpr)
+	case "RX":
+		instance.RX = GongExtractFloat(valueExpr)
+	case "FontSize":
+		instance.FontSize = GongExtractString(valueExpr)
+	case "FontWeight":
+		instance.FontWeight = GongExtractString(valueExpr)
+	case "FontColor":
+		instance.FontColor = GongExtractString(valueExpr)
+	case "IsLayoutDirectionDifferent":
+		instance.IsLayoutDirectionDifferent = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type CaptureConceptSetUnmarshaller struct{}
+
+func (u *CaptureConceptSetUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(CaptureConceptSet), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *CaptureConceptSetUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*CaptureConceptSet)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "Kind":
+		GongUnmarshallEnum(&instance.Kind, valueExpr)
+	case "ComputedPrefix":
+		instance.ComputedPrefix = GongExtractString(valueExpr)
+	case "IsExpanded":
+		instance.IsExpanded = GongExtractBool(valueExpr)
+	}
+	return nil
+}
+
+type CaptureConceptSetShapeUnmarshaller struct{}
+
+func (u *CaptureConceptSetShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(CaptureConceptSetShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *CaptureConceptSetShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*CaptureConceptSetShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "CaptureConceptSet":
+		GongUnmarshallPointer(&instance.CaptureConceptSet, valueExpr, identifierMap)
 	case "X":
 		instance.X = GongExtractFloat(valueExpr)
 	case "Y":
@@ -5712,6 +5914,8 @@ func (u *ContentCorrespondenceUnmarshaller) UnmarshallField(stage *Stage, i Gong
 		GongUnmarshallEnum(&instance.Role, valueExpr)
 	case "Rationale":
 		instance.Rationale = GongExtractString(valueExpr)
+	case "CaptureConceptSets":
+		GongUnmarshallSliceOfPointers(&instance.CaptureConceptSets, valueExpr, identifierMap)
 	case "ComputedPrefix":
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
@@ -5788,6 +5992,8 @@ func (u *DiagramCorrespondenceUnmarshaller) UnmarshallField(stage *Stage, i Gong
 		instance.Name = GongExtractString(valueExpr)
 	case "CaptionOverride":
 		instance.CaptionOverride = GongExtractString(valueExpr)
+	case "CaptureConceptSets":
+		GongUnmarshallSliceOfPointers(&instance.CaptureConceptSets, valueExpr, identifierMap)
 	case "ComputedPrefix":
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
@@ -5892,6 +6098,8 @@ func (u *DiagramMmpUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, f
 		GongUnmarshallSliceOfPointers(&instance.DiagramCorrespondences, valueExpr, identifierMap)
 	case "DiagramCorrespondence_Shapes":
 		GongUnmarshallSliceOfPointers(&instance.DiagramCorrespondence_Shapes, valueExpr, identifierMap)
+	case "CaptureConceptSet_Shapes":
+		GongUnmarshallSliceOfPointers(&instance.CaptureConceptSet_Shapes, valueExpr, identifierMap)
 	case "CaptureStakeholder_Shapes":
 		GongUnmarshallSliceOfPointers(&instance.CaptureStakeholder_Shapes, valueExpr, identifierMap)
 	case "CaptureConcern_Shapes":
@@ -5949,6 +6157,8 @@ func (u *LibraryUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.IsExpanded = GongExtractBool(valueExpr)
 	case "SubLibraries":
 		GongUnmarshallSliceOfPointers(&instance.SubLibraries, valueExpr, identifierMap)
+	case "CaptureConceptSets":
+		GongUnmarshallSliceOfPointers(&instance.CaptureConceptSets, valueExpr, identifierMap)
 	case "ContentCorrespondences":
 		GongUnmarshallSliceOfPointers(&instance.ContentCorrespondences, valueExpr, identifierMap)
 	case "DiagramCorrespondences":
@@ -5965,6 +6175,8 @@ func (u *LibraryUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.IsSubLibrariesNodeExpanded = GongExtractBool(valueExpr)
 	case "SubLibrariesWhoseNodeIsExpanded":
 		GongUnmarshallSliceOfPointers(&instance.SubLibrariesWhoseNodeIsExpanded, valueExpr, identifierMap)
+	case "IsConceptSetsNodeExpanded":
+		instance.IsConceptSetsNodeExpanded = GongExtractBool(valueExpr)
 	case "IsContentCorrespondencesNodeExpanded":
 		instance.IsContentCorrespondencesNodeExpanded = GongExtractBool(valueExpr)
 	case "ContentCorrespondencesWhoseNodeIsExpanded":

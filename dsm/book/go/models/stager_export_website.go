@@ -288,12 +288,17 @@ func appendSourceSVGSections(sections *[]*ssg.Section, sources []IF_to_source) {
 		if src == nil {
 			continue
 		}
-		if svgContent := strings.TrimSpace(src.GetRenderedSVG()); svgContent != "" {
+		svgs := splitRenderedSVGs(src.GetRenderedSVG())
+		for idx, svgContent := range svgs {
+			secName := src.GetName()
+			if len(svgs) > 1 {
+				secName = fmt.Sprintf("%s (%d)", secName, idx+1)
+			}
 			*sections = append(*sections, &ssg.Section{
-				Name:    src.GetName(),
+				Name:    secName,
 				IsImage: true,
 				SvgImage: &ssg.SvgImage{
-					Name:    src.GetName() + ".svg",
+					Name:    secName + ".svg",
 					Content: ensureSVGXmlns(svgContent),
 				},
 			})

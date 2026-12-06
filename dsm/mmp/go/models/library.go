@@ -11,6 +11,7 @@ type Library struct {
 	AbstractTypeFields
 
 	SubLibraries           []*Library
+	CaptureConceptSets     []*CaptureConceptSet
 	ContentCorrespondences []*ContentCorrespondence
 	DiagramCorrespondences []*DiagramCorrespondence
 	Diagrams               []*DiagramMmp
@@ -26,6 +27,8 @@ type Library struct {
 	// UX tree expansion state
 	IsSubLibrariesNodeExpanded      bool
 	SubLibrariesWhoseNodeIsExpanded []*Library
+
+	IsConceptSetsNodeExpanded bool
 
 	IsContentCorrespondencesNodeExpanded      bool
 	ContentCorrespondencesWhoseNodeIsExpanded []*ContentCorrespondence

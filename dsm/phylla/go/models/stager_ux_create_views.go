@@ -12,12 +12,18 @@ func getPersistanceFile(stager *Stager) string {
 }
 
 func (stager *Stager) updateSelectedViewFromPlant(plant *PlantAbstract) {
-	if plant == nil || plant.CurrentView == "" {
+	targetViewName := ""
+	if stager.forceRaytracedView {
+		targetViewName = string(VIEW_RAYTRACED_RENDER)
+	} else if plant != nil && plant.CurrentView != "" {
+		targetViewName = string(plant.CurrentView)
+	}
+	if targetViewName == "" {
 		return
 	}
 	modified := false
 	for view := range *stager.splitStage.GetInstancesSet[*split.View]() {
-		isSelected := (view.Name == string(plant.CurrentView))
+		isSelected := (view.Name == targetViewName)
 		if view.IsSelectedView != isSelected {
 			view.IsSelectedView = isSelected
 			modified = true
@@ -171,7 +177,9 @@ func (stager *Stager) createViews() {
 	}
 
 	if plant != nil {
-		if plant.PlantType == Plant && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+		if plant.CurrentView == VIEW_RAYTRACED_RENDER {
+			// Preserve Raytraced Render view across all plant types
+		} else if plant.PlantType == Plant && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			plant.CurrentView = VIEW_PLANT_2D
 		} else if plant.PlantType == Stool && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_STOOL_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			plant.CurrentView = VIEW_PLANT_2D
@@ -192,7 +200,7 @@ func (stager *Stager) createViews() {
 		} else if plant.PlantType == VaseTrapeze && plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_VASE_FORM && plant.CurrentView != VIEW_VASE_TRAPEZE_2D && plant.CurrentView != VIEW_VASE_TRAPEZE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			plant.CurrentView = VIEW_PLANT_2D
 		}
-		if isMusicScoreChecked {
+		if isMusicScoreChecked && plant.CurrentView != VIEW_RAYTRACED_RENDER {
 			plant.CurrentView = VIEW_MUSIC_SCORE
 		}
 		if plant.CurrentView != "" {
@@ -200,6 +208,9 @@ func (stager *Stager) createViews() {
 		} else {
 			plant.CurrentView = VIEW_PLANT_2D
 		}
+	}
+	if stager.forceRaytracedView {
+		currentView = VIEW_RAYTRACED_RENDER
 	}
 
 	view0Name := string(VIEW_PLANT_2D)
@@ -220,6 +231,7 @@ func (stager *Stager) createViews() {
 	viewTable3DName := string(VIEW_TABLE_3D)
 	viewSofa3DName := string(VIEW_SOFA_3D)
 	viewMusicScoreName := string(VIEW_MUSIC_SCORE)
+	viewRaytracedRenderName := string(VIEW_RAYTRACED_RENDER)
 	viewAboutSpiralPlantsName := string(VIEW_ABOUT_SPIRAL_PLANTS)
 
 	isView0Selected := (currentView == VIEW_PLANT_2D)
@@ -240,13 +252,14 @@ func (stager *Stager) createViews() {
 	isViewTable3DSelected := (currentView == VIEW_TABLE_3D)
 	isViewSofa3DSelected := (currentView == VIEW_SOFA_3D)
 	isViewMusicScoreSelected := (currentView == VIEW_MUSIC_SCORE)
+	isViewRaytracedRenderSelected := (currentView == VIEW_RAYTRACED_RENDER)
 	isViewAboutSpiralPlantsSelected := (currentView == VIEW_ABOUT_SPIRAL_PLANTS)
 
-	if isMusicScoreChecked {
+	if isMusicScoreChecked && !isViewRaytracedRenderSelected {
 		isViewMusicScoreSelected = true
 		isView0Selected = false
 		isViewPlant3DSelected = false
-	} else if !isView0Selected && !isViewPlant3DSelected && !isView1Selected && !isView2Selected && !isView3Selected && !isViewStool3DSelected && !isViewClockLegacy3DSelected && !isViewClock3DSelected && !isViewMirror3DSelected && !isViewTable3DSelected && !isViewSofa3DSelected && !isViewMusicScoreSelected && !isViewAboutSpiralPlantsSelected {
+	} else if !isView0Selected && !isViewPlant3DSelected && !isView1Selected && !isView2Selected && !isView3Selected && !isViewStool3DSelected && !isViewClockLegacy3DSelected && !isViewClock3DSelected && !isViewMirror3DSelected && !isViewTable3DSelected && !isViewSofa3DSelected && !isViewMusicScoreSelected && !isViewRaytracedRenderSelected && !isViewAboutSpiralPlantsSelected {
 		if isMusic {
 			isViewMusicScoreSelected = true
 		} else if isSofa {
@@ -269,6 +282,8 @@ func (stager *Stager) createViews() {
 		stager.splitStage.StageBranch(v0)
 	}
 	v0.OnClick = func() {
+		wasForced := stager.forceRaytracedView
+		stager.forceRaytracedView = false
 		plant := stager.GetCurrentPlant()
 		if plant != nil {
 			if plant.CurrentView != VIEW_PLANT_2D {
@@ -281,6 +296,8 @@ func (stager *Stager) createViews() {
 				plant.IsPlant2DDiagramsNodeExpanded = true
 			}
 			stager.stage.Commit()
+		} else if wasForced {
+			stager.createViews()
 		}
 	}
 
@@ -346,6 +363,8 @@ func (stager *Stager) createViews() {
 	}
 	stager.splitStage.StageBranch(vPlant3D)
 	vPlant3D.OnClick = func() {
+		wasForced := stager.forceRaytracedView
+		stager.forceRaytracedView = false
 		plant := stager.GetCurrentPlant()
 		if plant != nil {
 			if plant.CurrentView != VIEW_PLANT_3D {
@@ -358,6 +377,8 @@ func (stager *Stager) createViews() {
 				plant.IsPlant3DDiagramsNodeExpanded = true
 			}
 			stager.stage.Commit()
+		} else if wasForced {
+			stager.createViews()
 		}
 		stager.UpdatePlant3DStage()
 	}
@@ -429,6 +450,7 @@ func (stager *Stager) createViews() {
 		}
 		stager.splitStage.StageBranch(v1)
 		v1.OnClick = func() {
+			stager.forceRaytracedView = false
 			plant := stager.GetCurrentPlant()
 			if plant != nil && plant.CurrentView != VIEW_VASE_FORM {
 				plant.CurrentView = VIEW_VASE_FORM
@@ -498,6 +520,7 @@ func (stager *Stager) createViews() {
 		}
 		stager.splitStage.StageBranch(v2)
 		v2.OnClick = func() {
+			stager.forceRaytracedView = false
 			plant := stager.GetCurrentPlant()
 			if plant != nil {
 				targetView := VIEW_TUBE_VASE_2D
@@ -580,6 +603,7 @@ func (stager *Stager) createViews() {
 		}
 		stager.splitStage.StageBranch(v3)
 		v3.OnClick = func() {
+			stager.forceRaytracedView = false
 			plant := stager.GetCurrentPlant()
 			if plant != nil {
 				targetView := VIEW_TUBE_VASE_3D
@@ -666,6 +690,7 @@ func (stager *Stager) createViews() {
 			stager.splitStage.StageBranch(vStool)
 		}
 		vStool.OnClick = func() {
+			stager.forceRaytracedView = false
 			plant := stager.GetCurrentPlant()
 			if plant != nil && plant.CurrentView != VIEW_STOOL_3D {
 				plant.CurrentView = VIEW_STOOL_3D
@@ -737,7 +762,12 @@ func (stager *Stager) createViews() {
 			},
 		}
 		stager.splitStage.StageBranch(vObj)
-		vObj.OnClick = onSelect
+		vObj.OnClick = func() {
+			stager.forceRaytracedView = false
+			if onSelect != nil {
+				onSelect()
+			}
+		}
 	}
 
 	if isClockLegacy {
@@ -921,11 +951,103 @@ func (stager *Stager) createViews() {
 		}
 		stager.splitStage.StageBranch(vMusicScore)
 		vMusicScore.OnClick = func() {
+			stager.forceRaytracedView = false
 			plant := stager.GetCurrentPlant()
 			if plant != nil && plant.CurrentView != VIEW_MUSIC_SCORE {
 				plant.CurrentView = VIEW_MUSIC_SCORE
 				stager.stage.Commit()
 			}
+		}
+	}
+
+	raytracedAreas := []*split.AsSplitArea{
+		{
+			Name:             "Sidebar with both trees",
+			ShowNameInHeader: false,
+			Size:             525,
+			AsSplit: &split.AsSplit{
+				Name:          "as split",
+				IsSizeInPixel: true,
+				Direction:     split.Horizontal,
+				AsSplitAreas: []*split.AsSplitArea{
+					{
+						Size: 525,
+						AsSplit: &split.AsSplit{
+							Direction: split.Vertical,
+							AsSplitAreas: []*split.AsSplitArea{
+								{
+									Name:             "Libraries",
+									Size:             80,
+									ShowNameInHeader: false,
+									Tree: &split.Tree{
+										StackName: stager.treeStage2D.GetName(),
+									},
+								},
+								{
+									Size: 10,
+									Load: &split.Load{
+										StackName: stager.loadStage.GetName(),
+									},
+								},
+								{
+									Size: 10,
+									Button: &split.Button{
+										StackName: stager.buttonStage.GetName(),
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			IsAny: true,
+			AsSplit: &split.AsSplit{
+				Direction: split.Vertical,
+				AsSplitAreas: []*split.AsSplitArea{
+					{
+						Size: 8,
+						Button: &split.Button{
+							StackName: stager.renderButtonStage.GetName(),
+						},
+					},
+					{
+						Size: 92,
+						Markdown: &split.Markdown{
+							StackName: stager.renderMarkdownStage.GetName(),
+						},
+					},
+				},
+			},
+		},
+	}
+	if stager.selectedLibrary != nil || plant != nil {
+		raytracedAreas = append(raytracedAreas, &split.AsSplitArea{
+			Size: 480,
+			Form: &split.Form{
+				StackName: stager.sliderStage.GetName(),
+			},
+		})
+	}
+	vRaytraced := &split.View{
+		Name:             viewRaytracedRenderName,
+		Direction:        split.Horizontal,
+		IsSizeInPixel:    true,
+		IsSelectedView:   isViewRaytracedRenderSelected,
+		RootAsSplitAreas: raytracedAreas,
+	}
+	stager.splitStage.StageBranch(vRaytraced)
+	vRaytraced.OnClick = func() {
+		stager.forceRaytracedView = true
+		plant := stager.GetCurrentPlant()
+		if plant != nil {
+			if plant.CurrentView != VIEW_RAYTRACED_RENDER {
+				plant.CurrentView = VIEW_RAYTRACED_RENDER
+			}
+			stager.stage.Commit()
+		} else {
+			stager.createViews()
 		}
 	}
 
@@ -994,10 +1116,14 @@ func (stager *Stager) createViews() {
 	}
 	stager.splitStage.StageBranch(vAbout)
 	vAbout.OnClick = func() {
+		wasForced := stager.forceRaytracedView
+		stager.forceRaytracedView = false
 		plant := stager.GetCurrentPlant()
 		if plant != nil && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			plant.CurrentView = VIEW_ABOUT_SPIRAL_PLANTS
 			stager.stage.Commit()
+		} else if wasForced {
+			stager.createViews()
 		}
 	}
 

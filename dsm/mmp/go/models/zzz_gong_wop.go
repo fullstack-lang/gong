@@ -187,6 +187,85 @@ func (from *BookTargetParagraphShape) GongCopyBasicFields(to *BookTargetParagrap
 	*to = *from
 }
 
+type CaptureConceptSet_WOP struct {
+	// insertion point
+
+	Name string
+
+	Kind CaptureConceptKind
+
+	ComputedPrefix string
+
+	IsExpanded bool
+}
+
+func (from *CaptureConceptSet) GongCopyBasicFields(to *CaptureConceptSet) {
+	// insertion point
+	*to = *from
+}
+
+type CaptureConceptSetShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	X float64
+
+	Y float64
+
+	Width float64
+
+	Height float64
+
+	IsHidden bool
+
+	IsPresentationOverridden bool
+
+	Color string
+
+	FillOpacity float64
+
+	Stroke string
+
+	StrokeWidth float64
+
+	StrokeOpacity float64
+
+	StrokeDashArray string
+
+	RX float64
+
+	FontSize string
+
+	FontWeight string
+
+	FontColor string
+
+	IsLayoutDirectionDifferent bool
+}
+
+func (from *CaptureConceptSetShape) GongCopyBasicFields(to *CaptureConceptSetShape) {
+	// insertion point
+	to.Name = from.Name
+	to.X = from.X
+	to.Y = from.Y
+	to.Width = from.Width
+	to.Height = from.Height
+	to.IsHidden = from.IsHidden
+	to.IsPresentationOverridden = from.IsPresentationOverridden
+	to.Color = from.Color
+	to.FillOpacity = from.FillOpacity
+	to.Stroke = from.Stroke
+	to.StrokeWidth = from.StrokeWidth
+	to.StrokeOpacity = from.StrokeOpacity
+	to.StrokeDashArray = from.StrokeDashArray
+	to.RX = from.RX
+	to.FontSize = from.FontSize
+	to.FontWeight = from.FontWeight
+	to.FontColor = from.FontColor
+	to.IsLayoutDirectionDifferent = from.IsLayoutDirectionDifferent
+}
+
 type CaptureConceptShape_WOP struct {
 	// insertion point
 
@@ -563,7 +642,11 @@ type ContentCorrespondence_WOP struct {
 
 func (from *ContentCorrespondence) GongCopyBasicFields(to *ContentCorrespondence) {
 	// insertion point
-	*to = *from
+	to.Name = from.Name
+	to.Role = from.Role
+	to.Rationale = from.Rationale
+	to.ComputedPrefix = from.ComputedPrefix
+	to.IsExpanded = from.IsExpanded
 }
 
 type ContentCorrespondenceShape_WOP struct {
@@ -642,7 +725,10 @@ type DiagramCorrespondence_WOP struct {
 
 func (from *DiagramCorrespondence) GongCopyBasicFields(to *DiagramCorrespondence) {
 	// insertion point
-	*to = *from
+	to.Name = from.Name
+	to.CaptionOverride = from.CaptionOverride
+	to.ComputedPrefix = from.ComputedPrefix
+	to.IsExpanded = from.IsExpanded
 }
 
 type DiagramCorrespondenceShape_WOP struct {
@@ -782,6 +868,8 @@ type Library_WOP struct {
 
 	IsSubLibrariesNodeExpanded bool
 
+	IsConceptSetsNodeExpanded bool
+
 	IsContentCorrespondencesNodeExpanded bool
 
 	IsDiagramCorrespondencesNodeExpanded bool
@@ -803,6 +891,7 @@ func (from *Library) GongCopyBasicFields(to *Library) {
 	to.NbPixPerCharacter = from.NbPixPerCharacter
 	to.LogoSVGFile = from.LogoSVGFile
 	to.IsSubLibrariesNodeExpanded = from.IsSubLibrariesNodeExpanded
+	to.IsConceptSetsNodeExpanded = from.IsConceptSetsNodeExpanded
 	to.IsContentCorrespondencesNodeExpanded = from.IsContentCorrespondencesNodeExpanded
 	to.IsDiagramCorrespondencesNodeExpanded = from.IsDiagramCorrespondencesNodeExpanded
 	to.IsDiagramsNodeExpanded = from.IsDiagramsNodeExpanded

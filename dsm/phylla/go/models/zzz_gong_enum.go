@@ -417,6 +417,129 @@ func (planttype PlantType) CodeValues() (res []string) {
 	return
 }
 
+// Utility function for RaytraceSceneKind
+// if enum values are string, it is stored with the value
+// if enum values are int, they are stored with the code of the value
+func (raytracescenekind RaytraceSceneKind) ToString() (res string) {
+
+	// migration of former implementation of enum
+	switch raytracescenekind {
+	// insertion code per enum code
+	case RaytraceSceneSuspension:
+		res = "suspension"
+	case RaytraceSceneCrystalVase:
+		res = "crystal_vase"
+	case RaytraceSceneTerracePlanter:
+		res = "terrace_planter"
+	case RaytraceSceneStoolHaussmann:
+		res = "stool_haussmann"
+	case RaytraceSceneClockMuseum:
+		res = "clock_museum"
+	case RaytraceSceneGalleryMuseum:
+		res = "gallery_museum"
+	}
+	return
+}
+
+func (raytracescenekind *RaytraceSceneKind) FromString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "suspension":
+		*raytracescenekind = RaytraceSceneSuspension
+		return
+	case "crystal_vase":
+		*raytracescenekind = RaytraceSceneCrystalVase
+		return
+	case "terrace_planter":
+		*raytracescenekind = RaytraceSceneTerracePlanter
+		return
+	case "stool_haussmann":
+		*raytracescenekind = RaytraceSceneStoolHaussmann
+		return
+	case "clock_museum":
+		*raytracescenekind = RaytraceSceneClockMuseum
+		return
+	case "gallery_museum":
+		*raytracescenekind = RaytraceSceneGalleryMuseum
+		return
+	default:
+		return errUnkownEnum
+	}
+}
+
+func (raytracescenekind *RaytraceSceneKind) FromCodeString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "RaytraceSceneSuspension":
+		*raytracescenekind = RaytraceSceneSuspension
+	case "RaytraceSceneCrystalVase":
+		*raytracescenekind = RaytraceSceneCrystalVase
+	case "RaytraceSceneTerracePlanter":
+		*raytracescenekind = RaytraceSceneTerracePlanter
+	case "RaytraceSceneStoolHaussmann":
+		*raytracescenekind = RaytraceSceneStoolHaussmann
+	case "RaytraceSceneClockMuseum":
+		*raytracescenekind = RaytraceSceneClockMuseum
+	case "RaytraceSceneGalleryMuseum":
+		*raytracescenekind = RaytraceSceneGalleryMuseum
+	default:
+		err = errUnkownEnum
+	}
+	return
+}
+
+func (raytracescenekind *RaytraceSceneKind) ToCodeString() (res string) {
+
+	switch *raytracescenekind {
+	// insertion code per enum code
+	case RaytraceSceneSuspension:
+		res = "RaytraceSceneSuspension"
+	case RaytraceSceneCrystalVase:
+		res = "RaytraceSceneCrystalVase"
+	case RaytraceSceneTerracePlanter:
+		res = "RaytraceSceneTerracePlanter"
+	case RaytraceSceneStoolHaussmann:
+		res = "RaytraceSceneStoolHaussmann"
+	case RaytraceSceneClockMuseum:
+		res = "RaytraceSceneClockMuseum"
+	case RaytraceSceneGalleryMuseum:
+		res = "RaytraceSceneGalleryMuseum"
+	}
+	return
+}
+
+func (raytracescenekind RaytraceSceneKind) Codes() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "RaytraceSceneSuspension")
+	res = append(res, "RaytraceSceneCrystalVase")
+	res = append(res, "RaytraceSceneTerracePlanter")
+	res = append(res, "RaytraceSceneStoolHaussmann")
+	res = append(res, "RaytraceSceneClockMuseum")
+	res = append(res, "RaytraceSceneGalleryMuseum")
+
+	return
+}
+
+func (raytracescenekind RaytraceSceneKind) CodeValues() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "suspension")
+	res = append(res, "crystal_vase")
+	res = append(res, "terrace_planter")
+	res = append(res, "stool_haussmann")
+	res = append(res, "clock_museum")
+	res = append(res, "gallery_museum")
+
+	return
+}
+
 // Utility function for RenderingPrecision
 // if enum values are string, it is stored with the value
 // if enum values are int, they are stored with the code of the value
@@ -668,6 +791,8 @@ func (viewtype ViewType) ToString() (res string) {
 		res = "Sofa 3D"
 	case VIEW_ABOUT_SPIRAL_PLANTS:
 		res = "About Spiral Plants"
+	case VIEW_RAYTRACED_RENDER:
+		res = "Raytraced Render"
 	case VIEW_MUSIC_SCORE:
 		res = "Music Score"
 	}
@@ -723,6 +848,9 @@ func (viewtype *ViewType) FromString(input string) (err error) {
 	case "About Spiral Plants":
 		*viewtype = VIEW_ABOUT_SPIRAL_PLANTS
 		return
+	case "Raytraced Render":
+		*viewtype = VIEW_RAYTRACED_RENDER
+		return
 	case "Music Score":
 		*viewtype = VIEW_MUSIC_SCORE
 		return
@@ -765,6 +893,8 @@ func (viewtype *ViewType) FromCodeString(input string) (err error) {
 		*viewtype = VIEW_SOFA_3D
 	case "VIEW_ABOUT_SPIRAL_PLANTS":
 		*viewtype = VIEW_ABOUT_SPIRAL_PLANTS
+	case "VIEW_RAYTRACED_RENDER":
+		*viewtype = VIEW_RAYTRACED_RENDER
 	case "VIEW_MUSIC_SCORE":
 		*viewtype = VIEW_MUSIC_SCORE
 	default:
@@ -807,6 +937,8 @@ func (viewtype *ViewType) ToCodeString() (res string) {
 		res = "VIEW_SOFA_3D"
 	case VIEW_ABOUT_SPIRAL_PLANTS:
 		res = "VIEW_ABOUT_SPIRAL_PLANTS"
+	case VIEW_RAYTRACED_RENDER:
+		res = "VIEW_RAYTRACED_RENDER"
 	case VIEW_MUSIC_SCORE:
 		res = "VIEW_MUSIC_SCORE"
 	}
@@ -833,6 +965,7 @@ func (viewtype ViewType) Codes() (res []string) {
 	res = append(res, "VIEW_TABLE_3D")
 	res = append(res, "VIEW_SOFA_3D")
 	res = append(res, "VIEW_ABOUT_SPIRAL_PLANTS")
+	res = append(res, "VIEW_RAYTRACED_RENDER")
 	res = append(res, "VIEW_MUSIC_SCORE")
 
 	return
@@ -858,6 +991,7 @@ func (viewtype ViewType) CodeValues() (res []string) {
 	res = append(res, "Table 3D")
 	res = append(res, "Sofa 3D")
 	res = append(res, "About Spiral Plants")
+	res = append(res, "Raytraced Render")
 	res = append(res, "Music Score")
 
 	return

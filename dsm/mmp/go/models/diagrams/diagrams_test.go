@@ -524,12 +524,16 @@ func TestGenerateMMPClassDiagrams(t *testing.T) {
 		attrDef{"Name", "string"},
 	)
 
-	// Center column: Library, ContentCorrespondence, InclusionRole, Note03
+	// Center column: Library, CaptureConceptSet, ContentCorrespondence, InclusionRole, CaptureConceptKind, Note03
 	lib2 := d2.addStruct("models", "Library", 570, 36, 360,
 		attrDef{"Name", "string"},
 		attrDef{"Description", "string"},
 	)
-	cc2 := d2.addStruct("models", "ContentCorrespondence", 570, 304, 360,
+	cs2 := d2.addStruct("models", "CaptureConceptSet", 570, 174, 360,
+		attrDef{"Name", "string"},
+		attrDef{"Kind", "CaptureConceptKind"},
+	)
+	cc2 := d2.addStruct("models", "ContentCorrespondence", 570, 326, 360,
 		attrDef{"Name", "string"},
 		attrDef{"Role", "InclusionRole"},
 		attrDef{"Rationale", "string"},
@@ -540,7 +544,17 @@ func TestGenerateMMPClassDiagrams(t *testing.T) {
 		"ROLE_DEFINES_VIEWPOINT",
 		"ROLE_SUMMARIZES",
 	)
-	d2.addNote("Note03ContentWeaving", 510, 716, 480, 162, "ContentCorrespondence", "InclusionRole")
+	d2.addEnum("models", "CaptureConceptKind", 570, 710, 360,
+		"CONCEPT_STAKEHOLDERS",
+		"CONCEPT_CONCERNS",
+		"CONCEPT_DELIVERABLES",
+		"CONCEPT_VIEWS",
+		"CONCEPT_CONCEPTS",
+		"CONCEPT_REQUIREMENTS",
+		"CONCEPT_NOTES",
+		"CONCEPT_DIAGRAMS",
+	)
+	d2.addNote("Note03ContentWeaving", 510, 1020, 480, 170, "ContentCorrespondence", "CaptureConceptSet", "CaptureConceptKind", "InclusionRole")
 
 	// Right column: Book, Chapter, Paragraph, Note04
 	bkBook2 := d2.addStruct("book", "Book", 1150, 120, 350,
@@ -557,7 +571,9 @@ func TestGenerateMMPClassDiagrams(t *testing.T) {
 	)
 	d2.addNote("Note04MarkdownProjection", 1080, 686, 490, 178, "ContentCorrespondence", "Paragraph", "Chapter")
 
+	d2.addStructLink(lib2, "CaptureConceptSets", cs2, true)
 	d2.addStructLink(lib2, "ContentCorrespondences", cc2, true)
+	d2.addStructLink(cc2, "CaptureConceptSets", cs2, true)
 	d2.addStructLink(cc2, "CaptureStakeholders", capSt2, true)
 	d2.addStructLink(cc2, "CaptureConcerns", capCn2, true)
 	d2.addStructLink(cc2, "CaptureDeliverables", capDl2, true)
@@ -648,7 +664,7 @@ func TestGenerateMMPClassDiagrams(t *testing.T) {
 	)
 
 	d4.addNote("Note06DiagramMmpCaptureShapes", 480, 24, 540, 162,
-		"DiagramMmp", "ContentCorrespondenceShape", "DiagramCorrespondenceShape", "CaptureStakeholderShape", "CaptureDiagramShape")
+		"DiagramMmp", "ContentCorrespondenceShape", "DiagramCorrespondenceShape", "CaptureConceptSetShape", "CaptureStakeholderShape", "CaptureDiagramShape")
 
 	lib4 := d4.addStruct("models", "Library", 48, 214, 330,
 		attrDef{"Name", "string"},
@@ -660,35 +676,37 @@ func TestGenerateMMPClassDiagrams(t *testing.T) {
 		attrDef{"Width", "float64"},
 		attrDef{"Height", "float64"},
 	)
-	ccs4 := d4.addStruct("models", "ContentCorrespondenceShape", 48, 1080, 330,
+	ccs4 := d4.addStruct("models", "ContentCorrespondenceShape", 48, 1186, 330,
 		attrDef{"X", "float64"},
 		attrDef{"Y", "float64"},
 	)
-	dcs4 := d4.addStruct("models", "DiagramCorrespondenceShape", 48, 1218, 330,
+	dcs4 := d4.addStruct("models", "DiagramCorrespondenceShape", 48, 1324, 330,
 		attrDef{"X", "float64"},
 		attrDef{"Y", "float64"},
 	)
 
-	shSt4 := d4.addStruct("models", "CaptureStakeholderShape", 580, 214, 330, attrDef{"X", "float64"})
-	shCn4 := d4.addStruct("models", "CaptureConcernShape", 580, 320, 330, attrDef{"X", "float64"})
-	shDl4 := d4.addStruct("models", "CaptureDeliverableShape", 580, 426, 330, attrDef{"X", "float64"})
-	shRq4 := d4.addStruct("models", "CaptureRequirementShape", 580, 532, 330, attrDef{"X", "float64"})
-	shVw4 := d4.addStruct("models", "CaptureViewShape", 580, 638, 330, attrDef{"X", "float64"})
-	shCp4 := d4.addStruct("models", "CaptureConceptShape", 580, 744, 330, attrDef{"X", "float64"})
-	shNt4 := d4.addStruct("models", "CaptureNoteShape", 580, 850, 330, attrDef{"X", "float64"})
-	shDg4 := d4.addStruct("models", "CaptureDiagramShape", 580, 956, 330, attrDef{"X", "float64"})
+	shCS4 := d4.addStruct("models", "CaptureConceptSetShape", 580, 214, 330, attrDef{"X", "float64"})
+	shSt4 := d4.addStruct("models", "CaptureStakeholderShape", 580, 320, 330, attrDef{"X", "float64"})
+	shCn4 := d4.addStruct("models", "CaptureConcernShape", 580, 426, 330, attrDef{"X", "float64"})
+	shDl4 := d4.addStruct("models", "CaptureDeliverableShape", 580, 532, 330, attrDef{"X", "float64"})
+	shRq4 := d4.addStruct("models", "CaptureRequirementShape", 580, 638, 330, attrDef{"X", "float64"})
+	shVw4 := d4.addStruct("models", "CaptureViewShape", 580, 744, 330, attrDef{"X", "float64"})
+	shCp4 := d4.addStruct("models", "CaptureConceptShape", 580, 850, 330, attrDef{"X", "float64"})
+	shNt4 := d4.addStruct("models", "CaptureNoteShape", 580, 956, 330, attrDef{"X", "float64"})
+	shDg4 := d4.addStruct("models", "CaptureDiagramShape", 580, 1062, 330, attrDef{"X", "float64"})
 
-	cc4 := d4.addStruct("models", "ContentCorrespondence", 580, 1080, 330, attrDef{"Name", "string"}, attrDef{"Role", "InclusionRole"})
-	dc4 := d4.addStruct("models", "DiagramCorrespondence", 580, 1218, 330, attrDef{"Name", "string"}, attrDef{"CaptionOverride", "string"})
+	cc4 := d4.addStruct("models", "ContentCorrespondence", 580, 1186, 330, attrDef{"Name", "string"}, attrDef{"Role", "InclusionRole"})
+	dc4 := d4.addStruct("models", "DiagramCorrespondence", 580, 1324, 330, attrDef{"Name", "string"}, attrDef{"CaptionOverride", "string"})
 
-	capSt4 := d4.addStruct("capture", "Stakeholder", 1110, 214, 310, attrDef{"Name", "string"})
-	capCn4 := d4.addStruct("capture", "Concern", 1110, 320, 310, attrDef{"Name", "string"})
-	capDl4 := d4.addStruct("capture", "Deliverable", 1110, 426, 310, attrDef{"Name", "string"})
-	capRq4 := d4.addStruct("capture", "Requirement", 1110, 532, 310, attrDef{"Name", "string"})
-	capVw4 := d4.addStruct("capture", "View", 1110, 638, 310, attrDef{"Name", "string"})
-	capCp4 := d4.addStruct("capture", "Concept", 1110, 744, 310, attrDef{"Name", "string"})
-	capNt4 := d4.addStruct("capture", "Note", 1110, 850, 310, attrDef{"Name", "string"})
-	capDg4 := d4.addStruct("capture", "Diagram", 1110, 956, 310, attrDef{"Name", "string"})
+	cs4 := d4.addStruct("models", "CaptureConceptSet", 1110, 200, 310, attrDef{"Name", "string"}, attrDef{"Kind", "CaptureConceptKind"})
+	capSt4 := d4.addStruct("capture", "Stakeholder", 1110, 320, 310, attrDef{"Name", "string"})
+	capCn4 := d4.addStruct("capture", "Concern", 1110, 426, 310, attrDef{"Name", "string"})
+	capDl4 := d4.addStruct("capture", "Deliverable", 1110, 532, 310, attrDef{"Name", "string"})
+	capRq4 := d4.addStruct("capture", "Requirement", 1110, 638, 310, attrDef{"Name", "string"})
+	capVw4 := d4.addStruct("capture", "View", 1110, 744, 310, attrDef{"Name", "string"})
+	capCp4 := d4.addStruct("capture", "Concept", 1110, 850, 310, attrDef{"Name", "string"})
+	capNt4 := d4.addStruct("capture", "Note", 1110, 956, 310, attrDef{"Name", "string"})
+	capDg4 := d4.addStruct("capture", "Diagram", 1110, 1062, 310, attrDef{"Name", "string"})
 
 	d4.addStructLink(lib4, "Diagrams", dm4, true)
 	d4.addStructLink(dm4, "ContentCorrespondence_Shapes", ccs4, true)
@@ -696,6 +714,7 @@ func TestGenerateMMPClassDiagrams(t *testing.T) {
 	d4.addStructLink(ccs4, "ContentCorrespondence", cc4, false)
 	d4.addStructLink(dcs4, "DiagramCorrespondence", dc4, false)
 
+	d4.addStructLink(dm4, "CaptureConceptSet_Shapes", shCS4, true)
 	d4.addStructLink(dm4, "CaptureStakeholder_Shapes", shSt4, true)
 	d4.addStructLink(dm4, "CaptureConcern_Shapes", shCn4, true)
 	d4.addStructLink(dm4, "CaptureDeliverable_Shapes", shDl4, true)
@@ -705,6 +724,7 @@ func TestGenerateMMPClassDiagrams(t *testing.T) {
 	d4.addStructLink(dm4, "CaptureNote_Shapes", shNt4, true)
 	d4.addStructLink(dm4, "CaptureDiagram_Shapes", shDg4, true)
 
+	d4.addStructLink(shCS4, "CaptureConceptSet", cs4, false)
 	d4.addStructLink(shSt4, "Stakeholder", capSt4, false)
 	d4.addStructLink(shCn4, "Concern", capCn4, false)
 	d4.addStructLink(shDl4, "Deliverable", capDl4, false)

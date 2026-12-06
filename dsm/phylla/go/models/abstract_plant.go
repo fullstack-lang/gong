@@ -34,6 +34,7 @@ const (
 	VIEW_TABLE_3D            ViewType = "Table 3D"
 	VIEW_SOFA_3D             ViewType = "Sofa 3D"
 	VIEW_ABOUT_SPIRAL_PLANTS ViewType = "About Spiral Plants"
+	VIEW_RAYTRACED_RENDER    ViewType = "Raytraced Render"
 	VIEW_MUSIC_SCORE         ViewType = "Music Score"
 )
 

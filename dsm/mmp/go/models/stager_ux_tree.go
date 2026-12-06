@@ -128,6 +128,19 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 	libraryNode.OnNameChange = stager.onNameChange(library)
 	libraryNode.OnClick = onNodeClicked(stager, library)
 
+	if library.IsRootLibrary {
+		libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
+			Name:            "Generate Generic MMP",
+			Icon:            string(tree_buttons.BUTTON_auto_awesome),
+			HasToolTip:      true,
+			ToolTipText:     "Generate Standard MMP Book & Concept-Set Correspondences from Capture",
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				stager.GenerateGenericMMP()
+			},
+		})
+	}
+
 	libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
 		Name:            library.Name + "-export-mmp-md",
 		Icon:            string(tree_buttons.BUTTON_description),
@@ -150,7 +163,26 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 		},
 	})
 
+	if library.IsRootLibrary {
+		if libraryNode.Menu == nil {
+			libraryNode.Menu = &tree.Menu{Name: "Menu"}
+		}
+		libraryNode.Menu.Buttons = append(libraryNode.Menu.Buttons, &tree.Button{
+			Name:            "Generate Generic MMP from Capture",
+			Icon:            string(tree_buttons.BUTTON_auto_awesome),
+			HasToolTip:      true,
+			ToolTipText:     "Reset Book & MMP correspondences to the standard concept-set MMP template",
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				stager.GenerateGenericMMP()
+			},
+		})
+	}
+
 	stager.treeDiagramsFolder(library, &libraryNode.Children)
+	if library.IsRootLibrary {
+		stager.treeConceptSetsFolder(library, &libraryNode.Children)
+	}
 	stager.treeContentCorrespondencesFolder(library, &libraryNode.Children)
 	stager.treeDiagramCorrespondencesFolder(library, &libraryNode.Children)
 	stager.treeCaptureToBookFolder(library, &libraryNode.Children)
@@ -174,6 +206,31 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 	}
 
 	EnsureRenameIsFirst(libraryNode)
+}
+
+func (stager *Stager) treeConceptSetsFolder(library *Library, parentChildren *[]*tree.Node) {
+	folder := &tree.Node{
+		Name:               fmt.Sprintf("Capture Concept Sets (%d)", len(library.CaptureConceptSets)),
+		FontStyle:          tree.ITALIC,
+		IsExpanded:         library.IsConceptSetsNodeExpanded,
+		OnIsExpandedChange: stager.onIsExpandedChangeBool(&library.IsConceptSetsNodeExpanded),
+	}
+	*parentChildren = append(*parentChildren, folder)
+
+	for _, cs := range library.CaptureConceptSets {
+		if cs == nil {
+			continue
+		}
+		item := cs
+		cnt := conceptSetInstanceCount(item.Kind, stager.stage.CaptureStage)
+		folder.Children = append(folder.Children, &tree.Node{
+			Name:                 fmt.Sprintf("%s (%d)", item.Name, cnt),
+			IsNodeClickable:      true,
+			IsWithPreceedingIcon: true,
+			PreceedingIcon:       string(tree_buttons.BUTTON_select_all),
+			OnClick:              onNodeClicked(stager, item),
+		})
+	}
 }
 
 func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tree.Node) {
@@ -315,10 +372,51 @@ func (stager *Stager) treeDiagramSubElements(diag *DiagramMmp, parentChildren *[
 	}
 	*parentChildren = append(*parentChildren, capFolder)
 
+	csKey := "diag-cs-" + diag.Name
+	csGroup := &tree.Node{
+		Name:               "Concept Sets (All Elements)",
+		FontStyle:          tree.ITALIC,
+		IsExpanded:         stager.isTreeKeyExpanded(csKey, true),
+		OnIsExpandedChange: stager.onTreeKeyExpandedChange(csKey),
+	}
+	capFolder.Children = append(capFolder.Children, csGroup)
+
+	for _, cs := range stager.stage.GetInstancesByOrder[*CaptureConceptSet]() {
+		if cs == nil {
+			continue
+		}
+		item := cs
+		cnt := conceptSetInstanceCount(item.Kind, stager.stage.CaptureStage)
+		csGroup.Children = append(csGroup.Children, &tree.Node{
+			Name:                 fmt.Sprintf("%s (%d)", item.Name, cnt),
+			IsNodeClickable:      true,
+			HasCheckboxButton:    true,
+			IsWithPreceedingIcon: true,
+			PreceedingIcon:       string(tree_buttons.BUTTON_select_all),
+			IsChecked:            isEndpointVisibleOnSlice(diag.CaptureConceptSet_Shapes, item, func(s *CaptureConceptSetShape) *CaptureConceptSet { return s.CaptureConceptSet }),
+			OnClick:              onNodeClicked(stager, item),
+			OnIsCheckedChanged: func(isChecked bool) {
+				toggleEndpointOnDiagram(stager.stage, &diag.CaptureConceptSet_Shapes, item, func(s *CaptureConceptSetShape) *CaptureConceptSet { return s.CaptureConceptSet }, func() *CaptureConceptSetShape {
+					return (&CaptureConceptSetShape{Name: item.Name + "-" + diag.Name, CaptureConceptSet: item}).Stage(stager.stage)
+				}, isChecked, defaultLeftEndpointX, nextLeftSlotY(diag))
+				stager.stage.Commit()
+			},
+		})
+	}
+
 	if stager.stage.CaptureStage != nil {
+		indKey := "diag-ind-" + diag.Name
+		indGroup := &tree.Node{
+			Name:               "Individual Capture Elements",
+			FontStyle:          tree.ITALIC,
+			IsExpanded:         stager.isTreeKeyExpanded(indKey, false),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(indKey),
+		}
+		capFolder.Children = append(capFolder.Children, indGroup)
+
 		for _, item := range stager.stage.CaptureStage.GetInstancesByOrder[*capture.Stakeholder]() {
 			x := item
-			capFolder.Children = append(capFolder.Children, &tree.Node{
+			indGroup.Children = append(indGroup.Children, &tree.Node{
 				Name:              "Stakeholder: " + x.Name,
 				IsNodeClickable:   true,
 				HasCheckboxButton: true,
@@ -334,7 +432,7 @@ func (stager *Stager) treeDiagramSubElements(diag *DiagramMmp, parentChildren *[
 		}
 		for _, item := range stager.stage.CaptureStage.GetInstancesByOrder[*capture.Concern]() {
 			x := item
-			capFolder.Children = append(capFolder.Children, &tree.Node{
+			indGroup.Children = append(indGroup.Children, &tree.Node{
 				Name:              "Concern: " + x.Name,
 				IsNodeClickable:   true,
 				HasCheckboxButton: true,
@@ -350,7 +448,7 @@ func (stager *Stager) treeDiagramSubElements(diag *DiagramMmp, parentChildren *[
 		}
 		for _, item := range stager.stage.CaptureStage.GetInstancesByOrder[*capture.Deliverable]() {
 			x := item
-			capFolder.Children = append(capFolder.Children, &tree.Node{
+			indGroup.Children = append(indGroup.Children, &tree.Node{
 				Name:              "Deliverable: " + x.Name,
 				IsNodeClickable:   true,
 				HasCheckboxButton: true,
@@ -366,7 +464,7 @@ func (stager *Stager) treeDiagramSubElements(diag *DiagramMmp, parentChildren *[
 		}
 		for _, item := range stager.stage.CaptureStage.GetInstancesByOrder[*capture.View]() {
 			x := item
-			capFolder.Children = append(capFolder.Children, &tree.Node{
+			indGroup.Children = append(indGroup.Children, &tree.Node{
 				Name:              "View: " + x.Name,
 				IsNodeClickable:   true,
 				HasCheckboxButton: true,
@@ -382,7 +480,7 @@ func (stager *Stager) treeDiagramSubElements(diag *DiagramMmp, parentChildren *[
 		}
 		for _, item := range stager.stage.CaptureStage.GetInstancesByOrder[*capture.Concept]() {
 			x := item
-			capFolder.Children = append(capFolder.Children, &tree.Node{
+			indGroup.Children = append(indGroup.Children, &tree.Node{
 				Name:              "Concept: " + x.Name,
 				IsNodeClickable:   true,
 				HasCheckboxButton: true,
@@ -398,7 +496,7 @@ func (stager *Stager) treeDiagramSubElements(diag *DiagramMmp, parentChildren *[
 		}
 		for _, item := range stager.stage.CaptureStage.GetInstancesByOrder[*capture.Requirement]() {
 			x := item
-			capFolder.Children = append(capFolder.Children, &tree.Node{
+			indGroup.Children = append(indGroup.Children, &tree.Node{
 				Name:              "Requirement: " + x.Name,
 				IsNodeClickable:   true,
 				HasCheckboxButton: true,
@@ -412,9 +510,25 @@ func (stager *Stager) treeDiagramSubElements(diag *DiagramMmp, parentChildren *[
 				},
 			})
 		}
+		for _, item := range stager.stage.CaptureStage.GetInstancesByOrder[*capture.Note]() {
+			x := item
+			indGroup.Children = append(indGroup.Children, &tree.Node{
+				Name:              "Note: " + x.Name,
+				IsNodeClickable:   true,
+				HasCheckboxButton: true,
+				IsChecked:         isEndpointVisibleOnSlice(diag.CaptureNote_Shapes, x, func(s *CaptureNoteShape) *capture.Note { return s.Note }),
+				OnClick:           onForeignNodeClicked(stager, x, "Note"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					toggleEndpointOnDiagram(stager.stage, &diag.CaptureNote_Shapes, x, func(s *CaptureNoteShape) *capture.Note { return s.Note }, func() *CaptureNoteShape {
+						return (&CaptureNoteShape{Name: x.Name + "-" + diag.Name, Note: x}).Stage(stager.stage)
+					}, isChecked, defaultLeftEndpointX, nextLeftSlotY(diag))
+					stager.stage.Commit()
+				},
+			})
+		}
 		for _, item := range stager.stage.CaptureStage.GetInstancesByOrder[*capture.Diagram]() {
 			x := item
-			capFolder.Children = append(capFolder.Children, &tree.Node{
+			indGroup.Children = append(indGroup.Children, &tree.Node{
 				Name:              "Diagram: " + x.Name,
 				IsNodeClickable:   true,
 				HasCheckboxButton: true,
@@ -723,9 +837,9 @@ func areContentEndpointsPaired(stage *Stage, capItem any, bookItem any) bool {
 	return false
 }
 
-func areDiagramEndpointsPaired(stage *Stage, capDiag *capture.Diagram, bookTarget any) bool {
+func areDiagramEndpointsPaired(stage *Stage, capDiagEp any, bookTarget any) bool {
 	for _, dc := range stage.GetInstancesByOrder[*DiagramCorrespondence]() {
-		if slices.Contains(dc.CaptureDiagrams, capDiag) && diagCorrContainsEndpoint(dc, bookTarget) {
+		if diagCorrContainsEndpoint(dc, capDiagEp) && diagCorrContainsEndpoint(dc, bookTarget) {
 			return true
 		}
 	}
@@ -786,6 +900,77 @@ func (stager *Stager) treeCaptureToBookFolder(library *Library, parentChildren *
 				},
 			})
 		}
+	}
+
+	appendBookDiagramTargets := func(parent *tree.Node, capDiagEp any) {
+		for _, img := range images {
+			targetImg := img
+			parent.Children = append(parent.Children, &tree.Node{
+				Name:              "Book Figure: " + targetImg.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areDiagramEndpointsPaired(stager.stage, capDiagEp, targetImg),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, targetImg, "Image"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapCaptureDiagramEndpointAndBookTarget(capDiagEp, targetImg, 0)
+					} else {
+						stager.unmapCaptureDiagramEndpointAndBookTarget(capDiagEp, targetImg, false)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+		for _, ch := range chapters {
+			targetCh := ch
+			parent.Children = append(parent.Children, &tree.Node{
+				Name:              "Book Chapter: " + targetCh.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areDiagramEndpointsPaired(stager.stage, capDiagEp, targetCh),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, targetCh, "Chapter"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapCaptureDiagramEndpointAndBookTarget(capDiagEp, targetCh, 0)
+					} else {
+						stager.unmapCaptureDiagramEndpointAndBookTarget(capDiagEp, targetCh, false)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+	}
+
+	csFolder := &tree.Node{
+		Name:               "Concept Sets (All Elements)",
+		FontStyle:          tree.ITALIC,
+		IsExpanded:         stager.isTreeKeyExpanded("c2b-cs-root", true),
+		OnIsExpandedChange: stager.onTreeKeyExpandedChange("c2b-cs-root"),
+	}
+	folder.Children = append(folder.Children, csFolder)
+
+	for _, cs := range stager.stage.GetInstancesByOrder[*CaptureConceptSet]() {
+		if cs == nil {
+			continue
+		}
+		item := cs
+		key := "c2b-cs-" + string(item.Kind)
+		cnt := conceptSetInstanceCount(item.Kind, stager.stage.CaptureStage)
+		n := &tree.Node{
+			Name:                 fmt.Sprintf("%s (%d)", item.Name, cnt),
+			IsExpanded:           stager.isTreeKeyExpanded(key, false),
+			IsNodeClickable:      true,
+			IsWithPreceedingIcon: true,
+			PreceedingIcon:       string(tree_buttons.BUTTON_select_all),
+			OnClick:              onNodeClicked(stager, item),
+			OnIsExpandedChange:   stager.onTreeKeyExpandedChange(key),
+		}
+		if item.Kind == CONCEPT_DIAGRAMS {
+			appendBookDiagramTargets(n, item)
+		} else {
+			appendBookContentTargets(n, item)
+		}
+		csFolder.Children = append(csFolder.Children, n)
 	}
 
 	for idx, s := range stager.stage.CaptureStage.GetInstancesByOrder[*capture.Stakeholder]() {
@@ -854,42 +1039,7 @@ func (stager *Stager) treeCaptureToBookFolder(library *Library, parentChildren *
 			OnClick:            onForeignNodeClicked(stager, capDiag, "Diagram"),
 			OnIsExpandedChange: stager.onTreeKeyExpandedChange(key),
 		}
-		for _, img := range images {
-			targetImg := img
-			n.Children = append(n.Children, &tree.Node{
-				Name:              "Book Figure: " + targetImg.Name,
-				HasCheckboxButton: true,
-				IsChecked:         areDiagramEndpointsPaired(stager.stage, capDiag, targetImg),
-				IsNodeClickable:   true,
-				OnClick:           onForeignNodeClicked(stager, targetImg, "Image"),
-				OnIsCheckedChanged: func(isChecked bool) {
-					if isChecked {
-						stager.mapCaptureDiagramAndBookTarget(capDiag, targetImg, 0)
-					} else {
-						stager.unmapCaptureDiagramAndBookTarget(capDiag, targetImg, false)
-					}
-					stager.stage.Commit()
-				},
-			})
-		}
-		for _, ch := range chapters {
-			targetCh := ch
-			n.Children = append(n.Children, &tree.Node{
-				Name:              "Book Chapter: " + targetCh.Name,
-				HasCheckboxButton: true,
-				IsChecked:         areDiagramEndpointsPaired(stager.stage, capDiag, targetCh),
-				IsNodeClickable:   true,
-				OnClick:           onForeignNodeClicked(stager, targetCh, "Chapter"),
-				OnIsCheckedChanged: func(isChecked bool) {
-					if isChecked {
-						stager.mapCaptureDiagramAndBookTarget(capDiag, targetCh, 0)
-					} else {
-						stager.unmapCaptureDiagramAndBookTarget(capDiag, targetCh, false)
-					}
-					stager.stage.Commit()
-				},
-			})
-		}
+		appendBookDiagramTargets(n, capDiag)
 		folder.Children = append(folder.Children, n)
 	}
 }
@@ -907,11 +1057,133 @@ func (stager *Stager) treeBookToCaptureFolder(library *Library, parentChildren *
 		return
 	}
 
+	conceptSets := stager.stage.GetInstancesByOrder[*CaptureConceptSet]()
 	concerns := stager.stage.CaptureStage.GetInstancesByOrder[*capture.Concern]()
 	stakeholders := stager.stage.CaptureStage.GetInstancesByOrder[*capture.Stakeholder]()
 	views := stager.stage.CaptureStage.GetInstancesByOrder[*capture.View]()
 	deliverables := stager.stage.CaptureStage.GetInstancesByOrder[*capture.Deliverable]()
 	capDiagrams := stager.stage.CaptureStage.GetInstancesByOrder[*capture.Diagram]()
+
+	appendCaptureContentSources := func(parent *tree.Node, bookTarget any, allowDiagrams bool) {
+		for _, cs := range conceptSets {
+			if cs == nil {
+				continue
+			}
+			item := cs
+			if item.Kind == CONCEPT_DIAGRAMS {
+				if !allowDiagrams {
+					continue
+				}
+				parent.Children = append(parent.Children, &tree.Node{
+					Name:                 "Concept Set: " + item.Name,
+					HasCheckboxButton:    true,
+					IsChecked:            areDiagramEndpointsPaired(stager.stage, item, bookTarget),
+					IsNodeClickable:      true,
+					IsWithPreceedingIcon: true,
+					PreceedingIcon:       string(tree_buttons.BUTTON_select_all),
+					OnClick:              onNodeClicked(stager, item),
+					OnIsCheckedChanged: func(isChecked bool) {
+						if isChecked {
+							stager.mapCaptureDiagramEndpointAndBookTarget(item, bookTarget, 0)
+						} else {
+							stager.unmapCaptureDiagramEndpointAndBookTarget(item, bookTarget, true)
+						}
+						stager.stage.Commit()
+					},
+				})
+				continue
+			}
+			parent.Children = append(parent.Children, &tree.Node{
+				Name:                 "Concept Set: " + item.Name,
+				HasCheckboxButton:    true,
+				IsChecked:            areContentEndpointsPaired(stager.stage, item, bookTarget),
+				IsNodeClickable:      true,
+				IsWithPreceedingIcon: true,
+				PreceedingIcon:       string(tree_buttons.BUTTON_select_all),
+				OnClick:              onNodeClicked(stager, item),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapCaptureAndBookContent(item, bookTarget, 0)
+					} else {
+						stager.unmapCaptureAndBookContent(item, bookTarget, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+		for _, s := range stakeholders {
+			item := s
+			parent.Children = append(parent.Children, &tree.Node{
+				Name:              "Capture Stakeholder: " + item.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areContentEndpointsPaired(stager.stage, item, bookTarget),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, item, "Stakeholder"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapCaptureAndBookContent(item, bookTarget, 0)
+					} else {
+						stager.unmapCaptureAndBookContent(item, bookTarget, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+		for _, c := range concerns {
+			item := c
+			parent.Children = append(parent.Children, &tree.Node{
+				Name:              "Capture Concern: " + item.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areContentEndpointsPaired(stager.stage, item, bookTarget),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, item, "Concern"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapCaptureAndBookContent(item, bookTarget, 0)
+					} else {
+						stager.unmapCaptureAndBookContent(item, bookTarget, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+		for _, v := range views {
+			item := v
+			parent.Children = append(parent.Children, &tree.Node{
+				Name:              "Capture View: " + item.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areContentEndpointsPaired(stager.stage, item, bookTarget),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, item, "View"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapCaptureAndBookContent(item, bookTarget, 0)
+					} else {
+						stager.unmapCaptureAndBookContent(item, bookTarget, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+		for _, d := range deliverables {
+			item := d
+			parent.Children = append(parent.Children, &tree.Node{
+				Name:              "Capture Deliverable: " + item.Name,
+				HasCheckboxButton: true,
+				IsChecked:         areContentEndpointsPaired(stager.stage, item, bookTarget),
+				IsNodeClickable:   true,
+				OnClick:           onForeignNodeClicked(stager, item, "Deliverable"),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapCaptureAndBookContent(item, bookTarget, 0)
+					} else {
+						stager.unmapCaptureAndBookContent(item, bookTarget, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
+	}
 
 	for idx, ch := range stager.stage.BookStage.GetInstancesByOrder[*book.Chapter]() {
 		targetCh := ch
@@ -923,79 +1195,22 @@ func (stager *Stager) treeBookToCaptureFolder(library *Library, parentChildren *
 			OnClick:            onForeignNodeClicked(stager, targetCh, "Chapter"),
 			OnIsExpandedChange: stager.onTreeKeyExpandedChange(key),
 		}
-		for _, s := range stakeholders {
-			item := s
-			chNode.Children = append(chNode.Children, &tree.Node{
-				Name:              "Capture Stakeholder: " + item.Name,
-				HasCheckboxButton: true,
-				IsChecked:         areContentEndpointsPaired(stager.stage, item, targetCh),
-				IsNodeClickable:   true,
-				OnClick:           onForeignNodeClicked(stager, item, "Stakeholder"),
-				OnIsCheckedChanged: func(isChecked bool) {
-					if isChecked {
-						stager.mapCaptureAndBookContent(item, targetCh, 0)
-					} else {
-						stager.unmapCaptureAndBookContent(item, targetCh, true)
-					}
-					stager.stage.Commit()
-				},
-			})
-		}
-		for _, c := range concerns {
-			item := c
-			chNode.Children = append(chNode.Children, &tree.Node{
-				Name:              "Capture Concern: " + item.Name,
-				HasCheckboxButton: true,
-				IsChecked:         areContentEndpointsPaired(stager.stage, item, targetCh),
-				IsNodeClickable:   true,
-				OnClick:           onForeignNodeClicked(stager, item, "Concern"),
-				OnIsCheckedChanged: func(isChecked bool) {
-					if isChecked {
-						stager.mapCaptureAndBookContent(item, targetCh, 0)
-					} else {
-						stager.unmapCaptureAndBookContent(item, targetCh, true)
-					}
-					stager.stage.Commit()
-				},
-			})
-		}
-		for _, v := range views {
-			item := v
-			chNode.Children = append(chNode.Children, &tree.Node{
-				Name:              "Capture View: " + item.Name,
-				HasCheckboxButton: true,
-				IsChecked:         areContentEndpointsPaired(stager.stage, item, targetCh),
-				IsNodeClickable:   true,
-				OnClick:           onForeignNodeClicked(stager, item, "View"),
-				OnIsCheckedChanged: func(isChecked bool) {
-					if isChecked {
-						stager.mapCaptureAndBookContent(item, targetCh, 0)
-					} else {
-						stager.unmapCaptureAndBookContent(item, targetCh, true)
-					}
-					stager.stage.Commit()
-				},
-			})
-		}
-		for _, d := range deliverables {
-			item := d
-			chNode.Children = append(chNode.Children, &tree.Node{
-				Name:              "Capture Deliverable: " + item.Name,
-				HasCheckboxButton: true,
-				IsChecked:         areContentEndpointsPaired(stager.stage, item, targetCh),
-				IsNodeClickable:   true,
-				OnClick:           onForeignNodeClicked(stager, item, "Deliverable"),
-				OnIsCheckedChanged: func(isChecked bool) {
-					if isChecked {
-						stager.mapCaptureAndBookContent(item, targetCh, 0)
-					} else {
-						stager.unmapCaptureAndBookContent(item, targetCh, true)
-					}
-					stager.stage.Commit()
-				},
-			})
-		}
+		appendCaptureContentSources(chNode, targetCh, true)
 		folder.Children = append(folder.Children, chNode)
+	}
+
+	for idx, p := range stager.stage.BookStage.GetInstancesByOrder[*book.Paragraph]() {
+		targetPara := p
+		key := fmt.Sprintf("b2c-p-%d", idx)
+		pNode := &tree.Node{
+			Name:               "Paragraph: " + targetPara.Name,
+			IsExpanded:         stager.isTreeKeyExpanded(key, false),
+			IsNodeClickable:    true,
+			OnClick:            onForeignNodeClicked(stager, targetPara, "Paragraph"),
+			OnIsExpandedChange: stager.onTreeKeyExpandedChange(key),
+		}
+		appendCaptureContentSources(pNode, targetPara, false)
+		folder.Children = append(folder.Children, pNode)
 	}
 
 	for idx, img := range stager.stage.BookStage.GetInstancesByOrder[*book.Image]() {
@@ -1008,6 +1223,25 @@ func (stager *Stager) treeBookToCaptureFolder(library *Library, parentChildren *
 			OnClick:            onForeignNodeClicked(stager, targetImg, "Image"),
 			OnIsExpandedChange: stager.onTreeKeyExpandedChange(key),
 		}
+		if csDiag := stager.stage.GetConceptSet(CONCEPT_DIAGRAMS); csDiag != nil {
+			imgNode.Children = append(imgNode.Children, &tree.Node{
+				Name:                 "Concept Set: " + csDiag.Name,
+				HasCheckboxButton:    true,
+				IsChecked:            areDiagramEndpointsPaired(stager.stage, csDiag, targetImg),
+				IsNodeClickable:      true,
+				IsWithPreceedingIcon: true,
+				PreceedingIcon:       string(tree_buttons.BUTTON_select_all),
+				OnClick:              onNodeClicked(stager, csDiag),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked {
+						stager.mapCaptureDiagramEndpointAndBookTarget(csDiag, targetImg, 0)
+					} else {
+						stager.unmapCaptureDiagramEndpointAndBookTarget(csDiag, targetImg, true)
+					}
+					stager.stage.Commit()
+				},
+			})
+		}
 		for _, cd := range capDiagrams {
 			capDiag := cd
 			imgNode.Children = append(imgNode.Children, &tree.Node{
@@ -1018,9 +1252,9 @@ func (stager *Stager) treeBookToCaptureFolder(library *Library, parentChildren *
 				OnClick:           onForeignNodeClicked(stager, capDiag, "Diagram"),
 				OnIsCheckedChanged: func(isChecked bool) {
 					if isChecked {
-						stager.mapCaptureDiagramAndBookTarget(capDiag, targetImg, 0)
+						stager.mapCaptureDiagramEndpointAndBookTarget(capDiag, targetImg, 0)
 					} else {
-						stager.unmapCaptureDiagramAndBookTarget(capDiag, targetImg, true)
+						stager.unmapCaptureDiagramEndpointAndBookTarget(capDiag, targetImg, true)
 					}
 					stager.stage.Commit()
 				},

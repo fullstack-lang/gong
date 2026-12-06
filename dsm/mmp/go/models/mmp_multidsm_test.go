@@ -362,5 +362,198 @@ func TestMMPCaptureTogglePivotCorrespondencesButton(t *testing.T) {
 	}
 }
 
+func TestRegenerateSimpleMmpFromGenericGenerator(t *testing.T) {
+	if os.Getenv("GENERATE_SIMPLE_MMP") != "1" {
+		t.Skip("set GENERATE_SIMPLE_MMP=1 to regenerate data/simple_mmp")
+	}
+
+	stage := NewStage("mmp")
+	if err := stage.CaptureStage.ParseAstFile("../cmd/mmp/data/simple_mmp/stage_capture.go", true); err != nil {
+		t.Fatalf("ParseAstFile simple_mmp/stage_capture.go: %v", err)
+	}
+	for _, cl := range stage.CaptureStage.GetInstancesByOrder[*capture.Library]() {
+		if cl != nil && cl.IsRootLibrary && strings.TrimSpace(cl.Name) == "" {
+			cl.Name = "A simple MMP example"
+		}
+	}
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+
+	stager := NewStager(http.NewServeMux(), stage, nil)
+	stager.GenerateGenericMMP()
+
+	if err := stage.MarshallDirectory("../cmd/mmp/data/simple_mmp", true); err != nil {
+		t.Fatalf("MarshallDirectory simple_mmp: %v", err)
+	}
+}
+
+func findGenerateGenericMMPButton(treeStage *tree.Stage) *tree.Button {
+	for btn := range *treeStage.GetInstancesSet[*tree.Button]() {
+		if btn.Name == "Generate Generic MMP" {
+			return btn
+		}
+	}
+	return nil
+}
+
+func TestMMPSimpleMmpGenericConceptSetsAndButton(t *testing.T) {
+	stage := NewStage("mmp")
+	if err := stage.ParseAstFile("../cmd/mmp/data/simple_mmp", true); err != nil {
+		t.Fatalf("ParseAstFile simple_mmp failed: %v", err)
+	}
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+
+	mux := http.NewServeMux()
+	stager := NewStager(mux, stage, nil)
+
+	// 1. Verify all 8 canonical CaptureConceptSets exist
+	conceptSets := stage.GetInstancesByOrder[*CaptureConceptSet]()
+	if len(conceptSets) != len(AllCaptureConceptKinds()) {
+		t.Fatalf("expected %d canonical CaptureConceptSets, got %d", len(AllCaptureConceptKinds()), len(conceptSets))
+	}
+
+	// 2. Verify simple_mmp uses generic ConceptSets (no hardcoded per-element slices)
+	corrs := stage.GetInstancesByOrder[*ContentCorrespondence]()
+	if len(corrs) != 7 {
+		t.Fatalf("expected 7 concept-set ContentCorrespondences in simple_mmp, got %d", len(corrs))
+	}
+	for _, c := range corrs {
+		if len(c.CaptureConceptSets) != 1 {
+			t.Fatalf("expected ContentCorrespondence %q to reference 1 CaptureConceptSet, got %d", c.Name, len(c.CaptureConceptSets))
+		}
+		if len(c.CaptureStakeholders) != 0 || len(c.CaptureConcerns) != 0 || len(c.CaptureDeliverables) != 0 {
+			t.Fatalf("expected generic ContentCorrespondence %q not to enumerate individual Capture items", c.Name)
+		}
+	}
+	diagCorrs := stage.GetInstancesByOrder[*DiagramCorrespondence]()
+	if len(diagCorrs) != 1 || !diagCorrs[0].HasConceptKind(CONCEPT_DIAGRAMS) {
+		t.Fatalf("expected 1 DiagramCorrespondence with CONCEPT_DIAGRAMS in simple_mmp, got %+v", diagCorrs)
+	}
+
+	// 3. Verify rendered Book Markdown contains all existing Capture elements and live SVG diagram
+	mdContents := stager.GetBookStager().GetMarkdownStage().GetInstancesSorted[*markdown.Content]()
+	if len(mdContents) != 1 {
+		t.Fatalf("expected 1 markdown.Content in Book markdownStage, got %d", len(mdContents))
+	}
+	md := mdContents[0].Content
+	for _, want := range []string{
+		"Stakeholder #1", "Stakeholder #2", "Stakeholder #3",
+		"Need a simple MMP example",
+		"A simple MMP deliverable",
+		"(svg:",
+	} {
+		if !strings.Contains(md, want) {
+			t.Fatalf("expected Book Markdown to contain %q, got:\n%s", want, md)
+		}
+	}
+
+	// 4. Dynamically add new instances across ALL Capture concepts (including a 2nd Capture Diagram!)
+	// and verify they automatically appear in the MMP Book without touching correspondences
+	capLib := stage.CaptureStage.GetInstancesByOrder[*capture.Library]()[0]
+
+	sh4 := (&capture.Stakeholder{Name: "Stakeholder #4", IDAirbus: "SH-04", Description: "Fourth stakeholder"}).Stage(stage.CaptureStage)
+	cn2 := (&capture.Concern{Name: "Dynamic Concern #2", IDAirbus: "CN-02", Priority: capture.High, Description: "Added dynamically"}).Stage(stage.CaptureStage)
+	cp1 := (&capture.Concept{Name: "Dynamic Ontology Concept"}).Stage(stage.CaptureStage)
+	vw1 := (&capture.View{Name: "Dynamic Functional Viewpoint", Description: "Frames dynamic concerns", Concepts: []*capture.Concept{cp1}}).Stage(stage.CaptureStage)
+	rq1 := (&capture.Requirement{Name: "Dynamic Traceability Requirement", Concerns: []*capture.Concern{cn2}, Views: []*capture.View{vw1}}).Stage(stage.CaptureStage)
+	nt1 := (&capture.Note{Name: "Dynamic architectural assumption note"}).Stage(stage.CaptureStage)
+	diag2 := (&capture.Diagram{Name: "Second Capture Diagram", DefaultBoxWidth: 220, DefaultBoxHeigth: 70, Width: 600, Height: 400}).Stage(stage.CaptureStage)
+	sh4Diag := (&capture.StakeholderShape{Name: "Stakeholder #4-Second Capture Diagram", Stakeholder: sh4}).Stage(stage.CaptureStage)
+	sh4Diag.SetReceiver(sh4Diag)
+	sh4Diag.SetX(40)
+	sh4Diag.SetY(40)
+	sh4Diag.SetWidth(220)
+	sh4Diag.SetHeight(70)
+	diag2.Stakeholder_Shapes = append(diag2.Stakeholder_Shapes, sh4Diag)
+
+	capLib.RootStakeholders = append(capLib.RootStakeholders, sh4)
+	capLib.RootConcerns = append(capLib.RootConcerns, cn2)
+	capLib.RootConcepts = append(capLib.RootConcepts, cp1)
+	capLib.RootViews = append(capLib.RootViews, vw1)
+	capLib.RootRequirements = append(capLib.RootRequirements, rq1)
+	capLib.Notes = append(capLib.Notes, nt1)
+	capLib.Diagrams = append(capLib.Diagrams, diag2)
+
+	stage.CaptureStage.Commit()
+
+	mdAfter := stager.GetBookStager().GetMarkdownStage().GetInstancesSorted[*markdown.Content]()[0].Content
+	for _, want := range []string{
+		"Stakeholder #4",
+		"Dynamic Concern #2",
+		"Dynamic Ontology Concept",
+		"Dynamic Functional Viewpoint",
+		"Dynamic Traceability Requirement",
+		"Dynamic architectural assumption note",
+	} {
+		if !strings.Contains(mdAfter, want) {
+			t.Fatalf("expected dynamically added %q to appear automatically in Book Markdown, got:\n%s", want, mdAfter)
+		}
+	}
+
+	// Verify both Capture diagrams are staged as separate valid XML SvgImages in Book markdownStage
+	svgImgs := stager.GetBookStager().GetMarkdownStage().GetInstancesSorted[*markdown.SvgImage]()
+	if len(svgImgs) < 2 {
+		t.Fatalf("expected at least 2 SvgImages in Book markdownStage for the 2 Capture diagrams, got %d", len(svgImgs))
+	}
+	for _, svgImg := range svgImgs {
+		dec := xml.NewDecoder(strings.NewReader(svgImg.Content))
+		dec.Strict = true
+		for {
+			_, xmlErr := dec.Token()
+			if xmlErr == io.EOF {
+				break
+			}
+			if xmlErr != nil {
+				t.Fatalf("expected strict well-formed XML in multi-diagram SvgImage %q, got: %v", svgImg.Name, xmlErr)
+			}
+		}
+	}
+
+	// 5. Verify manual adjustment followed by clicking "Generate Generic MMP" button in tree
+	paras := stage.BookStage.GetInstancesByOrder[*book.Paragraph]()
+	paras[0].MarkdownText = "Manually customized stakeholder introduction."
+	stage.BookStage.Commit()
+	mdCustom := stager.GetBookStager().GetMarkdownStage().GetInstancesSorted[*markdown.Content]()[0].Content
+	if !strings.Contains(mdCustom, "Manually customized stakeholder introduction.") {
+		t.Fatalf("expected manual Book customization to be reflected")
+	}
+
+	genBtn := findGenerateGenericMMPButton(stager.GetTreeStage())
+	if genBtn == nil {
+		t.Fatalf("expected 'Generate Generic MMP' button on MMP root Library tree node")
+	}
+	genBtn.OnClick()
+
+	mdRegen := stager.GetBookStager().GetMarkdownStage().GetInstancesSorted[*markdown.Content]()[0].Content
+	if strings.Contains(mdRegen, "Manually customized stakeholder introduction.") {
+		t.Fatalf("expected clicking 'Generate Generic MMP' to reset to standard MMP template")
+	}
+	if !strings.Contains(mdRegen, "Stakeholder #4") || !strings.Contains(mdRegen, "Dynamic Functional Viewpoint") {
+		t.Fatalf("expected regenerated Generic MMP to project all Capture elements")
+	}
+
+	// 6. Verify static website export & directory round-trip persistence
+	if _, err := stager.ExportBookWebsite(); err != nil {
+		t.Fatalf("ExportBookWebsite failed on generic MMP: %v", err)
+	}
+	dir := filepath.Join(t.TempDir(), "generic_mmp_rt")
+	if err := stage.MarshallDirectory(dir, true); err != nil {
+		t.Fatalf("MarshallDirectory failed: %v", err)
+	}
+	reloaded := NewStage("reloaded_generic_mmp")
+	if err := reloaded.ParseAstFile(dir, true); err != nil {
+		t.Fatalf("ParseAstFile round-trip failed: %v", err)
+	}
+	reloadedStager := NewStager(http.NewServeMux(), reloaded, nil)
+	reloadedMD := reloadedStager.GetBookStager().GetMarkdownStage().GetInstancesSorted[*markdown.Content]()[0].Content
+	if !strings.Contains(reloadedMD, "Stakeholder #4") || !strings.Contains(reloadedMD, "Dynamic Traceability Requirement") {
+		t.Fatalf("expected round-tripped generic MMP Markdown to preserve all concept-set projections")
+	}
+}
+
+
 
 

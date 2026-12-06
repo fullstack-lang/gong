@@ -436,7 +436,7 @@ func _(stage *models.Stage) {
 	__models__Library__00000000_.Name = `Herbarium`
 	__models__Library__00000000_.NbPixPerCharacter = 8.000000
 	__models__Library__00000000_.LogoSVGFile = ``
-	__models__Library__00000000_.RenderingPrecision = models.RenderingPrecisionPreview
+	__models__Library__00000000_.RenderingPrecision = models.RenderingPrecisionDraft
 	__models__Library__00000000_.ComputedPrefix = ``
 	__models__Library__00000000_.IsExpanded = true
 	__models__Library__00000000_.IsRootLibrary = true
@@ -948,7 +948,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000000_.RhombusInsideAngle = 146.000000
 	__models__PlantAbstract__00000000_.RhombusSideLength = 95.000000
 	__models__PlantAbstract__00000000_.PlantType = models.TubeVase
-	__models__PlantAbstract__00000000_.CurrentView = models.VIEW_TUBE_VASE_3D
+	__models__PlantAbstract__00000000_.CurrentView = models.VIEW_RAYTRACED_RENDER
 	__models__PlantAbstract__00000000_.ComputedPrefix = ``
 	__models__PlantAbstract__00000000_.IsExpanded = false
 	__models__PlantAbstract__00000000_.IsSelected = false
@@ -994,7 +994,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000002_.RhombusInsideAngle = 119.000000
 	__models__PlantAbstract__00000002_.RhombusSideLength = 90.000000
 	__models__PlantAbstract__00000002_.PlantType = models.Stool
-	__models__PlantAbstract__00000002_.CurrentView = models.VIEW_STOOL_3D
+	__models__PlantAbstract__00000002_.CurrentView = models.VIEW_RAYTRACED_RENDER
 	__models__PlantAbstract__00000002_.ComputedPrefix = ``
 	__models__PlantAbstract__00000002_.IsExpanded = true
 	__models__PlantAbstract__00000002_.IsSelected = true
@@ -1063,9 +1063,9 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000005_.RhombusInsideAngle = 130.000000
 	__models__PlantAbstract__00000005_.RhombusSideLength = 120.000000
 	__models__PlantAbstract__00000005_.PlantType = models.VaseTrapeze
-	__models__PlantAbstract__00000005_.CurrentView = models.VIEW_VASE_TRAPEZE_3D
+	__models__PlantAbstract__00000005_.CurrentView = models.VIEW_RAYTRACED_RENDER
 	__models__PlantAbstract__00000005_.ComputedPrefix = ``
-	__models__PlantAbstract__00000005_.IsExpanded = false
+	__models__PlantAbstract__00000005_.IsExpanded = true
 	__models__PlantAbstract__00000005_.IsSelected = false
 	__models__PlantAbstract__00000005_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000005_.IsPlant3DDiagramsNodeExpanded = true
@@ -1155,9 +1155,9 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000009_.RhombusInsideAngle = 130.000000
 	__models__PlantAbstract__00000009_.RhombusSideLength = 100.000000
 	__models__PlantAbstract__00000009_.PlantType = models.VaseTrapeze
-	__models__PlantAbstract__00000009_.CurrentView = models.VIEW_VASE_TRAPEZE_3D
+	__models__PlantAbstract__00000009_.CurrentView = models.VIEW_RAYTRACED_RENDER
 	__models__PlantAbstract__00000009_.ComputedPrefix = ``
-	__models__PlantAbstract__00000009_.IsExpanded = false
+	__models__PlantAbstract__00000009_.IsExpanded = true
 	__models__PlantAbstract__00000009_.IsSelected = false
 	__models__PlantAbstract__00000009_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000009_.IsPlant3DDiagramsNodeExpanded = true

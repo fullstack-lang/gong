@@ -9,7 +9,9 @@ import (
 )
 
 func isCaptureContentEndpoint(v any) bool {
-	switch v.(type) {
+	switch x := v.(type) {
+	case *CaptureConceptSet:
+		return x != nil && x.Kind != CONCEPT_DIAGRAMS
 	case *capture.Stakeholder, *capture.Concern, *capture.Deliverable,
 		*capture.Requirement, *capture.View, *capture.Concept, *capture.Note:
 		return true
@@ -28,8 +30,14 @@ func isBookContentEndpoint(v any) bool {
 }
 
 func isCaptureDiagramEndpoint(v any) bool {
-	_, ok := v.(*capture.Diagram)
-	return ok
+	switch x := v.(type) {
+	case *capture.Diagram:
+		return x != nil
+	case *CaptureConceptSet:
+		return x != nil && x.Kind == CONCEPT_DIAGRAMS
+	default:
+		return false
+	}
 }
 
 func isBookDiagramTargetEndpoint(v any) bool {
@@ -43,6 +51,14 @@ func isBookDiagramTargetEndpoint(v any) bool {
 
 func endpointDisplayName(v any) string {
 	switch x := v.(type) {
+	case *CaptureConceptSet:
+		if x == nil {
+			return ""
+		}
+		if x.Name != "" {
+			return x.Name
+		}
+		return ConceptSetCanonicalName(x.Kind)
 	case *capture.Stakeholder:
 		return x.Name
 	case *capture.Concern:
@@ -72,11 +88,27 @@ func endpointDisplayName(v any) string {
 	}
 }
 
+func defaultRoleForCaptureEndpoint(ep any) InclusionRole {
+	if cs, ok := ep.(*CaptureConceptSet); ok && cs != nil {
+		switch cs.Kind {
+		case CONCEPT_VIEWS, CONCEPT_CONCEPTS:
+			return ROLE_DEFINES_VIEWPOINT
+		case CONCEPT_NOTES:
+			return ROLE_SUMMARIZES
+		default:
+			return ROLE_SPECIFIES_TABLE
+		}
+	}
+	return ROLE_ADDRESSES
+}
+
 func contentCorrContainsEndpoint(c *ContentCorrespondence, ep any) bool {
 	if c == nil || ep == nil {
 		return false
 	}
 	switch x := ep.(type) {
+	case *CaptureConceptSet:
+		return x != nil && x.Kind != CONCEPT_DIAGRAMS && slices.Contains(c.CaptureConceptSets, x)
 	case *capture.Stakeholder:
 		return slices.Contains(c.CaptureStakeholders, x)
 	case *capture.Concern:
@@ -107,6 +139,12 @@ func addEndpointToContentCorr(c *ContentCorrespondence, ep any) bool {
 		return false
 	}
 	switch x := ep.(type) {
+	case *CaptureConceptSet:
+		if x == nil || x.Kind == CONCEPT_DIAGRAMS {
+			return false
+		}
+		c.CaptureConceptSets = append(c.CaptureConceptSets, x)
+		return true
 	case *capture.Stakeholder:
 		c.CaptureStakeholders = append(c.CaptureStakeholders, x)
 		return true
@@ -147,6 +185,9 @@ func removeEndpointFromContentCorr(c *ContentCorrespondence, ep any) bool {
 		return false
 	}
 	switch x := ep.(type) {
+	case *CaptureConceptSet:
+		c.CaptureConceptSets = slices.DeleteFunc(c.CaptureConceptSets, func(cand *CaptureConceptSet) bool { return cand == x })
+		return true
 	case *capture.Stakeholder:
 		c.CaptureStakeholders = slices.DeleteFunc(c.CaptureStakeholders, func(cand *capture.Stakeholder) bool { return cand == x })
 		return true
@@ -187,6 +228,8 @@ func diagCorrContainsEndpoint(d *DiagramCorrespondence, ep any) bool {
 		return false
 	}
 	switch x := ep.(type) {
+	case *CaptureConceptSet:
+		return x != nil && x.Kind == CONCEPT_DIAGRAMS && slices.Contains(d.CaptureConceptSets, x)
 	case *capture.Diagram:
 		return slices.Contains(d.CaptureDiagrams, x)
 	case *book.Image:
@@ -203,6 +246,12 @@ func addEndpointToDiagCorr(d *DiagramCorrespondence, ep any) bool {
 		return false
 	}
 	switch x := ep.(type) {
+	case *CaptureConceptSet:
+		if x == nil || x.Kind != CONCEPT_DIAGRAMS {
+			return false
+		}
+		d.CaptureConceptSets = append(d.CaptureConceptSets, x)
+		return true
 	case *capture.Diagram:
 		d.CaptureDiagrams = append(d.CaptureDiagrams, x)
 		return true
@@ -222,6 +271,9 @@ func removeEndpointFromDiagCorr(d *DiagramCorrespondence, ep any) bool {
 		return false
 	}
 	switch x := ep.(type) {
+	case *CaptureConceptSet:
+		d.CaptureConceptSets = slices.DeleteFunc(d.CaptureConceptSets, func(cand *CaptureConceptSet) bool { return cand == x })
+		return true
 	case *capture.Diagram:
 		d.CaptureDiagrams = slices.DeleteFunc(d.CaptureDiagrams, func(cand *capture.Diagram) bool { return cand == x })
 		return true
@@ -241,6 +293,12 @@ func unhideEndpointShapeOnDiagram(diag *DiagramMmp, ep any) {
 		return
 	}
 	switch x := ep.(type) {
+	case *CaptureConceptSet:
+		for _, sh := range diag.CaptureConceptSet_Shapes {
+			if sh != nil && sh.CaptureConceptSet == x {
+				sh.SetIsHidden(false)
+			}
+		}
 	case *capture.Stakeholder:
 		for _, sh := range diag.CaptureStakeholder_Shapes {
 			if sh != nil && sh.Stakeholder == x {
@@ -391,7 +449,7 @@ func (stager *Stager) mapCaptureAndBookContent(capItem any, bookItem any, prefer
 
 	corr := (&ContentCorrespondence{
 		Name: corrName,
-		Role: ROLE_ADDRESSES,
+		Role: defaultRoleForCaptureEndpoint(capItem),
 	}).Stage(stager.stage)
 	addEndpointToContentCorr(corr, capItem)
 	addEndpointToContentCorr(corr, bookItem)
@@ -408,7 +466,8 @@ func (stager *Stager) mapCaptureAndBookContent(capItem any, bookItem any, prefer
 }
 
 func contentCorrCaptureCount(c *ContentCorrespondence) int {
-	return len(c.CaptureStakeholders) + len(c.CaptureConcerns) + len(c.CaptureDeliverables) +
+	return len(c.CaptureConceptSets) +
+		len(c.CaptureStakeholders) + len(c.CaptureConcerns) + len(c.CaptureDeliverables) +
 		len(c.CaptureRequirements) + len(c.CaptureViews) + len(c.CaptureConcepts) + len(c.CaptureNotes)
 }
 
@@ -439,24 +498,24 @@ func (stager *Stager) unmapCaptureAndBookContent(capItem any, bookItem any, remo
 	}
 }
 
-func (stager *Stager) mapCaptureDiagramAndBookTarget(capDiag *capture.Diagram, bookTarget any, preferredY float64) *DiagramCorrespondence {
-	if capDiag == nil || bookTarget == nil {
+func (stager *Stager) mapCaptureDiagramEndpointAndBookTarget(capDiagEp any, bookTarget any, preferredY float64) *DiagramCorrespondence {
+	if capDiagEp == nil || bookTarget == nil || !isCaptureDiagramEndpoint(capDiagEp) {
 		return nil
 	}
 	for _, existing := range stager.stage.GetInstancesByOrder[*DiagramCorrespondence]() {
-		if slices.Contains(existing.CaptureDiagrams, capDiag) && diagCorrContainsEndpoint(existing, bookTarget) {
+		if diagCorrContainsEndpoint(existing, capDiagEp) && diagCorrContainsEndpoint(existing, bookTarget) {
 			stager.ensureDiagramCorrShapeOnActiveDiagram(existing, preferredY)
-			unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), capDiag)
+			unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), capDiagEp)
 			unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), bookTarget)
 			return existing
 		}
 	}
 
-	corrName := capDiag.Name + " ⇄ " + endpointDisplayName(bookTarget)
+	corrName := endpointDisplayName(capDiagEp) + " ⇄ " + endpointDisplayName(bookTarget)
 	dc := (&DiagramCorrespondence{
-		Name:            corrName,
-		CaptureDiagrams: []*capture.Diagram{capDiag},
+		Name: corrName,
 	}).Stage(stager.stage)
+	addEndpointToDiagCorr(dc, capDiagEp)
 	addEndpointToDiagCorr(dc, bookTarget)
 
 	if root := stager.getRootLibrary(); root != nil {
@@ -465,18 +524,19 @@ func (stager *Stager) mapCaptureDiagramAndBookTarget(capDiag *capture.Diagram, b
 	}
 
 	stager.ensureDiagramCorrShapeOnActiveDiagram(dc, preferredY)
-	unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), capDiag)
+	unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), capDiagEp)
 	unhideEndpointShapeOnDiagram(stager.getCurrentDiagram(), bookTarget)
 	return dc
 }
 
-func (stager *Stager) unmapCaptureDiagramAndBookTarget(capDiag *capture.Diagram, bookTarget any, removeCapSide bool) {
+func (stager *Stager) unmapCaptureDiagramEndpointAndBookTarget(capDiagEp any, bookTarget any, removeCapSide bool) {
 	for _, dc := range stager.stage.GetInstancesByOrder[*DiagramCorrespondence]() {
-		if !slices.Contains(dc.CaptureDiagrams, capDiag) || !diagCorrContainsEndpoint(dc, bookTarget) {
+		if !diagCorrContainsEndpoint(dc, capDiagEp) || !diagCorrContainsEndpoint(dc, bookTarget) {
 			continue
 		}
+		capCount := len(dc.CaptureConceptSets) + len(dc.CaptureDiagrams)
 		bookCount := len(dc.TargetImages) + len(dc.TargetChapters)
-		if len(dc.CaptureDiagrams) <= 1 && bookCount <= 1 {
+		if capCount <= 1 && bookCount <= 1 {
 			if root := stager.getRootLibrary(); root != nil {
 				root.DiagramCorrespondences = slices.DeleteFunc(root.DiagramCorrespondences, func(cand *DiagramCorrespondence) bool { return cand == dc })
 			}
@@ -485,7 +545,7 @@ func (stager *Stager) unmapCaptureDiagramAndBookTarget(capDiag *capture.Diagram,
 			continue
 		}
 		if removeCapSide {
-			removeEndpointFromDiagCorr(dc, capDiag)
+			removeEndpointFromDiagCorr(dc, capDiagEp)
 		} else {
 			removeEndpointFromDiagCorr(dc, bookTarget)
 		}
@@ -493,7 +553,7 @@ func (stager *Stager) unmapCaptureDiagramAndBookTarget(capDiag *capture.Diagram,
 }
 
 // onUpdateSVG handles Alt+drag link drawing in DiagramMmp to create or extend
-// Capture <-> Book correspondences in either direction.
+// Capture <-> Book correspondences (for both concept sets and individual elements) in either direction.
 func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 	if stager.svgObject == nil || stager.diagramMmp == nil || frontSVG == nil {
 		return
@@ -521,7 +581,7 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 		midY = (frontSVG.StartRect.Y + frontSVG.EndRect.Y) / 2.0
 	}
 
-	// 1. Direct Capture content <-> Book content mapping (either direction)
+	// 1. Direct Capture content (or ConceptSet) <-> Book content mapping (either direction)
 	if isCaptureContentEndpoint(startTarget) && isBookContentEndpoint(endTarget) {
 		corr := stager.mapCaptureAndBookContent(startTarget, endTarget, midY)
 		stager.stage.Commit()
@@ -539,17 +599,17 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 		return
 	}
 
-	// 2. Direct Capture Diagram <-> Book Image/Chapter mapping (either direction)
-	if cd, ok := startTarget.(*capture.Diagram); ok && isBookDiagramTargetEndpoint(endTarget) {
-		dc := stager.mapCaptureDiagramAndBookTarget(cd, endTarget, midY)
+	// 2. Direct Capture Diagram (or All Diagrams ConceptSet) <-> Book Image/Chapter mapping (either direction)
+	if isCaptureDiagramEndpoint(startTarget) && isBookDiagramTargetEndpoint(endTarget) {
+		dc := stager.mapCaptureDiagramEndpointAndBookTarget(startTarget, endTarget, midY)
 		stager.stage.Commit()
 		if stager.probeForm != nil && dc != nil {
 			stager.probeForm.FillUpFormFromGongstruct(dc, "DiagramCorrespondence")
 		}
 		return
 	}
-	if cd, ok := endTarget.(*capture.Diagram); ok && isBookDiagramTargetEndpoint(startTarget) {
-		dc := stager.mapCaptureDiagramAndBookTarget(cd, startTarget, midY)
+	if isCaptureDiagramEndpoint(endTarget) && isBookDiagramTargetEndpoint(startTarget) {
+		dc := stager.mapCaptureDiagramEndpointAndBookTarget(endTarget, startTarget, midY)
 		stager.stage.Commit()
 		if stager.probeForm != nil && dc != nil {
 			stager.probeForm.FillUpFormFromGongstruct(dc, "DiagramCorrespondence")

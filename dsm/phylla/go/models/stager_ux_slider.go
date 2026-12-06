@@ -27,7 +27,9 @@ func appendPlantTypeSelect(stager *Stager, formGroup *form.FormGroup, plant *Pla
 			if err := (&newType).FromCodeString(selected); err == nil {
 				if plant.PlantType != newType {
 					plant.PlantType = newType
-					if newType == Stool {
+					if plant.CurrentView == VIEW_RAYTRACED_RENDER {
+						// Preserve Raytraced Render view when switching PlantType
+					} else if newType == Stool {
 						if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_STOOL_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 							plant.CurrentView = VIEW_PLANT_2D
 						}
