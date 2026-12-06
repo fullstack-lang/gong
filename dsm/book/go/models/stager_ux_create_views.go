@@ -163,6 +163,19 @@ func (stager *Stager) BuildMarkdownMainSplitArea() *split.AsSplitArea {
 	}
 }
 
+func (stager *Stager) getProbeSplitStackName() string {
+	if stager.probeForm != nil {
+		probe := stager.probeForm
+		if ew, ok := probe.(*embeddedProbeWrapper); ok && ew.GongProbeIF != nil {
+			probe = ew.GongProbeIF
+		}
+		if sp, ok := any(probe).(interface{ GetSplitStage() *split.Stage }); ok && sp.GetSplitStage() != nil {
+			return sp.GetSplitStage().GetName()
+		}
+	}
+	return stager.stage.GetProbeSplitStageName()
+}
+
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
@@ -190,7 +203,7 @@ func (stager *Stager) createViews() {
 		RootAsSplitAreas: []*split.AsSplitArea{
 			{
 				Split: &split.Split{
-					StackName: stager.stage.GetProbeSplitStageName(),
+					StackName: stager.getProbeSplitStackName(),
 				},
 			},
 		},

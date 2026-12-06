@@ -12,6 +12,19 @@ func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
 	return stager.buildStandardDiagramAndTreeSplitArea(stager.svgStage.GetName(), 26)
 }
 
+func (stager *Stager) getProbeSplitStackName() string {
+	if stager.probeForm != nil {
+		probe := stager.probeForm
+		if ew, ok := probe.(*embeddedProbeWrapper); ok && ew.GongProbeIF != nil {
+			probe = ew.GongProbeIF
+		}
+		if sp, ok := any(probe).(interface{ GetSplitStage() *split.Stage }); ok && sp.GetSplitStage() != nil {
+			return sp.GetSplitStage().GetName()
+		}
+	}
+	return stager.stage.GetProbeSplitStageName()
+}
+
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
@@ -64,7 +77,7 @@ func (stager *Stager) createViews() {
 			{
 				Size: 38,
 				Split: &split.Split{
-					StackName: stager.stage.GetProbeSplitStageName(),
+					StackName: stager.getProbeSplitStackName(),
 				},
 			},
 		},
@@ -75,7 +88,7 @@ func (stager *Stager) createViews() {
 		RootAsSplitAreas: []*split.AsSplitArea{
 			{
 				Split: &split.Split{
-					StackName: stager.stage.GetProbeSplitStageName(),
+					StackName: stager.getProbeSplitStackName(),
 				},
 			},
 		},
@@ -121,40 +134,42 @@ func (stager *Stager) createViews() {
 			{
 				Size: 65,
 				Split: &split.Split{
-					StackName: stager.stage.GetProbeSplitStageName(),
+					StackName: stager.getProbeSplitStackName(),
 				},
 			},
 		},
 	})
 
-	stager.splitStage.StageBranch(&split.View{
-		Name: "Load / Download / Buttons",
-		RootAsSplitAreas: []*split.AsSplitArea{
-			{
-				Name:             "Load  Buttons Download",
-				ShowNameInHeader: false,
-				Size:             35,
-				AsSplit: &split.AsSplit{
-					Name:      "as split",
-					Direction: split.Horizontal,
-					AsSplitAreas: []*split.AsSplitArea{
-						{
-							Size: 50,
-							Load: &split.Load{
-								StackName: stager.loadStage.GetName(),
+	if !stager.IsEmbedded() {
+		stager.splitStage.StageBranch(&split.View{
+			Name: "Load / Download / Buttons",
+			RootAsSplitAreas: []*split.AsSplitArea{
+				{
+					Name:             "Load  Buttons Download",
+					ShowNameInHeader: false,
+					Size:             35,
+					AsSplit: &split.AsSplit{
+						Name:      "as split",
+						Direction: split.Horizontal,
+						AsSplitAreas: []*split.AsSplitArea{
+							{
+								Size: 50,
+								Load: &split.Load{
+									StackName: stager.loadStage.GetName(),
+								},
 							},
-						},
-						{
-							Size: 50,
-							Button: &split.Button{
-								StackName: stager.buttonStage.GetName(),
+							{
+								Size: 50,
+								Button: &split.Button{
+									StackName: stager.buttonStage.GetName(),
+								},
 							},
 						},
 					},
 				},
 			},
-		},
-	})
+		})
+	}
 
 	stager.splitStage.StageBranch(&split.View{
 		Name:            "Tree Probe",

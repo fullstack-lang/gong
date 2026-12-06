@@ -27,9 +27,12 @@ import (
 )
 
 type Stager struct {
-	stage      *Stage
-	splitStage *split.Stage
-	probeForm  ProbeIF
+	stage               *Stage
+	splitStage          *split.Stage
+	wbCaptureSplitStage *split.Stage
+	corrSplitStage      *split.Stage
+	wbBookSplitStage    *split.Stage
+	probeForm           ProbeIF
 
 	treeStage           *tree.Stage
 	svgStage            *svg.Stage
@@ -73,6 +76,18 @@ func (stager *Stager) GetCaptureStager() *capture.Stager {
 
 func (stager *Stager) GetBookStager() *book.Stager {
 	return stager.bookStager
+}
+
+func (stager *Stager) GetCorrSplitStage() *split.Stage {
+	return stager.corrSplitStage
+}
+
+func (stager *Stager) GetWbCaptureSplitStage() *split.Stage {
+	return stager.wbCaptureSplitStage
+}
+
+func (stager *Stager) GetWbBookSplitStage() *split.Stage {
+	return stager.wbBookSplitStage
 }
 
 func (stager *Stager) exportWebsite() {
@@ -200,6 +215,9 @@ func newStager(
 	}
 
 	stager.splitStage = split_stack.NewStack(r, stager.RootOrEmbeddedSplitStackName(), "", "", "", false, false).Stage
+	stager.wbCaptureSplitStage = split_stack.NewStack(r, stager.SubStackName("wb-capture-split"), "", "", "", false, false).Stage
+	stager.corrSplitStage = split_stack.NewStack(r, stager.SubStackName("corr-split"), "", "", "", false, false).Stage
+	stager.wbBookSplitStage = split_stack.NewStack(r, stager.SubStackName("wb-book-split"), "", "", "", false, false).Stage
 	stager.treeStage = tree_stack.NewStack(r, stager.SubStackName("tree"), "", "", "", true, true).Stage
 	stager.treeStage.RegisterBeforeCommit(func(treeStage *tree.Stage) {
 		for node := range *treeStage.GetInstancesSet[*tree.Node]() {

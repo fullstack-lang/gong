@@ -157,15 +157,61 @@ func TestMMPMultiDSMCompositionPersistenceAndWebsiteExport(t *testing.T) {
 			}
 		}
 	}
-	foundBookMarkdownView := false
+	var workbenchView, captureTopView, bookTopView *split.View
 	for _, v := range stager.GetSplitStage().GetInstancesSorted[*split.View]() {
 		if v.Name == "Book Markdown" {
-			foundBookMarkdownView = true
-			break
+			t.Fatalf("did not expect 'Book Markdown' split.View in dsm/mmp root top bar")
+		}
+		switch v.Name {
+		case "Workbench: Capture | Correspondence | Book":
+			workbenchView = v
+		case "Capture":
+			captureTopView = v
+		case "Book":
+			bookTopView = v
 		}
 	}
-	if !foundBookMarkdownView {
-		t.Fatalf("expected 'Book Markdown' split.View in dsm/mmp")
+	if workbenchView == nil || len(workbenchView.RootAsSplitAreas) != 4 {
+		t.Fatalf("expected 4 RootAsSplitAreas in MMP Workbench view, got %+v", workbenchView)
+	}
+	for i, wantStack := range []string{
+		stager.GetWbCaptureSplitStage().GetName(),
+		stager.GetCorrSplitStage().GetName(),
+		stager.GetWbBookSplitStage().GetName(),
+	} {
+		area := workbenchView.RootAsSplitAreas[i]
+		if area.Split == nil || area.Split.StackName != wantStack {
+			t.Fatalf("expected Workbench column %d to mount workbench split stack %q, got %+v", i, wantStack, area.Split)
+		}
+	}
+
+	if captureTopView == nil || len(captureTopView.RootAsSplitAreas) != 1 || captureTopView.RootAsSplitAreas[0].Split == nil ||
+		captureTopView.RootAsSplitAreas[0].Split.StackName != stager.GetCaptureStager().GetSplitStage().GetName() {
+		t.Fatalf("expected top-level 'Capture' view to mount Capture DSM splitStage, got %+v", captureTopView)
+	}
+	if bookTopView == nil || len(bookTopView.RootAsSplitAreas) != 1 || bookTopView.RootAsSplitAreas[0].Split == nil ||
+		bookTopView.RootAsSplitAreas[0].Split.StackName != stager.GetBookStager().GetSplitStage().GetName() {
+		t.Fatalf("expected top-level 'Book' view to mount Book DSM splitStage, got %+v", bookTopView)
+	}
+
+	bookStandaloneViews := make(map[string]bool)
+	for _, v := range stager.GetBookStager().GetSplitStage().GetInstancesSorted[*split.View]() {
+		bookStandaloneViews[v.Name] = true
+	}
+	for _, want := range []string{"Edit Book", "Markdown", "Probe"} {
+		if !bookStandaloneViews[want] {
+			t.Fatalf("expected Book splitStage to expose standalone %q view, got %v", want, bookStandaloneViews)
+		}
+	}
+
+	captureStandaloneViews := make(map[string]bool)
+	for _, v := range stager.GetCaptureStager().GetSplitStage().GetInstancesSorted[*split.View]() {
+		captureStandaloneViews[v.Name] = true
+	}
+	for _, want := range []string{"Edit Capture", "Edit Capture with Probe", "Probe", "All"} {
+		if !captureStandaloneViews[want] {
+			t.Fatalf("expected Capture splitStage to expose standalone %q view, got %v", want, captureStandaloneViews)
+		}
 	}
 	exportedMD, err := stager.ExportBookMarkdown()
 	if err != nil {
