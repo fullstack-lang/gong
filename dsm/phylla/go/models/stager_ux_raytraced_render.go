@@ -24,9 +24,10 @@ const (
 	RaytraceSceneTerracePlanter RaytraceSceneKind = "terrace_planter"
 	RaytraceSceneStoolHaussmann RaytraceSceneKind = "stool_haussmann"
 	RaytraceSceneClockMuseum    RaytraceSceneKind = "clock_museum"
-	RaytraceSceneMirrorMuseum   RaytraceSceneKind = "mirror_museum"
-	RaytraceSceneTableSalon     RaytraceSceneKind = "table_salon"
-	RaytraceSceneSofaMuseum     RaytraceSceneKind = "sofa_museum"
+	RaytraceSceneMirrorMuseum        RaytraceSceneKind = "mirror_museum"
+	RaytraceSceneTableSalon          RaytraceSceneKind = "table_salon"
+	RaytraceSceneTableStoolsDetached RaytraceSceneKind = "table_stools_detached"
+	RaytraceSceneSofaMuseum          RaytraceSceneKind = "sofa_museum"
 	RaytraceSceneGalleryMuseum  RaytraceSceneKind = "gallery_museum"
 )
 
@@ -116,6 +117,8 @@ func (kind RaytraceSceneKind) TitleAndExpectedScenes() (string, int) {
 		return "Parisian Museum Wall Mirror (2 Views)", 2
 	case RaytraceSceneTableSalon:
 		return "Parisian Salon Modular Low Table", 1
+	case RaytraceSceneTableStoolsDetached:
+		return "Salon Low Table Beside Stools (Detached Ring)", 1
 	case RaytraceSceneSofaMuseum:
 		return "Museum Anamorphic Perspective Sofa (2 Views)", 2
 	case RaytraceSceneGalleryMuseum:
@@ -202,6 +205,12 @@ func (stager *Stager) StartRaytraceRender(kind RaytraceSceneKind, plant *PlantAb
 			subjectName = plant.Name
 			precision = stager.ResolvePlantRenderingPrecision(plant)
 			pyScript = stager.GenerateTableMuseumBlenderPy(plant)
+		}
+	case RaytraceSceneTableStoolsDetached:
+		if plant != nil {
+			subjectName = plant.Name
+			precision = stager.ResolvePlantRenderingPrecision(plant)
+			pyScript = stager.GenerateTableStoolsDetachedBlenderPy(plant)
 		}
 	case RaytraceSceneSofaMuseum:
 		if plant != nil {
@@ -726,6 +735,13 @@ func (stager *Stager) ux_button_render() {
 					"Render Modular Phyllotactic Low Table in Parisian Salon via headless Blender Cycles",
 					button.MatButtonPaletteTypePrimary,
 					func() { stager.StartRaytraceRender(RaytraceSceneTableSalon, p) },
+				)
+				addBtn(
+					"Render Table & Stools (Detached Ring)",
+					string(buttons.BUTTON_chair_alt),
+					"Render Low Table beside carved Walnut Stools with one outer crescent ring detached via headless Blender Cycles",
+					button.MatButtonPaletteTypePrimary,
+					func() { stager.StartRaytraceRender(RaytraceSceneTableStoolsDetached, p) },
 				)
 			case Sofa:
 				p := plant

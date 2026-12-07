@@ -85,6 +85,7 @@ type Table3DStageUpdaterInterface interface {
 	GenerateTableSTL(stager *Stager, plant *PlantAbstract) string
 	GenerateTable2DDXF(stager *Stager, plant *PlantAbstract) string
 	GenerateTableMuseumBlenderPy(stager *Stager, plant *PlantAbstract) string
+	GenerateTableStoolsDetachedBlenderPy(stager *Stager, plant *PlantAbstract) string
 }
 
 type Sofa3DStageUpdaterInterface interface {
@@ -695,6 +696,13 @@ func (stager *Stager) GenerateTable2DDXF(plant *PlantAbstract) string {
 func (stager *Stager) GenerateTableMuseumBlenderPy(plant *PlantAbstract) string {
 	if stager.table3DUpdater != nil {
 		return stager.table3DUpdater.GenerateTableMuseumBlenderPy(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateTableStoolsDetachedBlenderPy(plant *PlantAbstract) string {
+	if stager.table3DUpdater != nil {
+		return stager.table3DUpdater.GenerateTableStoolsDetachedBlenderPy(stager, plant)
 	}
 	return ""
 }

@@ -10,13 +10,7 @@ import (
 func (stager *Stager) svg() {
 	stager.svgStage.Reset()
 
-	var activeDiag *DiagramReq
-	for _, d := range stager.stage.GetInstancesSorted[*DiagramReq]() {
-		if d.IsChecked {
-			activeDiag = d
-			break
-		}
-	}
+	activeDiag := stager.getCurrentDiagram()
 
 	svgObj := &svg.SVG{
 		Name:       "ReqIF Diagram",
@@ -43,6 +37,10 @@ func (stager *Stager) svg() {
 	if canvasH <= 0 {
 		canvasH = 900
 	}
+	svgObj.OverrideWidth = true
+	svgObj.OverriddenWidth = canvasW + 20
+	svgObj.OverrideHeight = true
+	svgObj.OverriddenHeight = canvasH + 20
 	frame := &svg.Rect{
 		Name:          "diagram-frame",
 		X:             10,
@@ -125,7 +123,11 @@ func (stager *Stager) buildSpecObjectSvgRect(diag *DiagramReq, sh *SpecObjectSha
 	if so.Type != nil && so.Type.Name != "" {
 		typeLabel = so.Type.Name
 	}
-	headerLine := fmt.Sprintf("«%s» %s", typeLabel, so.Name)
+	titleName := so.Name
+	if diag.IsShowPrefix && so.GetComputedPrefix() != "" {
+		titleName = so.GetComputedPrefix() + " " + so.Name
+	}
+	headerLine := fmt.Sprintf("«%s» %s", typeLabel, titleName)
 
 	headerTxt := &svg.RectAnchoredText{
 		Name:           so.Name + "-header",

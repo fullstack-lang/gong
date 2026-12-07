@@ -18,11 +18,11 @@ var (
 	_ *req.Stage
 )
 
-var E__trace__ArchitecturalAllocation_000000 = &trace.ArchitecturalAllocation{}
-var E__trace__ArchitecturalAllocation_000001 = &trace.ArchitecturalAllocation{}
-var E__trace__ArchitecturalAllocation_000002 = &trace.ArchitecturalAllocation{}
-var E__trace__VerificationCase_000000 = &trace.VerificationCase{}
-var E__trace__VerificationCase_000001 = &trace.VerificationCase{}
+var E__trace__ArchitecturalAllocation_000000 = &trace.ArchitecturalAllocation{Name: `Alloc_AttitudeControlLoop`}
+var E__trace__ArchitecturalAllocation_000001 = &trace.ArchitecturalAllocation{Name: `Alloc_IMUFusionFilter`}
+var E__trace__ArchitecturalAllocation_000002 = &trace.ArchitecturalAllocation{Name: `Alloc_GeofenceSupervisor`}
+var E__trace__VerificationCase_000000 = &trace.VerificationCase{Name: `VC-HIL-001_WindGustBench`}
+var E__trace__VerificationCase_000001 = &trace.VerificationCase{Name: `VC-SIM-002_GeofenceBreach`}
 
 // StageTrace stages objects into stage
 func StageTrace(stage *trace.Stage) {

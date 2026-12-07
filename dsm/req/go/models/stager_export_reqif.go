@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html"
 	"log"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -17,17 +18,18 @@ import (
 )
 
 const (
-	reqifNamespace = "http://www.omg.org/spec/ReqIF/20110401/reqif.xsd"
-	xhtmlNamespace = "http://www.w3.org/1999/xhtml"
+	reqifNamespace          = "http://www.omg.org/spec/ReqIF/20110401/reqif.xsd"
+	xhtmlNamespace          = "http://www.w3.org/1999/xhtml"
+	reqifModelsImportPath   = "github.com/fullstack-lang/gong/app/reqif/go/models"
 
-	builtinXHTMLDatatypeID     = "_dt_reqif_xhtml_builtin"
-	builtinStringDatatypeID    = "_dt_reqif_string_builtin"
-	builtinDefaultSpecObjType  = "_sot_reqif_default"
-	builtinDefaultSpecType     = "_spt_reqif_default"
-	builtinDefaultSpecRelType  = "_srt_reqif_default"
-	builtinAttrPUIDID          = "_ad_reqif_foreign_id"
-	builtinAttrChapterNameID   = "_ad_reqif_chapter_name"
-	builtinAttrTextID          = "_ad_reqif_text"
+	builtinXHTMLDatatypeID    = "_dt_reqif_xhtml_builtin"
+	builtinStringDatatypeID   = "_dt_reqif_string_builtin"
+	builtinDefaultSpecObjType = "_sot_reqif_default"
+	builtinDefaultSpecType    = "_spt_reqif_default"
+	builtinDefaultSpecRelType = "_srt_reqif_default"
+	builtinAttrPUIDID         = "_ad_reqif_foreign_id"
+	builtinAttrChapterNameID  = "_ad_reqif_chapter_name"
+	builtinAttrTextID         = "_ad_reqif_text"
 )
 
 func (stager *Stager) reqifExportButton() {
@@ -39,16 +41,16 @@ func (stager *Stager) reqifExportButton() {
 	layout := &button.Layout{}
 	group := &button.Group{
 		Percentage: 100,
-		NbColumns:  1,
+		NbColumns:  2,
 	}
 	layout.Groups = append(layout.Groups, group)
 
 	exportBtn := &button.Button{
 		Name:                "ExportReqIF",
-		Label:               "Export to ReqIF (.reqif)",
+		Label:               "Export ReqIF",
 		Icon:                string(buttons.BUTTON_fact_check),
 		HasToolTip:          true,
-		ToolTipText:         "Populate OMG ReqIF 1.2 XSD model (app/reqif/go/models) and download .reqif XML",
+		ToolTipText:         "Download OMG ReqIF 1.2 (.reqif) and app/reqif rendering configuration (-renderingConf.go)",
 		ToolTipPosition:     button.Above,
 		MatButtonType:       button.MatButtonTypeBasic,
 		MatButtonAppearance: button.MatButtonAppearanceFilled,
@@ -57,16 +59,64 @@ func (stager *Stager) reqifExportButton() {
 			stager.ExportReqIF()
 		},
 	}
-	group.Buttons = append(group.Buttons, exportBtn)
+
+	renderingConfBtn := &button.Button{
+		Name:                "ExportReqIFRenderingConf",
+		Label:               "Rendering Conf",
+		Icon:                string(buttons.BUTTON_tune),
+		HasToolTip:          true,
+		ToolTipText:         "Export app/reqif rendering configuration Go stage file (-renderingConf.go)",
+		ToolTipPosition:     button.Above,
+		MatButtonType:       button.MatButtonTypeBasic,
+		MatButtonAppearance: button.MatButtonAppearanceOutlined,
+		Color:               button.MatButtonPaletteTypePrimary,
+		OnClick: func() {
+			stager.ExportReqIFRenderingConf()
+		},
+	}
+
+	group.Buttons = append(group.Buttons, exportBtn, renderingConfBtn)
 
 	stager.exportButtonStage.StageBranch(layout)
 	stager.exportButtonStage.Commit()
 }
 
-// ExportReqIF builds the XSD-compliant app/reqif/go/models.REQ_IF graph, marshals it to XML,
-// and triggers a browser file download via stager.loadStage.
+// ExportBaseName derives the base file name (without extension) for exported ReqIF artifacts.
+func ExportBaseName(stage *Stage) string {
+	for _, lib := range stage.GetInstancesByOrder[*Library]() {
+		if lib.IsRootLibrary && strings.TrimSpace(lib.Name) != "" {
+			return strings.ReplaceAll(strings.TrimSpace(lib.Name), "/", "_")
+		}
+	}
+	for _, lib := range stage.GetInstancesByOrder[*Library]() {
+		if strings.TrimSpace(lib.Name) != "" {
+			return strings.ReplaceAll(strings.TrimSpace(lib.Name), "/", "_")
+		}
+	}
+	return "export"
+}
+
+// ReqIFRenderingConfPath derives the companion -renderingConf.go path for a .reqif / .reqifz file path.
+func ReqIFRenderingConfPath(reqifPath string) string {
+	ext := filepath.Ext(reqifPath)
+	base := strings.TrimSuffix(reqifPath, ext)
+	if base == "" {
+		base = "export"
+	}
+	return base + "-renderingConf.go"
+}
+
+func (stager *Stager) activeExportLoadStage() *load.Stage {
+	if stager.externalLoadStage != nil {
+		return stager.externalLoadStage
+	}
+	return stager.loadStage
+}
+
+// ExportReqIF builds both the XSD-compliant .reqif XML and the companion -renderingConf.go
+// Go stage file for app/reqif, and triggers browser downloads for both files via loadStage.
 func (stager *Stager) ExportReqIF() {
-	xmlBytes, err := MarshalReqIFXML(stager.stage)
+	xmlBytes, confBytes, err := MarshalReqIFWithRenderingConf(stager.stage)
 	if err != nil {
 		log.Println("ExportReqIF error:", err)
 		if stager.probeForm != nil {
@@ -75,32 +125,110 @@ func (stager *Stager) ExportReqIF() {
 		return
 	}
 
-	outName := "export.reqif"
-	for _, lib := range stager.stage.GetInstancesByOrder[*Library]() {
-		if lib.IsRootLibrary && strings.TrimSpace(lib.Name) != "" {
-			safe := strings.ReplaceAll(strings.TrimSpace(lib.Name), "/", "_")
-			outName = safe + ".reqif"
-			break
+	baseName := ExportBaseName(stager.stage)
+	reqifOutName := baseName + ".reqif"
+	confOutName := baseName + "-renderingConf.go"
+
+	if ls := stager.activeExportLoadStage(); ls != nil {
+		withInputs := (ls == stager.loadStage)
+		// 1. Trigger immediate download of <name>.reqif
+		reqifDownload := &load.FileToDownload{
+			Name:                 reqifOutName,
+			Base64EncodedContent: base64.StdEncoding.EncodeToString(xmlBytes),
 		}
-	}
+		ls.Reset()
+		ls.StageBranch(reqifDownload)
+		if withInputs {
+			stageLoadInputs(stager)
+		}
+		ls.Commit()
 
-	fileToDownload := &load.FileToDownload{
-		Name:                 "PROMPT_SAVE_FILE_DIALOG_" + outName,
-		Base64EncodedContent: base64.StdEncoding.EncodeToString(xmlBytes),
-	}
+		time.Sleep(250 * time.Millisecond)
 
-	stager.loadStage.Reset()
-	stager.loadStage.StageBranch(fileToDownload)
-	stageLoadInputs(stager)
-	stager.loadStage.Commit()
+		// 2. Trigger immediate download of <name>-renderingConf.go
+		confDownload := &load.FileToDownload{
+			Name:                 confOutName,
+			Base64EncodedContent: base64.StdEncoding.EncodeToString(confBytes),
+		}
+		ls.Reset()
+		ls.StageBranch(confDownload)
+		if withInputs {
+			stageLoadInputs(stager)
+		}
+		ls.Commit()
+
+		time.Sleep(250 * time.Millisecond)
+
+		// 3. Reset loadStage back to clean upload state so page refreshes do not re-download
+		ls.Reset()
+		if withInputs {
+			stageLoadInputs(stager)
+		}
+		ls.Commit()
+	}
 
 	if stager.probeForm != nil {
-		stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Exported %s (%d bytes)", outName, len(xmlBytes)))
+		stager.probeForm.AddNotification(
+			time.Now(),
+			fmt.Sprintf("Exported %s (%d bytes) and %s (%d bytes)", reqifOutName, len(xmlBytes), confOutName, len(confBytes)),
+		)
+	}
+}
+
+// ExportReqIFRenderingConf exports only the companion -renderingConf.go Go stage file for app/reqif.
+func (stager *Stager) ExportReqIFRenderingConf() {
+	confBytes, err := MarshalReqIFRenderingConf(stager.stage)
+	if err != nil {
+		log.Println("ExportReqIFRenderingConf error:", err)
+		if stager.probeForm != nil {
+			stager.probeForm.AddNotification(time.Now(), "Rendering conf export failed: "+err.Error())
+		}
+		return
+	}
+
+	confOutName := ExportBaseName(stager.stage) + "-renderingConf.go"
+
+	if ls := stager.activeExportLoadStage(); ls != nil {
+		fileToDownload := &load.FileToDownload{
+			Name:                 "PROMPT_SAVE_FILE_DIALOG_" + confOutName,
+			Base64EncodedContent: base64.StdEncoding.EncodeToString(confBytes),
+		}
+		ls.Reset()
+		ls.StageBranch(fileToDownload)
+		if ls == stager.loadStage {
+			stageLoadInputs(stager)
+		}
+		ls.Commit()
+	}
+
+	if stager.probeForm != nil {
+		stager.probeForm.AddNotification(
+			time.Now(),
+			fmt.Sprintf("Exported %s (%d bytes)", confOutName, len(confBytes)),
+		)
 	}
 }
 
 // BuildReqIFModel populates a vanilla XSD-generated *reqif_xsd.REQ_IF structure from stage.
 func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
+	reqifModel, _ := BuildReqIFBundle(stage)
+	return reqifModel
+}
+
+// BuildReqIFRenderingStage builds an app/reqif *reqif_xsd.Stage populated with all
+// SPECIFICATION_Rendering, SPEC_OBJECT_TYPE_Rendering, and ATTRIBUTE_DEFINITION_*_Rendering
+// instances matching the identifiers emitted by BuildReqIFModel(stage).
+func BuildReqIFRenderingStage(stage *Stage) *reqif_xsd.Stage {
+	_, renderingStage := BuildReqIFBundle(stage)
+	return renderingStage
+}
+
+// BuildReqIFBundle populates both the XSD *reqif_xsd.REQ_IF model and the companion
+// *reqif_xsd.Stage containing the rendering configuration for app/reqif.
+func BuildReqIFBundle(stage *Stage) (*reqif_xsd.REQ_IF, *reqif_xsd.Stage) {
+	renderingStage := reqif_xsd.NewStage("renderingConf")
+	useSmartDefaults := !hasAnyRenderingConfigured(stage)
+
 	var rootLib *Library
 	for _, lib := range stage.GetInstancesByOrder[*Library]() {
 		if lib.IsRootLibrary {
@@ -272,7 +400,8 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 		})
 	}
 
-	// Track per-SpecObjectType standard attribute IDs (PUID, ChapterName, Text) so convenience fields serialize cleanly
+	// Track per-SpecObjectType standard attribute IDs (PUID, ChapterName, Text) and per-owner
+	// AttributeDefinition ID overrides so shared AttributeDefinitions serialize with globally unique xs:IDs.
 	type stdAttrIDs struct {
 		puidID    string
 		chapterID string
@@ -281,15 +410,73 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 		chapXHTML bool
 	}
 	sotStdAttrs := make(map[*SpecObjectType]*stdAttrIDs)
+	sotAttrIDMap := make(map[*SpecObjectType]map[*AttributeDefinition]string)
+	sptAttrIDMap := make(map[*SpecificationType]map[*AttributeDefinition]string)
+	srtAttrIDMap := make(map[*SpecRelationType]map[*AttributeDefinition]string)
+	usedAttrDefIDs := make(map[string]bool)
 
-	convertAttrDefs := func(defs []*AttributeDefinition, ensureConvenience bool) (*reqif_xsd.A_SPEC_ATTRIBUTES, *stdAttrIDs) {
+	stageAttrRendering := func(kind DatatypeKind, adID string, showInTable, showInTitle, showInSubject bool, rank int) {
+		base := reqif_xsd.ATTRIBUTE_DEFINITION_Rendering{
+			Name:          adID,
+			ShowInTable:   showInTable,
+			ShowInTitle:   showInTitle,
+			ShowInSubject: showInSubject,
+			Rank:          rank,
+		}
+		switch kind {
+		case DATATYPE_XHTML:
+			(&reqif_xsd.ATTRIBUTE_DEFINITION_XHTML_Rendering{ATTRIBUTE_DEFINITION_Rendering: base}).Stage(renderingStage)
+		case DATATYPE_INTEGER:
+			(&reqif_xsd.ATTRIBUTE_DEFINITION_INTEGER_Rendering{ATTRIBUTE_DEFINITION_Rendering: base}).Stage(renderingStage)
+		case DATATYPE_REAL:
+			(&reqif_xsd.ATTRIBUTE_DEFINITION_REAL_Rendering{ATTRIBUTE_DEFINITION_Rendering: base}).Stage(renderingStage)
+		case DATATYPE_BOOLEAN:
+			(&reqif_xsd.ATTRIBUTE_DEFINITION_BOOLEAN_Rendering{ATTRIBUTE_DEFINITION_Rendering: base}).Stage(renderingStage)
+		case DATATYPE_DATE:
+			(&reqif_xsd.ATTRIBUTE_DEFINITION_DATE_Rendering{ATTRIBUTE_DEFINITION_Rendering: base}).Stage(renderingStage)
+		case DATATYPE_ENUMERATION:
+			(&reqif_xsd.ATTRIBUTE_DEFINITION_ENUMERATION_Rendering{ATTRIBUTE_DEFINITION_Rendering: base}).Stage(renderingStage)
+		default:
+			(&reqif_xsd.ATTRIBUTE_DEFINITION_STRING_Rendering{ATTRIBUTE_DEFINITION_Rendering: base}).Stage(renderingStage)
+		}
+	}
+
+	allocUniqueAttrID := func(candidate, ownerPrefix string, idx int) string {
+		if !usedAttrDefIDs[candidate] {
+			usedAttrDefIDs[candidate] = true
+			return candidate
+		}
+		prefixed := ownerPrefix + "_" + candidate
+		if !usedAttrDefIDs[prefixed] {
+			usedAttrDefIDs[prefixed] = true
+			return prefixed
+		}
+		numbered := fmt.Sprintf("%s_%d", prefixed, idx)
+		usedAttrDefIDs[numbered] = true
+		return numbered
+	}
+
+	sotList := stage.GetInstancesByOrder[*SpecObjectType]()
+
+	convertAttrDefs := func(
+		ownerID string,
+		defs []*AttributeDefinition,
+		ensureConvenience bool,
+		ownerIsHeading bool,
+		onSpecObjectType bool,
+	) (*reqif_xsd.A_SPEC_ATTRIBUTES, *stdAttrIDs, map[*AttributeDefinition]string) {
 		out := &reqif_xsd.A_SPEC_ATTRIBUTES{}
 		std := &stdAttrIDs{}
+		idMap := make(map[*AttributeDefinition]string)
+
 		for idx, ad := range defs {
 			if ad == nil {
 				continue
 			}
-			adID := nonEmptyID(ad.Identifier, "attr", ad.Name, idx)
+			rawID := nonEmptyID(ad.Identifier, "attr", ad.Name, idx)
+			adID := allocUniqueAttrID(rawID, ownerID, idx)
+			idMap[ad] = adID
+
 			lc := nonEmptyTime(ad.LastChange, creationTime)
 			kind := DATATYPE_STRING
 			dtID := firstStringDTID
@@ -310,6 +497,9 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 			case "ReqIF.Text", "Text":
 				std.textID = adID
 			}
+
+			showInTable, showInTitle, showInSubject, rank := effectiveAttrRendering(ad, onSpecObjectType, ownerIsHeading, idx+1, useSmartDefaults)
+			stageAttrRendering(kind, adID, showInTable, showInTitle, showInSubject, rank)
 
 			switch kind {
 			case DATATYPE_XHTML:
@@ -381,9 +571,14 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 
 		if ensureConvenience {
 			if std.puidID == "" {
-				std.puidID = builtinAttrPUIDID
+				cand := builtinAttrPUIDID
+				if len(sotList) > 1 {
+					cand = ownerID + "_foreign_id"
+				}
+				std.puidID = allocUniqueAttrID(cand, ownerID, len(defs)+1)
+				stageAttrRendering(DATATYPE_STRING, std.puidID, false, !ownerIsHeading, false, 1)
 				out.ATTRIBUTE_DEFINITION_STRING = append(out.ATTRIBUTE_DEFINITION_STRING, &reqif_xsd.ATTRIBUTE_DEFINITION_STRING{
-					IDENTIFIER:  builtinAttrPUIDID,
+					IDENTIFIER:  std.puidID,
 					LONG_NAME:   "ReqIF.ForeignID",
 					LAST_CHANGE: creationTime,
 					IS_EDITABLE: true,
@@ -391,10 +586,15 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 				})
 			}
 			if std.chapterID == "" {
-				std.chapterID = builtinAttrChapterNameID
+				cand := builtinAttrChapterNameID
+				if len(sotList) > 1 {
+					cand = ownerID + "_chapter_name"
+				}
+				std.chapterID = allocUniqueAttrID(cand, ownerID, len(defs)+2)
 				std.chapXHTML = true
+				stageAttrRendering(DATATYPE_XHTML, std.chapterID, false, ownerIsHeading, false, 1)
 				out.ATTRIBUTE_DEFINITION_XHTML = append(out.ATTRIBUTE_DEFINITION_XHTML, &reqif_xsd.ATTRIBUTE_DEFINITION_XHTML{
-					IDENTIFIER:  builtinAttrChapterNameID,
+					IDENTIFIER:  std.chapterID,
 					LONG_NAME:   "ReqIF.ChapterName",
 					LAST_CHANGE: creationTime,
 					IS_EDITABLE: true,
@@ -402,9 +602,14 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 				})
 			}
 			if std.textID == "" {
-				std.textID = builtinAttrTextID
+				cand := builtinAttrTextID
+				if len(sotList) > 1 {
+					cand = ownerID + "_text"
+				}
+				std.textID = allocUniqueAttrID(cand, ownerID, len(defs)+3)
+				stageAttrRendering(DATATYPE_XHTML, std.textID, false, false, true, 2)
 				out.ATTRIBUTE_DEFINITION_XHTML = append(out.ATTRIBUTE_DEFINITION_XHTML, &reqif_xsd.ATTRIBUTE_DEFINITION_XHTML{
-					IDENTIFIER:  builtinAttrTextID,
+					IDENTIFIER:  std.textID,
 					LONG_NAME:   "ReqIF.Text",
 					LAST_CHANGE: creationTime,
 					IS_EDITABLE: true,
@@ -412,33 +617,26 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 				})
 			}
 		}
-		return out, std
+		return out, std, idMap
 	}
 
-	sotList := stage.GetInstancesByOrder[*SpecObjectType]()
 	for i, sot := range sotList {
 		id := nonEmptyID(sot.Identifier, "sot", sot.Name, i)
-		attrs, std := convertAttrDefs(sot.SpecAttributes, true)
-		// Namespace built-in IDs per SpecObjectType when multiple SpecObjectTypes exist
-		if len(sotList) > 1 {
-			for _, a := range attrs.ATTRIBUTE_DEFINITION_STRING {
-				if a.IDENTIFIER == builtinAttrPUIDID {
-					a.IDENTIFIER = id + "_foreign_id"
-					std.puidID = a.IDENTIFIER
-				}
-			}
-			for _, a := range attrs.ATTRIBUTE_DEFINITION_XHTML {
-				if a.IDENTIFIER == builtinAttrChapterNameID {
-					a.IDENTIFIER = id + "_chapter_name"
-					std.chapterID = a.IDENTIFIER
-				}
-				if a.IDENTIFIER == builtinAttrTextID {
-					a.IDENTIFIER = id + "_text"
-					std.textID = a.IDENTIFIER
-				}
-			}
-		}
+		isNodeExpanded, showIdentifier, showName, showRelations, isHeading := effectiveSpecObjectTypeRendering(sot, useSmartDefaults)
+
+		attrs, std, idMap := convertAttrDefs(id, sot.SpecAttributes, true, isHeading, true)
 		sotStdAttrs[sot] = std
+		sotAttrIDMap[sot] = idMap
+
+		(&reqif_xsd.SPEC_OBJECT_TYPE_Rendering{
+			Name:           id,
+			IsNodeExpanded: isNodeExpanded,
+			ShowIdentifier: showIdentifier,
+			ShowName:       showName,
+			ShowRelations:  showRelations,
+			IsHeading:      isHeading,
+		}).Stage(renderingStage)
+
 		aSpecTypes.SPEC_OBJECT_TYPE = append(aSpecTypes.SPEC_OBJECT_TYPE, &reqif_xsd.SPEC_OBJECT_TYPE{
 			IDENTIFIER:      id,
 			LONG_NAME:       sot.Name,
@@ -450,8 +648,13 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 
 	var fallbackStd *stdAttrIDs
 	if len(sotList) == 0 && len(stage.GetInstancesByOrder[*SpecObject]()) > 0 {
-		attrs, std := convertAttrDefs(nil, true)
+		attrs, std, _ := convertAttrDefs(builtinDefaultSpecObjType, nil, true, false, true)
 		fallbackStd = std
+		(&reqif_xsd.SPEC_OBJECT_TYPE_Rendering{
+			Name:           builtinDefaultSpecObjType,
+			IsNodeExpanded: true,
+			ShowRelations:  true,
+		}).Stage(renderingStage)
 		aSpecTypes.SPEC_OBJECT_TYPE = append(aSpecTypes.SPEC_OBJECT_TYPE, &reqif_xsd.SPEC_OBJECT_TYPE{
 			IDENTIFIER:      builtinDefaultSpecObjType,
 			LONG_NAME:       "Requirement Type",
@@ -463,7 +666,8 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 	sptList := stage.GetInstancesByOrder[*SpecificationType]()
 	for i, spt := range sptList {
 		id := nonEmptyID(spt.Identifier, "spt", spt.Name, i)
-		attrs, _ := convertAttrDefs(spt.SpecAttributes, false)
+		attrs, _, idMap := convertAttrDefs(id, spt.SpecAttributes, false, false, false)
+		sptAttrIDMap[spt] = idMap
 		aSpecTypes.SPECIFICATION_TYPE = append(aSpecTypes.SPECIFICATION_TYPE, &reqif_xsd.SPECIFICATION_TYPE{
 			IDENTIFIER:      id,
 			LONG_NAME:       spt.Name,
@@ -483,7 +687,8 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 	srtList := stage.GetInstancesByOrder[*SpecRelationType]()
 	for i, srt := range srtList {
 		id := nonEmptyID(srt.Identifier, "srt", srt.Name, i)
-		attrs, _ := convertAttrDefs(srt.SpecAttributes, false)
+		attrs, _, idMap := convertAttrDefs(id, srt.SpecAttributes, false, false, false)
+		srtAttrIDMap[srt] = idMap
 		aSpecTypes.SPEC_RELATION_TYPE = append(aSpecTypes.SPEC_RELATION_TYPE, &reqif_xsd.SPEC_RELATION_TYPE{
 			IDENTIFIER:      id,
 			LONG_NAME:       srt.Name,
@@ -500,14 +705,20 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 		})
 	}
 
-	convertValues := func(vals []*AttributeValue) (*reqif_xsd.A_ATTRIBUTE_VALUE_XHTML_1, map[string]bool) {
+	convertValues := func(vals []*AttributeValue, idMap map[*AttributeDefinition]string) (*reqif_xsd.A_ATTRIBUTE_VALUE_XHTML_1, map[string]bool) {
 		vOut := &reqif_xsd.A_ATTRIBUTE_VALUE_XHTML_1{}
 		coveredDefIDs := make(map[string]bool)
 		for idx, av := range vals {
 			if av == nil || av.Definition == nil {
 				continue
 			}
-			defID := nonEmptyID(av.Definition.Identifier, "attr", av.Definition.Name, idx)
+			defID := ""
+			if idMap != nil {
+				defID = idMap[av.Definition]
+			}
+			if defID == "" {
+				defID = nonEmptyID(av.Definition.Identifier, "attr", av.Definition.Name, idx)
+			}
 			coveredDefIDs[defID] = true
 			kind := DATATYPE_STRING
 			if av.Definition.Datatype != nil && av.Definition.Datatype.Kind != "" {
@@ -571,15 +782,18 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 
 		typeRef := builtinDefaultSpecObjType
 		std := fallbackStd
+		var idMap map[*AttributeDefinition]string
 		if so.Type != nil {
 			typeRef = nonEmptyID(so.Type.Identifier, "sot", so.Type.Name, 0)
 			std = sotStdAttrs[so.Type]
+			idMap = sotAttrIDMap[so.Type]
 		} else if len(sotList) > 0 {
 			typeRef = nonEmptyID(sotList[0].Identifier, "sot", sotList[0].Name, 0)
 			std = sotStdAttrs[sotList[0]]
+			idMap = sotAttrIDMap[sotList[0]]
 		}
 
-		vals, covered := convertValues(so.Values)
+		vals, covered := convertValues(so.Values, idMap)
 		if std != nil {
 			if so.PUID != "" && !covered[std.puidID] {
 				if std.puidXHTML {
@@ -631,12 +845,15 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 		}
 		id := nonEmptyID(sr.Identifier, "sr", sr.Name, i)
 		typeRef := builtinDefaultSpecRelType
+		var idMap map[*AttributeDefinition]string
 		if sr.Type != nil {
 			typeRef = nonEmptyID(sr.Type.Identifier, "srt", sr.Type.Name, 0)
+			idMap = srtAttrIDMap[sr.Type]
 		} else if len(srtList) > 0 {
 			typeRef = nonEmptyID(srtList[0].Identifier, "srt", srtList[0].Name, 0)
+			idMap = srtAttrIDMap[srtList[0]]
 		}
-		vals, _ := convertValues(sr.Values)
+		vals, _ := convertValues(sr.Values, idMap)
 		aSpecRelations.SPEC_RELATION = append(aSpecRelations.SPEC_RELATION, &reqif_xsd.SPEC_RELATION{
 			IDENTIFIER:  id,
 			LONG_NAME:   sr.Name,
@@ -678,15 +895,54 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 		return out
 	}
 
-	for i, sp := range stage.GetInstancesByOrder[*Specification]() {
+	specList := stage.GetInstancesByOrder[*Specification]()
+	anySpecSelected := false
+	for _, sp := range specList {
+		if sp.IsSelected {
+			anySpecSelected = true
+			break
+		}
+	}
+
+	selectedAssigned := false
+	for i, sp := range specList {
 		id := nonEmptyID(sp.Identifier, "spec", sp.Name, i)
 		typeRef := builtinDefaultSpecType
+		var idMap map[*AttributeDefinition]string
 		if sp.Type != nil {
 			typeRef = nonEmptyID(sp.Type.Identifier, "spt", sp.Type.Name, 0)
+			idMap = sptAttrIDMap[sp.Type]
 		} else if len(sptList) > 0 {
 			typeRef = nonEmptyID(sptList[0].Identifier, "spt", sptList[0].Name, 0)
+			idMap = sptAttrIDMap[sptList[0]]
 		}
-		vals, _ := convertValues(sp.Values)
+		vals, _ := convertValues(sp.Values, idMap)
+
+		isNodeExpanded := sp.IsNodeExpanded
+		isSelected := sp.IsSelected
+		isWithHeadingNumbering := sp.IsWithHeadingNumbering
+		if useSmartDefaults {
+			isNodeExpanded = true
+			isSelected = sp.IsSelected || (i == 0)
+			isWithHeadingNumbering = true
+		} else if !anySpecSelected {
+			isSelected = (i == 0)
+		}
+		if isSelected {
+			if !selectedAssigned {
+				selectedAssigned = true
+			} else {
+				isSelected = false
+			}
+		}
+
+		(&reqif_xsd.SPECIFICATION_Rendering{
+			Name:                   id,
+			IsNodeExpanded:         isNodeExpanded,
+			IsSelected:             isSelected,
+			IsWithHeadingNumbering: isWithHeadingNumbering,
+		}).Stage(renderingStage)
+
 		visited := make(map[*SpecHierarchy]bool)
 		aSpecifications.SPECIFICATION = append(aSpecifications.SPECIFICATION, &reqif_xsd.SPECIFICATION{
 			IDENTIFIER:  id,
@@ -699,17 +955,17 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 		})
 	}
 
-	return &reqif_xsd.REQ_IF{
+	reqifDoc := &reqif_xsd.REQ_IF{
 		THE_HEADER: &reqif_xsd.A_THE_HEADER{
 			REQ_IF_HEADER: &reqif_xsd.REQ_IF_HEADER{
-				IDENTIFIER:      headerID,
-				COMMENT:         comment,
-				CREATION_TIME:   creationTime,
-				REPOSITORY_ID:   repoID,
-				REQ_IF_TOOL_ID:  toolID,
-				REQ_IF_VERSION:  version,
-				SOURCE_TOOL_ID:  sourceToolID,
-				TITLE:           title,
+				IDENTIFIER:     headerID,
+				COMMENT:        comment,
+				CREATION_TIME:  creationTime,
+				REPOSITORY_ID:  repoID,
+				REQ_IF_TOOL_ID: toolID,
+				REQ_IF_VERSION: version,
+				SOURCE_TOOL_ID: sourceToolID,
+				TITLE:          title,
 			},
 		},
 		CORE_CONTENT: &reqif_xsd.A_CORE_CONTENT{
@@ -722,12 +978,42 @@ func BuildReqIFModel(stage *Stage) *reqif_xsd.REQ_IF {
 			},
 		},
 	}
+
+	return reqifDoc, renderingStage
 }
 
 // MarshalReqIFXML serializes stage into an indented OMG ReqIF 1.2 XML document using app/reqif/go/models.
 func MarshalReqIFXML(stage *Stage) ([]byte, error) {
 	reqifModel := BuildReqIFModel(stage)
+	return marshalReqIFElement(reqifModel)
+}
 
+// MarshalReqIFRenderingConf serializes the stage's app/reqif rendering configuration into a stage.go-like Go file.
+func MarshalReqIFRenderingConf(stage *Stage) ([]byte, error) {
+	renderingStage := BuildReqIFRenderingStage(stage)
+	contentStr, err := renderingStage.MarshallToString(reqifModelsImportPath, "main")
+	if err != nil {
+		return nil, err
+	}
+	return []byte(contentStr), nil
+}
+
+// MarshalReqIFWithRenderingConf builds both the OMG ReqIF 1.2 XML document and its companion
+// app/reqif rendering configuration Go stage file from a single consistent pass.
+func MarshalReqIFWithRenderingConf(stage *Stage) ([]byte, []byte, error) {
+	reqifModel, renderingStage := BuildReqIFBundle(stage)
+	xmlBytes, err := marshalReqIFElement(reqifModel)
+	if err != nil {
+		return nil, nil, err
+	}
+	confStr, err := renderingStage.MarshallToString(reqifModelsImportPath, "main")
+	if err != nil {
+		return nil, nil, err
+	}
+	return xmlBytes, []byte(confStr), nil
+}
+
+func marshalReqIFElement(reqifModel *reqif_xsd.REQ_IF) ([]byte, error) {
 	var buf bytes.Buffer
 	buf.WriteString(xml.Header)
 
@@ -748,6 +1034,35 @@ func MarshalReqIFXML(stage *Stage) ([]byte, error) {
 	}
 	buf.WriteByte('\n')
 	return buf.Bytes(), nil
+}
+
+func effectiveSpecObjectTypeRendering(sot *SpecObjectType, useSmartDefaults bool) (isNodeExpanded, showIdentifier, showName, showRelations, isHeading bool) {
+	if !useSmartDefaults {
+		return sot.IsNodeExpanded, sot.ShowIdentifier, sot.ShowName, sot.ShowRelations, sot.IsHeading
+	}
+	isHeading = isHeadingSpecObjectTypeName(sot.Name)
+	return true, false, false, !isHeading, isHeading
+}
+
+func effectiveAttrRendering(ad *AttributeDefinition, onSpecObjectType, ownerIsHeading bool, defaultRank int, useSmartDefaults bool) (showInTable, showInTitle, showInSubject bool, rank int) {
+	if !useSmartDefaults {
+		showTitle := ad.ShowInTitle
+		// If a PUID attribute is shared onto a heading SpecObjectType, avoid duplicating PUID in heading titles unless explicitly the chapter name
+		if ownerIsHeading && (ad.Name == "ReqIF.ForeignID" || ad.Name == "IE PUID" || ad.Name == "PUID") {
+			showTitle = false
+		}
+		return ad.ShowInTable, showTitle, ad.ShowInSubject, ad.Rank
+	}
+	switch strings.TrimSpace(ad.Name) {
+	case "ReqIF.ForeignID", "IE PUID", "PUID":
+		return false, !ownerIsHeading, false, 1
+	case "ReqIF.ChapterName", "ChapterName":
+		return false, true, false, 1
+	case "ReqIF.Text", "Text":
+		return false, false, true, 2
+	default:
+		return onSpecObjectType, false, false, 2 + defaultRank
+	}
 }
 
 func wrapXHTMLDiv(raw string) string {

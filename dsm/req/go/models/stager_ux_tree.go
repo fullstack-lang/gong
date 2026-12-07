@@ -19,7 +19,7 @@ func (stager *Stager) ux_tree() {
 
 	treeInstance := &tree.Tree{Name: "Req Tree"}
 
-	if stager.probeForm != nil {
+	if stager.probeForm != nil && !stager.IsEmbedded() {
 		stager.probeForm.AddCommitNavigationNode(func(gni GongNodeIF) {
 			treeInstance.RootNodes = append(treeInstance.RootNodes, gni.(*tree.Node))
 		})
@@ -27,7 +27,7 @@ func (stager *Stager) ux_tree() {
 
 	stager.treeLibrary(stager.GetRootLibrary(), &treeInstance.RootNodes)
 
-	if DataFS != nil {
+	if !stager.IsEmbedded() && DataFS != nil {
 		examplesNode := &tree.Node{
 			Name:            "Examples",
 			IsNodeClickable: true,
@@ -87,17 +87,39 @@ func (stager *Stager) treeLibrary(library *Library, parentChildren *[]*tree.Node
 	}
 	addRenameButton(library, libNode, stager)
 
-	// Quick action button right on the root ReqIF Library node to export .reqif XML
-	libNode.Buttons = append(libNode.Buttons, &tree.Button{
-		Name:            library.Name + "-export-reqif",
-		Icon:            string(buttons.BUTTON_download),
-		HasToolTip:      true,
-		ToolTipText:     "Export to OMG ReqIF 1.2 (.reqif)",
-		ToolTipPosition: tree.Above,
-		OnClick: func() {
-			stager.ExportReqIF()
+	// Quick action buttons on the root ReqIF Library node to export .reqif + -renderingConf.go or just -renderingConf.go
+	libNode.Buttons = append(libNode.Buttons,
+		&tree.Button{
+			Name:            library.Name + "-export-reqif",
+			Icon:            string(buttons.BUTTON_download),
+			HasToolTip:      true,
+			ToolTipText:     "Export OMG ReqIF 1.2 (.reqif) and app/reqif rendering configuration (-renderingConf.go)",
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				stager.ExportReqIF()
+			},
 		},
-	})
+		&tree.Button{
+			Name:            library.Name + "-export-rendering-conf",
+			Icon:            string(buttons.BUTTON_tune),
+			HasToolTip:      true,
+			ToolTipText:     "Export app/reqif rendering configuration (-renderingConf.go)",
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				stager.ExportReqIFRenderingConf()
+			},
+		},
+		&tree.Button{
+			Name:            library.Name + "-export-spec-md",
+			Icon:            string(buttons.BUTTON_description),
+			HasToolTip:      true,
+			ToolTipText:     "Export selected Specification as Markdown (.md)",
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				_, _ = stager.ExportMarkdown()
+			},
+		},
+	)
 
 	*parentChildren = append(*parentChildren, libNode)
 
@@ -126,13 +148,14 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 				d.IsChecked = false
 			}
 			diag := (&DiagramReq{
-				Name:             fmt.Sprintf("Diagram %d", len(library.Diagrams)+1),
-				IsChecked:        true,
-				IsEditable_:      true,
-				Width:            1400,
-				Height:           900,
-				DefaultBoxWidth:  290,
-				DefaultBoxHeigth: 115,
+				Name:               fmt.Sprintf("Diagram %d", len(library.Diagrams)+1),
+				IsChecked:          true,
+				IsEditable_:        true,
+				IsInAutoLayoutMode: true,
+				Width:              1400,
+				Height:             900,
+				DefaultBoxWidth:    290,
+				DefaultBoxHeigth:   115,
 			}).Stage(stager.stage)
 			diag.SetIsInRenameMode(true)
 			library.Diagrams = append(library.Diagrams, diag)
@@ -157,8 +180,8 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 			OnClick:            onNodeClicked(stager, d),
 			OnNameChange:       stager.onNameChange(d),
 			OnIsExpandedChange: onIsExpandedChangeSlice(stager, d, &library.DiagramsWhoseNodeIsExpanded),
-			OnUpdate: func(treeStage *tree.Stage, stagedNode, frontNode *tree.Node) {
-				if frontNode.IsChecked {
+			OnIsCheckedChanged: func(isChecked bool) {
+				if isChecked {
 					for _, other := range library.Diagrams {
 						other.IsChecked = (other == d)
 					}
@@ -167,6 +190,94 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 			},
 		}
 		addRenameButton(d, dNode, stager)
+
+		{
+			showPrefixButton := &tree.Button{
+				Name:            "Show Prefix",
+				Icon:            string(buttons.BUTTON_label),
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				ToolTipText:     "Show Prefix",
+				OnClick: func() {
+					d.IsShowPrefix = !d.IsShowPrefix
+					stager.stage.Commit()
+				},
+			}
+			if d.IsShowPrefix {
+				showPrefixButton.Icon = string(buttons.BUTTON_label_off)
+				showPrefixButton.Name = "Hide Prefix"
+				showPrefixButton.ToolTipText = "Hide Prefix"
+			}
+			if dNode.Menu == nil {
+				dNode.Menu = &tree.Menu{Name: "Menu"}
+			}
+			dNode.Menu.Buttons = append(dNode.Menu.Buttons, showPrefixButton)
+		}
+		{
+			autoLayoutButton := &tree.Button{
+				Name:            "Enable Auto Layout",
+				Icon:            string(buttons.BUTTON_auto_fix_off),
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				ToolTipText:     "Enable Auto Layout",
+				OnClick: func() {
+					d.IsInAutoLayoutMode = !d.IsInAutoLayoutMode
+					stager.stage.Commit()
+				},
+			}
+			if d.IsInAutoLayoutMode {
+				autoLayoutButton.Icon = string(buttons.BUTTON_auto_mode)
+				autoLayoutButton.Name = "Disable Auto Layout"
+				autoLayoutButton.ToolTipText = "Disable Auto Layout"
+			}
+			if dNode.Menu == nil {
+				dNode.Menu = &tree.Menu{Name: "Menu"}
+			}
+			dNode.Menu.Buttons = append(dNode.Menu.Buttons, autoLayoutButton)
+		}
+		{
+			layoutButton := &tree.Button{
+				Name:            "Layout",
+				Icon:            string(buttons.BUTTON_format_align_justify),
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				ToolTipText:     "Layout Diagram",
+				OnClick: func() {
+					layoutDiagram(d, stager)
+					stager.stage.Commit()
+				},
+			}
+			if dNode.Menu == nil {
+				dNode.Menu = &tree.Menu{Name: "Menu"}
+			}
+			dNode.Menu.Buttons = append(dNode.Menu.Buttons, layoutButton)
+		}
+		{
+			layoutLinksButton := &tree.Button{
+				Name:            "Layout Links",
+				Icon:            string(buttons.BUTTON_route),
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				ToolTipText:     "Layout SpecRelation Links",
+				OnClick: func() {
+					layoutDiagramLinks(d)
+					stager.stage.Commit()
+				},
+			}
+			if dNode.Menu == nil {
+				dNode.Menu = &tree.Menu{Name: "Menu"}
+			}
+			dNode.Menu.Buttons = append(dNode.Menu.Buttons, layoutLinksButton)
+		}
+		if len(library.Diagrams) > 1 {
+			addReqMenuActionButton(dNode, "Delete Diagram", string(buttons.BUTTON_delete), func() {
+				library.Diagrams = slices.DeleteFunc(library.Diagrams, func(cand *DiagramReq) bool { return cand == d })
+				d.Unstage(stager.stage)
+				stager.stage.Clean()
+				stager.stage.Commit()
+			})
+		}
+
 		folder.Children = append(folder.Children, dNode)
 
 		// Under each diagram node, list all library SpecObjects & SpecRelations with checkboxes to add/remove shapes
@@ -192,20 +303,21 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 				IsChecked:         existingShape != nil,
 				IsNodeClickable:   true,
 				OnClick:           onNodeClicked(stager, obj),
-				OnUpdate: func(treeStage *tree.Stage, stagedNode, frontNode *tree.Node) {
-					if frontNode.IsChecked && objsInDiag[obj] == nil {
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked && objsInDiag[obj] == nil {
 						col := rowIdx % 3
 						row := rowIdx / 3
 						sh := (&SpecObjectShape{
 							Name:       obj.Name + "-" + d.Name,
 							SpecObject: obj,
 						}).Stage(stager.stage)
+						sh.SetReceiver(sh)
 						sh.SetX(60 + float64(col)*340)
 						sh.SetY(60 + float64(row)*170)
 						sh.SetWidth(d.GetDefaultBoxWidth())
 						sh.SetHeight(d.GetDefaultBoxHeigth())
 						d.SpecObject_Shapes = append(d.SpecObject_Shapes, sh)
-					} else if !frontNode.IsChecked && objsInDiag[obj] != nil {
+					} else if !isChecked && objsInDiag[obj] != nil {
 						targetSh := objsInDiag[obj]
 						targetSh.Unstage(stager.stage)
 						if i := slices.Index(d.SpecObject_Shapes, targetSh); i >= 0 {
@@ -215,6 +327,7 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 					stager.stage.Commit()
 				},
 			}
+			addLayoutButtons(stager, d, chkNode, obj, existingShape, existingShape != nil)
 			objsSub.Children = append(objsSub.Children, chkNode)
 		}
 
@@ -235,14 +348,14 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 			canPlace := rel.Source != nil && rel.Target != nil && objsInDiag[rel.Source] != nil && objsInDiag[rel.Target] != nil
 			existingRelShape := relsInDiag[rel]
 			chkRel := &tree.Node{
-				Name:                 specRelationDisplayLabel(rel),
-				HasCheckboxButton:    true,
-				IsChecked:            existingRelShape != nil,
-				IsCheckboxDisabled:   !canPlace && existingRelShape == nil,
-				IsNodeClickable:      true,
-				OnClick:              onNodeClicked(stager, rel),
-				OnUpdate: func(treeStage *tree.Stage, stagedNode, frontNode *tree.Node) {
-					if frontNode.IsChecked && relsInDiag[rel] == nil && rel.Source != nil && rel.Target != nil {
+				Name:               specRelationDisplayLabel(rel),
+				HasCheckboxButton:  true,
+				IsChecked:          existingRelShape != nil,
+				IsCheckboxDisabled: !canPlace && existingRelShape == nil,
+				IsNodeClickable:    true,
+				OnClick:            onNodeClicked(stager, rel),
+				OnIsCheckedChanged: func(isChecked bool) {
+					if isChecked && relsInDiag[rel] == nil && rel.Source != nil && rel.Target != nil {
 						rsh := (&SpecRelationShape{
 							Name:         rel.Name + "-" + d.Name,
 							SpecRelation: rel,
@@ -255,7 +368,7 @@ func (stager *Stager) treeDiagramsFolder(library *Library, parentChildren *[]*tr
 						rsh.SetEndRatio(0.5)
 						rsh.SetCornerOffsetRatio(1.5)
 						d.SpecRelation_Shapes = append(d.SpecRelation_Shapes, rsh)
-					} else if !frontNode.IsChecked && relsInDiag[rel] != nil {
+					} else if !isChecked && relsInDiag[rel] != nil {
 						targetRsh := relsInDiag[rel]
 						targetRsh.Unstage(stager.stage)
 						if i := slices.Index(d.SpecRelation_Shapes, targetRsh); i >= 0 {
@@ -283,8 +396,16 @@ func (stager *Stager) treeSpecificationsFolder(library *Library, parentChildren 
 		ToolTipText:     "Add ReqIF Specification",
 		ToolTipPosition: tree.Above,
 		OnClick: func() {
+			for _, other := range stager.stage.GetInstancesByOrder[*Specification]() {
+				if other != nil {
+					other.IsSelected = false
+				}
+			}
 			sp := (&Specification{
-				Name: fmt.Sprintf("SPEC-%03d", len(library.Specifications)+1),
+				Name:                   fmt.Sprintf("SPEC-%03d", len(library.Specifications)+1),
+				IsNodeExpanded:         true,
+				IsSelected:             true,
+				IsWithHeadingNumbering: true,
 			}).Stage(stager.stage)
 			if len(library.SpecificationTypes) > 0 {
 				sp.Type = library.SpecificationTypes[0]
@@ -303,54 +424,106 @@ func (stager *Stager) treeSpecificationsFolder(library *Library, parentChildren 
 	for _, spec := range library.Specifications {
 		sp := spec
 		spNode := &tree.Node{
-			Name:               sp.Name,
-			IsExpanded:         slices.Contains(library.SpecificationsWhoseNodeIsExpanded, sp) || len(sp.Children) > 0,
-			IsNodeClickable:    true,
-			IsInEditMode:       sp.GetIsInRenameMode(),
-			OnClick:            onNodeClicked(stager, sp),
-			OnNameChange:       stager.onNameChange(sp),
-			OnIsExpandedChange: onIsExpandedChangeSlice(stager, sp, &library.SpecificationsWhoseNodeIsExpanded),
-		}
-		addRenameButton(sp, spNode, stager)
-		spNode.Buttons = append(spNode.Buttons, &tree.Button{
-			Name:            sp.Name + "-add-req",
-			Icon:            string(buttons.BUTTON_post_add),
-			HasToolTip:      true,
-			ToolTipText:     "Add SpecHierarchy + new SpecObject",
-			ToolTipPosition: tree.Above,
-			OnClick: func() {
-				nextIdx := len(library.SpecObjects) + 1
-				newObj := (&SpecObject{
-					Name: fmt.Sprintf("REQ-%03d", nextIdx),
-					PUID: fmt.Sprintf("REQ-%03d", nextIdx),
-					Text: "The system shall ...",
-				}).Stage(stager.stage)
-				if len(library.SpecObjectTypes) > 0 {
-					newObj.Type = library.SpecObjectTypes[0]
-				}
-				library.SpecObjects = append(library.SpecObjects, newObj)
-				sh := (&SpecHierarchy{
-					Name:       newObj.Name,
-					IsEditable: true,
-					Object:     newObj,
-				}).Stage(stager.stage)
-				sp.Children = append(sp.Children, sh)
-				if stager.probeForm != nil {
-					stager.probeForm.FillUpFormFromGongstruct(newObj, "SpecObject")
+			Name:                    sp.Name,
+			HasCheckboxButton:       true,
+			IsChecked:               sp.IsSelected,
+			CheckboxHasToolTip:      true,
+			CheckboxToolTipText:     "Select Specification for Markdown document view",
+			CheckboxToolTipPosition: tree.Above,
+			IsExpanded:              slices.Contains(library.SpecificationsWhoseNodeIsExpanded, sp) || len(sp.Children) > 0,
+			IsNodeClickable:         true,
+			IsInEditMode:            sp.GetIsInRenameMode(),
+			OnClick:                 onNodeClicked(stager, sp),
+			OnNameChange:            stager.onNameChange(sp),
+			OnIsExpandedChange:      onIsExpandedChangeSlice(stager, sp, &library.SpecificationsWhoseNodeIsExpanded),
+			OnIsCheckedChanged: func(isChecked bool) {
+				if isChecked {
+					stager.SelectSpecification(sp)
+				} else {
+					sp.IsSelected = false
+					stager.enforceSelectedSpecification()
 				}
 				stager.stage.Commit()
 			},
+		}
+		addRenameButton(sp, spNode, stager)
+		spNode.Buttons = append(spNode.Buttons,
+			&tree.Button{
+				Name:            sp.Name + "-add-req",
+				Icon:            string(buttons.BUTTON_post_add),
+				HasToolTip:      true,
+				ToolTipText:     "Add SpecHierarchy + new SpecObject",
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					nextIdx := len(library.SpecObjects) + 1
+					newObj := (&SpecObject{
+						Name: fmt.Sprintf("REQ-%03d", nextIdx),
+						PUID: fmt.Sprintf("REQ-%03d", nextIdx),
+						Text: "The system shall ...",
+					}).Stage(stager.stage)
+					if len(library.SpecObjectTypes) > 0 {
+						newObj.Type = library.SpecObjectTypes[0]
+					}
+					library.SpecObjects = append(library.SpecObjects, newObj)
+					sh := (&SpecHierarchy{
+						Name:       newObj.Name,
+						IsEditable: true,
+						Object:     newObj,
+					}).Stage(stager.stage)
+					sp.Children = append(sp.Children, sh)
+					if stager.probeForm != nil {
+						stager.probeForm.FillUpFormFromGongstruct(newObj, "SpecObject")
+					}
+					stager.stage.Commit()
+				},
+			},
+			&tree.Button{
+				Name:            sp.Name + "-export-md",
+				Icon:            string(buttons.BUTTON_description),
+				HasToolTip:      true,
+				ToolTipText:     "Export Specification as Markdown (.md)",
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					_, _ = stager.ExportSpecificationMarkdown(sp)
+				},
+			},
+		)
+		if sp.IsWithHeadingNumbering {
+			addReqMenuActionButton(spNode, "Disable Heading Numbering", string(buttons.BUTTON_format_list_numbered), func() {
+				sp.IsWithHeadingNumbering = false
+				stager.stage.Commit()
+			})
+		} else {
+			addReqMenuActionButton(spNode, "Enable Heading Numbering", string(buttons.BUTTON_format_list_numbered), func() {
+				sp.IsWithHeadingNumbering = true
+				stager.stage.Commit()
+			})
+		}
+		addReqMenuActionButton(spNode, "Delete Specification", string(buttons.BUTTON_delete), func() {
+			if idx := slices.Index(library.Specifications, sp); idx >= 0 {
+				library.Specifications = slices.Delete(library.Specifications, idx, idx+1)
+			}
+			sp.Unstage(stager.stage)
+			stager.stage.Clean()
+			stager.stage.Commit()
 		})
 		folder.Children = append(folder.Children, spNode)
 
 		visited := make(map[*SpecHierarchy]bool)
-		for _, child := range sp.Children {
-			stager.treeSpecHierarchyNode(library, child, &spNode.Children, visited)
+		for idx, child := range sp.Children {
+			stager.treeSpecHierarchyNode(library, &sp.Children, child, idx, &spNode.Children, visited)
 		}
 	}
 }
 
-func (stager *Stager) treeSpecHierarchyNode(library *Library, sh *SpecHierarchy, parentChildren *[]*tree.Node, visited map[*SpecHierarchy]bool) {
+func (stager *Stager) treeSpecHierarchyNode(
+	library *Library,
+	ownerSlice *[]*SpecHierarchy,
+	sh *SpecHierarchy,
+	idx int,
+	parentChildren *[]*tree.Node,
+	visited map[*SpecHierarchy]bool,
+) {
 	if sh == nil || visited[sh] {
 		return
 	}
@@ -380,6 +553,27 @@ func (stager *Stager) treeSpecHierarchyNode(library *Library, sh *SpecHierarchy,
 			clearShapeAppearanceForm(stager)
 			stager.stage.CommitWithSuspendedCallbacks()
 		},
+	}
+	if sh.Object != nil {
+		addLayoutButtons[*SpecObject, *SpecObjectShape](stager, stager.getCurrentDiagram(), shNode, sh.Object, nil, false)
+	}
+	if idx > 0 {
+		addReqMenuActionButton(shNode, "Move Up", string(buttons.BUTTON_arrow_upward), func() {
+			s := *ownerSlice
+			if idx > 0 && idx < len(s) {
+				s[idx-1], s[idx] = s[idx], s[idx-1]
+				stager.stage.Commit()
+			}
+		})
+	}
+	if idx < len(*ownerSlice)-1 {
+		addReqMenuActionButton(shNode, "Move Down", string(buttons.BUTTON_arrow_downward), func() {
+			s := *ownerSlice
+			if idx >= 0 && idx < len(s)-1 {
+				s[idx], s[idx+1] = s[idx+1], s[idx]
+				stager.stage.Commit()
+			}
+		})
 	}
 	shNode.Buttons = append(shNode.Buttons, &tree.Button{
 		Name:            sh.Identifier + "-add-child",
@@ -413,8 +607,8 @@ func (stager *Stager) treeSpecHierarchyNode(library *Library, sh *SpecHierarchy,
 	})
 
 	*parentChildren = append(*parentChildren, shNode)
-	for _, child := range sh.Children {
-		stager.treeSpecHierarchyNode(library, child, &shNode.Children, visited)
+	for childIdx, child := range sh.Children {
+		stager.treeSpecHierarchyNode(library, &sh.Children, child, childIdx, &shNode.Children, visited)
 	}
 }
 
@@ -451,8 +645,9 @@ func (stager *Stager) treeSpecObjectsFolder(library *Library, parentChildren *[]
 	})
 	*parentChildren = append(*parentChildren, folder)
 
-	for _, so := range library.SpecObjects {
+	for objIdx, so := range library.SpecObjects {
 		obj := so
+		idx := objIdx
 		node := &tree.Node{
 			Name:            specObjectDisplayLabel(obj),
 			IsNodeClickable: true,
@@ -461,6 +656,23 @@ func (stager *Stager) treeSpecObjectsFolder(library *Library, parentChildren *[]
 			OnNameChange:    stager.onNameChange(obj),
 		}
 		addRenameButton(obj, node, stager)
+		addLayoutButtons[*SpecObject, *SpecObjectShape](stager, stager.getCurrentDiagram(), node, obj, nil, false)
+		if idx > 0 {
+			addReqMenuActionButton(node, "Move Up", string(buttons.BUTTON_arrow_upward), func() {
+				if idx > 0 && idx < len(library.SpecObjects) {
+					library.SpecObjects[idx-1], library.SpecObjects[idx] = library.SpecObjects[idx], library.SpecObjects[idx-1]
+					stager.stage.Commit()
+				}
+			})
+		}
+		if idx < len(library.SpecObjects)-1 {
+			addReqMenuActionButton(node, "Move Down", string(buttons.BUTTON_arrow_downward), func() {
+				if idx >= 0 && idx < len(library.SpecObjects)-1 {
+					library.SpecObjects[idx], library.SpecObjects[idx+1] = library.SpecObjects[idx+1], library.SpecObjects[idx]
+					stager.stage.Commit()
+				}
+			})
+		}
 		node.Buttons = append(node.Buttons, &tree.Button{
 			Name:            obj.Identifier + "-delete",
 			Icon:            string(buttons.BUTTON_delete),
@@ -654,4 +866,108 @@ func specRelationDisplayLabel(sr *SpecRelation) string {
 		stereo = "«" + sr.Type.Name + "» "
 	}
 	return fmt.Sprintf("%s%s (%s -> %s)", stereo, sr.Name, src, dst)
+}
+
+func addReqMenuActionButton(node *tree.Node, tooltip, icon string, onClick func()) {
+	btn := &tree.Button{
+		Name:            tooltip,
+		Icon:            icon,
+		ToolTipText:     tooltip,
+		HasToolTip:      true,
+		ToolTipPosition: tree.Above,
+		OnClick:         onClick,
+	}
+	if node.Menu == nil {
+		node.Menu = &tree.Menu{Name: "Menu"}
+	}
+	node.Menu.Buttons = append(node.Menu.Buttons, btn)
+}
+
+func addLayoutButtons[AT interface {
+	AbstractType
+	comparable
+}, CT LayoutConcreteType](
+	stager *Stager,
+	diagram *DiagramReq,
+	node *tree.Node,
+	abstractElement AT,
+	concreteShape CT,
+	hasConcreteShape bool,
+) {
+	recomputeLayout := func() {
+		if diagram != nil {
+			diagram.Layout(stager)
+		} else if activeDiag := stager.getCurrentDiagram(); activeDiag != nil {
+			activeDiag.Layout(stager)
+		}
+	}
+
+	if treeNode, ok := any(abstractElement).(TreeAbstractType); ok {
+		toggleAbstractLayoutButton := &tree.Button{
+			Name: "Toggle Abstract Layout Direction to " + func() string {
+				if treeNode.GetLayoutDirection() == Vertical {
+					return "Horizontal"
+				}
+				return "Vertical"
+			}(),
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				if treeNode.GetLayoutDirection() == Vertical {
+					treeNode.SetLayoutDirection(Horizontal)
+				} else {
+					treeNode.SetLayoutDirection(Vertical)
+				}
+				recomputeLayout()
+				stager.stage.Commit()
+			},
+		}
+
+		if treeNode.GetLayoutDirection() == Vertical {
+			toggleAbstractLayoutButton.Icon = string(buttons.BUTTON_swap_horiz)
+			toggleAbstractLayoutButton.ToolTipText = "Set layout to Horizontal"
+		} else {
+			toggleAbstractLayoutButton.Icon = string(buttons.BUTTON_swap_vert)
+			toggleAbstractLayoutButton.ToolTipText = "Set layout to Vertical"
+		}
+
+		if node.Menu == nil {
+			node.Menu = &tree.Menu{Name: "Menu"}
+		}
+		node.Menu.Buttons = append(node.Menu.Buttons, toggleAbstractLayoutButton)
+	}
+
+	if hasConcreteShape {
+		isDifferent := concreteShape.GetIsLayoutDirectionDifferent()
+		concreteLayout := GetConcreteLayoutDirection(concreteShape)
+
+		targetLayout := "Horizontal"
+		if concreteLayout == Horizontal {
+			targetLayout = "Vertical"
+		}
+
+		toggleDifferentButton := &tree.Button{
+			Name:            "Toggle Layout Direction Difference from Abstract",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				concreteShape.SetIsLayoutDirectionDifferent(!concreteShape.GetIsLayoutDirectionDifferent())
+				recomputeLayout()
+				stager.stage.Commit()
+			},
+		}
+
+		if isDifferent {
+			toggleDifferentButton.Icon = string(buttons.BUTTON_check_box)
+			toggleDifferentButton.ToolTipText = "Layout direction differs from abstract (currently " + concreteLayout.String() + "). Click to follow abstract layout (" + targetLayout + ")"
+		} else {
+			toggleDifferentButton.Icon = string(buttons.BUTTON_check_box_outline_blank)
+			toggleDifferentButton.ToolTipText = "Layout direction follows abstract (currently " + concreteLayout.String() + "). Click to invert to " + targetLayout
+		}
+
+		if node.Menu == nil {
+			node.Menu = &tree.Menu{Name: "Menu"}
+		}
+		node.Menu.Buttons = append(node.Menu.Buttons, toggleDifferentButton)
+	}
 }

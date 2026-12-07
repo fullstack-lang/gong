@@ -78,41 +78,51 @@ func PopulateSampleMultiDSMStage(traceStage *Stage) {
 
 	// 2. Attribute Definitions & SpecTypes
 	adPUID := (&req.AttributeDefinition{
-		Name:       "IE PUID",
-		Identifier: "_ad_puid",
-		Datatype:   dtString,
-		IsEditable: true,
-		LastChange: rootLib.CreationTime,
+		Name:        "IE PUID",
+		Identifier:  "_ad_puid",
+		Datatype:    dtString,
+		IsEditable:  true,
+		ShowInTitle: true,
+		Rank:        1,
+		LastChange:  rootLib.CreationTime,
 	}).Stage(rStage)
 
 	adChapter := (&req.AttributeDefinition{
-		Name:       "ReqIF.ChapterName",
-		Identifier: "_ad_chapter_name",
-		Datatype:   dtXHTML,
-		IsEditable: true,
-		LastChange: rootLib.CreationTime,
+		Name:        "ReqIF.ChapterName",
+		Identifier:  "_ad_chapter_name",
+		Datatype:    dtXHTML,
+		IsEditable:  true,
+		ShowInTitle: true,
+		Rank:        1,
+		LastChange:  rootLib.CreationTime,
 	}).Stage(rStage)
 
 	adText := (&req.AttributeDefinition{
-		Name:       "ReqIF.Text",
-		Identifier: "_ad_req_text",
-		Datatype:   dtXHTML,
-		IsEditable: true,
-		LastChange: rootLib.CreationTime,
+		Name:          "ReqIF.Text",
+		Identifier:    "_ad_req_text",
+		Datatype:      dtXHTML,
+		IsEditable:    true,
+		ShowInSubject: true,
+		Rank:          2,
+		LastChange:    rootLib.CreationTime,
 	}).Stage(rStage)
 
 	adPriority := (&req.AttributeDefinition{
-		Name:       "Priority",
-		Identifier: "_ad_priority",
-		Datatype:   dtPriority,
-		IsEditable: true,
-		LastChange: rootLib.CreationTime,
+		Name:        "Priority",
+		Identifier:  "_ad_priority",
+		Datatype:    dtPriority,
+		IsEditable:  true,
+		ShowInTable: true,
+		Rank:        3,
+		LastChange:  rootLib.CreationTime,
 	}).Stage(rStage)
 
 	sotHeading := (&req.SpecObjectType{
 		Name:           "Heading Type",
 		Identifier:     "_sot_heading",
 		SpecAttributes: []*req.AttributeDefinition{adChapter, adText},
+		IsNodeExpanded: true,
+		IsHeading:      true,
 		LastChange:     rootLib.CreationTime,
 	}).Stage(rStage)
 
@@ -120,6 +130,8 @@ func PopulateSampleMultiDSMStage(traceStage *Stage) {
 		Name:           "System Requirement",
 		Identifier:     "_sot_sys_req",
 		SpecAttributes: []*req.AttributeDefinition{adPUID, adText, adPriority},
+		IsNodeExpanded: true,
+		ShowRelations:  true,
 		LastChange:     rootLib.CreationTime,
 	}).Stage(rStage)
 
@@ -263,6 +275,9 @@ func PopulateSampleMultiDSMStage(traceStage *Stage) {
 		Type:                   sptDoc,
 		Children:               []*req.SpecHierarchy{shSec1},
 		IsChildrenNodeExpanded: true,
+		IsNodeExpanded:         true,
+		IsSelected:             true,
+		IsWithHeadingNumbering: true,
 		LastChange:             rootLib.CreationTime,
 	}).Stage(rStage)
 	rootLib.Specifications = []*req.Specification{spec}

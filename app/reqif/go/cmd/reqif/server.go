@@ -60,14 +60,15 @@ func executeServer(args []string) {
 			dir := filepath.Dir(pathToReqifOrReqifz)
 			base := filepath.Base(pathToReqifOrReqifz)
 			baseNoExt := strings.TrimSuffix(strings.TrimSuffix(base, ".reqifz"), ".reqif")
+			candidate0 := filepath.Join(dir, baseNoExt+"-renderingConf.go")
 			candidate1 := filepath.Join(dir, "reqif samples_"+baseNoExt+"-renderingConf.go1")
-			if _, err := os.Stat(candidate1); err == nil {
+			candidate2 := filepath.Join(dir, baseNoExt+"-renderingConf.go1")
+			if _, err := os.Stat(candidate0); err == nil {
+				*pathToRenderingConf = candidate0
+			} else if _, err := os.Stat(candidate1); err == nil {
 				*pathToRenderingConf = candidate1
-			} else {
-				candidate2 := filepath.Join(dir, baseNoExt+"-renderingConf.go1")
-				if _, err := os.Stat(candidate2); err == nil {
-					*pathToRenderingConf = candidate2
-				}
+			} else if _, err := os.Stat(candidate2); err == nil {
+				*pathToRenderingConf = candidate2
 			}
 		}
 	}

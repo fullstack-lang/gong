@@ -29,3 +29,7 @@ func (u *Table3DStageUpdater) GenerateTable2DDXF(stager *models.Stager, plant *m
 func (u *Table3DStageUpdater) GenerateTableMuseumBlenderPy(stager *models.Stager, plant *models.PlantAbstract) string {
 	return GenerateTableMuseumBlenderPy(stager, plant)
 }
+
+func (u *Table3DStageUpdater) GenerateTableStoolsDetachedBlenderPy(stager *models.Stager, plant *models.PlantAbstract) string {
+	return GenerateTableStoolsDetachedBlenderPy(stager, plant)
+}

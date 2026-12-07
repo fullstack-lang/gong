@@ -2,6 +2,7 @@ package models
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 )
@@ -19,6 +20,10 @@ func (stager *Stager) enforceSemantic() {
 		stager.enforceOwningLibraryAndObjects()
 
 		if stager.enforceDefaultReqIFMetadata() {
+			changed = true
+		}
+
+		if stager.enforceSelectedSpecification() {
 			changed = true
 		}
 
@@ -43,6 +48,15 @@ func (stager *Stager) enforceSemantic() {
 		}
 
 		stager.enforceComputedPrefixes()
+
+		if stager.enforceAutoLayout() {
+			changed = true
+		}
+
+		if stager.enforceDiagramBounds() {
+			changed = true
+		}
+
 		stager.enforceStagerMaps()
 
 		if !changed {
@@ -305,6 +319,46 @@ func (stager *Stager) enforceDefaultReqIFMetadata() (changed bool) {
 	return changed
 }
 
+func (stager *Stager) enforceSelectedSpecification() (changed bool) {
+	stage := stager.stage
+	var ordered []*Specification
+	seen := make(map[*Specification]bool)
+	if root := stager.getRootLibrary(); root != nil {
+		for _, sp := range root.Specifications {
+			if sp != nil && stage.IsStaged(sp) && !seen[sp] {
+				ordered = append(ordered, sp)
+				seen[sp] = true
+			}
+		}
+	}
+	for _, sp := range stage.GetInstancesByOrder[*Specification]() {
+		if sp != nil && stage.IsStaged(sp) && !seen[sp] {
+			ordered = append(ordered, sp)
+			seen[sp] = true
+		}
+	}
+	if len(ordered) == 0 {
+		return false
+	}
+
+	var selected *Specification
+	for _, sp := range ordered {
+		if sp.IsSelected {
+			if selected == nil {
+				selected = sp
+			} else {
+				sp.IsSelected = false
+				changed = true
+			}
+		}
+	}
+	if selected == nil {
+		ordered[0].IsSelected = true
+		changed = true
+	}
+	return changed
+}
+
 func (stager *Stager) enforceAtLeastOneDiagram() (changed bool) {
 	stage := stager.stage
 	root := stager.getRootLibrary()
@@ -318,13 +372,14 @@ func (stager *Stager) enforceAtLeastOneDiagram() (changed bool) {
 			diagramName = "ReqIF Traceability Diagram"
 		}
 		diag := (&DiagramReq{
-			Name:             diagramName,
-			IsChecked:        true,
-			IsEditable_:      true,
-			Width:            1400,
-			Height:           900,
-			DefaultBoxWidth:  290,
-			DefaultBoxHeigth: 115,
+			Name:               diagramName,
+			IsChecked:          true,
+			IsEditable_:        true,
+			IsInAutoLayoutMode: true,
+			Width:              1400,
+			Height:             900,
+			DefaultBoxWidth:    290,
+			DefaultBoxHeigth:   115,
 		}).Stage(stage)
 		if root != nil {
 			root.Diagrams = append(root.Diagrams, diag)
@@ -487,7 +542,46 @@ func (stager *Stager) enforceShapeNames() (changed bool) {
 	return changed
 }
 
+func (stager *Stager) enforceDiagramBounds() (changed bool) {
+	for _, diag := range stager.stage.GetInstancesSorted[*DiagramReq]() {
+		maxBottom := 760.0
+		maxRight := 1200.0
+		if !diag.IsInAutoLayoutMode {
+			if diag.Height > maxBottom {
+				maxBottom = diag.Height
+			}
+			if diag.Width > maxRight {
+				maxRight = diag.Width
+			}
+		}
+		for _, sh := range diag.SpecObject_Shapes {
+			if sh == nil || sh.GetIsHidden() {
+				continue
+			}
+			if sh.GetY()+sh.GetHeight()+60 > maxBottom {
+				maxBottom = sh.GetY() + sh.GetHeight() + 60
+			}
+			if sh.GetX()+sh.GetWidth()+60 > maxRight {
+				maxRight = sh.GetX() + sh.GetWidth() + 60
+			}
+		}
+		if math.Abs(diag.Height-maxBottom) > 1e-4 && (diag.IsInAutoLayoutMode || diag.Height < maxBottom) {
+			diag.Height = maxBottom
+			changed = true
+		}
+		if math.Abs(diag.Width-maxRight) > 1e-4 && (diag.IsInAutoLayoutMode || diag.Width < maxRight) {
+			diag.Width = maxRight
+			changed = true
+		}
+	}
+	return changed
+}
+
 func (stager *Stager) enforceComputedPrefixes() {
+	for _, so := range stager.stage.GetInstancesByOrder[*SpecObject]() {
+		so.SetComputedPrefix("")
+	}
+	objPrefixed := make(map[*SpecObject]bool)
 	var assignHierPrefix func(nodes []*SpecHierarchy, parentPrefix string, visited map[*SpecHierarchy]bool)
 	assignHierPrefix = func(nodes []*SpecHierarchy, parentPrefix string, visited map[*SpecHierarchy]bool) {
 		for idx, sh := range nodes {
@@ -500,6 +594,10 @@ func (stager *Stager) enforceComputedPrefixes() {
 				p = parentPrefix + "." + p
 			}
 			sh.SetComputedPrefix(p)
+			if sh.Object != nil && !objPrefixed[sh.Object] {
+				sh.Object.SetComputedPrefix(p)
+				objPrefixed[sh.Object] = true
+			}
 			assignHierPrefix(sh.Children, p, visited)
 		}
 	}

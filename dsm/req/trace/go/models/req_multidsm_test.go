@@ -39,10 +39,33 @@ func TestReqIFExportAndMultiDSMDirectoryLifecycle(t *testing.T) {
 	p := req_probe.NewProbe(mux, req_embed.GoModelsDir, req_embed.GoDiagramsDir, true, traceStage.ReqStage)
 	stager := req.NewStager(mux, traceStage.ReqStage, p)
 	stager.ExportReqIF()
+	stager.ExportReqIFRenderingConf()
 
-	xmlBytes, err := req.MarshalReqIFXML(traceStage.ReqStage)
+	xmlBytes, confBytes, err := req.MarshalReqIFWithRenderingConf(traceStage.ReqStage)
 	if err != nil {
-		t.Fatalf("MarshalReqIFXML failed: %v", err)
+		t.Fatalf("MarshalReqIFWithRenderingConf failed: %v", err)
+	}
+	confStr := string(confBytes)
+	if !strings.Contains(confStr, `"github.com/fullstack-lang/gong/app/reqif/go/models"`) ||
+		!strings.Contains(confStr, "SPECIFICATION_Rendering") ||
+		!strings.Contains(confStr, "SPEC_OBJECT_TYPE_Rendering") ||
+		!strings.Contains(confStr, "ATTRIBUTE_DEFINITION_XHTML_Rendering") {
+		t.Fatalf("unexpected rendering conf Go output:\n%s", confStr)
+	}
+	parsedConfStage := reqif_xsd.NewStage("test_conf")
+	if err := reqif_xsd.ParseAstFromBytes(parsedConfStage, confBytes); err != nil {
+		t.Fatalf("reqif_xsd.ParseAstFromBytes failed on exported renderingConf.go: %v", err)
+	}
+	specRenderMap := parsedConfStage.GetInstancesMapByName[*reqif_xsd.SPECIFICATION_Rendering]()
+	if sr := specRenderMap["_spec_srs_fcs_001"]; sr == nil || !sr.IsSelected || !sr.IsWithHeadingNumbering {
+		t.Fatalf("expected _spec_srs_fcs_001 SPECIFICATION_Rendering selected with heading numbering, got %+v", sr)
+	}
+	sotRenderMap := parsedConfStage.GetInstancesMapByName[*reqif_xsd.SPEC_OBJECT_TYPE_Rendering]()
+	if hr := sotRenderMap["_sot_heading"]; hr == nil || !hr.IsHeading || hr.ShowRelations {
+		t.Fatalf("expected _sot_heading SPEC_OBJECT_TYPE_Rendering IsHeading=true ShowRelations=false, got %+v", hr)
+	}
+	if rr := sotRenderMap["_sot_sys_req"]; rr == nil || rr.IsHeading || !rr.ShowRelations {
+		t.Fatalf("expected _sot_sys_req SPEC_OBJECT_TYPE_Rendering IsHeading=false ShowRelations=true, got %+v", rr)
 	}
 	xmlStr := string(xmlBytes)
 	if !strings.Contains(xmlStr, `xmlns="http://www.omg.org/spec/ReqIF/20110401/reqif.xsd"`) ||

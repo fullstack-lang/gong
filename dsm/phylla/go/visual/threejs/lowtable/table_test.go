@@ -1,6 +1,7 @@
 package lowtable
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -71,6 +72,32 @@ func TestTableGeometryAndExports(t *testing.T) {
 	} {
 		if !strings.Contains(py, snippet) {
 			t.Errorf("Low Table Blender script missing %q", snippet)
+		}
+	}
+
+	// 3. Detached outer ring + companion stools configuration (must preserve caller's TableAbstract flags)
+	pyDetached := GenerateTableStoolsDetachedBlenderPy(stager, plant)
+	if !plant.TableAbstract.IsStackedMode || plant.TableAbstract.ExplosionOffset != 0.25 {
+		t.Fatalf("GenerateTableStoolsDetachedBlenderPy mutated plant.TableAbstract")
+	}
+	for _, snippet := range []string{
+		"MAIN_TABLE_INNER_VERTS = [",
+		"MAIN_TABLE_EXT_VERTS = [",
+		"MAIN_TABLE_LEGS_VERTS = [",
+		"DETACHED_RING_TOP_VERTS = [",
+		"DETACHED_RING_LEGS_VERTS = [",
+		"STOOL_MONOLITH_VERTS = [",
+		"STOOL_PLACEMENTS = [",
+		"Salon_Low_Table_Beside_Stools_Detached_Ring",
+		"Phylla_LowTable_Detached_Crescent_Ring",
+	} {
+		if !strings.Contains(pyDetached, snippet) {
+			t.Errorf("Low Table + Stools (Detached Ring) Blender script missing %q", snippet)
+		}
+	}
+	if outScript := os.Getenv("PHYLLA_WRITE_DETACHED_SCRIPT"); outScript != "" {
+		if err := os.WriteFile(outScript, []byte(pyDetached), 0o644); err != nil {
+			t.Fatalf("failed writing %s: %v", outScript, err)
 		}
 	}
 }

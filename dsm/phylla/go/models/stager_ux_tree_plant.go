@@ -805,7 +805,17 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 					stager.StartRaytraceRender(RaytraceSceneTableSalon, plant)
 				},
 			}
-			plantNode.Buttons = append([]*tree.Button{renderTableInlineBtn}, plantNode.Buttons...)
+			renderTableStoolsInlineBtn := &tree.Button{
+				Name:            "render Table & Stools - Detached Ring (Cycles)",
+				Icon:            string(buttons.BUTTON_chair_alt),
+				ToolTipText:     "render Low Table beside carved Walnut Stools with one outer crescent ring detached via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneTableStoolsDetached, plant)
+				},
+			}
+			plantNode.Buttons = append([]*tree.Button{renderTableInlineBtn, renderTableStoolsInlineBtn}, plantNode.Buttons...)
 			renderTableMenuBtn := &tree.Button{
 				Name:            "render Salon Low Table (Cycles)",
 				Icon:            string(buttons.BUTTON_photo_camera),
@@ -816,11 +826,22 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 					stager.StartRaytraceRender(RaytraceSceneTableSalon, plant)
 				},
 			}
-			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderTableMenuBtn)
+			renderTableStoolsMenuBtn := &tree.Button{
+				Name:            "render Table & Stools - Detached Ring (Cycles)",
+				Icon:            string(buttons.BUTTON_chair_alt),
+				ToolTipText:     "render Low Table beside carved Walnut Stools with one outer crescent ring detached via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneTableStoolsDetached, plant)
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderTableMenuBtn, renderTableStoolsMenuBtn)
 			addDownloadTextBtn("export Table OBJ", string(buttons.BUTTON_blender), "export Table OBJ (Wavefront for Blender)", "-table.obj", func() string { return stager.GenerateTableOBJ(plant) })
 			addDownloadTextBtn("export Table STL", string(buttons.BUTTON_download), "export Table STL", "-table.stl", func() string { return stager.GenerateTableSTL(plant) })
 			addDownloadTextBtn("export Table 2D DXF", string(buttons.BUTTON_layers), "export Table 2D CNC tabletop contours (.dxf)", "-table-2d.dxf", func() string { return stager.GenerateTable2DDXF(plant) })
 			addDownloadTextBtn("export Salon Low Table Blender (.py)", string(buttons.BUTTON_blender), "export Blender Python script (.py) rendering the Modular Phyllotactic Low Table in Blonde & Golden Ash", "-low-table-salon-blender.py", func() string { return stager.GenerateTableMuseumBlenderPy(plant) })
+			addDownloadTextBtn("export Table & Stools (Detached Ring) Blender (.py)", string(buttons.BUTTON_blender), "export Blender Python script (.py) rendering the Low Table beside carved Walnut Stools with one outer crescent ring detached", "-low-table-stools-detached-ring-blender.py", func() string { return stager.GenerateTableStoolsDetachedBlenderPy(plant) })
 		case Sofa:
 			renderSofaInlineBtn := &tree.Button{
 				Name:            "render Sofa Museum (Cycles)",
