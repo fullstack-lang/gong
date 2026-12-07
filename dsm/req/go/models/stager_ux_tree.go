@@ -87,7 +87,7 @@ func (stager *Stager) treeLibrary(library *Library, parentChildren *[]*tree.Node
 	}
 	addRenameButton(library, libNode, stager)
 
-	// Quick action buttons on the root ReqIF Library node to export .reqif + -renderingConf.go or just -renderingConf.go
+	// Quick action buttons on the root ReqIF Library node to export .reqif / .reqifz + -renderingConf.go or just -renderingConf.go
 	libNode.Buttons = append(libNode.Buttons,
 		&tree.Button{
 			Name:            library.Name + "-export-reqif",
@@ -97,6 +97,16 @@ func (stager *Stager) treeLibrary(library *Library, parentChildren *[]*tree.Node
 			ToolTipPosition: tree.Above,
 			OnClick: func() {
 				stager.ExportReqIF()
+			},
+		},
+		&tree.Button{
+			Name:            library.Name + "-export-reqifz",
+			Icon:            string(buttons.BUTTON_folder_zip),
+			HasToolTip:      true,
+			ToolTipText:     "Export OMG ReqIF 1.2 archive (.reqifz) and app/reqif rendering configuration (-renderingConf.go)",
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				stager.ExportReqIFZ()
 			},
 		},
 		&tree.Button{

@@ -1,12 +1,14 @@
 package models
 
 import (
+	"archive/zip"
 	"bytes"
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
 	"html"
 	"log"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -32,6 +34,13 @@ const (
 	builtinAttrTextID         = "_ad_reqif_text"
 )
 
+// ReqIFZAttachment represents a supplemental file (such as an SVG, PNG, or JPG diagram)
+// bundled alongside the root .reqif XML document inside an OMG ReqIF 1.2 .reqifz archive.
+type ReqIFZAttachment struct {
+	Path    string
+	Content []byte
+}
+
 func (stager *Stager) reqifExportButton() {
 	if stager.exportButtonStage == nil {
 		return
@@ -41,13 +50,13 @@ func (stager *Stager) reqifExportButton() {
 	layout := &button.Layout{}
 	group := &button.Group{
 		Percentage: 100,
-		NbColumns:  2,
+		NbColumns:  3,
 	}
 	layout.Groups = append(layout.Groups, group)
 
 	exportBtn := &button.Button{
 		Name:                "ExportReqIF",
-		Label:               "Export ReqIF",
+		Label:               "ReqIF",
 		Icon:                string(buttons.BUTTON_fact_check),
 		HasToolTip:          true,
 		ToolTipText:         "Download OMG ReqIF 1.2 (.reqif) and app/reqif rendering configuration (-renderingConf.go)",
@@ -60,9 +69,24 @@ func (stager *Stager) reqifExportButton() {
 		},
 	}
 
+	exportReqIFZBtn := &button.Button{
+		Name:                "ExportReqIFZ",
+		Label:               "ReqIFZ",
+		Icon:                string(buttons.BUTTON_folder_zip),
+		HasToolTip:          true,
+		ToolTipText:         "Download OMG ReqIF 1.2 archive (.reqifz) and app/reqif rendering configuration (-renderingConf.go)",
+		ToolTipPosition:     button.Above,
+		MatButtonType:       button.MatButtonTypeBasic,
+		MatButtonAppearance: button.MatButtonAppearanceFilled,
+		Color:               button.MatButtonPaletteTypePrimary,
+		OnClick: func() {
+			stager.ExportReqIFZ()
+		},
+	}
+
 	renderingConfBtn := &button.Button{
 		Name:                "ExportReqIFRenderingConf",
-		Label:               "Rendering Conf",
+		Label:               "Render Conf",
 		Icon:                string(buttons.BUTTON_tune),
 		HasToolTip:          true,
 		ToolTipText:         "Export app/reqif rendering configuration Go stage file (-renderingConf.go)",
@@ -75,7 +99,7 @@ func (stager *Stager) reqifExportButton() {
 		},
 	}
 
-	group.Buttons = append(group.Buttons, exportBtn, renderingConfBtn)
+	group.Buttons = append(group.Buttons, exportBtn, exportReqIFZBtn, renderingConfBtn)
 
 	stager.exportButtonStage.StageBranch(layout)
 	stager.exportButtonStage.Commit()
@@ -126,18 +150,36 @@ func (stager *Stager) ExportReqIF() {
 	}
 
 	baseName := ExportBaseName(stager.stage)
-	reqifOutName := baseName + ".reqif"
-	confOutName := baseName + "-renderingConf.go"
+	stager.downloadReqIFBundle(baseName+".reqif", xmlBytes, baseName+"-renderingConf.go", confBytes)
+}
 
+// ExportReqIFZ builds an OMG ReqIF 1.2 .reqifz ZIP archive (ready to bundle diagram attachments)
+// together with the companion -renderingConf.go Go stage file for app/reqif, and triggers browser
+// downloads for both files via loadStage.
+func (stager *Stager) ExportReqIFZ(attachments ...ReqIFZAttachment) {
+	reqifzBytes, confBytes, err := MarshalReqIFZWithRenderingConf(stager.stage, attachments...)
+	if err != nil {
+		log.Println("ExportReqIFZ error:", err)
+		if stager.probeForm != nil {
+			stager.probeForm.AddNotification(time.Now(), "ReqIFZ export failed: "+err.Error())
+		}
+		return
+	}
+
+	baseName := ExportBaseName(stager.stage)
+	stager.downloadReqIFBundle(baseName+".reqifz", reqifzBytes, baseName+"-renderingConf.go", confBytes)
+}
+
+func (stager *Stager) downloadReqIFBundle(outName string, payloadBytes []byte, confOutName string, confBytes []byte) {
 	if ls := stager.activeExportLoadStage(); ls != nil {
 		withInputs := (ls == stager.loadStage)
-		// 1. Trigger immediate download of <name>.reqif
-		reqifDownload := &load.FileToDownload{
-			Name:                 reqifOutName,
-			Base64EncodedContent: base64.StdEncoding.EncodeToString(xmlBytes),
+		// 1. Trigger immediate download of <name>.reqif or <name>.reqifz
+		primaryDownload := &load.FileToDownload{
+			Name:                 outName,
+			Base64EncodedContent: base64.StdEncoding.EncodeToString(payloadBytes),
 		}
 		ls.Reset()
-		ls.StageBranch(reqifDownload)
+		ls.StageBranch(primaryDownload)
 		if withInputs {
 			stageLoadInputs(stager)
 		}
@@ -170,7 +212,7 @@ func (stager *Stager) ExportReqIF() {
 	if stager.probeForm != nil {
 		stager.probeForm.AddNotification(
 			time.Now(),
-			fmt.Sprintf("Exported %s (%d bytes) and %s (%d bytes)", reqifOutName, len(xmlBytes), confOutName, len(confBytes)),
+			fmt.Sprintf("Exported %s (%d bytes) and %s (%d bytes)", outName, len(payloadBytes), confOutName, len(confBytes)),
 		)
 	}
 }
@@ -1011,6 +1053,90 @@ func MarshalReqIFWithRenderingConf(stage *Stage) ([]byte, []byte, error) {
 		return nil, nil, err
 	}
 	return xmlBytes, []byte(confStr), nil
+}
+
+// PackReqIFZArchive packages an OMG ReqIF 1.2 XML payload at the root of a .reqifz ZIP archive
+// together with any optional supplemental attachments (e.g. SVG/PNG/JPG diagrams).
+func PackReqIFZArchive(reqifEntryName string, xmlBytes []byte, attachments ...ReqIFZAttachment) ([]byte, error) {
+	entryName := strings.TrimSpace(filepath.Base(filepath.ToSlash(reqifEntryName)))
+	if entryName == "" || entryName == "." || entryName == "/" {
+		entryName = "export.reqif"
+	} else if !strings.EqualFold(path.Ext(entryName), ".reqif") {
+		entryName = strings.TrimSuffix(entryName, path.Ext(entryName)) + ".reqif"
+	}
+
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	seen := map[string]bool{entryName: true}
+	now := time.Now().UTC()
+
+	w, err := zw.CreateHeader(&zip.FileHeader{
+		Name:     entryName,
+		Method:   zip.Deflate,
+		Modified: now,
+	})
+	if err != nil {
+		_ = zw.Close()
+		return nil, fmt.Errorf("creating %s in reqifz archive: %w", entryName, err)
+	}
+	if _, err := w.Write(xmlBytes); err != nil {
+		_ = zw.Close()
+		return nil, fmt.Errorf("writing %s in reqifz archive: %w", entryName, err)
+	}
+
+	for _, att := range attachments {
+		cleanPath := path.Clean(strings.TrimLeft(filepath.ToSlash(strings.TrimSpace(att.Path)), "/"))
+		if cleanPath == "" || cleanPath == "." || strings.HasPrefix(cleanPath, "../") || cleanPath == ".." {
+			continue
+		}
+		if seen[cleanPath] {
+			continue
+		}
+		seen[cleanPath] = true
+
+		aw, err := zw.CreateHeader(&zip.FileHeader{
+			Name:     cleanPath,
+			Method:   zip.Deflate,
+			Modified: now,
+		})
+		if err != nil {
+			_ = zw.Close()
+			return nil, fmt.Errorf("creating attachment %s in reqifz archive: %w", cleanPath, err)
+		}
+		if _, err := aw.Write(att.Content); err != nil {
+			_ = zw.Close()
+			return nil, fmt.Errorf("writing attachment %s in reqifz archive: %w", cleanPath, err)
+		}
+	}
+
+	if err := zw.Close(); err != nil {
+		return nil, fmt.Errorf("closing reqifz archive: %w", err)
+	}
+	return buf.Bytes(), nil
+}
+
+// MarshalReqIFZ serializes stage into an OMG ReqIF 1.2 .reqifz ZIP archive containing
+// <ExportBaseName(stage)>.reqif at the archive root plus any optional attachments.
+func MarshalReqIFZ(stage *Stage, attachments ...ReqIFZAttachment) ([]byte, error) {
+	xmlBytes, err := MarshalReqIFXML(stage)
+	if err != nil {
+		return nil, err
+	}
+	return PackReqIFZArchive(ExportBaseName(stage)+".reqif", xmlBytes, attachments...)
+}
+
+// MarshalReqIFZWithRenderingConf builds both the OMG ReqIF 1.2 .reqifz ZIP archive and its
+// companion app/reqif rendering configuration Go stage file from a single consistent pass.
+func MarshalReqIFZWithRenderingConf(stage *Stage, attachments ...ReqIFZAttachment) ([]byte, []byte, error) {
+	xmlBytes, confBytes, err := MarshalReqIFWithRenderingConf(stage)
+	if err != nil {
+		return nil, nil, err
+	}
+	reqifzBytes, err := PackReqIFZArchive(ExportBaseName(stage)+".reqif", xmlBytes, attachments...)
+	if err != nil {
+		return nil, nil, err
+	}
+	return reqifzBytes, confBytes, nil
 }
 
 func marshalReqIFElement(reqifModel *reqif_xsd.REQ_IF) ([]byte, error) {

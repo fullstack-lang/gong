@@ -39,7 +39,13 @@ func TestReqIFExportAndMultiDSMDirectoryLifecycle(t *testing.T) {
 	p := req_probe.NewProbe(mux, req_embed.GoModelsDir, req_embed.GoDiagramsDir, true, traceStage.ReqStage)
 	stager := req.NewStager(mux, traceStage.ReqStage, p)
 	stager.ExportReqIF()
+	stager.ExportReqIFZ()
 	stager.ExportReqIFRenderingConf()
+
+	reqifzBytes, _, err := req.MarshalReqIFZWithRenderingConf(traceStage.ReqStage)
+	if err != nil || len(reqifzBytes) == 0 {
+		t.Fatalf("MarshalReqIFZWithRenderingConf failed: %v", err)
+	}
 
 	xmlBytes, confBytes, err := req.MarshalReqIFWithRenderingConf(traceStage.ReqStage)
 	if err != nil {
