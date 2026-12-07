@@ -43,6 +43,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsEditable", inst.IsEditable, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("MultiValued", inst.MultiValued, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("DefaultValue", inst.DefaultValue, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ShowInTable", inst.ShowInTable, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ShowInTitle", inst.ShowInTitle, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ShowInSubject", inst.ShowInSubject, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("Rank", inst.Rank, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
@@ -272,6 +276,7 @@ func FillUpForm(
 		}
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
+		StageSetEnumIntFieldToForm("LayoutDirection", inst.LayoutDirection, formGroup, probe.formStage)
 
 		{
 			var refNames []string
@@ -385,6 +390,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Description", inst.Description, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LastChange", inst.LastChange, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("SpecAttributes", &inst.SpecAttributes, func() []*req.AttributeDefinition { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.AttributeDefinition]() }, "req.AttributeDefinition", formGroup, probe)
+		StageSetBasicFieldtoForm("IsNodeExpanded", inst.IsNodeExpanded, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ShowIdentifier", inst.ShowIdentifier, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ShowName", inst.ShowName, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("ShowRelations", inst.ShowRelations, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHeading", inst.IsHeading, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 
@@ -483,6 +493,9 @@ func FillUpForm(
 		StageSetAssociationSliceToForm("Values", &inst.Values, func() []*req.AttributeValue { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.AttributeValue]() }, "req.AttributeValue", formGroup, probe)
 		StageSetBasicFieldtoForm("IsChildrenNodeExpanded", inst.IsChildrenNodeExpanded, probe.formStage, formGroup)
 		StageSetAssociationSliceToForm("ChildrenWhoseNodeIsExpanded", &inst.ChildrenWhoseNodeIsExpanded, func() []*req.SpecHierarchy { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecHierarchy]() }, "req.SpecHierarchy", formGroup, probe)
+		StageSetBasicFieldtoForm("IsNodeExpanded", inst.IsNodeExpanded, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsSelected", inst.IsSelected, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsWithHeadingNumbering", inst.IsWithHeadingNumbering, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)
 

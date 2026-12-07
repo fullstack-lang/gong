@@ -608,6 +608,7 @@ func StageMmp(stage *mmp.Stage) {
 	__mmp__DiagramMmp__00000001_.IsBookElementsNodeExpanded = true
 	__mmp__Library__00000000_.Name = `Flight Control System Needs Capture — MMP Correspondences`
 	__mmp__Library__00000000_.Description = `Weaves Capture needs & diagrams into the Modelling Management Plan Book.`
+	__mmp__Library__00000000_.Language = ""
 	__mmp__Library__00000000_.ComputedPrefix = ``
 	__mmp__Library__00000000_.IsExpanded = true
 	__mmp__Library__00000000_.IsRootLibrary = true

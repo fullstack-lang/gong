@@ -358,6 +358,10 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsEditable = %t", attributedefinitionIdent, attributedefinition.IsEditable))
 			values.WriteString(fmt.Sprintf("\n\t%s.MultiValued = %t", attributedefinitionIdent, attributedefinition.MultiValued))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultValue = %s", attributedefinitionIdent, __gong__toRawStringLiteral(attributedefinition.DefaultValue)))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowInTable = %t", attributedefinitionIdent, attributedefinition.ShowInTable))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowInTitle = %t", attributedefinitionIdent, attributedefinition.ShowInTitle))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowInSubject = %t", attributedefinitionIdent, attributedefinition.ShowInSubject))
+			values.WriteString(fmt.Sprintf("\n\t%s.Rank = %d", attributedefinitionIdent, attributedefinition.Rank))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", attributedefinitionIdent, __gong__toRawStringLiteral(attributedefinition.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", attributedefinitionIdent, attributedefinition.IsExpanded))
 			if attributedefinition.Datatype != nil {
@@ -862,6 +866,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Text = %s", specobjectIdent, __gong__toRawStringLiteral(specobject.Text)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", specobjectIdent, __gong__toRawStringLiteral(specobject.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", specobjectIdent, specobject.IsExpanded))
+			if specobject.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = req.%s", specobjectIdent, specobject.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", specobjectIdent))
+			}
 			if specobject.Type != nil {
 				if lastStagePtr != "ReqStage" {
 					if pointers.Len() > 0 {
@@ -950,6 +959,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.Identifier)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LastChange = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.LastChange)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsNodeExpanded = %t", specobjecttypeIdent, specobjecttype.IsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowIdentifier = %t", specobjecttypeIdent, specobjecttype.ShowIdentifier))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowName = %t", specobjecttypeIdent, specobjecttype.ShowName))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowRelations = %t", specobjecttypeIdent, specobjecttype.ShowRelations))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHeading = %t", specobjecttypeIdent, specobjecttype.IsHeading))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", specobjecttypeIdent, specobjecttype.IsExpanded))
 			for _, elem := range specobjecttype.SpecAttributes {
@@ -1153,6 +1167,9 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", specificationIdent, __gong__toRawStringLiteral(specification.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LastChange = %s", specificationIdent, __gong__toRawStringLiteral(specification.LastChange)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChildrenNodeExpanded = %t", specificationIdent, specification.IsChildrenNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsNodeExpanded = %t", specificationIdent, specification.IsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSelected = %t", specificationIdent, specification.IsSelected))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsWithHeadingNumbering = %t", specificationIdent, specification.IsWithHeadingNumbering))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", specificationIdent, __gong__toRawStringLiteral(specification.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", specificationIdent, specification.IsExpanded))
 			if specification.Type != nil {

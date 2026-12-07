@@ -24,6 +24,14 @@ type AttributeDefinition_WOP struct {
 
 	DefaultValue string
 
+	ShowInTable bool
+
+	ShowInTitle bool
+
+	ShowInSubject bool
+
+	Rank int
+
 	ComputedPrefix string
 
 	IsExpanded bool
@@ -38,6 +46,10 @@ func (from *AttributeDefinition) GongCopyBasicFields(to *AttributeDefinition) {
 	to.IsEditable = from.IsEditable
 	to.MultiValued = from.MultiValued
 	to.DefaultValue = from.DefaultValue
+	to.ShowInTable = from.ShowInTable
+	to.ShowInTitle = from.ShowInTitle
+	to.ShowInSubject = from.ShowInSubject
+	to.Rank = from.Rank
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 }
@@ -322,6 +334,8 @@ type SpecObject_WOP struct {
 	ComputedPrefix string
 
 	IsExpanded bool
+
+	LayoutDirection LayoutDirection
 }
 
 func (from *SpecObject) GongCopyBasicFields(to *SpecObject) {
@@ -335,6 +349,7 @@ func (from *SpecObject) GongCopyBasicFields(to *SpecObject) {
 	to.Text = from.Text
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
+	to.LayoutDirection = from.LayoutDirection
 }
 
 type SpecObjectShape_WOP struct {
@@ -410,6 +425,16 @@ type SpecObjectType_WOP struct {
 
 	LastChange string
 
+	IsNodeExpanded bool
+
+	ShowIdentifier bool
+
+	ShowName bool
+
+	ShowRelations bool
+
+	IsHeading bool
+
 	ComputedPrefix string
 
 	IsExpanded bool
@@ -421,6 +446,11 @@ func (from *SpecObjectType) GongCopyBasicFields(to *SpecObjectType) {
 	to.Identifier = from.Identifier
 	to.Description = from.Description
 	to.LastChange = from.LastChange
+	to.IsNodeExpanded = from.IsNodeExpanded
+	to.ShowIdentifier = from.ShowIdentifier
+	to.ShowName = from.ShowName
+	to.ShowRelations = from.ShowRelations
+	to.IsHeading = from.IsHeading
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 }
@@ -540,6 +570,12 @@ type Specification_WOP struct {
 
 	IsChildrenNodeExpanded bool
 
+	IsNodeExpanded bool
+
+	IsSelected bool
+
+	IsWithHeadingNumbering bool
+
 	ComputedPrefix string
 
 	IsExpanded bool
@@ -552,6 +588,9 @@ func (from *Specification) GongCopyBasicFields(to *Specification) {
 	to.Description = from.Description
 	to.LastChange = from.LastChange
 	to.IsChildrenNodeExpanded = from.IsChildrenNodeExpanded
+	to.IsNodeExpanded = from.IsNodeExpanded
+	to.IsSelected = from.IsSelected
+	to.IsWithHeadingNumbering = from.IsWithHeadingNumbering
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 }

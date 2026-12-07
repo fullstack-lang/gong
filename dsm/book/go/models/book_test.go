@@ -328,3 +328,212 @@ func TestBookDiagramAutoLayoutAndOrientationToggle(t *testing.T) {
 			p1Shape.X, p1Shape.Y, p2Shape.X, p2Shape.Y)
 	}
 }
+
+func TestBookExportDocxOpenXMLIntegrity(t *testing.T) {
+	stage := NewStage("book-docx")
+	book := SeedSampleBook(stage)
+
+	// Enrich Chapter 1 with GFM table, formatting, lists, and hyperlink to exercise all OpenXML converters
+	richPara := (&Paragraph{
+		Name:                 "Rich Markdown Matrix",
+		IsShowNameInMarkdown: true,
+		Style:                PARA_NORMAL,
+		MarkdownText: strings.Join([]string{
+			"This paragraph tests **bold**, *italic*, ~~strikethrough~~, `inline code`, and [ISO 42010](https://iso-architecture.org/42010/).",
+			"",
+			"- First bullet item",
+			"- Second bullet item",
+			"",
+			"1. Step one",
+			"2. Step two",
+			"",
+			"| ID | Viewpoint | Status |",
+			"| --- | --- | --- |",
+			"| VP-01 | Operational | Approved |",
+			"| VP-02 | Logical & Physical | Review |",
+		}, "\n"),
+	}).Stage(stage)
+	book.Chapters[0].Paragraphs = append(book.Chapters[0].Paragraphs, richPara)
+
+	extLoad := load.NewStage("external-load")
+	mux := http.NewServeMux()
+	stager := NewStager(mux, stage, nil)
+	stager.SetExternalLoadStage(extLoad)
+	stage.Commit()
+
+	// Find and click the UX tree toolbar button for Word export
+	var exportDocxBtn *tree.Button
+	for btn := range *stager.treeStage.GetInstancesSet[*tree.Button]() {
+		if strings.HasSuffix(btn.Name, "-export-docx") {
+			exportDocxBtn = btn
+			break
+		}
+	}
+	if exportDocxBtn == nil {
+		t.Fatalf("expected '-export-docx' toolbar button in Book UX tree")
+	}
+	exportDocxBtn.OnClick()
+
+	downloads := stager.loadStage.GetInstancesSorted[*load.FileToDownload]()
+	if len(downloads) != 1 || !strings.HasSuffix(downloads[0].Name, ".docx") {
+		t.Fatalf("expected .docx FileToDownload staged on loadStage, got %+v", downloads)
+	}
+	extDownloads := extLoad.GetInstancesSorted[*load.FileToDownload]()
+	if len(extDownloads) != 1 || extDownloads[0].Name != downloads[0].Name {
+		t.Fatalf("expected .docx FileToDownload mirrored onto externalLoadStage, got %+v", extDownloads)
+	}
+
+	rawZip, err := base64.StdEncoding.DecodeString(downloads[0].Base64EncodedContent)
+	if err != nil {
+		t.Fatalf("decode .docx base64: %v", err)
+	}
+	zr, err := zip.NewReader(bytes.NewReader(rawZip), int64(len(rawZip)))
+	if err != nil {
+		t.Fatalf("open .docx zip archive: %v", err)
+	}
+
+	entries := make(map[string][]byte, len(zr.File))
+	hasSVGMedia := false
+	hasPNGMedia := false
+	for _, f := range zr.File {
+		rc, err := f.Open()
+		if err != nil {
+			t.Fatalf("open zip entry %s: %v", f.Name, err)
+		}
+		data, err := io.ReadAll(rc)
+		_ = rc.Close()
+		if err != nil {
+			t.Fatalf("read zip entry %s: %v", f.Name, err)
+		}
+		entries[f.Name] = data
+		if strings.HasPrefix(f.Name, "word/media/") && strings.HasSuffix(f.Name, ".svg") {
+			hasSVGMedia = true
+		}
+		if strings.HasPrefix(f.Name, "word/media/") && strings.HasSuffix(f.Name, ".png") {
+			hasPNGMedia = true
+		}
+
+		// Strictly validate every XML, .rels, and .svg file inside the .docx container
+		if strings.HasSuffix(f.Name, ".xml") || strings.HasSuffix(f.Name, ".rels") || strings.HasSuffix(f.Name, ".svg") {
+			dec := xml.NewDecoder(bytes.NewReader(data))
+			dec.Strict = true
+			for {
+				_, xmlErr := dec.Token()
+				if xmlErr == io.EOF {
+					break
+				}
+				if xmlErr != nil {
+					t.Fatalf("strict XML parse error in .docx entry %q: %v\ncontent:\n%s", f.Name, xmlErr, string(data))
+				}
+			}
+		}
+	}
+
+	for _, requiredPart := range []string{
+		"[Content_Types].xml",
+		"_rels/.rels",
+		"docProps/core.xml",
+		"docProps/app.xml",
+		"word/document.xml",
+		"word/styles.xml",
+		"word/numbering.xml",
+		"word/_rels/document.xml.rels",
+	} {
+		if _, ok := entries[requiredPart]; !ok {
+			t.Fatalf("missing required OpenXML part %q in exported .docx", requiredPart)
+		}
+	}
+	if !hasSVGMedia || !hasPNGMedia {
+		t.Fatalf("expected both vector .svg and fallback .png media in word/media/, got svg=%v png=%v", hasSVGMedia, hasPNGMedia)
+	}
+
+	docXML := string(entries["word/document.xml"])
+	for _, wantXML := range []string{
+		"<w:tbl>",
+		"CalloutImportant",
+		"CalloutNote",
+		"asvg:svgBlip",
+		"<w:hyperlink",
+	} {
+		if !strings.Contains(docXML, wantXML) {
+			t.Fatalf("expected word/document.xml to contain %q, got:\n%s", wantXML, docXML)
+		}
+	}
+
+	var plainBuf strings.Builder
+	textDec := xml.NewDecoder(strings.NewReader(docXML))
+	inWT := false
+	for {
+		tok, xmlErr := textDec.Token()
+		if xmlErr == io.EOF {
+			break
+		}
+		if xmlErr != nil {
+			t.Fatalf("unexpected XML error extracting text: %v", xmlErr)
+		}
+		switch el := tok.(type) {
+		case xml.StartElement:
+			if el.Name.Local == "t" {
+				inWT = true
+			} else if el.Name.Local == "p" || el.Name.Local == "tr" {
+				plainBuf.WriteByte('\n')
+			} else if el.Name.Local == "tc" {
+				plainBuf.WriteByte('\t')
+			}
+		case xml.EndElement:
+			if el.Name.Local == "t" {
+				inWT = false
+			}
+		case xml.CharData:
+			if inWT {
+				plainBuf.Write(el)
+			}
+		}
+	}
+	plainText := plainBuf.String()
+	for _, wantText := range []string{
+		"Systems Engineering Modelling Handbook",
+		"1 Purpose and Scope",
+		"2 Architecture Viewpoints & Figures",
+		"2.1 Diagram Conventions",
+		"Rich Markdown Matrix",
+		"VP-01",
+		"Logical & Physical",
+		"First bullet item",
+		"Step one",
+		"ISO 42010",
+	} {
+		if !strings.Contains(plainText, wantText) {
+			t.Fatalf("expected rendered .docx text to contain %q, got:\n%s", wantText, plainText)
+		}
+	}
+
+	// Verify all wp:docPr id attributes are unique positive integers (Word rejects duplicate docPr ids)
+	seenDocPrIDs := make(map[string]bool)
+	dec := xml.NewDecoder(strings.NewReader(docXML))
+	for {
+		tok, xmlErr := dec.Token()
+		if xmlErr == io.EOF {
+			break
+		}
+		if xmlErr != nil {
+			t.Fatalf("unexpected XML error scanning docPr ids: %v", xmlErr)
+		}
+		if se, ok := tok.(xml.StartElement); ok && se.Name.Local == "docPr" {
+			for _, attr := range se.Attr {
+				if attr.Name.Local == "id" {
+					if attr.Value == "" || attr.Value == "0" {
+						t.Fatalf("invalid non-positive wp:docPr id=%q", attr.Value)
+					}
+					if seenDocPrIDs[attr.Value] {
+						t.Fatalf("duplicate wp:docPr id=%q in word/document.xml", attr.Value)
+					}
+					seenDocPrIDs[attr.Value] = true
+				}
+			}
+		}
+	}
+	if len(seenDocPrIDs) == 0 {
+		t.Fatalf("expected at least 1 wp:docPr element for embedded figure in word/document.xml")
+	}
+}

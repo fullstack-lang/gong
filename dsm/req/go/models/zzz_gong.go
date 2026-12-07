@@ -3555,6 +3555,22 @@ func (attributedefinition *AttributeDefinition) GongGetFieldHeaders() (res []Gon
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
+			Name:               "ShowInTable",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "ShowInTitle",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "ShowInSubject",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "Rank",
+			GongFieldValueType: GongFieldValueTypeInt,
+		},
+		{
 			Name:               "ComputedPrefix",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
@@ -4100,6 +4116,11 @@ func (specobject *SpecObject) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:               "IsExpanded",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
+		{
+			Name:                 "LayoutDirection",
+			GongFieldValueType:   GongFieldValueTypeInt,
+			TargetGongstructName: "LayoutDirection",
+		},
 	}
 	return
 }
@@ -4211,6 +4232,26 @@ func (specobjecttype *SpecObjectType) GongGetFieldHeaders() (res []GongFieldHead
 			Name:                 "SpecAttributes",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "AttributeDefinition",
+		},
+		{
+			Name:               "IsNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "ShowIdentifier",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "ShowName",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "ShowRelations",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsHeading",
+			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
 			Name:               "ComputedPrefix",
@@ -4435,6 +4476,18 @@ func (specification *Specification) GongGetFieldHeaders() (res []GongFieldHeader
 			TargetGongstructName: "SpecHierarchy",
 		},
 		{
+			Name:               "IsNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsSelected",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsWithHeadingNumbering",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "ComputedPrefix",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
@@ -4568,6 +4621,22 @@ func (attributedefinition *AttributeDefinition) GongGetFieldValue(fieldName stri
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "DefaultValue":
 		res.valueString = attributedefinition.DefaultValue
+	case "ShowInTable":
+		res.valueString = fmt.Sprintf("%t", attributedefinition.ShowInTable)
+		res.valueBool = attributedefinition.ShowInTable
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "ShowInTitle":
+		res.valueString = fmt.Sprintf("%t", attributedefinition.ShowInTitle)
+		res.valueBool = attributedefinition.ShowInTitle
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "ShowInSubject":
+		res.valueString = fmt.Sprintf("%t", attributedefinition.ShowInSubject)
+		res.valueBool = attributedefinition.ShowInSubject
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "Rank":
+		res.valueString = fmt.Sprintf("%d", attributedefinition.Rank)
+		res.valueInt = attributedefinition.Rank
+		res.GongFieldValueType = GongFieldValueTypeInt
 	case "ComputedPrefix":
 		res.valueString = attributedefinition.ComputedPrefix
 	case "IsExpanded":
@@ -5194,6 +5263,9 @@ func (specobject *SpecObject) GongGetFieldValue(fieldName string, stage *Stage) 
 		res.valueString = fmt.Sprintf("%t", specobject.IsExpanded)
 		res.valueBool = specobject.IsExpanded
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "LayoutDirection":
+		enum := specobject.LayoutDirection
+		res.valueString = enum.ToCodeString()
 	}
 	return
 }
@@ -5290,6 +5362,26 @@ func (specobjecttype *SpecObjectType) GongGetFieldValue(fieldName string, stage 
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IsNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", specobjecttype.IsNodeExpanded)
+		res.valueBool = specobjecttype.IsNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "ShowIdentifier":
+		res.valueString = fmt.Sprintf("%t", specobjecttype.ShowIdentifier)
+		res.valueBool = specobjecttype.ShowIdentifier
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "ShowName":
+		res.valueString = fmt.Sprintf("%t", specobjecttype.ShowName)
+		res.valueBool = specobjecttype.ShowName
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "ShowRelations":
+		res.valueString = fmt.Sprintf("%t", specobjecttype.ShowRelations)
+		res.valueBool = specobjecttype.ShowRelations
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsHeading":
+		res.valueString = fmt.Sprintf("%t", specobjecttype.IsHeading)
+		res.valueBool = specobjecttype.IsHeading
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "ComputedPrefix":
 		res.valueString = specobjecttype.ComputedPrefix
 	case "IsExpanded":
@@ -5500,6 +5592,18 @@ func (specification *Specification) GongGetFieldValue(fieldName string, stage *S
 			res.valueString += __instance__.Name
 			res.ids += __instance__.GongGetUUID(stage)
 		}
+	case "IsNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", specification.IsNodeExpanded)
+		res.valueBool = specification.IsNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsSelected":
+		res.valueString = fmt.Sprintf("%t", specification.IsSelected)
+		res.valueBool = specification.IsSelected
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsWithHeadingNumbering":
+		res.valueString = fmt.Sprintf("%t", specification.IsWithHeadingNumbering)
+		res.valueBool = specification.IsWithHeadingNumbering
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "ComputedPrefix":
 		res.valueString = specification.ComputedPrefix
 	case "IsExpanded":

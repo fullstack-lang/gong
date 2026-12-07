@@ -313,8 +313,8 @@ func _(stage *models.Stage) {
 	__models__SpecObjectShape__00000000_.FontColor = `#b45309`
 	__models__SpecObjectShape__00000000_.IsLayoutDirectionDifferent = false
 	__models__SpecObjectShape__00000001_.Name = `SYS-REQ-001-Flight Control Traceability`
-	__models__SpecObjectShape__00000001_.X = 210.000000
-	__models__SpecObjectShape__00000001_.Y = 240.000000
+	__models__SpecObjectShape__00000001_.X = 85.000000
+	__models__SpecObjectShape__00000001_.Y = 189.000000
 	__models__SpecObjectShape__00000001_.Width = 310.000000
 	__models__SpecObjectShape__00000001_.Height = 120.000000
 	__models__SpecObjectShape__00000001_.IsHidden = false

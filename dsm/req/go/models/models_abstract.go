@@ -83,6 +83,12 @@ type AttributeDefinition struct {
 	MultiValued  bool
 	DefaultValue string
 
+	// Rendering configuration for app/reqif
+	ShowInTable   bool
+	ShowInTitle   bool
+	ShowInSubject bool
+	Rank          int
+
 	LibraryAbstractFields
 	AbstractTypeFields
 }
@@ -99,6 +105,13 @@ type SpecObjectType struct {
 	LastChange  string
 
 	SpecAttributes []*AttributeDefinition
+
+	// Rendering configuration for app/reqif
+	IsNodeExpanded bool
+	ShowIdentifier bool
+	ShowName       bool
+	ShowRelations  bool
+	IsHeading      bool
 
 	LibraryAbstractFields
 	AbstractTypeFields
@@ -168,9 +181,11 @@ type SpecObject struct {
 
 	LibraryAbstractFields
 	AbstractTypeFields
+	TreeAbstractTypeFields
 }
 
 var _ AbstractType = (*SpecObject)(nil)
+var _ TreeAbstractType = (*SpecObject)(nil)
 
 // AttributeValue models an OMG ReqIF ATTRIBUTE-VALUE-* entry inside VALUES.
 type AttributeValue struct {
@@ -236,6 +251,11 @@ type Specification struct {
 
 	IsChildrenNodeExpanded      bool
 	ChildrenWhoseNodeIsExpanded []*SpecHierarchy
+
+	// Rendering configuration for app/reqif
+	IsNodeExpanded         bool
+	IsSelected             bool
+	IsWithHeadingNumbering bool
 
 	LibraryAbstractFields
 	AbstractTypeFields

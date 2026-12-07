@@ -176,6 +176,21 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 		},
 	})
 
+	docxTooltip := "Export Modelling Management Plan Word Document (.docx via dsm/book)"
+	if library.Language == LANG_FR {
+		docxTooltip = "Exporter le Plan de Management de la Modélisation au format Word (.docx)"
+	}
+	libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
+		Name:            library.Name + "-export-mmp-docx",
+		Icon:            string(tree_buttons.BUTTON_article),
+		HasToolTip:      true,
+		ToolTipText:     docxTooltip,
+		ToolTipPosition: tree.Above,
+		OnClick: func() {
+			_, _ = stager.ExportBookDocx()
+		},
+	})
+
 	libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
 		Name:            library.Name + "-export-mmp-ssg",
 		Icon:            string(tree_buttons.BUTTON_web),

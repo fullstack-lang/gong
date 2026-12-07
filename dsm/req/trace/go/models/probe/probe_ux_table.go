@@ -440,6 +440,26 @@ func updateStageSetTable_AttributeDefinition_ReqStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "ShowInTable"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ShowInTitle"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ShowInSubject"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "Rank"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -560,6 +580,30 @@ func updateStageSetTable_AttributeDefinition_ReqStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "DefaultValue"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.DefaultValue)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ShowInTable"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.ShowInTable}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ShowInTitle"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.ShowInTitle}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ShowInSubject"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.ShowInSubject}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Rank"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.Rank)}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -2737,6 +2781,11 @@ func updateStageSetTable_SpecObject_ReqStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "LayoutDirection"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.ArchitecturalAllocation) -> Requirement"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -2934,6 +2983,12 @@ func updateStageSetTable_SpecObject_ReqStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsExpanded"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "LayoutDirection"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.LayoutDirection)}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -3444,6 +3499,31 @@ func updateStageSetTable_SpecObjectType_ReqStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsNodeExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ShowIdentifier"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ShowName"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "ShowRelations"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHeading"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -3543,6 +3623,36 @@ func updateStageSetTable_SpecObjectType_ReqStage(probe *Probe) {
 				}
 			}
 			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ShowIdentifier"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.ShowIdentifier}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ShowName"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.ShowName}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "ShowRelations"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.ShowRelations}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHeading"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHeading}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -4447,6 +4557,21 @@ func updateStageSetTable_Specification_ReqStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsNodeExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSelected"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsWithHeadingNumbering"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -4581,6 +4706,24 @@ func updateStageSetTable_Specification_ReqStage(probe *Probe) {
 				}
 			}
 			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsSelected"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSelected}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsWithHeadingNumbering"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsWithHeadingNumbering}
 			row.Cells = append(row.Cells, cell)
 		}
 

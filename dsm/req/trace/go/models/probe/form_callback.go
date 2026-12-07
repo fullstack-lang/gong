@@ -82,6 +82,14 @@ func saveStageSet_AttributeDefinition_ReqStage(
 			FormDivBasicFieldToField(&inst.MultiValued, formDiv)
 		case "DefaultValue":
 			FormDivBasicFieldToField(&inst.DefaultValue, formDiv)
+		case "ShowInTable":
+			FormDivBasicFieldToField(&inst.ShowInTable, formDiv)
+		case "ShowInTitle":
+			FormDivBasicFieldToField(&inst.ShowInTitle, formDiv)
+		case "ShowInSubject":
+			FormDivBasicFieldToField(&inst.ShowInSubject, formDiv)
+		case "Rank":
+			FormDivBasicFieldToField(&inst.Rank, formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
@@ -423,6 +431,8 @@ func saveStageSet_SpecObject_ReqStage(
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
+		case "LayoutDirection":
+			StageSetFormDivEnumIntFieldToField(&inst.LayoutDirection, formDiv)
 		case "models.VerificationCase:VerifiedRequirements":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "VerifiedRequirements", func() []*models.VerificationCase { return probe.stageOfInterest.GetInstancesByOrder[*models.VerificationCase]() }, func(owner *models.VerificationCase) *[]*req.SpecObject { return &owner.VerifiedRequirements }, formDiv, probe)
 		case "req.DiagramReq:SpecObjects":
@@ -503,6 +513,16 @@ func saveStageSet_SpecObjectType_ReqStage(
 			FormDivBasicFieldToField(&inst.LastChange, formDiv)
 		case "SpecAttributes":
 			StageSetFormDivSliceOfPointersToField(inst, "SpecAttributes", &inst.SpecAttributes, func() []*req.AttributeDefinition { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.AttributeDefinition]() }, formDiv, probe)
+		case "IsNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsNodeExpanded, formDiv)
+		case "ShowIdentifier":
+			FormDivBasicFieldToField(&inst.ShowIdentifier, formDiv)
+		case "ShowName":
+			FormDivBasicFieldToField(&inst.ShowName, formDiv)
+		case "ShowRelations":
+			FormDivBasicFieldToField(&inst.ShowRelations, formDiv)
+		case "IsHeading":
+			FormDivBasicFieldToField(&inst.IsHeading, formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
@@ -653,6 +673,12 @@ func saveStageSet_Specification_ReqStage(
 			FormDivBasicFieldToField(&inst.IsChildrenNodeExpanded, formDiv)
 		case "ChildrenWhoseNodeIsExpanded":
 			StageSetFormDivSliceOfPointersToField(inst, "ChildrenWhoseNodeIsExpanded", &inst.ChildrenWhoseNodeIsExpanded, func() []*req.SpecHierarchy { return probe.stageOfInterest.ReqStage.GetInstancesByOrder[*req.SpecHierarchy]() }, formDiv, probe)
+		case "IsNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsNodeExpanded, formDiv)
+		case "IsSelected":
+			FormDivBasicFieldToField(&inst.IsSelected, formDiv)
+		case "IsWithHeadingNumbering":
+			FormDivBasicFieldToField(&inst.IsWithHeadingNumbering, formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":

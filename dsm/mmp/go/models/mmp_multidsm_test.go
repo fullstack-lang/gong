@@ -647,6 +647,189 @@ func TestMMPFrenchGenericGenerationAndLanguageSwitch(t *testing.T) {
 	}
 }
 
+func validateMmpDocxArchive(t *testing.T, docxB64 string) map[string][]byte {
+	t.Helper()
+	if docxB64 == "" {
+		t.Fatalf("expected non-empty base64 .docx archive")
+	}
+	rawZip, err := base64.StdEncoding.DecodeString(docxB64)
+	if err != nil {
+		t.Fatalf("decode .docx base64: %v", err)
+	}
+	zr, err := zip.NewReader(bytes.NewReader(rawZip), int64(len(rawZip)))
+	if err != nil {
+		t.Fatalf("open .docx zip: %v", err)
+	}
+	entries := make(map[string][]byte, len(zr.File))
+	for _, f := range zr.File {
+		rc, err := f.Open()
+		if err != nil {
+			t.Fatalf("open zip entry %s: %v", f.Name, err)
+		}
+		data, err := io.ReadAll(rc)
+		_ = rc.Close()
+		if err != nil {
+			t.Fatalf("read zip entry %s: %v", f.Name, err)
+		}
+		entries[f.Name] = data
+		if strings.HasSuffix(f.Name, ".xml") || strings.HasSuffix(f.Name, ".rels") || strings.HasSuffix(f.Name, ".svg") {
+			dec := xml.NewDecoder(bytes.NewReader(data))
+			dec.Strict = true
+			for {
+				_, xmlErr := dec.Token()
+				if xmlErr == io.EOF {
+					break
+				}
+				if xmlErr != nil {
+					t.Fatalf("strict XML error in .docx entry %q: %v", f.Name, xmlErr)
+				}
+			}
+		}
+	}
+	return entries
+}
+
+func extractDocxPlainText(t *testing.T, docXML []byte) string {
+	t.Helper()
+	var sb strings.Builder
+	dec := xml.NewDecoder(bytes.NewReader(docXML))
+	inText := false
+	for {
+		tok, err := dec.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatalf("extractDocxPlainText XML error: %v", err)
+		}
+		switch el := tok.(type) {
+		case xml.StartElement:
+			if el.Name.Local == "t" {
+				inText = true
+			} else if el.Name.Local == "p" || el.Name.Local == "tr" {
+				sb.WriteByte('\n')
+			} else if el.Name.Local == "tc" {
+				sb.WriteByte('\t')
+			}
+		case xml.EndElement:
+			if el.Name.Local == "t" {
+				inText = false
+			}
+		case xml.CharData:
+			if inText {
+				sb.Write(el)
+			}
+		}
+	}
+	return sb.String()
+}
+
+func findTreeButtonBySuffix(treeStage *tree.Stage, suffix string) *tree.Button {
+	for btn := range *treeStage.GetInstancesSet[*tree.Button]() {
+		if strings.HasSuffix(btn.Name, suffix) {
+			return btn
+		}
+	}
+	return nil
+}
+
+func TestMMPExportBookDocxEnglishAndFrench(t *testing.T) {
+	stage := NewStage("mmp")
+	if err := stage.ParseAstFile("../cmd/mmp/data/simple_mmp", true); err != nil {
+		t.Fatalf("ParseAstFile simple_mmp failed: %v", err)
+	}
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+
+	stager := NewStager(http.NewServeMux(), stage, nil)
+
+	// 1. Ensure English generic MMP and export to Word (.docx) via the MMP UX tree toolbar button
+	stager.GenerateGenericMMPWithLanguage(LANG_EN)
+	enBtn := findTreeButtonBySuffix(stager.GetTreeStage(), "-export-mmp-docx")
+	if enBtn == nil {
+		t.Fatalf("expected '-export-mmp-docx' toolbar button on MMP root Library node")
+	}
+	enBtn.OnClick()
+
+	downloads := stager.loadStage.GetInstancesSorted[*load.FileToDownload]()
+	if len(downloads) != 1 || !strings.HasSuffix(downloads[0].Name, ".docx") {
+		t.Fatalf("expected .docx FileToDownload staged on MMP loadStage, got %+v", downloads)
+	}
+
+	enEntries := validateMmpDocxArchive(t, downloads[0].Base64EncodedContent)
+	enDocXML := string(enEntries["word/document.xml"])
+	enPlainText := extractDocxPlainText(t, enEntries["word/document.xml"])
+	for _, wantXML := range []string{"<w:tbl>", "asvg:svgBlip"} {
+		if !strings.Contains(enDocXML, wantXML) {
+			t.Fatalf("expected English MMP word/document.xml to contain %q", wantXML)
+		}
+	}
+	for _, wantText := range []string{
+		"Modelling Management Plan",
+		"Stakeholders & Modelling Concerns",
+		"Stakeholder #1",
+		"Stakeholder #2",
+		"Stakeholder #3",
+		"Need a simple MMP example",
+		"A simple MMP deliverable",
+	} {
+		if !strings.Contains(enPlainText, wantText) {
+			t.Fatalf("expected English MMP .docx text to contain %q, got:\n%s", wantText, enPlainText)
+		}
+	}
+
+	hasVectorSVG := false
+	for name := range enEntries {
+		if strings.HasPrefix(name, "word/media/") && strings.HasSuffix(name, ".svg") {
+			hasVectorSVG = true
+			break
+		}
+	}
+	if !hasVectorSVG {
+		t.Fatalf("expected embedded Capture diagram .svg inside word/media/ of exported MMP .docx")
+	}
+
+	// 2. Switch to French PMM and export to Word (.docx)
+	stager.GenerateGenericMMPWithLanguage(LANG_FR)
+	frBtn := findTreeButtonBySuffix(stager.GetTreeStage(), "-export-mmp-docx")
+	if frBtn == nil || !strings.Contains(frBtn.ToolTipText, "Exporter le Plan de Management") {
+		t.Fatalf("expected localized French tooltip on '-export-mmp-docx' button, got %+v", frBtn)
+	}
+
+	frDocxB64, err := stager.ExportBookDocx()
+	if err != nil {
+		t.Fatalf("ExportBookDocx (French) failed: %v", err)
+	}
+	frEntries := validateMmpDocxArchive(t, frDocxB64)
+	frDocXML := string(frEntries["word/document.xml"])
+	frPlainText := extractDocxPlainText(t, frEntries["word/document.xml"])
+	for _, wantXML := range []string{"<w:tbl>", "asvg:svgBlip"} {
+		if !strings.Contains(frDocXML, wantXML) {
+			t.Fatalf("expected French PMM word/document.xml to contain %q", wantXML)
+		}
+	}
+	for _, wantText := range []string{
+		"Plan de Management de la Modélisation",
+		"Parties prenantes et préoccupations de modélisation",
+		"Parties prenantes",
+		"Partie prenante",
+		"Préoccupations des parties prenantes",
+		"Livrables",
+		"Diagrammes d'architecture Capture",
+		"Stakeholder #1",
+		"Stakeholder #2",
+		"Stakeholder #3",
+	} {
+		if !strings.Contains(frPlainText, wantText) {
+			t.Fatalf("expected French PMM .docx text to contain %q, got:\n%s", wantText, frPlainText)
+		}
+	}
+	if strings.Contains(frPlainText, "Stakeholders & Modelling Concerns") {
+		t.Fatalf("did not expect English chapter headings in French PMM .docx")
+	}
+}
+
 
 
 

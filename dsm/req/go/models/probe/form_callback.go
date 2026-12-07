@@ -129,6 +129,14 @@ func saveAttributeDefinitionFields(
 			FormDivBasicFieldToField(&(_instance.MultiValued), formDiv)
 		case "DefaultValue":
 			FormDivBasicFieldToField(&(_instance.DefaultValue), formDiv)
+		case "ShowInTable":
+			FormDivBasicFieldToField(&(_instance.ShowInTable), formDiv)
+		case "ShowInTitle":
+			FormDivBasicFieldToField(&(_instance.ShowInTitle), formDiv)
+		case "ShowInSubject":
+			FormDivBasicFieldToField(&(_instance.ShowInSubject), formDiv)
+		case "Rank":
+			FormDivBasicFieldToField(&(_instance.Rank), formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
@@ -582,6 +590,8 @@ func saveSpecObjectFields(
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
+		case "LayoutDirection":
+			FormDivEnumIntFieldToField(&(_instance.LayoutDirection), formDiv)
 		case "DiagramReq:SpecObjects":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "SpecObjects", func(owner *models.DiagramReq) *[]*models.SpecObject { return &owner.SpecObjects })
 		case "Library:SpecObjects":
@@ -692,6 +702,16 @@ func saveSpecObjectTypeFields(
 			FormDivBasicFieldToField(&(_instance.LastChange), formDiv)
 		case "SpecAttributes":
 			FormDivSliceOfPointersToField(_instance, "SpecAttributes", &(_instance.SpecAttributes), formDiv, probe)
+		case "IsNodeExpanded":
+			FormDivBasicFieldToField(&(_instance.IsNodeExpanded), formDiv)
+		case "ShowIdentifier":
+			FormDivBasicFieldToField(&(_instance.ShowIdentifier), formDiv)
+		case "ShowName":
+			FormDivBasicFieldToField(&(_instance.ShowName), formDiv)
+		case "ShowRelations":
+			FormDivBasicFieldToField(&(_instance.ShowRelations), formDiv)
+		case "IsHeading":
+			FormDivBasicFieldToField(&(_instance.IsHeading), formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
@@ -906,6 +926,12 @@ func saveSpecificationFields(
 			FormDivBasicFieldToField(&(_instance.IsChildrenNodeExpanded), formDiv)
 		case "ChildrenWhoseNodeIsExpanded":
 			FormDivSliceOfPointersToField(_instance, "ChildrenWhoseNodeIsExpanded", &(_instance.ChildrenWhoseNodeIsExpanded), formDiv, probe)
+		case "IsNodeExpanded":
+			FormDivBasicFieldToField(&(_instance.IsNodeExpanded), formDiv)
+		case "IsSelected":
+			FormDivBasicFieldToField(&(_instance.IsSelected), formDiv)
+		case "IsWithHeadingNumbering":
+			FormDivBasicFieldToField(&(_instance.IsWithHeadingNumbering), formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":

@@ -26,6 +26,7 @@ func (s *SpecObjectShape) SetAbstractElement(abstractElement AbstractType) {
 }
 
 var _ ConcreteType = (*SpecObjectShape)(nil)
+var _ LayoutConcreteType = (*SpecObjectShape)(nil)
 
 // SpecRelationShape is the concrete orthogonal link representing a SpecRelation between two SpecObjectShapes.
 type SpecRelationShape struct {
@@ -93,3 +94,4 @@ func (s *SpecRelationShape) SetAbstractEndElement(abstractElement AbstractType) 
 }
 
 var _ AssociationConcreteType = (*SpecRelationShape)(nil)
+var _ LayoutAssociationType = (*SpecRelationShape)(nil)

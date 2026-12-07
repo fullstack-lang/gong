@@ -809,6 +809,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.MultiValued = GongExtractBool(rhs)
 					case "DefaultValue":
 						inst.DefaultValue = GongExtractString(rhs)
+					case "ShowInTable":
+						inst.ShowInTable = GongExtractBool(rhs)
+					case "ShowInTitle":
+						inst.ShowInTitle = GongExtractBool(rhs)
+					case "ShowInSubject":
+						inst.ShowInSubject = GongExtractBool(rhs)
+					case "Rank":
+						inst.Rank = GongExtractInt(rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
@@ -1062,6 +1070,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
 						inst.IsExpanded = GongExtractBool(rhs)
+					case "LayoutDirection":
+						GongUnmarshallEnum(&inst.LayoutDirection, rhs)
 					}
 				case *SpecObjectShape:
 					switch fieldName {
@@ -1116,6 +1126,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.LastChange = GongExtractString(rhs)
 					case "SpecAttributes":
 						__gong__assignSliceOfPointers(&inst.SpecAttributes, rhs, identifierMap)
+					case "IsNodeExpanded":
+						inst.IsNodeExpanded = GongExtractBool(rhs)
+					case "ShowIdentifier":
+						inst.ShowIdentifier = GongExtractBool(rhs)
+					case "ShowName":
+						inst.ShowName = GongExtractBool(rhs)
+					case "ShowRelations":
+						inst.ShowRelations = GongExtractBool(rhs)
+					case "IsHeading":
+						inst.IsHeading = GongExtractBool(rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
@@ -1218,6 +1238,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsChildrenNodeExpanded = GongExtractBool(rhs)
 					case "ChildrenWhoseNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.ChildrenWhoseNodeIsExpanded, rhs, identifierMap)
+					case "IsNodeExpanded":
+						inst.IsNodeExpanded = GongExtractBool(rhs)
+					case "IsSelected":
+						inst.IsSelected = GongExtractBool(rhs)
+					case "IsWithHeadingNumbering":
+						inst.IsWithHeadingNumbering = GongExtractBool(rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
@@ -1439,6 +1465,14 @@ func (u *AttributeDefinitionUnmarshaller) UnmarshallField(stage *Stage, i Gongst
 		instance.MultiValued = GongExtractBool(valueExpr)
 	case "DefaultValue":
 		instance.DefaultValue = GongExtractString(valueExpr)
+	case "ShowInTable":
+		instance.ShowInTable = GongExtractBool(valueExpr)
+	case "ShowInTitle":
+		instance.ShowInTitle = GongExtractBool(valueExpr)
+	case "ShowInSubject":
+		instance.ShowInSubject = GongExtractBool(valueExpr)
+	case "Rank":
+		instance.Rank = GongExtractInt(valueExpr)
 	case "ComputedPrefix":
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
@@ -1776,6 +1810,8 @@ func (u *SpecObjectUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, f
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
 		instance.IsExpanded = GongExtractBool(valueExpr)
+	case "LayoutDirection":
+		GongUnmarshallEnum(&instance.LayoutDirection, valueExpr)
 	}
 	return nil
 }
@@ -1854,6 +1890,16 @@ func (u *SpecObjectTypeUnmarshaller) UnmarshallField(stage *Stage, i GongstructI
 		instance.LastChange = GongExtractString(valueExpr)
 	case "SpecAttributes":
 		GongUnmarshallSliceOfPointers(&instance.SpecAttributes, valueExpr, identifierMap)
+	case "IsNodeExpanded":
+		instance.IsNodeExpanded = GongExtractBool(valueExpr)
+	case "ShowIdentifier":
+		instance.ShowIdentifier = GongExtractBool(valueExpr)
+	case "ShowName":
+		instance.ShowName = GongExtractBool(valueExpr)
+	case "ShowRelations":
+		instance.ShowRelations = GongExtractBool(valueExpr)
+	case "IsHeading":
+		instance.IsHeading = GongExtractBool(valueExpr)
 	case "ComputedPrefix":
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":
@@ -2004,6 +2050,12 @@ func (u *SpecificationUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 		instance.IsChildrenNodeExpanded = GongExtractBool(valueExpr)
 	case "ChildrenWhoseNodeIsExpanded":
 		GongUnmarshallSliceOfPointers(&instance.ChildrenWhoseNodeIsExpanded, valueExpr, identifierMap)
+	case "IsNodeExpanded":
+		instance.IsNodeExpanded = GongExtractBool(valueExpr)
+	case "IsSelected":
+		instance.IsSelected = GongExtractBool(valueExpr)
+	case "IsWithHeadingNumbering":
+		instance.IsWithHeadingNumbering = GongExtractBool(valueExpr)
 	case "ComputedPrefix":
 		instance.ComputedPrefix = GongExtractString(valueExpr)
 	case "IsExpanded":

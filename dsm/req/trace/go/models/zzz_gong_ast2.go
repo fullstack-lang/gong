@@ -913,6 +913,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.MultiValued = GongExtractBool(rhs)
 					case "DefaultValue":
 						inst.DefaultValue = GongExtractString(rhs)
+					case "ShowInTable":
+						inst.ShowInTable = GongExtractBool(rhs)
+					case "ShowInTitle":
+						inst.ShowInTitle = GongExtractBool(rhs)
+					case "ShowInSubject":
+						inst.ShowInSubject = GongExtractBool(rhs)
+					case "Rank":
+						inst.Rank = GongExtractInt(rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
@@ -1166,6 +1174,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
 						inst.IsExpanded = GongExtractBool(rhs)
+					case "LayoutDirection":
+						GongUnmarshallEnum(&inst.LayoutDirection, rhs)
 					}
 				case *req.SpecObjectShape:
 					switch fieldName {
@@ -1220,6 +1230,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.LastChange = GongExtractString(rhs)
 					case "SpecAttributes":
 						__gong__assignSliceOfPointers(&inst.SpecAttributes, rhs, identifierMap)
+					case "IsNodeExpanded":
+						inst.IsNodeExpanded = GongExtractBool(rhs)
+					case "ShowIdentifier":
+						inst.ShowIdentifier = GongExtractBool(rhs)
+					case "ShowName":
+						inst.ShowName = GongExtractBool(rhs)
+					case "ShowRelations":
+						inst.ShowRelations = GongExtractBool(rhs)
+					case "IsHeading":
+						inst.IsHeading = GongExtractBool(rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
@@ -1322,6 +1342,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsChildrenNodeExpanded = GongExtractBool(rhs)
 					case "ChildrenWhoseNodeIsExpanded":
 						__gong__assignSliceOfPointers(&inst.ChildrenWhoseNodeIsExpanded, rhs, identifierMap)
+					case "IsNodeExpanded":
+						inst.IsNodeExpanded = GongExtractBool(rhs)
+					case "IsSelected":
+						inst.IsSelected = GongExtractBool(rhs)
+					case "IsWithHeadingNumbering":
+						inst.IsWithHeadingNumbering = GongExtractBool(rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":

@@ -358,6 +358,10 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsEditable = %t", attributedefinitionIdent, attributedefinition.IsEditable))
 			values.WriteString(fmt.Sprintf("\n\t%s.MultiValued = %t", attributedefinitionIdent, attributedefinition.MultiValued))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultValue = %s", attributedefinitionIdent, __gong__toRawStringLiteral(attributedefinition.DefaultValue)))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowInTable = %t", attributedefinitionIdent, attributedefinition.ShowInTable))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowInTitle = %t", attributedefinitionIdent, attributedefinition.ShowInTitle))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowInSubject = %t", attributedefinitionIdent, attributedefinition.ShowInSubject))
+			values.WriteString(fmt.Sprintf("\n\t%s.Rank = %d", attributedefinitionIdent, attributedefinition.Rank))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", attributedefinitionIdent, __gong__toRawStringLiteral(attributedefinition.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", attributedefinitionIdent, attributedefinition.IsExpanded))
 			if attributedefinition.Datatype != nil {
@@ -862,6 +866,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Text = %s", specobjectIdent, __gong__toRawStringLiteral(specobject.Text)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", specobjectIdent, __gong__toRawStringLiteral(specobject.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", specobjectIdent, specobject.IsExpanded))
+			if specobject.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = models.%s", specobjectIdent, specobject.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", specobjectIdent))
+			}
 			if specobject.Type != nil {
 				if lastStagePtr != "Stage" {
 					if pointers.Len() > 0 {
@@ -950,6 +959,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.Identifier)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LastChange = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.LastChange)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsNodeExpanded = %t", specobjecttypeIdent, specobjecttype.IsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowIdentifier = %t", specobjecttypeIdent, specobjecttype.ShowIdentifier))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowName = %t", specobjecttypeIdent, specobjecttype.ShowName))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowRelations = %t", specobjecttypeIdent, specobjecttype.ShowRelations))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHeading = %t", specobjecttypeIdent, specobjecttype.IsHeading))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", specobjecttypeIdent, specobjecttype.IsExpanded))
 			for _, elem := range specobjecttype.SpecAttributes {
@@ -1153,6 +1167,9 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", specificationIdent, __gong__toRawStringLiteral(specification.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LastChange = %s", specificationIdent, __gong__toRawStringLiteral(specification.LastChange)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChildrenNodeExpanded = %t", specificationIdent, specification.IsChildrenNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsNodeExpanded = %t", specificationIdent, specification.IsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSelected = %t", specificationIdent, specification.IsSelected))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsWithHeadingNumbering = %t", specificationIdent, specification.IsWithHeadingNumbering))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", specificationIdent, __gong__toRawStringLiteral(specification.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", specificationIdent, specification.IsExpanded))
 			if specification.Type != nil {
@@ -1579,6 +1596,10 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsEditable = %t", attributedefinitionIdent, attributedefinition.IsEditable))
 			values.WriteString(fmt.Sprintf("\n\t%s.MultiValued = %t", attributedefinitionIdent, attributedefinition.MultiValued))
 			values.WriteString(fmt.Sprintf("\n\t%s.DefaultValue = %s", attributedefinitionIdent, __gong__toRawStringLiteral(attributedefinition.DefaultValue)))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowInTable = %t", attributedefinitionIdent, attributedefinition.ShowInTable))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowInTitle = %t", attributedefinitionIdent, attributedefinition.ShowInTitle))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowInSubject = %t", attributedefinitionIdent, attributedefinition.ShowInSubject))
+			values.WriteString(fmt.Sprintf("\n\t%s.Rank = %d", attributedefinitionIdent, attributedefinition.Rank))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", attributedefinitionIdent, __gong__toRawStringLiteral(attributedefinition.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", attributedefinitionIdent, attributedefinition.IsExpanded))
 			if attributedefinition.Datatype != nil {
@@ -2197,6 +2218,11 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Text = %s", specobjectIdent, __gong__toRawStringLiteral(specobject.Text)))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", specobjectIdent, __gong__toRawStringLiteral(specobject.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", specobjectIdent, specobject.IsExpanded))
+			if specobject.LayoutDirection.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = req.%s", specobjectIdent, specobject.LayoutDirection.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.LayoutDirection = 0", specobjectIdent))
+			}
 			if specobject.Type != nil {
 				var targetIdent string
 				if extRef, isExt := stage.GetExternalExport(specobject.Type); isExt {
@@ -2293,6 +2319,11 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Identifier = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.Identifier)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LastChange = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.LastChange)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsNodeExpanded = %t", specobjecttypeIdent, specobjecttype.IsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowIdentifier = %t", specobjecttypeIdent, specobjecttype.ShowIdentifier))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowName = %t", specobjecttypeIdent, specobjecttype.ShowName))
+			values.WriteString(fmt.Sprintf("\n\t%s.ShowRelations = %t", specobjecttypeIdent, specobjecttype.ShowRelations))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHeading = %t", specobjecttypeIdent, specobjecttype.IsHeading))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", specobjecttypeIdent, __gong__toRawStringLiteral(specobjecttype.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", specobjecttypeIdent, specobjecttype.IsExpanded))
 			for _, elem := range specobjecttype.SpecAttributes {
@@ -2518,6 +2549,9 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", specificationIdent, __gong__toRawStringLiteral(specification.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.LastChange = %s", specificationIdent, __gong__toRawStringLiteral(specification.LastChange)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChildrenNodeExpanded = %t", specificationIdent, specification.IsChildrenNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsNodeExpanded = %t", specificationIdent, specification.IsNodeExpanded))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSelected = %t", specificationIdent, specification.IsSelected))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsWithHeadingNumbering = %t", specificationIdent, specification.IsWithHeadingNumbering))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", specificationIdent, __gong__toRawStringLiteral(specification.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", specificationIdent, specification.IsExpanded))
 			if specification.Type != nil {
@@ -2733,6 +2767,14 @@ func (attributedefinition *AttributeDefinition) GongMarshallField(stage *Stage, 
 		res = __gong__marshallBool(ident, "MultiValued", attributedefinition.MultiValued)
 	case "DefaultValue":
 		res = __gong__marshallString(ident, "DefaultValue", attributedefinition.DefaultValue)
+	case "ShowInTable":
+		res = __gong__marshallBool(ident, "ShowInTable", attributedefinition.ShowInTable)
+	case "ShowInTitle":
+		res = __gong__marshallBool(ident, "ShowInTitle", attributedefinition.ShowInTitle)
+	case "ShowInSubject":
+		res = __gong__marshallBool(ident, "ShowInSubject", attributedefinition.ShowInSubject)
+	case "Rank":
+		res = __gong__marshallInt(ident, "Rank", attributedefinition.Rank)
 	case "ComputedPrefix":
 		res = __gong__marshallString(ident, "ComputedPrefix", attributedefinition.ComputedPrefix)
 	case "IsExpanded":
@@ -3152,6 +3194,8 @@ func (specobject *SpecObject) GongMarshallField(stage *Stage, fieldName string) 
 		res = __gong__marshallString(ident, "ComputedPrefix", specobject.ComputedPrefix)
 	case "IsExpanded":
 		res = __gong__marshallBool(ident, "IsExpanded", specobject.IsExpanded)
+	case "LayoutDirection":
+		res = __gong__marshallEnumInt(ident, "LayoutDirection", specobject.LayoutDirection.ToCodeString())
 
 	case "Type":
 		if specobject.Type != nil {
@@ -3240,6 +3284,16 @@ func (specobjecttype *SpecObjectType) GongMarshallField(stage *Stage, fieldName 
 		res = __gong__marshallString(ident, "Description", specobjecttype.Description)
 	case "LastChange":
 		res = __gong__marshallString(ident, "LastChange", specobjecttype.LastChange)
+	case "IsNodeExpanded":
+		res = __gong__marshallBool(ident, "IsNodeExpanded", specobjecttype.IsNodeExpanded)
+	case "ShowIdentifier":
+		res = __gong__marshallBool(ident, "ShowIdentifier", specobjecttype.ShowIdentifier)
+	case "ShowName":
+		res = __gong__marshallBool(ident, "ShowName", specobjecttype.ShowName)
+	case "ShowRelations":
+		res = __gong__marshallBool(ident, "ShowRelations", specobjecttype.ShowRelations)
+	case "IsHeading":
+		res = __gong__marshallBool(ident, "IsHeading", specobjecttype.IsHeading)
 	case "ComputedPrefix":
 		res = __gong__marshallString(ident, "ComputedPrefix", specobjecttype.ComputedPrefix)
 	case "IsExpanded":
@@ -3404,6 +3458,12 @@ func (specification *Specification) GongMarshallField(stage *Stage, fieldName st
 		res = __gong__marshallString(ident, "LastChange", specification.LastChange)
 	case "IsChildrenNodeExpanded":
 		res = __gong__marshallBool(ident, "IsChildrenNodeExpanded", specification.IsChildrenNodeExpanded)
+	case "IsNodeExpanded":
+		res = __gong__marshallBool(ident, "IsNodeExpanded", specification.IsNodeExpanded)
+	case "IsSelected":
+		res = __gong__marshallBool(ident, "IsSelected", specification.IsSelected)
+	case "IsWithHeadingNumbering":
+		res = __gong__marshallBool(ident, "IsWithHeadingNumbering", specification.IsWithHeadingNumbering)
 	case "ComputedPrefix":
 		res = __gong__marshallString(ident, "ComputedPrefix", specification.ComputedPrefix)
 	case "IsExpanded":
@@ -3482,6 +3542,10 @@ func (attributedefinition *AttributeDefinition) GongMarshallAllFields(stage *Sta
 		initializerStatements.WriteString(attributedefinition.GongMarshallField(stage, "IsEditable"))
 		initializerStatements.WriteString(attributedefinition.GongMarshallField(stage, "MultiValued"))
 		initializerStatements.WriteString(attributedefinition.GongMarshallField(stage, "DefaultValue"))
+		initializerStatements.WriteString(attributedefinition.GongMarshallField(stage, "ShowInTable"))
+		initializerStatements.WriteString(attributedefinition.GongMarshallField(stage, "ShowInTitle"))
+		initializerStatements.WriteString(attributedefinition.GongMarshallField(stage, "ShowInSubject"))
+		initializerStatements.WriteString(attributedefinition.GongMarshallField(stage, "Rank"))
 		initializerStatements.WriteString(attributedefinition.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(attributedefinition.GongMarshallField(stage, "IsExpanded"))
 	}
@@ -3666,6 +3730,7 @@ func (specobject *SpecObject) GongMarshallAllFields(stage *Stage) (initRes strin
 		pointersInitializesStatements.WriteString(specobject.GongMarshallField(stage, "Values"))
 		initializerStatements.WriteString(specobject.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(specobject.GongMarshallField(stage, "IsExpanded"))
+		initializerStatements.WriteString(specobject.GongMarshallField(stage, "LayoutDirection"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -3710,6 +3775,11 @@ func (specobjecttype *SpecObjectType) GongMarshallAllFields(stage *Stage) (initR
 		initializerStatements.WriteString(specobjecttype.GongMarshallField(stage, "Description"))
 		initializerStatements.WriteString(specobjecttype.GongMarshallField(stage, "LastChange"))
 		pointersInitializesStatements.WriteString(specobjecttype.GongMarshallField(stage, "SpecAttributes"))
+		initializerStatements.WriteString(specobjecttype.GongMarshallField(stage, "IsNodeExpanded"))
+		initializerStatements.WriteString(specobjecttype.GongMarshallField(stage, "ShowIdentifier"))
+		initializerStatements.WriteString(specobjecttype.GongMarshallField(stage, "ShowName"))
+		initializerStatements.WriteString(specobjecttype.GongMarshallField(stage, "ShowRelations"))
+		initializerStatements.WriteString(specobjecttype.GongMarshallField(stage, "IsHeading"))
 		initializerStatements.WriteString(specobjecttype.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(specobjecttype.GongMarshallField(stage, "IsExpanded"))
 	}
@@ -3795,6 +3865,9 @@ func (specification *Specification) GongMarshallAllFields(stage *Stage) (initRes
 		pointersInitializesStatements.WriteString(specification.GongMarshallField(stage, "Values"))
 		initializerStatements.WriteString(specification.GongMarshallField(stage, "IsChildrenNodeExpanded"))
 		pointersInitializesStatements.WriteString(specification.GongMarshallField(stage, "ChildrenWhoseNodeIsExpanded"))
+		initializerStatements.WriteString(specification.GongMarshallField(stage, "IsNodeExpanded"))
+		initializerStatements.WriteString(specification.GongMarshallField(stage, "IsSelected"))
+		initializerStatements.WriteString(specification.GongMarshallField(stage, "IsWithHeadingNumbering"))
 		initializerStatements.WriteString(specification.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(specification.GongMarshallField(stage, "IsExpanded"))
 	}

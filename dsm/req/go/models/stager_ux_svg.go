@@ -85,7 +85,7 @@ func (stager *Stager) svg() {
 
 func (stager *Stager) buildSpecObjectSvgRect(diag *DiagramReq, sh *SpecObjectShape, layer *svg.Layer) *svg.Rect {
 	so := sh.SpecObject
-	isHeading := so.ChapterName != ""
+	isHeading := so.ChapterName != "" || (so.Type != nil && so.Type.IsHeading)
 
 	fillColor := "#eff6ff"
 	strokeColor := "#1d4ed8"

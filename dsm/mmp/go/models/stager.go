@@ -122,6 +122,20 @@ func (stager *Stager) ExportBookMarkdown() (string, error) {
 	return "", nil
 }
 
+// ExportBookDocx synchronizes reverse interfaces, dynamic Capture concept-set Markdown tables,
+// and rendered Capture diagram SVGs, then delegates Microsoft Word (.docx) export to the Book DSM Stager.
+func (stager *Stager) ExportBookDocx() (string, error) {
+	if stager.stage != nil {
+		stager.stage.SyncReverseInterfaces()
+		stager.stage.SyncContentCorrespondences()
+	}
+	stager.syncDiagramCorrespondenceSVGs()
+	if stager.bookStager != nil {
+		return stager.bookStager.ExportDocx()
+	}
+	return "", nil
+}
+
 // syncDiagramCorrespondenceSVGs renders linked Capture diagrams into DiagramCorrespondence.renderedSVG
 // (and syncs empty TargetImages[i].SvgContent) so Book website exports always reflect live diagrams.
 func (stager *Stager) syncDiagramCorrespondenceSVGs() {

@@ -141,7 +141,11 @@ func (stager *Stager) enforceDefaultReqIFMetadata() (changed bool) {
 		}
 	}
 
+	stageUnconfigured := !hasAnyRenderingConfigured(stage)
+	sotAttrSet := collectSpecObjectTypeAttributes(stage)
+
 	for i, ad := range stage.GetInstancesByOrder[*AttributeDefinition]() {
+		isNew := ad.Identifier == ""
 		if ad.Identifier == "" {
 			ad.Identifier = sanitizeReqIFID("attr", ad.Name, i)
 			changed = true
@@ -150,15 +154,25 @@ func (stager *Stager) enforceDefaultReqIFMetadata() (changed bool) {
 			ad.LastChange = root.CreationTime
 			changed = true
 		}
+		if isNew || stageUnconfigured {
+			onSOT := sotAttrSet[ad] || len(sotAttrSet) == 0
+			applyDefaultAttributeDefinitionRendering(ad, onSOT, i+1)
+			changed = true
+		}
 	}
 
 	for i, sot := range stage.GetInstancesByOrder[*SpecObjectType]() {
+		isNew := sot.Identifier == ""
 		if sot.Identifier == "" {
 			sot.Identifier = sanitizeReqIFID("sot", sot.Name, i)
 			changed = true
 		}
 		if sot.LastChange == "" {
 			sot.LastChange = root.CreationTime
+			changed = true
+		}
+		if isNew || stageUnconfigured {
+			applyDefaultSpecObjectTypeRendering(sot)
 			changed = true
 		}
 	}
@@ -234,7 +248,9 @@ func (stager *Stager) enforceDefaultReqIFMetadata() (changed bool) {
 	for _, sp := range root.Specifications {
 		inSpecs[sp] = true
 	}
-	for i, sp := range stage.GetInstancesByOrder[*Specification]() {
+	specList := stage.GetInstancesByOrder[*Specification]()
+	for i, sp := range specList {
+		isNew := sp.Identifier == ""
 		if sp.Identifier == "" {
 			sp.Identifier = sanitizeReqIFID("spec", sp.Name, i)
 			changed = true
@@ -243,9 +259,30 @@ func (stager *Stager) enforceDefaultReqIFMetadata() (changed bool) {
 			sp.LastChange = root.CreationTime
 			changed = true
 		}
+		if isNew || stageUnconfigured {
+			applyDefaultSpecificationRendering(sp, i == 0)
+			changed = true
+		}
 		if !inSpecs[sp] {
 			root.Specifications = append(root.Specifications, sp)
 			inSpecs[sp] = true
+			changed = true
+		}
+	}
+	if len(specList) > 0 {
+		selectedSeen := false
+		for _, sp := range specList {
+			if sp.IsSelected {
+				if !selectedSeen {
+					selectedSeen = true
+				} else {
+					sp.IsSelected = false
+					changed = true
+				}
+			}
+		}
+		if !selectedSeen {
+			specList[0].IsSelected = true
 			changed = true
 		}
 	}
@@ -482,4 +519,91 @@ func (stager *Stager) enforceStagerMaps() {
 			stager.map_Element_Diagrams[sr] = append(stager.map_Element_Diagrams[sr], diag)
 		}
 	}
+}
+
+func hasAnyRenderingConfigured(stage *Stage) bool {
+	for _, sot := range stage.GetInstancesByOrder[*SpecObjectType]() {
+		if sot.IsNodeExpanded || sot.ShowIdentifier || sot.ShowName || sot.ShowRelations || sot.IsHeading {
+			return true
+		}
+	}
+	for _, ad := range stage.GetInstancesByOrder[*AttributeDefinition]() {
+		if ad.ShowInTable || ad.ShowInTitle || ad.ShowInSubject || ad.Rank != 0 {
+			return true
+		}
+	}
+	for _, sp := range stage.GetInstancesByOrder[*Specification]() {
+		if sp.IsNodeExpanded || sp.IsSelected || sp.IsWithHeadingNumbering {
+			return true
+		}
+	}
+	return false
+}
+
+func collectSpecObjectTypeAttributes(stage *Stage) map[*AttributeDefinition]bool {
+	res := make(map[*AttributeDefinition]bool)
+	for _, sot := range stage.GetInstancesByOrder[*SpecObjectType]() {
+		for _, ad := range sot.SpecAttributes {
+			if ad != nil {
+				res[ad] = true
+			}
+		}
+	}
+	return res
+}
+
+func isHeadingSpecObjectTypeName(name string) bool {
+	lower := strings.ToLower(strings.TrimSpace(name))
+	return strings.Contains(lower, "heading") ||
+		strings.Contains(lower, "section") ||
+		strings.Contains(lower, "chapter")
+}
+
+func applyDefaultSpecObjectTypeRendering(sot *SpecObjectType) {
+	if sot == nil {
+		return
+	}
+	isHeading := isHeadingSpecObjectTypeName(sot.Name)
+	sot.IsNodeExpanded = true
+	sot.IsHeading = isHeading
+	sot.ShowIdentifier = false
+	sot.ShowName = false
+	sot.ShowRelations = !isHeading
+}
+
+func applyDefaultAttributeDefinitionRendering(ad *AttributeDefinition, onSpecObjectType bool, defaultRank int) {
+	if ad == nil {
+		return
+	}
+	switch strings.TrimSpace(ad.Name) {
+	case "ReqIF.ForeignID", "IE PUID", "PUID":
+		ad.ShowInTitle = true
+		ad.ShowInSubject = false
+		ad.ShowInTable = false
+		ad.Rank = 1
+	case "ReqIF.ChapterName", "ChapterName":
+		ad.ShowInTitle = true
+		ad.ShowInSubject = false
+		ad.ShowInTable = false
+		ad.Rank = 1
+	case "ReqIF.Text", "Text":
+		ad.ShowInTitle = false
+		ad.ShowInSubject = true
+		ad.ShowInTable = false
+		ad.Rank = 2
+	default:
+		ad.ShowInTitle = false
+		ad.ShowInSubject = false
+		ad.ShowInTable = onSpecObjectType
+		ad.Rank = 2 + defaultRank
+	}
+}
+
+func applyDefaultSpecificationRendering(sp *Specification, isFirst bool) {
+	if sp == nil {
+		return
+	}
+	sp.IsNodeExpanded = true
+	sp.IsSelected = isFirst
+	sp.IsWithHeadingNumbering = true
 }

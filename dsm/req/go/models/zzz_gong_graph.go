@@ -1550,6 +1550,18 @@ func (attributedefinition *AttributeDefinition) GongDiff(stage *Stage, attribute
 	if attributedefinition.DefaultValue != attributedefinitionOther.DefaultValue {
 		diffs = append(diffs, attributedefinition.GongMarshallField(stage, "DefaultValue"))
 	}
+	if attributedefinition.ShowInTable != attributedefinitionOther.ShowInTable {
+		diffs = append(diffs, attributedefinition.GongMarshallField(stage, "ShowInTable"))
+	}
+	if attributedefinition.ShowInTitle != attributedefinitionOther.ShowInTitle {
+		diffs = append(diffs, attributedefinition.GongMarshallField(stage, "ShowInTitle"))
+	}
+	if attributedefinition.ShowInSubject != attributedefinitionOther.ShowInSubject {
+		diffs = append(diffs, attributedefinition.GongMarshallField(stage, "ShowInSubject"))
+	}
+	if attributedefinition.Rank != attributedefinitionOther.Rank {
+		diffs = append(diffs, attributedefinition.GongMarshallField(stage, "Rank"))
+	}
 	if attributedefinition.ComputedPrefix != attributedefinitionOther.ComputedPrefix {
 		diffs = append(diffs, attributedefinition.GongMarshallField(stage, "ComputedPrefix"))
 	}
@@ -1948,6 +1960,9 @@ func (specobject *SpecObject) GongDiff(stage *Stage, specobjectOther *SpecObject
 	if specobject.IsExpanded != specobjectOther.IsExpanded {
 		diffs = append(diffs, specobject.GongMarshallField(stage, "IsExpanded"))
 	}
+	if specobject.LayoutDirection != specobjectOther.LayoutDirection {
+		diffs = append(diffs, specobject.GongMarshallField(stage, "LayoutDirection"))
+	}
 
 	return
 }
@@ -2035,6 +2050,21 @@ func (specobjecttype *SpecObjectType) GongDiff(stage *Stage, specobjecttypeOther
 	}
 	if ops := __gong__diffSliceOfPointers(stage, specobjecttype, "SpecAttributes", specobjecttypeOther.SpecAttributes, specobjecttype.SpecAttributes); ops != "" {
 		diffs = append(diffs, ops)
+	}
+	if specobjecttype.IsNodeExpanded != specobjecttypeOther.IsNodeExpanded {
+		diffs = append(diffs, specobjecttype.GongMarshallField(stage, "IsNodeExpanded"))
+	}
+	if specobjecttype.ShowIdentifier != specobjecttypeOther.ShowIdentifier {
+		diffs = append(diffs, specobjecttype.GongMarshallField(stage, "ShowIdentifier"))
+	}
+	if specobjecttype.ShowName != specobjecttypeOther.ShowName {
+		diffs = append(diffs, specobjecttype.GongMarshallField(stage, "ShowName"))
+	}
+	if specobjecttype.ShowRelations != specobjecttypeOther.ShowRelations {
+		diffs = append(diffs, specobjecttype.GongMarshallField(stage, "ShowRelations"))
+	}
+	if specobjecttype.IsHeading != specobjecttypeOther.IsHeading {
+		diffs = append(diffs, specobjecttype.GongMarshallField(stage, "IsHeading"))
 	}
 	if specobjecttype.ComputedPrefix != specobjecttypeOther.ComputedPrefix {
 		diffs = append(diffs, specobjecttype.GongMarshallField(stage, "ComputedPrefix"))
@@ -2202,6 +2232,15 @@ func (specification *Specification) GongDiff(stage *Stage, specificationOther *S
 	}
 	if ops := __gong__diffSliceOfPointers(stage, specification, "ChildrenWhoseNodeIsExpanded", specificationOther.ChildrenWhoseNodeIsExpanded, specification.ChildrenWhoseNodeIsExpanded); ops != "" {
 		diffs = append(diffs, ops)
+	}
+	if specification.IsNodeExpanded != specificationOther.IsNodeExpanded {
+		diffs = append(diffs, specification.GongMarshallField(stage, "IsNodeExpanded"))
+	}
+	if specification.IsSelected != specificationOther.IsSelected {
+		diffs = append(diffs, specification.GongMarshallField(stage, "IsSelected"))
+	}
+	if specification.IsWithHeadingNumbering != specificationOther.IsWithHeadingNumbering {
+		diffs = append(diffs, specification.GongMarshallField(stage, "IsWithHeadingNumbering"))
 	}
 	if specification.ComputedPrefix != specificationOther.ComputedPrefix {
 		diffs = append(diffs, specification.GongMarshallField(stage, "ComputedPrefix"))

@@ -146,6 +146,18 @@ func (stager *Stager) treeLibrary(treeInstance *tree.Tree, library *Library, par
 		},
 	})
 
+	// Quick-action button to export the Book as a Microsoft Word (.docx) document
+	libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
+		Name:            library.Name + "-export-docx",
+		Icon:            string(tree_buttons.BUTTON_article),
+		HasToolTip:      true,
+		ToolTipText:     "Export Book as Word Document (.docx)",
+		ToolTipPosition: tree.Above,
+		OnClick: func() {
+			_, _ = stager.ExportDocx()
+		},
+	})
+
 	// Quick-action button to export the static HTML website via lib/ssg
 	libraryNode.Buttons = append(libraryNode.Buttons, &tree.Button{
 		Name:            library.Name + "-export-ssg",
