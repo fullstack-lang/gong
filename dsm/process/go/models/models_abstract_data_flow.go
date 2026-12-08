@@ -10,6 +10,15 @@ var (
 	DataFlow_Task2DataStore           DataFlowType = "DataFlow_Task2DataStore"
 )
 
+type DataFlowDirection string
+
+var (
+	Unspecified DataFlowDirection = "Unspecified"
+	Forward     DataFlowDirection = "Forward"
+	Backward    DataFlowDirection = "Backward"
+	BothWays    DataFlowDirection = "BothWays"
+)
+
 type DataFlow struct {
 	//gong:text
 	Name string
@@ -18,6 +27,8 @@ type DataFlow struct {
 
 	//gong:text width:300 height:300
 	Description string
+
+	Direction DataFlowDirection
 
 	LibraryAbstractFields
 	AbstractTypeFields

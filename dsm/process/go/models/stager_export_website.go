@@ -276,7 +276,20 @@ func (inst *Resource) GetReferencePath() string {
 }
 
 func (inst *Resource) GeneratePage(stager *Stager) *ssg.Page {
-	return &ssg.Page{Name: inst.Name, MardownContent: fmt.Sprintf("#### %s\n\n%s", inst.Name, inst.Description)}
+	content := fmt.Sprintf("#### %s\n\n%s", inst.Name, inst.Description)
+	if inst.parentResource != nil {
+		content += fmt.Sprintf("\n\n**Parent Resource:** [%s](../%s/index.html)", inst.parentResource.Name, inst.parentResource.GetReferencePath())
+	}
+	if len(inst.SubResources) > 0 {
+		content += "\n\n##### Sub Resources\n\n| Name | Description |\n|---|---|\n"
+		for _, sub := range inst.SubResources {
+			if sub != nil {
+				content += fmt.Sprintf("| [%s](../%s/index.html) | %s |\n",
+					sub.Name, sub.GetReferencePath(), strings.ReplaceAll(sub.Description, "\n", "<br>"))
+			}
+		}
+	}
+	return &ssg.Page{Name: inst.Name, MardownContent: content}
 }
 
 func (inst *Note) GetDescription() string { return inst.Description }
@@ -304,6 +317,18 @@ func (inst *DataStore) GetReferencePath() string {
 
 func (inst *DataStore) GeneratePage(stager *Stager) *ssg.Page {
 	content := fmt.Sprintf("#### %s\n\n%s", inst.Name, inst.Description)
+	if inst.parentDataStore != nil {
+		content += fmt.Sprintf("\n\n**Parent Data Store:** [%s](../%s/index.html)", inst.parentDataStore.Name, inst.parentDataStore.GetReferencePath())
+	}
+	if len(inst.SubDataStores) > 0 {
+		content += "\n\n##### Sub Data Stores\n\n| Name | Description |\n|---|---|\n"
+		for _, sub := range inst.SubDataStores {
+			if sub != nil {
+				content += fmt.Sprintf("| [%s](../%s/index.html) | %s |\n",
+					sub.Name, sub.GetReferencePath(), strings.ReplaceAll(sub.Description, "\n", "<br>"))
+			}
+		}
+	}
 	if len(inst.Datas) > 0 {
 		content += "\n\n##### Stored Data\n\n| Name | Description |\n|---|---|\n"
 		for _, d := range inst.Datas {

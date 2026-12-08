@@ -315,6 +315,8 @@ func saveDataFields(
 			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&(_instance.SVG), formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&(_instance.IsSVG48x48), formDiv)
 		case "ControlFlow:Datas":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Datas", func(owner *models.ControlFlow) *[]*models.Data { return &owner.Datas })
 		case "Data:SubDatas":
@@ -362,6 +364,8 @@ func saveDataFlowFields(
 			FormDivSliceOfPointersToField(_instance, "Datas", &(_instance.Datas), formDiv, probe)
 		case "Description":
 			FormDivBasicFieldToField(&(_instance.Description), formDiv)
+		case "Direction":
+			FormDivEnumStringFieldToField(&(_instance.Direction), formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
@@ -555,6 +559,10 @@ func saveDataStoreFields(
 			FormDivBasicFieldToField(&(_instance.Acronym), formDiv)
 		case "Description":
 			FormDivBasicFieldToField(&(_instance.Description), formDiv)
+		case "SubDataStores":
+			FormDivSliceOfPointersToField(_instance, "SubDataStores", &(_instance.SubDataStores), formDiv, probe)
+		case "IsSubDataStoresNodeExpanded":
+			FormDivBasicFieldToField(&(_instance.IsSubDataStoresNodeExpanded), formDiv)
 		case "Datas":
 			FormDivSliceOfPointersToField(_instance, "Datas", &(_instance.Datas), formDiv, probe)
 		case "IsDatasNodeExpanded":
@@ -565,6 +573,10 @@ func saveDataStoreFields(
 			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&(_instance.SVG), formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&(_instance.IsSVG48x48), formDiv)
+		case "DataStore:SubDataStores":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "SubDataStores", func(owner *models.DataStore) *[]*models.DataStore { return &owner.SubDataStores })
 		case "DiagramProcess:DataStoresWhoseNodeIsExpanded":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "DataStoresWhoseNodeIsExpanded", func(owner *models.DiagramProcess) *[]*models.DataStore { return &owner.DataStoresWhoseNodeIsExpanded })
 		case "DiagramProcess:DataStoresWhoseOutDataFlowsNodeIsExpanded":
@@ -802,6 +814,8 @@ func saveExternalParticipantFields(
 			FormDivBasicFieldToField(&(_instance.Description), formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&(_instance.SVG), formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&(_instance.IsSVG48x48), formDiv)
 		case "Resources":
 			FormDivSliceOfPointersToField(_instance, "Resources", &(_instance.Resources), formDiv, probe)
 		case "IsResourcesNodeExpanded":
@@ -1326,6 +1340,8 @@ func saveParticipantFields(
 			FormDivBasicFieldToField(&(_instance.Description), formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&(_instance.SVG), formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&(_instance.IsSVG48x48), formDiv)
 		case "Resources":
 			FormDivSliceOfPointersToField(_instance, "Resources", &(_instance.Resources), formDiv, probe)
 		case "IsResourcesNodeExpanded":
@@ -1466,6 +1482,8 @@ func saveProcessFields(
 			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&(_instance.SVG), formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&(_instance.IsSVG48x48), formDiv)
 		case "DiagramProcesss":
 			FormDivSliceOfPointersToField(_instance, "DiagramProcesss", &(_instance.DiagramProcesss), formDiv, probe)
 		case "DiagramProcessWhoseNodeIsExpanded":
@@ -1598,12 +1616,18 @@ func saveResourceFields(
 			FormDivBasicFieldToField(&(_instance.Acronym), formDiv)
 		case "Description":
 			FormDivBasicFieldToField(&(_instance.Description), formDiv)
+		case "SubResources":
+			FormDivSliceOfPointersToField(_instance, "SubResources", &(_instance.SubResources), formDiv, probe)
+		case "IsSubResourcesNodeExpanded":
+			FormDivBasicFieldToField(&(_instance.IsSubResourcesNodeExpanded), formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&(_instance.ComputedPrefix), formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&(_instance.SVG), formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&(_instance.IsSVG48x48), formDiv)
 		case "DiagramProcess:AllocatedResourcesWhoseNodeIsExpanded":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "AllocatedResourcesWhoseNodeIsExpanded", func(owner *models.DiagramProcess) *[]*models.Resource { return &owner.AllocatedResourcesWhoseNodeIsExpanded })
 		case "ExternalParticipant:Resources":
@@ -1614,6 +1638,8 @@ func saveResourceFields(
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "ResourcesWhoseNodeIsExpanded", func(owner *models.Library) *[]*models.Resource { return &owner.ResourcesWhoseNodeIsExpanded })
 		case "Participant:Resources":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Resources", func(owner *models.Participant) *[]*models.Resource { return &owner.Resources })
+		case "Resource:SubResources":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "SubResources", func(owner *models.Resource) *[]*models.Resource { return &owner.SubResources })
 		}
 	}
 }

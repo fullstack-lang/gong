@@ -193,6 +193,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("SVG", instanceWithInferedType.SVG, instanceWithInferedType, probe.formStage, formGroup,
 			true, true, 600, true, 300, false)
+		BasicFieldtoForm("IsSVG48x48", instanceWithInferedType.IsSVG48x48, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		if len(instanceWithInferedType.IF_to_data_correspondences) > 0 {
 			var __revNames []string
 			for _, __raw := range instanceWithInferedType.IF_to_data_correspondences {
@@ -295,6 +297,7 @@ func FillUpForm(
 		AssociationSliceToForm("Datas", instanceWithInferedType, &instanceWithInferedType.Datas, formGroup, probe)
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
+		EnumTypeStringToForm("Direction", instanceWithInferedType.Direction, instanceWithInferedType, probe.formStage, formGroup)
 		BasicFieldtoForm("ComputedPrefix", instanceWithInferedType.ComputedPrefix, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
@@ -474,6 +477,9 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
+		AssociationSliceToForm("SubDataStores", instanceWithInferedType, &instanceWithInferedType.SubDataStores, formGroup, probe)
+		BasicFieldtoForm("IsSubDataStoresNodeExpanded", instanceWithInferedType.IsSubDataStoresNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		AssociationSliceToForm("Datas", instanceWithInferedType, &instanceWithInferedType.Datas, formGroup, probe)
 		BasicFieldtoForm("IsDatasNodeExpanded", instanceWithInferedType.IsDatasNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
@@ -483,11 +489,22 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("SVG", instanceWithInferedType.SVG, instanceWithInferedType, probe.formStage, formGroup,
 			true, true, 600, true, 300, false)
+		BasicFieldtoForm("IsSVG48x48", instanceWithInferedType.IsSVG48x48, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
 		}).Stage(probe.formStage)
 		formGroup.FormDivs = append(formGroup.FormDivs, formDivDivider)
+		AssociationReverseSliceToForm(
+			"DataStore",
+			"SubDataStores",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.DataStore) []*models.DataStore {
+				return owner.SubDataStores
+			})
 		AssociationReverseSliceToForm(
 			"DiagramProcess",
 			"DataStoresWhoseNodeIsExpanded",
@@ -687,6 +704,8 @@ func FillUpForm(
 			true, false, 0, false, 0, false)
 		BasicFieldtoForm("SVG", instanceWithInferedType.SVG, instanceWithInferedType, probe.formStage, formGroup,
 			true, true, 600, true, 300, false)
+		BasicFieldtoForm("IsSVG48x48", instanceWithInferedType.IsSVG48x48, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		AssociationSliceToForm("Resources", instanceWithInferedType, &instanceWithInferedType.Resources, formGroup, probe)
 		BasicFieldtoForm("IsResourcesNodeExpanded", instanceWithInferedType.IsResourcesNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
@@ -1135,6 +1154,8 @@ func FillUpForm(
 			true, false, 0, false, 0, false)
 		BasicFieldtoForm("SVG", instanceWithInferedType.SVG, instanceWithInferedType, probe.formStage, formGroup,
 			true, true, 600, true, 300, false)
+		BasicFieldtoForm("IsSVG48x48", instanceWithInferedType.IsSVG48x48, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		AssociationSliceToForm("Resources", instanceWithInferedType, &instanceWithInferedType.Resources, formGroup, probe)
 		BasicFieldtoForm("IsResourcesNodeExpanded", instanceWithInferedType.IsResourcesNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
@@ -1290,6 +1311,8 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("SVG", instanceWithInferedType.SVG, instanceWithInferedType, probe.formStage, formGroup,
 			true, true, 600, true, 300, false)
+		BasicFieldtoForm("IsSVG48x48", instanceWithInferedType.IsSVG48x48, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		AssociationSliceToForm("DiagramProcesss", instanceWithInferedType, &instanceWithInferedType.DiagramProcesss, formGroup, probe)
 		AssociationSliceToForm("DiagramProcessWhoseNodeIsExpanded", instanceWithInferedType, &instanceWithInferedType.DiagramProcessWhoseNodeIsExpanded, formGroup, probe)
 		BasicFieldtoForm("IsSubProcessNodeExpanded", instanceWithInferedType.IsSubProcessNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
@@ -1424,12 +1447,17 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Description", instanceWithInferedType.Description, instanceWithInferedType, probe.formStage, formGroup,
 			true, false, 0, false, 0, false)
+		AssociationSliceToForm("SubResources", instanceWithInferedType, &instanceWithInferedType.SubResources, formGroup, probe)
+		BasicFieldtoForm("IsSubResourcesNodeExpanded", instanceWithInferedType.IsSubResourcesNodeExpanded, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		BasicFieldtoForm("ComputedPrefix", instanceWithInferedType.ComputedPrefix, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("SVG", instanceWithInferedType.SVG, instanceWithInferedType, probe.formStage, formGroup,
 			true, true, 600, true, 300, false)
+		BasicFieldtoForm("IsSVG48x48", instanceWithInferedType.IsSVG48x48, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
 		if len(instanceWithInferedType.IF_to_allocations) > 0 {
 			var __revNames []string
 			for _, __raw := range instanceWithInferedType.IF_to_allocations {
@@ -1505,6 +1533,15 @@ func FillUpForm(
 			probe,
 			func(owner *models.Participant) []*models.Resource {
 				return owner.Resources
+			})
+		AssociationReverseSliceToForm(
+			"Resource",
+			"SubResources",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Resource) []*models.Resource {
+				return owner.SubResources
 			})
 
 	case *models.Task:

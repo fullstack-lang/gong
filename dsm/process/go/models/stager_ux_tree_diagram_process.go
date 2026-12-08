@@ -331,14 +331,14 @@ func (stager *Stager) treeDiagramProcess(
 	seenDataStores := make(map[*DataStore]bool)
 	if process.GetOwningLibrary() != nil {
 		for _, ds := range process.GetOwningLibrary().RootDataStores {
-			if ds != nil && !seenDataStores[ds] {
+			if ds != nil && ds.parentDataStore == nil && !seenDataStores[ds] {
 				seenDataStores[ds] = true
 				allDataStores = append(allDataStores, ds)
 			}
 		}
 	}
 	for _, ds := range stager.stage.GetInstancesSorted[*DataStore]() {
-		if ds != nil && !seenDataStores[ds] {
+		if ds != nil && ds.parentDataStore == nil && !seenDataStores[ds] {
 			seenDataStores[ds] = true
 			allDataStores = append(allDataStores, ds)
 		}

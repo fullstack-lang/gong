@@ -228,6 +228,13 @@ func (inst *DataStore) GongGetReverseFieldOwnerName(stage *Stage, reverseField *
 	res = ""
 	switch reverseField.GongstructName {
 	// insertion point
+	case "DataStore":
+		switch reverseField.Fieldname {
+		case "SubDataStores":
+			if _datastore, ok := stage.DataStore_SubDataStores_reverseMap[inst]; ok {
+				res = _datastore.Name
+			}
+		}
 	case "DiagramProcess":
 		switch reverseField.Fieldname {
 		case "DataStoresWhoseNodeIsExpanded":
@@ -609,6 +616,13 @@ func (inst *Resource) GongGetReverseFieldOwnerName(stage *Stage, reverseField *G
 		case "Resources":
 			if _participant, ok := stage.Participant_Resources_reverseMap[inst]; ok {
 				res = _participant.Name
+			}
+		}
+	case "Resource":
+		switch reverseField.Fieldname {
+		case "SubResources":
+			if _resource, ok := stage.Resource_SubResources_reverseMap[inst]; ok {
+				res = _resource.Name
 			}
 		}
 	}

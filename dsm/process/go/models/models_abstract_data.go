@@ -32,6 +32,9 @@ type Data struct {
 	//gong:text gong:width 600 gong:height 300
 	SVG string
 
+	// IsSVG48x48 renders the SVG icon at 48x48 instead of the default compact size in diagrams.
+	IsSVG48x48 bool
+
 	// Reverse Multi-DSM interfaces populated automatically when composed in a StageSet
 	IF_to_data_correspondences []IF_to_data_correspondence
 }

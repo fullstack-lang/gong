@@ -15254,6 +15254,11 @@ func updateStageSetTable_Data_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSVG48x48"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "IF_to_data_correspondences"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -15401,6 +15406,12 @@ func updateStageSetTable_Data_ProcessStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "SVG"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.SVG)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsSVG48x48"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSVG48x48}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -15613,6 +15624,11 @@ func updateStageSetTable_DataFlow_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "Direction"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -15770,6 +15786,12 @@ func updateStageSetTable_DataFlow_ProcessStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "Description"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Description)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "Direction"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.Direction)}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -16610,6 +16632,16 @@ func updateStageSetTable_DataStore_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "SubDataStores"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSubDataStoresNodeExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "Datas"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -16635,12 +16667,22 @@ func updateStageSetTable_DataStore_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSVG48x48"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(process.DataFlow) -> StartDataStore"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(process.DataFlow) -> EndDataStore"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(process.DataStore) -> SubDataStores"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -16735,6 +16777,24 @@ func updateStageSetTable_DataStore_ProcessStage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "SubDataStores"}
+			var names []string
+			for _, elem := range structInstance.SubDataStores {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsSubDataStoresNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSubDataStoresNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "Datas"}
 			var names []string
 			for _, elem := range structInstance.Datas {
@@ -16771,6 +16831,12 @@ func updateStageSetTable_DataStore_ProcessStage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "IsSVG48x48"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSVG48x48}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "(process.DataFlow) -> StartDataStore"}
 			var refNames []string
 			for src := range probe.stageOfInterest.ProcessStage.DataFlows {
@@ -16789,6 +16855,22 @@ func updateStageSetTable_DataStore_ProcessStage(probe *Probe) {
 			for src := range probe.stageOfInterest.ProcessStage.DataFlows {
 				if src.EndDataStore == structInstance {
 					refNames = append(refNames, src.GetName())
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(process.DataStore) -> SubDataStores"}
+			var refNames []string
+			for src := range probe.stageOfInterest.ProcessStage.DataStores {
+				for _, target := range src.SubDataStores {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
 				}
 			}
 			sort.Strings(refNames)
@@ -18048,6 +18130,11 @@ func updateStageSetTable_ExternalParticipant_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSVG48x48"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "Resources"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -18195,6 +18282,12 @@ func updateStageSetTable_ExternalParticipant_ProcessStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "SVG"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.SVG)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsSVG48x48"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSVG48x48}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -20764,6 +20857,11 @@ func updateStageSetTable_Participant_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSVG48x48"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "Resources"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -20936,6 +21034,12 @@ func updateStageSetTable_Participant_ProcessStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "SVG"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.SVG)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsSVG48x48"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSVG48x48}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -21555,6 +21659,11 @@ func updateStageSetTable_Process_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSVG48x48"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "DiagramProcesss"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -21718,6 +21827,12 @@ func updateStageSetTable_Process_ProcessStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "SVG"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.SVG)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsSVG48x48"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSVG48x48}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -22306,6 +22421,16 @@ func updateStageSetTable_Resource_ProcessStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "SubResources"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSubResourcesNodeExpanded"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "ComputedPrefix"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -22317,6 +22442,11 @@ func updateStageSetTable_Resource_ProcessStage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "SVG"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSVG48x48"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -22362,6 +22492,11 @@ func updateStageSetTable_Resource_ProcessStage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "(process.Participant) -> Resources"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "(process.Resource) -> SubResources"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 
@@ -22426,6 +22561,24 @@ func updateStageSetTable_Resource_ProcessStage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "SubResources"}
+			var names []string
+			for _, elem := range structInstance.SubResources {
+				if elem != nil {
+					names = append(names, elem.GetName())
+				}
+			}
+			cell.CellString = &table_models.CellString{Value: strings.Join(names, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsSubResourcesNodeExpanded"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSubResourcesNodeExpanded}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "ComputedPrefix"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.ComputedPrefix)}
 			row.Cells = append(row.Cells, cell)
@@ -22440,6 +22593,12 @@ func updateStageSetTable_Resource_ProcessStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "SVG"}
 			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.SVG)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsSVG48x48"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSVG48x48}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -22568,6 +22727,22 @@ func updateStageSetTable_Resource_ProcessStage(probe *Probe) {
 			var refNames []string
 			for src := range probe.stageOfInterest.ProcessStage.Participants {
 				for _, target := range src.Resources {
+					if target == structInstance {
+						refNames = append(refNames, src.GetName())
+						break
+					}
+				}
+			}
+			sort.Strings(refNames)
+			cell.CellString = &table_models.CellString{Value: strings.Join(refNames, ", ")}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "(process.Resource) -> SubResources"}
+			var refNames []string
+			for src := range probe.stageOfInterest.ProcessStage.Resources {
+				for _, target := range src.SubResources {
 					if target == structInstance {
 						refNames = append(refNames, src.GetName())
 						break

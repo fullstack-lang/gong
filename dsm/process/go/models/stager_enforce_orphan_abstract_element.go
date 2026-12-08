@@ -66,10 +66,39 @@ func (stager *Stager) enforceOrphansAbstractElement() (needCommit bool) {
 			return roots
 		},
 		func(dataStore *DataStore) {
-			dataStore.GetOwningLibrary().RootDataStores = append(dataStore.GetOwningLibrary().RootDataStores, dataStore)
+			owningLib := dataStore.GetOwningLibrary()
+			if owningLib == nil {
+				owningLib = stager.getRootLibrary()
+				dataStore.SetOwningLibrary(owningLib)
+			}
+			owningLib.RootDataStores = append(owningLib.RootDataStores, dataStore)
 		},
 		func(dataStore *DataStore) []*DataStore {
-			return []*DataStore{}
+			return dataStore.SubDataStores
+		},
+	) {
+		needCommit = true
+	}
+
+	if reattachToLibraryRoots(
+		stager,
+		func() []*Resource {
+			roots := make([]*Resource, 0)
+			for _, library := range stager.stage.GetInstancesSorted[*Library]() {
+				roots = append(roots, library.RootResources...)
+			}
+			return roots
+		},
+		func(resource *Resource) {
+			owningLib := resource.GetOwningLibrary()
+			if owningLib == nil {
+				owningLib = stager.getRootLibrary()
+				resource.SetOwningLibrary(owningLib)
+			}
+			owningLib.RootResources = append(owningLib.RootResources, resource)
+		},
+		func(resource *Resource) []*Resource {
+			return resource.SubResources
 		},
 	) {
 		needCommit = true

@@ -110,7 +110,7 @@ func (stager *Stager) treeExternalParticipants(
 	node.Children = append(node.Children, allocatedResourcesNode)
 	allocatedResourcesNode.OnIsExpandedChange = stager.onIsExpandedChangeBool(&externalParticipant.IsResourcesNodeExpanded)
 
-	for _, resource := range externalParticipant.Resources {
+	for _, resource := range topLevelResourcesInSlice(externalParticipant.Resources) {
 		stager.treeAllocatedResourceWithinDiagramWithinExternalParticipant(diagramProcess, resource, externalParticipant, allocatedResourcesNode)
 	}
 

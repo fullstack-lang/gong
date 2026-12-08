@@ -550,6 +550,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", dataIdent, __gong__toRawStringLiteral(data.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", dataIdent, data.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.SVG = %s", dataIdent, __gong__toRawStringLiteral(data.SVG)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSVG48x48 = %t", dataIdent, data.IsSVG48x48))
 			for _, elem := range data.SubDatas {
 				if lastStagePtr != "ProcessStage" {
 					if pointers.Len() > 0 {
@@ -580,6 +581,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", dataflowIdent, __gong__toRawStringLiteral(dataflow.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", dataflowIdent, __gong__toRawStringLiteral(dataflow.Description)))
+			if dataflow.Direction.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.Direction = process.%s", dataflowIdent, dataflow.Direction.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.Direction = \"\"", dataflowIdent))
+			}
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", dataflowIdent, __gong__toRawStringLiteral(dataflow.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", dataflowIdent, dataflow.IsExpanded))
 			if dataflow.Type.ToCodeString() != "" {
@@ -794,10 +800,22 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", datastoreIdent, __gong__toRawStringLiteral(datastore.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Acronym = %s", datastoreIdent, __gong__toRawStringLiteral(datastore.Acronym)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", datastoreIdent, __gong__toRawStringLiteral(datastore.Description)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSubDataStoresNodeExpanded = %t", datastoreIdent, datastore.IsSubDataStoresNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDatasNodeExpanded = %t", datastoreIdent, datastore.IsDatasNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", datastoreIdent, __gong__toRawStringLiteral(datastore.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", datastoreIdent, datastore.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.SVG = %s", datastoreIdent, __gong__toRawStringLiteral(datastore.SVG)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSVG48x48 = %t", datastoreIdent, datastore.IsSVG48x48))
+			for _, elem := range datastore.SubDataStores {
+				if lastStagePtr != "ProcessStage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "ProcessStage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage.ProcessStage), "__models__", "__process__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SubDataStores = append(%s.SubDataStores, %s)", datastoreIdent, datastoreIdent, targetIdent))
+			}
 			for _, elem := range datastore.Datas {
 				if lastStagePtr != "ProcessStage" {
 					if pointers.Len() > 0 {
@@ -1220,6 +1238,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsProcessResource = %t", externalparticipantIdent, externalparticipant.IsProcessResource))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", externalparticipantIdent, __gong__toRawStringLiteral(externalparticipant.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SVG = %s", externalparticipantIdent, __gong__toRawStringLiteral(externalparticipant.SVG)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSVG48x48 = %t", externalparticipantIdent, externalparticipant.IsSVG48x48))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsResourcesNodeExpanded = %t", externalparticipantIdent, externalparticipant.IsResourcesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", externalparticipantIdent, __gong__toRawStringLiteral(externalparticipant.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", externalparticipantIdent, externalparticipant.IsExpanded))
@@ -1796,6 +1815,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsProcessResource = %t", participantIdent, participant.IsProcessResource))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", participantIdent, __gong__toRawStringLiteral(participant.Description)))
 			values.WriteString(fmt.Sprintf("\n\t%s.SVG = %s", participantIdent, __gong__toRawStringLiteral(participant.SVG)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSVG48x48 = %t", participantIdent, participant.IsSVG48x48))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsResourcesNodeExpanded = %t", participantIdent, participant.IsResourcesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", participantIdent, __gong__toRawStringLiteral(participant.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", participantIdent, participant.IsExpanded))
@@ -1942,6 +1962,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", processIdent, __gong__toRawStringLiteral(process.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", processIdent, process.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.SVG = %s", processIdent, __gong__toRawStringLiteral(process.SVG)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSVG48x48 = %t", processIdent, process.IsSVG48x48))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSubProcessNodeExpanded = %t", processIdent, process.IsSubProcessNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsDataFlowsNodeExpanded = %t", processIdent, process.IsDataFlowsNodeExpanded))
 			for _, elem := range process.DiagramProcesss {
@@ -2091,9 +2112,21 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", resourceIdent, __gong__toRawStringLiteral(resource.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Acronym = %s", resourceIdent, __gong__toRawStringLiteral(resource.Acronym)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Description = %s", resourceIdent, __gong__toRawStringLiteral(resource.Description)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSubResourcesNodeExpanded = %t", resourceIdent, resource.IsSubResourcesNodeExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", resourceIdent, __gong__toRawStringLiteral(resource.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", resourceIdent, resource.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.SVG = %s", resourceIdent, __gong__toRawStringLiteral(resource.SVG)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSVG48x48 = %t", resourceIdent, resource.IsSVG48x48))
+			for _, elem := range resource.SubResources {
+				if lastStagePtr != "ProcessStage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "ProcessStage"
+				}
+				targetIdent := strings.Replace(elem.GongGetIdentifier(stage.ProcessStage), "__models__", "__process__", 1)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SubResources = append(%s.SubResources, %s)", resourceIdent, resourceIdent, targetIdent))
+			}
 		}
 	}
 	if stage.ProcessStage != nil {

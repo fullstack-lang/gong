@@ -121,6 +121,8 @@ type Data_WOP struct {
 	IsExpanded bool
 
 	SVG string
+
+	IsSVG48x48 bool
 }
 
 func (from *Data) GongCopyBasicFields(to *Data) {
@@ -132,6 +134,7 @@ func (from *Data) GongCopyBasicFields(to *Data) {
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 	to.SVG = from.SVG
+	to.IsSVG48x48 = from.IsSVG48x48
 }
 
 type DataFlow_WOP struct {
@@ -140,6 +143,8 @@ type DataFlow_WOP struct {
 	Name string
 
 	Description string
+
+	Direction DataFlowDirection
 
 	ComputedPrefix string
 
@@ -154,6 +159,7 @@ func (from *DataFlow) GongCopyBasicFields(to *DataFlow) {
 	// insertion point
 	to.Name = from.Name
 	to.Description = from.Description
+	to.Direction = from.Direction
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 	to.Type = from.Type
@@ -278,6 +284,8 @@ type DataStore_WOP struct {
 
 	Description string
 
+	IsSubDataStoresNodeExpanded bool
+
 	IsDatasNodeExpanded bool
 
 	ComputedPrefix string
@@ -285,6 +293,8 @@ type DataStore_WOP struct {
 	IsExpanded bool
 
 	SVG string
+
+	IsSVG48x48 bool
 }
 
 func (from *DataStore) GongCopyBasicFields(to *DataStore) {
@@ -292,10 +302,12 @@ func (from *DataStore) GongCopyBasicFields(to *DataStore) {
 	to.Name = from.Name
 	to.Acronym = from.Acronym
 	to.Description = from.Description
+	to.IsSubDataStoresNodeExpanded = from.IsSubDataStoresNodeExpanded
 	to.IsDatasNodeExpanded = from.IsDatasNodeExpanded
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 	to.SVG = from.SVG
+	to.IsSVG48x48 = from.IsSVG48x48
 }
 
 type DataStoreShape_WOP struct {
@@ -427,6 +439,8 @@ type ExternalParticipant_WOP struct {
 
 	SVG string
 
+	IsSVG48x48 bool
+
 	IsResourcesNodeExpanded bool
 
 	ComputedPrefix string
@@ -442,6 +456,7 @@ func (from *ExternalParticipant) GongCopyBasicFields(to *ExternalParticipant) {
 	to.IsProcessResource = from.IsProcessResource
 	to.Description = from.Description
 	to.SVG = from.SVG
+	to.IsSVG48x48 = from.IsSVG48x48
 	to.IsResourcesNodeExpanded = from.IsResourcesNodeExpanded
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
@@ -815,6 +830,8 @@ type Participant_WOP struct {
 
 	SVG string
 
+	IsSVG48x48 bool
+
 	IsResourcesNodeExpanded bool
 
 	ComputedPrefix string
@@ -834,6 +851,7 @@ func (from *Participant) GongCopyBasicFields(to *Participant) {
 	to.IsProcessResource = from.IsProcessResource
 	to.Description = from.Description
 	to.SVG = from.SVG
+	to.IsSVG48x48 = from.IsSVG48x48
 	to.IsResourcesNodeExpanded = from.IsResourcesNodeExpanded
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
@@ -920,6 +938,8 @@ type Process_WOP struct {
 
 	SVG string
 
+	IsSVG48x48 bool
+
 	IsSubProcessNodeExpanded bool
 
 	IsDataFlowsNodeExpanded bool
@@ -932,6 +952,7 @@ func (from *Process) GongCopyBasicFields(to *Process) {
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 	to.SVG = from.SVG
+	to.IsSVG48x48 = from.IsSVG48x48
 	to.IsSubProcessNodeExpanded = from.IsSubProcessNodeExpanded
 	to.IsDataFlowsNodeExpanded = from.IsDataFlowsNodeExpanded
 }
@@ -1007,11 +1028,15 @@ type Resource_WOP struct {
 
 	Description string
 
+	IsSubResourcesNodeExpanded bool
+
 	ComputedPrefix string
 
 	IsExpanded bool
 
 	SVG string
+
+	IsSVG48x48 bool
 }
 
 func (from *Resource) GongCopyBasicFields(to *Resource) {
@@ -1019,9 +1044,11 @@ func (from *Resource) GongCopyBasicFields(to *Resource) {
 	to.Name = from.Name
 	to.Acronym = from.Acronym
 	to.Description = from.Description
+	to.IsSubResourcesNodeExpanded = from.IsSubResourcesNodeExpanded
 	to.ComputedPrefix = from.ComputedPrefix
 	to.IsExpanded = from.IsExpanded
 	to.SVG = from.SVG
+	to.IsSVG48x48 = from.IsSVG48x48
 }
 
 type Task_WOP struct {

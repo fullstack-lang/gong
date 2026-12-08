@@ -20,12 +20,20 @@ type Resource struct {
 	//gong:text width:300 height:300
 	Description string
 
+	parentResource *Resource
+
+	SubResources               []*Resource
+	IsSubResourcesNodeExpanded bool
+
 	LibraryAbstractFields
 	AbstractTypeFields
 
 	// SVG is a raw <svg>...</svg> string rendering an icon representing the resource.
 	//gong:text gong:width 600 gong:height 300
 	SVG string
+
+	// IsSVG48x48 renders the SVG icon at 48x48 instead of the default compact size in diagrams.
+	IsSVG48x48 bool
 
 	// Reverse Multi-DSM interfaces populated automatically when composed in a StageSet
 	IF_to_allocations []IF_to_allocation

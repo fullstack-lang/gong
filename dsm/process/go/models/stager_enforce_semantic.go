@@ -13,6 +13,7 @@ func (stager *Stager) enforceSemantic() (needCommit bool) {
 	// computes fields that are not persisted
 	stager.enforceOwningLibraryAndObjects()
 	stager.computeDataFields()
+	stager.computeResourceFields()
 	stager.enforceStagerMaps()
 	stager.computeTaskFields()
 	stager.computeParticipantFields()
@@ -42,6 +43,7 @@ func (stager *Stager) enforceSemantic() (needCommit bool) {
 	// computes fields that are not persisted
 	stager.enforceOwningLibraryAndObjects()
 	stager.computeDataFields()
+	stager.computeResourceFields()
 	stager.enforceStagerMaps()
 	stager.computeTaskFields()
 	stager.computeParticipantFields()
@@ -73,6 +75,7 @@ func (stager *Stager) enforceSemanticOnePass(needCommit bool, stage *Stage) bool
 		{"Clean stage", func() bool { return stage.Clean() }},
 		{"Enforce default values", stager.enforceDefaultValues},
 		{"Enforce data semantic rules", stager.enforceDataSemanticRules},
+		{"Enforce resource semantic rules", stager.enforceResourceSemanticRules},
 		{"Enforce data store semantic rules", stager.enforceDataStoreSemanticRules},
 		{"Enforce orphans abstract element", stager.enforceOrphansAbstractElement},
 		{"Enforce task participant consistency", stager.enforceTaskParticipantConsistency},

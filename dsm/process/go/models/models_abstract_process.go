@@ -14,6 +14,9 @@ type Process struct {
 	//gong:text gong:width 600 gong:height 300
 	SVG string
 
+	// IsSVG48x48 renders the SVG icon at 48x48 instead of the default compact size in diagrams.
+	IsSVG48x48 bool
+
 	parentProcess *Process
 
 	DiagramProcesss                   []*DiagramProcess

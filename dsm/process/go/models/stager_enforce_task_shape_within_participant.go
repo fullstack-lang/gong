@@ -21,7 +21,7 @@ func (stager *Stager) enforceTaskShapeWithinParticipant() (needCommit bool) {
 		}
 
 		horizontalMargin := 10.0
-		verticalTopMargin := 50.0
+		verticalTopMargin := processHeaderTopMargin(owningProcess)
 		verticalTopMarginForTitle := 60.0
 		verticalBottomMargin := 10.0
 

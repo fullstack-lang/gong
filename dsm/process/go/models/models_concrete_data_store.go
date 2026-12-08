@@ -1,10 +1,12 @@
 package models
 
 const (
-	DataStoreDefaultWidth  = 140.0
-	DataStoreDefaultHeight = 80.0
-	DataStoreMinWidth      = 60.0
-	DataStoreMinHeight     = 48.0
+	DataStoreDefaultWidth   = 140.0
+	DataStoreDefaultHeight  = 80.0
+	DataStoreMinWidth       = 60.0
+	DataStoreMinHeight      = 48.0
+	DataStoreSVG48MinWidth  = 92.0
+	DataStoreSVG48MinHeight = 80.0
 )
 
 type DataStoreShape struct {

@@ -245,6 +245,8 @@ type Stage struct {
 	DataStores_referenceOrder map[*DataStore]uint
 
 	// insertion point for slice of pointers maps
+	DataStore_SubDataStores_reverseMap map[*DataStore]*DataStore
+
 	DataStore_Datas_reverseMap map[*Data]*DataStore
 
 	OnAfterDataStoreCreateCallback GongOnAfterCreateInterface[DataStore]
@@ -593,6 +595,8 @@ type Stage struct {
 	Resources_referenceOrder map[*Resource]uint
 
 	// insertion point for slice of pointers maps
+	Resource_SubResources_reverseMap map[*Resource]*Resource
+
 	OnAfterResourceCreateCallback GongOnAfterCreateInterface[Resource]
 	OnAfterResourceUpdateCallback GongOnAfterUpdateInterface[Resource]
 	OnAfterResourceDeleteCallback GongOnAfterDeleteInterface[Resource]
@@ -3725,6 +3729,7 @@ func (DataShape) GongGetAssociationName() any {
 
 func (DataStore) GongGetAssociationName() any {
 	return &DataStore{
+			SubDataStores: []*DataStore{{Name: "SubDataStores"}},
 			Datas: []*Data{{Name: "Datas"}},
 	}
 }
@@ -3880,6 +3885,7 @@ func (ProcessShape) GongGetAssociationName() any {
 
 func (Resource) GongGetAssociationName() any {
 	return &Resource{
+			SubResources: []*Resource{{Name: "SubResources"}},
 	}
 }
 
@@ -4653,6 +4659,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 	case DataStore:
 		switch fieldname {
 		// insertion point for per direct association field
+		case "SubDataStores":
+			res := make(map[*DataStore][]*DataStore)
+			for datastore := range stage.DataStores {
+				for _, datastore_ := range datastore.SubDataStores {
+					res[datastore_] = append(res[datastore_], datastore)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		case "Datas":
 			res := make(map[*Data][]*DataStore)
 			for datastore := range stage.DataStores {
@@ -5280,6 +5294,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 	case Resource:
 		switch fieldname {
 		// insertion point for per direct association field
+		case "SubResources":
+			res := make(map[*Resource][]*Resource)
+			for resource := range stage.Resources {
+				for _, resource_ := range resource.SubResources {
+					res[resource_] = append(res[resource_], resource)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of Task
 	case Task:
@@ -5474,6 +5496,10 @@ func (*DataShape) GongGetReverseFields() []GongReverseField {
 
 func (*DataStore) GongGetReverseFields() []GongReverseField {
 	return []GongReverseField{ 
+		{
+			GongstructName: "DataStore",
+			Fieldname: "SubDataStores",
+		},
 		{
 			GongstructName: "DiagramProcess",
 			Fieldname: "DataStoresWhoseNodeIsExpanded",
@@ -5712,6 +5738,10 @@ func (*Resource) GongGetReverseFields() []GongReverseField {
 		{
 			GongstructName: "Participant",
 			Fieldname: "Resources",
+		},
+		{
+			GongstructName: "Resource",
+			Fieldname: "SubResources",
 		},
 	}
 }
@@ -5972,6 +6002,10 @@ func (data *Data) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
+			Name:               "IsSVG48x48",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:                 "IF_to_data_correspondences",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "IF_to_data_correspondence",
@@ -5995,6 +6029,11 @@ func (dataflow *DataFlow) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "Description",
 			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:                 "Direction",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "DataFlowDirection",
 		},
 		{
 			Name:               "ComputedPrefix",
@@ -6223,6 +6262,15 @@ func (datastore *DataStore) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
+			Name:                 "SubDataStores",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "DataStore",
+		},
+		{
+			Name:               "IsSubDataStoresNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:                 "Datas",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Data",
@@ -6242,6 +6290,10 @@ func (datastore *DataStore) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "SVG",
 			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsSVG48x48",
+			GongFieldValueType: GongFieldValueTypeBool,
 		},
 	}
 	return
@@ -6575,6 +6627,10 @@ func (externalparticipant *ExternalParticipant) GongGetFieldHeaders() (res []Gon
 		{
 			Name:               "SVG",
 			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsSVG48x48",
+			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
 			Name:                 "Resources",
@@ -7221,6 +7277,10 @@ func (participant *Participant) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
+			Name:               "IsSVG48x48",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:                 "Resources",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Resource",
@@ -7400,6 +7460,10 @@ func (process *Process) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
+			Name:               "IsSVG48x48",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:                 "DiagramProcesss",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "DiagramProcess",
@@ -7551,6 +7615,15 @@ func (resource *Resource) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
+			Name:                 "SubResources",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Resource",
+		},
+		{
+			Name:               "IsSubResourcesNodeExpanded",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "ComputedPrefix",
 			GongFieldValueType: GongFieldValueTypeString,
 		},
@@ -7561,6 +7634,10 @@ func (resource *Resource) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "SVG",
 			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsSVG48x48",
+			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
 			Name:                 "IF_to_allocations",
@@ -7951,6 +8028,10 @@ func (data *Data) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "SVG":
 		res.valueString = data.SVG
+	case "IsSVG48x48":
+		res.valueString = fmt.Sprintf("%t", data.IsSVG48x48)
+		res.valueBool = data.IsSVG48x48
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "IF_to_data_correspondences":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		__idx__ := 0
@@ -7994,6 +8075,9 @@ func (dataflow *DataFlow) GongGetFieldValue(fieldName string, stage *Stage) (res
 		}
 	case "Description":
 		res.valueString = dataflow.Description
+	case "Direction":
+		enum := dataflow.Direction
+		res.valueString = enum.ToCodeString()
 	case "ComputedPrefix":
 		res.valueString = dataflow.ComputedPrefix
 	case "IsExpanded":
@@ -8192,6 +8276,20 @@ func (datastore *DataStore) GongGetFieldValue(fieldName string, stage *Stage) (r
 		res.valueString = datastore.Acronym
 	case "Description":
 		res.valueString = datastore.Description
+	case "SubDataStores":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range datastore.SubDataStores {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "IsSubDataStoresNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", datastore.IsSubDataStoresNodeExpanded)
+		res.valueBool = datastore.IsSubDataStoresNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "Datas":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range datastore.Datas {
@@ -8214,6 +8312,10 @@ func (datastore *DataStore) GongGetFieldValue(fieldName string, stage *Stage) (r
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "SVG":
 		res.valueString = datastore.SVG
+	case "IsSVG48x48":
+		res.valueString = fmt.Sprintf("%t", datastore.IsSVG48x48)
+		res.valueBool = datastore.IsSVG48x48
+		res.GongFieldValueType = GongFieldValueTypeBool
 	}
 	return
 }
@@ -8677,6 +8779,10 @@ func (externalparticipant *ExternalParticipant) GongGetFieldValue(fieldName stri
 		res.valueString = externalparticipant.Description
 	case "SVG":
 		res.valueString = externalparticipant.SVG
+	case "IsSVG48x48":
+		res.valueString = fmt.Sprintf("%t", externalparticipant.IsSVG48x48)
+		res.valueBool = externalparticipant.IsSVG48x48
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "Resources":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range externalparticipant.Resources {
@@ -9347,6 +9453,10 @@ func (participant *Participant) GongGetFieldValue(fieldName string, stage *Stage
 		res.valueString = participant.Description
 	case "SVG":
 		res.valueString = participant.SVG
+	case "IsSVG48x48":
+		res.valueString = fmt.Sprintf("%t", participant.IsSVG48x48)
+		res.valueBool = participant.IsSVG48x48
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "Resources":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range participant.Resources {
@@ -9555,6 +9665,10 @@ func (process *Process) GongGetFieldValue(fieldName string, stage *Stage) (res G
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "SVG":
 		res.valueString = process.SVG
+	case "IsSVG48x48":
+		res.valueString = fmt.Sprintf("%t", process.IsSVG48x48)
+		res.valueBool = process.IsSVG48x48
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "DiagramProcesss":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range process.DiagramProcesss {
@@ -9727,6 +9841,20 @@ func (resource *Resource) GongGetFieldValue(fieldName string, stage *Stage) (res
 		res.valueString = resource.Acronym
 	case "Description":
 		res.valueString = resource.Description
+	case "SubResources":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range resource.SubResources {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	case "IsSubResourcesNodeExpanded":
+		res.valueString = fmt.Sprintf("%t", resource.IsSubResourcesNodeExpanded)
+		res.valueBool = resource.IsSubResourcesNodeExpanded
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "ComputedPrefix":
 		res.valueString = resource.ComputedPrefix
 	case "IsExpanded":
@@ -9735,6 +9863,10 @@ func (resource *Resource) GongGetFieldValue(fieldName string, stage *Stage) (res
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "SVG":
 		res.valueString = resource.SVG
+	case "IsSVG48x48":
+		res.valueString = fmt.Sprintf("%t", resource.IsSVG48x48)
+		res.valueBool = resource.IsSVG48x48
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "IF_to_allocations":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		__idx__ := 0

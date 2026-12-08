@@ -2189,6 +2189,8 @@ func saveStageSet_Data_ProcessStage(
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&inst.SVG, formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&inst.IsSVG48x48, formDiv)
 		case "models.DataCorrespondence:ProcessDatas":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "ProcessDatas", func() []*models.DataCorrespondence { return probe.stageOfInterest.GetInstancesByOrder[*models.DataCorrespondence]() }, func(owner *models.DataCorrespondence) *[]*process.Data { return &owner.ProcessDatas }, formDiv, probe)
 		case "process.ControlFlow:Datas":
@@ -2222,6 +2224,8 @@ func saveStageSet_DataFlow_ProcessStage(
 			StageSetFormDivSliceOfPointersToField(inst, "Datas", &inst.Datas, func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, formDiv, probe)
 		case "Description":
 			FormDivBasicFieldToField(&inst.Description, formDiv)
+		case "Direction":
+			StageSetFormDivEnumStringFieldToField(&inst.Direction, formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
@@ -2367,6 +2371,10 @@ func saveStageSet_DataStore_ProcessStage(
 			FormDivBasicFieldToField(&inst.Acronym, formDiv)
 		case "Description":
 			FormDivBasicFieldToField(&inst.Description, formDiv)
+		case "SubDataStores":
+			StageSetFormDivSliceOfPointersToField(inst, "SubDataStores", &inst.SubDataStores, func() []*process.DataStore { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DataStore]() }, formDiv, probe)
+		case "IsSubDataStoresNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsSubDataStoresNodeExpanded, formDiv)
 		case "Datas":
 			StageSetFormDivSliceOfPointersToField(inst, "Datas", &inst.Datas, func() []*process.Data { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Data]() }, formDiv, probe)
 		case "IsDatasNodeExpanded":
@@ -2377,6 +2385,10 @@ func saveStageSet_DataStore_ProcessStage(
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&inst.SVG, formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&inst.IsSVG48x48, formDiv)
+		case "process.DataStore:SubDataStores":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubDataStores", func() []*process.DataStore { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DataStore]() }, func(owner *process.DataStore) *[]*process.DataStore { return &owner.SubDataStores }, formDiv, probe)
 		case "process.DiagramProcess:DataStoresWhoseNodeIsExpanded":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "DataStoresWhoseNodeIsExpanded", func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, func(owner *process.DiagramProcess) *[]*process.DataStore { return &owner.DataStoresWhoseNodeIsExpanded }, formDiv, probe)
 		case "process.DiagramProcess:DataStoresWhoseOutDataFlowsNodeIsExpanded":
@@ -2566,6 +2578,8 @@ func saveStageSet_ExternalParticipant_ProcessStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&inst.SVG, formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&inst.IsSVG48x48, formDiv)
 		case "Resources":
 			StageSetFormDivSliceOfPointersToField(inst, "Resources", &inst.Resources, func() []*process.Resource { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Resource]() }, formDiv, probe)
 		case "IsResourcesNodeExpanded":
@@ -2962,6 +2976,8 @@ func saveStageSet_Participant_ProcessStage(
 			FormDivBasicFieldToField(&inst.Description, formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&inst.SVG, formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&inst.IsSVG48x48, formDiv)
 		case "Resources":
 			StageSetFormDivSliceOfPointersToField(inst, "Resources", &inst.Resources, func() []*process.Resource { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Resource]() }, formDiv, probe)
 		case "IsResourcesNodeExpanded":
@@ -3072,6 +3088,8 @@ func saveStageSet_Process_ProcessStage(
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&inst.SVG, formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&inst.IsSVG48x48, formDiv)
 		case "DiagramProcesss":
 			StageSetFormDivSliceOfPointersToField(inst, "DiagramProcesss", &inst.DiagramProcesss, func() []*process.DiagramProcess { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.DiagramProcess]() }, formDiv, probe)
 		case "DiagramProcessWhoseNodeIsExpanded":
@@ -3172,12 +3190,18 @@ func saveStageSet_Resource_ProcessStage(
 			FormDivBasicFieldToField(&inst.Acronym, formDiv)
 		case "Description":
 			FormDivBasicFieldToField(&inst.Description, formDiv)
+		case "SubResources":
+			StageSetFormDivSliceOfPointersToField(inst, "SubResources", &inst.SubResources, func() []*process.Resource { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Resource]() }, formDiv, probe)
+		case "IsSubResourcesNodeExpanded":
+			FormDivBasicFieldToField(&inst.IsSubResourcesNodeExpanded, formDiv)
 		case "ComputedPrefix":
 			FormDivBasicFieldToField(&inst.ComputedPrefix, formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&inst.IsExpanded, formDiv)
 		case "SVG":
 			FormDivBasicFieldToField(&inst.SVG, formDiv)
+		case "IsSVG48x48":
+			FormDivBasicFieldToField(&inst.IsSVG48x48, formDiv)
 		case "models.ResourceAllocation:ProcessResources":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "ProcessResources", func() []*models.ResourceAllocation { return probe.stageOfInterest.GetInstancesByOrder[*models.ResourceAllocation]() }, func(owner *models.ResourceAllocation) *[]*process.Resource { return &owner.ProcessResources }, formDiv, probe)
 		case "process.DiagramProcess:AllocatedResourcesWhoseNodeIsExpanded":
@@ -3190,6 +3214,8 @@ func saveStageSet_Resource_ProcessStage(
 			StageSetFormDivReverseSliceOfPointersToField(inst, "ResourcesWhoseNodeIsExpanded", func() []*process.Library { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Library]() }, func(owner *process.Library) *[]*process.Resource { return &owner.ResourcesWhoseNodeIsExpanded }, formDiv, probe)
 		case "process.Participant:Resources":
 			StageSetFormDivReverseSliceOfPointersToField(inst, "Resources", func() []*process.Participant { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Participant]() }, func(owner *process.Participant) *[]*process.Resource { return &owner.Resources }, formDiv, probe)
+		case "process.Resource:SubResources":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "SubResources", func() []*process.Resource { return probe.stageOfInterest.ProcessStage.GetInstancesByOrder[*process.Resource]() }, func(owner *process.Resource) *[]*process.Resource { return &owner.SubResources }, formDiv, probe)
 		}
 	}
 }

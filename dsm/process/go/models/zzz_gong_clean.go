@@ -155,6 +155,7 @@ func (datashape *DataShape) GongClean(stage *Stage) (modified bool) {
 // Clean garbage collect unstaged instances that are referenced by DataStore
 func (datastore *DataStore) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
+	modified = stage.CleanSlice(&datastore.SubDataStores) || modified
 	modified = stage.CleanSlice(&datastore.Datas) || modified
 	// insertion point per field
 	return
@@ -334,6 +335,14 @@ func (processshape *ProcessShape) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
 	// insertion point per field
 	modified = stage.CleanPointer(&processshape.Process) || modified
+	return
+}
+
+// Clean garbage collect unstaged instances that are referenced by Resource
+func (resource *Resource) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	modified = stage.CleanSlice(&resource.SubResources) || modified
+	// insertion point per field
 	return
 }
 

@@ -51,8 +51,28 @@ func (stager *Stager) treeDataStoreWithinDiagramProcess(
 	dataStore *DataStore,
 	parentNode *tree.Node,
 ) {
+	stager.treeDataStoreWithinDiagramProcessVisited(diagramProcess, dataStore, parentNode, make(map[*DataStore]bool))
+}
+
+func (stager *Stager) treeDataStoreWithinDiagramProcessVisited(
+	diagramProcess *DiagramProcess,
+	dataStore *DataStore,
+	parentNode *tree.Node,
+	visited map[*DataStore]bool,
+) {
+	if dataStore == nil || visited[dataStore] {
+		return
+	}
+	visited[dataStore] = true
+	defer delete(visited, dataStore)
+
 	stage := stager.stage
 	shape, ok := diagramProcess.map_DataStore_DataStoreShape[dataStore]
+
+	owningLib := dataStore.GetOwningLibrary()
+	if owningLib == nil {
+		owningLib = stager.GetRootLibrary()
+	}
 
 	node := &tree.Node{
 		Name:                    dataStore.GetName(),
@@ -73,6 +93,92 @@ func (stager *Stager) treeDataStoreWithinDiagramProcess(
 	setDataStoreNodeAcronymPrefix(dataStore, node, diagramProcess)
 	parentNode.Children = append(parentNode.Children, node)
 	addRenameButton(dataStore, node, stager)
+
+	confSubDataStoresDiagram := ItemAndShapeButtonConfiguration[
+		DataStore, *DataStore,
+		DataStore, *DataStore,
+		DataStoreShape, *DataStoreShape,
+	]{
+		ItemButtonConfiguration: ItemButtonConfiguration[
+			DataStore, *DataStore,
+			DataStore, *DataStore,
+		]{
+			parentNode:                         node,
+			sliceForNewAddedItem:               &dataStore.SubDataStores,
+			isParentNodeExpandedByAddOperation: true,
+			parentNodeExpansionType:            parentNodeExpansionTypeBySlice,
+			parentNodeExpansionSliceEncoding:   &diagramProcess.DataStoresWhoseNodeIsExpanded,
+			parentElement:                      dataStore,
+			IsButtonInMenu:                     true,
+		},
+		receivingDiagram:      diagramProcess,
+		sliceForNewAddedShape: &diagramProcess.DataStore_Shapes,
+	}
+	callbacksSubDataStoresDiagram := addCreateItemAndShapeButton(stager, confSubDataStoresDiagram)
+	callbacksSubDataStoresDiagram.OnBeforeCommit = func() {
+		dataStore.IsSubDataStoresNodeExpanded = true
+		if callbacksSubDataStoresDiagram.createdItem != nil {
+			callbacksSubDataStoresDiagram.createdItem.SetOwningLibrary(owningLib)
+		}
+		if len(diagramProcess.DataStore_Shapes) > 0 {
+			lastShape := diagramProcess.DataStore_Shapes[len(diagramProcess.DataStore_Shapes)-1]
+			if lastShape.DataStore == callbacksSubDataStoresDiagram.createdItem {
+				lastShape.SetWidth(DataStoreDefaultWidth)
+				lastShape.SetHeight(DataStoreDefaultHeight)
+			}
+		}
+	}
+	if callbacksSubDataStoresDiagram.button != nil {
+		callbacksSubDataStoresDiagram.button.Name = "Add SubDataStore"
+		callbacksSubDataStoresDiagram.button.ToolTipText = "Add a SubDataStore to \"" + dataStore.GetName() + "\""
+	}
+
+	if len(dataStore.SubDataStores) > 0 {
+		if node.Menu == nil {
+			node.Menu = &tree.Menu{Name: "Menu"}
+		}
+		displayAllBtn := &tree.Button{
+			Name:            "Display data store & sub-data stores",
+			Icon:            string(buttons.BUTTON_add_circle),
+			ToolTipText:     "Display this data store and all its sub-data stores on this diagram",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				walkDataStoresPreOrder([]*DataStore{dataStore}, func(ds *DataStore) {
+					if _, exists := diagramProcess.map_DataStore_DataStoreShape[ds]; !exists {
+						newDataStoreShapeOnDiagram(stager, diagramProcess, ds, node.ClientOnY)
+					}
+					if len(ds.SubDataStores) > 0 {
+						ds.IsSubDataStoresNodeExpanded = true
+						if !slices.Contains(diagramProcess.DataStoresWhoseNodeIsExpanded, ds) {
+							diagramProcess.DataStoresWhoseNodeIsExpanded = append(diagramProcess.DataStoresWhoseNodeIsExpanded, ds)
+						}
+					}
+				})
+				stage.Commit()
+			},
+		}
+		removeAllBtn := &tree.Button{
+			Name:            "Remove data store & sub-data stores",
+			Icon:            string(buttons.BUTTON_remove_circle),
+			ToolTipText:     "Remove this data store and all its sub-data stores from this diagram",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				walkDataStoresPreOrder([]*DataStore{dataStore}, func(ds *DataStore) {
+					if dsShape, exists := diagramProcess.map_DataStore_DataStoreShape[ds]; exists && dsShape != nil {
+						if idx := slices.Index(diagramProcess.DataStore_Shapes, dsShape); idx != -1 {
+							diagramProcess.DataStore_Shapes = slices.Delete(diagramProcess.DataStore_Shapes, idx, idx+1)
+						}
+						dsShape.UnstageVoid(stage)
+					}
+				})
+				stage.Commit()
+			},
+		}
+		node.Menu.Buttons = append(node.Menu.Buttons, displayAllBtn, removeAllBtn)
+	}
+	EnsureRenameIsFirst(node)
 
 	if ok && shape != nil {
 		visibilityButton := &tree.Button{
@@ -121,6 +227,62 @@ func (stager *Stager) treeDataStoreWithinDiagramProcess(
 		}
 	}
 
+	// Sub Data Stores category node (only if items are present)
+	if len(dataStore.SubDataStores) > 0 {
+		subDataStoresNode := &tree.Node{
+			Name:            "Sub Data Stores",
+			FontStyle:       tree.ITALIC,
+			IsExpanded:      dataStore.IsSubDataStoresNodeExpanded,
+			IsNodeClickable: true,
+		}
+		node.Children = append(node.Children, subDataStoresNode)
+		subDataStoresNode.OnIsExpandedChange = stager.onIsExpandedChangeBool(&dataStore.IsSubDataStoresNodeExpanded)
+		subDataStoresNode.OnClick = onNodeClicked(stager, dataStore)
+
+		confSubDataStoresNode := ItemAndShapeButtonConfiguration[
+			DataStore, *DataStore,
+			DataStore, *DataStore,
+			DataStoreShape, *DataStoreShape,
+		]{
+			ItemButtonConfiguration: ItemButtonConfiguration[
+				DataStore, *DataStore,
+				DataStore, *DataStore,
+			]{
+				parentNode:                         subDataStoresNode,
+				sliceForNewAddedItem:               &dataStore.SubDataStores,
+				isParentNodeExpandedByAddOperation: true,
+				parentNodeExpansionType:            parentNodeExpansionTypeByBooleanValue,
+				parentNodeExpansionBooleanValue:    &dataStore.IsSubDataStoresNodeExpanded,
+				parentElement:                      dataStore,
+				IsButtonInMenu:                     true,
+			},
+			receivingDiagram:      diagramProcess,
+			sliceForNewAddedShape: &diagramProcess.DataStore_Shapes,
+		}
+		callbacksSubDataStoresNode := addCreateItemAndShapeButton(stager, confSubDataStoresNode)
+		callbacksSubDataStoresNode.OnBeforeCommit = func() {
+			dataStore.IsSubDataStoresNodeExpanded = true
+			if callbacksSubDataStoresNode.createdItem != nil {
+				callbacksSubDataStoresNode.createdItem.SetOwningLibrary(owningLib)
+			}
+			if len(diagramProcess.DataStore_Shapes) > 0 {
+				lastShape := diagramProcess.DataStore_Shapes[len(diagramProcess.DataStore_Shapes)-1]
+				if lastShape.DataStore == callbacksSubDataStoresNode.createdItem {
+					lastShape.SetWidth(DataStoreDefaultWidth)
+					lastShape.SetHeight(DataStoreDefaultHeight)
+				}
+			}
+		}
+		if callbacksSubDataStoresNode.button != nil {
+			callbacksSubDataStoresNode.button.Name = "Add SubDataStore"
+			callbacksSubDataStoresNode.button.ToolTipText = "Add a SubDataStore to \"" + dataStore.GetName() + "\""
+		}
+
+		for _, subDataStore := range dataStore.SubDataStores {
+			stager.treeDataStoreWithinDiagramProcessVisited(diagramProcess, subDataStore, subDataStoresNode, visited)
+		}
+	}
+
 	// Data stored in the DataStore
 	datasNode := &tree.Node{
 		Name:            "Data",
@@ -132,10 +294,6 @@ func (stager *Stager) treeDataStoreWithinDiagramProcess(
 	datasNode.OnIsExpandedChange = stager.onIsExpandedChangeBool(&dataStore.IsDatasNodeExpanded)
 	datasNode.OnClick = onNodeClicked(stager, dataStore)
 
-	owningLib := dataStore.GetOwningLibrary()
-	if owningLib == nil {
-		owningLib = stager.GetRootLibrary()
-	}
 	for _, data := range topLevelDatasInSlice(dataStore.Datas) {
 		stager.treeData(owningLib, data, datasNode)
 	}

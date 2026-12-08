@@ -91,6 +91,13 @@ func (stager *Stager) generateSvgObject(diagramProcess *DiagramProcess) *svg.SVG
 	return svgObject
 }
 
+func processHeaderTopMargin(process *Process) float64 {
+	if process != nil && strings.TrimSpace(process.SVG) != "" && process.IsSVG48x48 {
+		return 60.0
+	}
+	return 50.0
+}
+
 func (stager *Stager) drawProcessShapes(diagramProcess *DiagramProcess, layer *svg.Layer) {
 	diagramProcess.map_Process_Rect = make(map[*Process]*svg.Rect)
 	for _, processShape := range diagramProcess.Process_Shapes {
@@ -110,10 +117,15 @@ func (stager *Stager) drawProcessShapes(diagramProcess *DiagramProcess, layer *s
 		rect.Stroke = "#E0E0E0"
 		rect.StrokeWidth = 1.5
 
+		processHeaderHeight := processHeaderTopMargin(processShape.Process)
 		if len(rect.RectAnchoredTexts) > 0 {
 			title := rect.RectAnchoredTexts[0]
 			title.RectAnchorType = svg.RECT_TOP
-			title.Y_Offset = 30
+			if processHeaderHeight > 50.0 {
+				title.Y_Offset = 36
+			} else {
+				title.Y_Offset = 30
+			}
 			title.FontWeight = "500"
 			title.FontSize = "18px"
 		}
@@ -123,8 +135,10 @@ func (stager *Stager) drawProcessShapes(diagramProcess *DiagramProcess, layer *s
 			if len(rect.RectAnchoredTexts) > 0 && rect.RectAnchoredTexts[0].Color != "" {
 				iconColor = rect.RectAnchoredTexts[0].Color
 			}
-			const processIconSize = 24.0
-			const processHeaderHeight = 50.0
+			processIconSize := SVGIconSizeDefault
+			if processShape.Process.IsSVG48x48 {
+				processIconSize = SVGIconSize48
+			}
 			iconPaths := buildSVGRectAnchoredPaths(
 				processShape.Process.GetName(),
 				processShape.Process.SVG,
@@ -136,7 +150,7 @@ func (stager *Stager) drawProcessShapes(diagramProcess *DiagramProcess, layer *s
 			)
 			if len(iconPaths) > 0 {
 				rect.RectAnchoredPaths = append(rect.RectAnchoredPaths, iconPaths...)
-				AdjustRectTitleForLeftIcon(stager, diagramProcess, processShape, rect, 44.0)
+				AdjustRectTitleForLeftIcon(stager, diagramProcess, processShape, rect, 12.0+processIconSize+8.0)
 			}
 		}
 
@@ -170,7 +184,7 @@ func (stager *Stager) drawParticipantShapes(diagramProcess *DiagramProcess, laye
 
 	diagramProcess.map_Participant_Rect = make(map[*Participant]*svg.Rect)
 	horizontalMargin := 10.0
-	verticalTopMargin := 50.0
+	verticalTopMargin := processHeaderTopMargin(diagramProcess.owningProcess)
 	verticalTopMarginForTitle := 60.0
 	verticalBottomMargin := 10.0
 
@@ -314,7 +328,10 @@ func (stager *Stager) drawParticipantShapes(diagramProcess *DiagramProcess, laye
 			if len(rect.RectAnchoredTexts) > 0 && rect.RectAnchoredTexts[0].Color != "" {
 				iconColor = rect.RectAnchoredTexts[0].Color
 			}
-			const participantIconSize = 24.0
+			participantIconSize := SVGIconSizeDefault
+			if participantShape.Participant.IsSVG48x48 {
+				participantIconSize = SVGIconSize48
+			}
 			iconPaths := buildSVGRectAnchoredPaths(
 				participantShape.Participant.GetName(),
 				participantShape.Participant.SVG,
@@ -326,7 +343,7 @@ func (stager *Stager) drawParticipantShapes(diagramProcess *DiagramProcess, laye
 			)
 			if len(iconPaths) > 0 {
 				rect.RectAnchoredPaths = append(rect.RectAnchoredPaths, iconPaths...)
-				AdjustRectTitleForLeftIcon(stager, diagramProcess, participantShape, rect, 44.0)
+				AdjustRectTitleForLeftIcon(stager, diagramProcess, participantShape, rect, 12.0+participantIconSize+8.0)
 			}
 		}
 		titleBox := &svg.RectAnchoredRect{
@@ -452,7 +469,10 @@ func (stager *Stager) drawExternalParticipantShapes(diagramProcess *DiagramProce
 			if len(rect.RectAnchoredTexts) > 0 && rect.RectAnchoredTexts[0].Color != "" {
 				iconColor = rect.RectAnchoredTexts[0].Color
 			}
-			const extParticipantIconSize = 24.0
+			extParticipantIconSize := SVGIconSizeDefault
+			if externalParticipantShape.ExternalParticipant.IsSVG48x48 {
+				extParticipantIconSize = SVGIconSize48
+			}
 			iconPaths := buildSVGRectAnchoredPaths(
 				externalParticipantShape.ExternalParticipant.GetName(),
 				externalParticipantShape.ExternalParticipant.SVG,
@@ -463,8 +483,11 @@ func (stager *Stager) drawExternalParticipantShapes(diagramProcess *DiagramProce
 				iconColor,
 			)
 			if len(iconPaths) > 0 {
+				if externalParticipantShape.ExternalParticipant.IsSVG48x48 && rect.Height < SVGIconSize48+8.0 {
+					rect.Height = SVGIconSize48 + 8.0
+				}
 				rect.RectAnchoredPaths = append(rect.RectAnchoredPaths, iconPaths...)
-				AdjustRectTitleForLeftIcon(stager, diagramProcess, externalParticipantShape, rect, 42.0)
+				AdjustRectTitleForLeftIcon(stager, diagramProcess, externalParticipantShape, rect, 10.0+extParticipantIconSize+8.0)
 			}
 		}
 
@@ -855,15 +878,25 @@ func (stager *Stager) drawDataStoreShapes(diagramProcess *DiagramProcess, layer 
 		}
 		dataStore := dataStoreShape.DataStore
 
+		minWidth := DataStoreMinWidth
+		minHeight := DataStoreMinHeight
+		if strings.TrimSpace(dataStore.SVG) != "" && dataStore.IsSVG48x48 {
+			minWidth = DataStoreSVG48MinWidth
+			minHeight = DataStoreSVG48MinHeight
+		}
 		if dataStoreShape.Width <= 0 {
 			dataStoreShape.Width = DataStoreDefaultWidth
-		} else if dataStoreShape.Width < DataStoreMinWidth {
-			dataStoreShape.Width = DataStoreMinWidth
+		} else if dataStoreShape.Width < minWidth {
+			dataStoreShape.Width = minWidth
 		}
 		if dataStoreShape.Height <= 0 {
-			dataStoreShape.Height = DataStoreDefaultHeight
-		} else if dataStoreShape.Height < DataStoreMinHeight {
-			dataStoreShape.Height = DataStoreMinHeight
+			defaultHeight := DataStoreDefaultHeight
+			if defaultHeight < minHeight {
+				defaultHeight = minHeight
+			}
+			dataStoreShape.Height = defaultHeight
+		} else if dataStoreShape.Height < minHeight {
+			dataStoreShape.Height = minHeight
 		}
 
 		rect := svgRect(
@@ -975,7 +1008,10 @@ func (stager *Stager) drawDataStoreShapes(diagramProcess *DiagramProcess, layer 
 			if title != nil && title.Color != "" {
 				iconColor = title.Color
 			}
-			const dataStoreIconSize = 20.0
+			dataStoreIconSize := 20.0
+			if dataStore.IsSVG48x48 {
+				dataStoreIconSize *= SVGIconScale2x
+			}
 			iconPaths := buildSVGRectAnchoredPaths(
 				dataStore.GetName(),
 				dataStore.SVG,
@@ -987,7 +1023,7 @@ func (stager *Stager) drawDataStoreShapes(diagramProcess *DiagramProcess, layer 
 			)
 			if len(iconPaths) > 0 {
 				rect.RectAnchoredPaths = append(rect.RectAnchoredPaths, iconPaths...)
-				leftMargin = 36.0
+				leftMargin = 10.0 + dataStoreIconSize + 6.0
 			}
 		}
 
@@ -1150,7 +1186,20 @@ func (stager *Stager) drawDataFlowShapes(diagramProcess *DiagramProcess, layer *
 		link.Presentation.StrokeDashArray = "5,5"
 		link.Stroke = "#4CAF50"
 		link.StrokeWidth = 1.5
+		link.StrokeOpacity = 1.0
 		syncLinkPresentation(dataFlowShape, link)
+
+		link.StartArrowSize = link.EndArrowSize
+		switch df.Direction {
+		case Unspecified:
+			link.HasEndArrow = false
+		case BothWays:
+			link.HasStartArrow = true
+		case Backward:
+			link.HasEndArrow = false
+			link.HasStartArrow = true
+		}
+
 		map_DataFlow_Link[df] = link
 
 		stager.drawFlowDataShapes(diagramProcess, layer, dataFlowShape, dataFlowShape.dataShapes, startRect, endRect, false)
@@ -1228,7 +1277,11 @@ func (stager *Stager) drawFlowDataShapes(
 		width := dataShape.GetWidth()
 		if width <= 0 {
 			if data.SVG != "" {
-				width = 195.0
+				if data.IsSVG48x48 {
+					width = 215.0
+				} else {
+					width = 195.0
+				}
 			} else {
 				width = 180.0
 			}
@@ -1242,10 +1295,22 @@ func (stager *Stager) drawFlowDataShapes(
 		leftMargin := 6.0
 		rightMargin := 6.0
 		var iconPaths []*svg.RectAnchoredPath
+		const defaultDataIconSize = 16.0
+		dataIconSize := defaultDataIconSize
 		if data.SVG != "" {
-			iconPaths = buildSVGRectAnchoredPaths(data.GetName(), data.SVG, svg.RECT_LEFT, 4.0, -8.0, 16.0, "#555555")
+			iconBoxX := 4.0
+			iconGap := 4.0
+			if data.IsSVG48x48 {
+				dataIconSize = defaultDataIconSize * SVGIconScale2x
+				iconBoxX = 6.0
+				iconGap = 6.0
+			}
+			iconPaths = buildSVGRectAnchoredPaths(data.GetName(), data.SVG, svg.RECT_LEFT, iconBoxX, -dataIconSize/2.0, dataIconSize, "#555555")
 			if len(iconPaths) > 0 {
-				leftMargin = 24.0
+				leftMargin = iconBoxX + dataIconSize + iconGap
+				if data.IsSVG48x48 && width < leftMargin+rightMargin+48.0 {
+					width = leftMargin + rightMargin + 48.0
+				}
 			}
 		}
 
@@ -1275,6 +1340,9 @@ func (stager *Stager) drawFlowDataShapes(
 		}
 		lines := strings.Split(content, "\n")
 		height := float64(len(lines))*itemLineHeight + itemVerticalPadding
+		if len(iconPaths) > 0 && data.IsSVG48x48 && height < dataIconSize+8.0 {
+			height = dataIconSize + 8.0
+		}
 		dataShape.SetHeight(height)
 
 		items = append(items, preparedDataItem{
@@ -1699,10 +1767,61 @@ func (stager *Stager) drawAllocatedProcessesAndResourcesForOwner(
 	root := stager.GetRootLibrary()
 	const HeightBetween2AttributeShapes = 20.0
 	const allocatedIconSize = 18.0
+	const largeAllocatedIconSize = allocatedIconSize * SVGIconScale2x
+	const largeAllocatedRowMinHeight = largeAllocatedIconSize + 4.0
 
-	totalLines := 0
+	type visibleAllocatedResource struct {
+		resource *Resource
+		shape    *AllocatedResourceShape
+	}
+	var visibleResources []visibleAllocatedResource
+	walkResourcesPreOrder(resources, func(r *Resource) {
+		key := allocatedResourceShapeKey{
+			participant:         participant,
+			externalParticipant: externalParticipant,
+			resource:            r,
+		}
+		if ars := diagramProcess.map_AllocatedResourceShapeKey_AllocatedResourceShape[key]; ars != nil {
+			visibleResources = append(visibleResources, visibleAllocatedResource{
+				resource: r,
+				shape:    ars,
+			})
+		}
+	})
+
+	hasLargeAllocatedIcon := false
+	for _, process := range processes {
+		if process == nil {
+			continue
+		}
+		key := allocatedProcessShapeKey{
+			externalParticipant: externalParticipant,
+			process:             process,
+		}
+		if diagramProcess.map_AllocatedProcessShapeKey_AllocatedProcessShape[key] != nil &&
+			strings.TrimSpace(process.SVG) != "" && process.IsSVG48x48 {
+			hasLargeAllocatedIcon = true
+			break
+		}
+	}
+	if !hasLargeAllocatedIcon {
+		for _, vr := range visibleResources {
+			if vr.resource != nil && strings.TrimSpace(vr.resource.SVG) != "" && vr.resource.IsSVG48x48 {
+				hasLargeAllocatedIcon = true
+				break
+			}
+		}
+	}
+
 	X_Offset := 35.0
-	Y_Offset := 20.0
+	cursorY := 10.0
+	bottomPadding := 5.0
+	if hasLargeAllocatedIcon {
+		X_Offset = 10.0 + largeAllocatedIconSize + 8.0
+		cursorY = 6.0
+		bottomPadding = 6.0
+	}
+	hasAnyItem := false
 
 	itemAnchorType := svg.RECT_TOP_LEFT
 	if rectAnchorType == svg.RECT_BOTTOM {
@@ -1720,14 +1839,24 @@ func (stager *Stager) drawAllocatedProcessesAndResourcesForOwner(
 		if allocatedProcessShape == nil {
 			continue
 		}
+		hasAnyItem = true
 
 		content := process.Name
 		if availableTextWidth > 0 && root != nil && root.NbPixPerCharacter > 0 {
 			content = strutils.WrapStringPreservingNewlinesScaled(content, availableTextWidth, float64(root.NbPixPerCharacter), 15.0, 16.0)
 		}
 
-		lineStart := totalLines
-		lineCenterY := Y_Offset + float64(lineStart)*HeightBetween2AttributeShapes
+		lines := strings.Split(content, "\n")
+		textHeight := float64(len(lines)) * HeightBetween2AttributeShapes
+		iconSize := allocatedIconSize
+		minRowHeight := HeightBetween2AttributeShapes
+		if strings.TrimSpace(process.SVG) != "" && process.IsSVG48x48 {
+			iconSize = largeAllocatedIconSize
+			minRowHeight = largeAllocatedRowMinHeight
+		}
+		rowHeight := math.Max(textHeight, minRowHeight)
+		rowCenterY := cursorY + rowHeight/2.0
+		firstLineCenterY := rowCenterY - float64(len(lines)-1)*HeightBetween2AttributeShapes/2.0
 
 		allocatedProcessText := &svg.RectAnchoredText{
 			Name:          allocatedProcessShape.Name,
@@ -1741,7 +1870,7 @@ func (stager *Stager) drawAllocatedProcessesAndResourcesForOwner(
 
 			DominantBaseline: svg.DominantBaselineMiddle,
 			X_Offset:         X_Offset,
-			Y_Offset:         lineCenterY,
+			Y_Offset:         firstLineCenterY,
 			RectAnchorType:   itemAnchorType,
 			TextAnchorType:   svg.TEXT_ANCHOR_START,
 			URLPath:          "../../../References/Processes/" + process.GetReferencePath() + "/index.html",
@@ -1749,47 +1878,85 @@ func (stager *Stager) drawAllocatedProcessesAndResourcesForOwner(
 		}
 		rect.RectAnchoredTexts = append(rect.RectAnchoredTexts, allocatedProcessText)
 
-		lines := strings.Split(content, "\n")
-		totalLines += len(lines)
-
 		if process.SVG != "" {
 			iconPaths := buildSVGRectAnchoredPaths(
 				process.GetName(),
 				process.SVG,
 				itemAnchorType,
 				10.0,
-				lineCenterY-allocatedIconSize/2.0,
-				allocatedIconSize,
+				rowCenterY-iconSize/2.0,
+				iconSize,
 				"#757575",
 			)
 			rect.RectAnchoredPaths = append(rect.RectAnchoredPaths, iconPaths...)
 		}
+
+		cursorY += rowHeight
 	}
 
 	// draw allocated resource shapes that are within the participant or external participant
-	for _, resource := range resources {
-		key := allocatedResourceShapeKey{
-			participant:         participant,
-			externalParticipant: externalParticipant,
-			resource:            resource,
-		}
-		allocatedResourceShape := diagramProcess.map_AllocatedResourceShapeKey_AllocatedResourceShape[key]
-		if allocatedResourceShape == nil {
-			continue
+	visibleIndexByResource := make(map[*Resource]int, len(visibleResources))
+	for idx, vr := range visibleResources {
+		visibleIndexByResource[vr.resource] = idx
+	}
+
+	type renderedResourceLayout struct {
+		depth   int
+		bottomY float64
+	}
+	const resourceHierarchyIndent = 16.0
+	renderedLayouts := make([]renderedResourceLayout, len(visibleResources))
+
+	for idx, vr := range visibleResources {
+		resource := vr.resource
+		allocatedResourceShape := vr.shape
+		hasAnyItem = true
+
+		depth := 0
+		visibleParentIdx := -1
+		visitedAnc := make(map[*Resource]bool)
+		visitedAnc[resource] = true
+		for anc := resource.parentResource; anc != nil && !visitedAnc[anc]; anc = anc.parentResource {
+			visitedAnc[anc] = true
+			if pIdx, ok := visibleIndexByResource[anc]; ok {
+				depth++
+				if visibleParentIdx == -1 {
+					visibleParentIdx = pIdx
+				}
+			}
 		}
 
+		isLargeIcon := strings.TrimSpace(resource.SVG) != "" && resource.IsSVG48x48
+		iconSize := allocatedIconSize
+		minRowHeight := HeightBetween2AttributeShapes
+		if isLargeIcon {
+			iconSize = largeAllocatedIconSize
+			minRowHeight = largeAllocatedRowMinHeight
+		}
+
+		itemIconX := 10.0 + float64(depth)*resourceHierarchyIndent
+		itemTextX := X_Offset + float64(depth)*resourceHierarchyIndent
+		itemAvailableTextWidth := rect.Width - itemTextX - 8.0
+
 		content := resource.Name
+		if diagramProcess.GetIsShowPrefix() && resource.GetComputedPrefix() != "" {
+			content = resource.GetComputedPrefix() + " " + content
+		}
 		if diagramProcess.GetIsShowPivotCorrespondences() {
 			if hook := formatAllocationHooks(resource.IF_to_allocations); hook != "" {
 				content += " [" + hook + "]"
 			}
 		}
-		if availableTextWidth > 0 && root != nil && root.NbPixPerCharacter > 0 {
-			content = strutils.WrapStringPreservingNewlinesScaled(content, availableTextWidth, float64(root.NbPixPerCharacter), 15.0, 16.0)
+		if itemAvailableTextWidth > 0 && root != nil && root.NbPixPerCharacter > 0 {
+			content = strutils.WrapStringPreservingNewlinesScaled(content, itemAvailableTextWidth, float64(root.NbPixPerCharacter), 15.0, 16.0)
 		}
 
-		lineStart := totalLines
-		lineCenterY := Y_Offset + float64(lineStart)*HeightBetween2AttributeShapes
+		lines := strings.Split(content, "\n")
+		textHeight := float64(len(lines)) * HeightBetween2AttributeShapes
+		rowHeight := math.Max(textHeight, minRowHeight)
+		rowCenterY := cursorY + rowHeight/2.0
+		firstLineCenterY := rowCenterY - float64(len(lines)-1)*HeightBetween2AttributeShapes/2.0
+		lastLineCenterY := firstLineCenterY + float64(len(lines)-1)*HeightBetween2AttributeShapes
 
 		allocatedResourceText := &svg.RectAnchoredText{
 			Name:          allocatedResourceShape.Name,
@@ -1802,8 +1969,8 @@ func (stager *Stager) drawAllocatedProcessesAndResourcesForOwner(
 			FontSize:      "15px",
 
 			DominantBaseline: svg.DominantBaselineMiddle,
-			X_Offset:         X_Offset,
-			Y_Offset:         lineCenterY,
+			X_Offset:         itemTextX,
+			Y_Offset:         firstLineCenterY,
 			RectAnchorType:   itemAnchorType,
 			TextAnchorType:   svg.TEXT_ANCHOR_START,
 			URLPath:          "../../../References/Resources/" + resource.GetReferencePath() + "/index.html",
@@ -1811,25 +1978,61 @@ func (stager *Stager) drawAllocatedProcessesAndResourcesForOwner(
 		}
 		rect.RectAnchoredTexts = append(rect.RectAnchoredTexts, allocatedResourceText)
 
-		lines := strings.Split(content, "\n")
-		totalLines += len(lines)
-
+		var iconPaths []*svg.RectAnchoredPath
 		if resource.SVG != "" {
-			iconPaths := buildSVGRectAnchoredPaths(
+			iconPaths = buildSVGRectAnchoredPaths(
 				resource.GetName(),
 				resource.SVG,
 				itemAnchorType,
-				10.0,
-				lineCenterY-allocatedIconSize/2.0,
-				allocatedIconSize,
+				itemIconX,
+				rowCenterY-iconSize/2.0,
+				iconSize,
 				"#757575",
 			)
 			rect.RectAnchoredPaths = append(rect.RectAnchoredPaths, iconPaths...)
 		}
+
+		bottomY := lastLineCenterY + 8.0
+		if len(iconPaths) > 0 && isLargeIcon {
+			if iconBottom := rowCenterY + iconSize/2.0 + 1.0; iconBottom > bottomY {
+				bottomY = iconBottom
+			}
+		}
+		renderedLayouts[idx] = renderedResourceLayout{
+			depth:   depth,
+			bottomY: bottomY,
+		}
+
+		if depth > 0 && visibleParentIdx >= 0 && visibleParentIdx < idx {
+			parentLayout := renderedLayouts[visibleParentIdx]
+			trunkX := 19.0 + float64(parentLayout.depth)*resourceHierarchyIndent
+			targetX := itemTextX - 5.0
+			if len(iconPaths) > 0 {
+				targetX = itemIconX - 3.0
+			}
+			connectorPath := &svg.RectAnchoredPath{
+				Name:                resource.GetName() + "_hierarchy_connector",
+				Definition:          fmt.Sprintf("M %g %g V %g H %g", trunkX, parentLayout.bottomY, rowCenterY, targetX),
+				X_Offset:            0,
+				Y_Offset:            0,
+				RectAnchorType:      itemAnchorType,
+				ScalePropotionnally: false,
+				Presentation: svg.Presentation{
+					Color:         "none",
+					FillOpacity:   0.0,
+					Stroke:        "#BDBDBD",
+					StrokeWidth:   1.0,
+					StrokeOpacity: 1.0,
+				},
+			}
+			rect.RectAnchoredPaths = append(rect.RectAnchoredPaths, connectorPath)
+		}
+
+		cursorY += rowHeight
 	}
 	// draw a rect around the allocated resource and process shapes if there is at least one
-	boxHeight = float64(totalLines)*HeightBetween2AttributeShapes + Y_Offset - 5.0
-	if totalLines > 0 {
+	boxHeight = cursorY + bottomPadding
+	if hasAnyItem {
 		lineWidth := 1.0
 		allocatedResourceRect = &svg.RectAnchoredRect{
 			Name:           ownerName + "_allocated_resources_and_processes",

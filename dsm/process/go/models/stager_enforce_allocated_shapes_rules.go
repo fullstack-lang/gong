@@ -19,11 +19,11 @@ func (stager *Stager) enforceAllocatedShapesRules() (needCommit bool) {
 			hasValidParticipantOwner := shape.Participant != nil &&
 				shape.ExternalParticipant == nil &&
 				shape.Resource != nil &&
-				slices.Contains(shape.Participant.Resources, shape.Resource)
+				isResourceReachableFromResources(shape.Participant.Resources, shape.Resource)
 			hasValidExternalParticipantOwner := shape.ExternalParticipant != nil &&
 				shape.Participant == nil &&
 				shape.Resource != nil &&
-				slices.Contains(shape.ExternalParticipant.Resources, shape.Resource)
+				isResourceReachableFromResources(shape.ExternalParticipant.Resources, shape.Resource)
 
 			isValid := (hasValidParticipantOwner || hasValidExternalParticipantOwner) && !seenResourceKeys[key]
 			if isValid {

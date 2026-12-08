@@ -114,3 +114,67 @@ func TestBuildSVGRectAnchoredPaths_BarePathFallback(t *testing.T) {
 		t.Errorf("AppliedScaling = %v, want %v", paths[0].AppliedScaling, wantScale)
 	}
 }
+
+func TestBuildSVGRectAnchoredPaths_48x48Variants(t *testing.T) {
+	// 1. 24x24 viewBox scaled up to 48x48 targetSize
+	svg24 := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20"/></svg>`
+	p24to48 := buildSVGRectAnchoredPaths("Icon24To48", svg24, svg.RECT_TOP_LEFT, 12.0, -54.0, SVGIconSize48, "#333333")
+	if len(p24to48) != 1 {
+		t.Fatalf("expected 1 path, got %d", len(p24to48))
+	}
+	if math.Abs(p24to48[0].AppliedScaling-2.0) > 1e-6 {
+		t.Errorf("24->48 AppliedScaling = %v, want 2.0", p24to48[0].AppliedScaling)
+	}
+	if math.Abs(p24to48[0].X_Offset-12.0) > 1e-6 || math.Abs(p24to48[0].Y_Offset-(-54.0)) > 1e-6 {
+		t.Errorf("24->48 offsets = (%v, %v), want (12, -54)", p24to48[0].X_Offset, p24to48[0].Y_Offset)
+	}
+
+	// 2. Native 48x48 viewBox at 48x48 targetSize
+	svg48 := `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/></svg>`
+	p48 := buildSVGRectAnchoredPaths("Icon48", svg48, svg.RECT_LEFT, 10.0, -24.0, SVGIconSize48, "#1976D2")
+	if len(p48) != 1 {
+		t.Fatalf("expected 1 path, got %d", len(p48))
+	}
+	if math.Abs(p48[0].AppliedScaling-1.0) > 1e-6 {
+		t.Errorf("48->48 AppliedScaling = %v, want 1.0", p48[0].AppliedScaling)
+	}
+
+	// 3. Material Symbols 48px optical size (viewBox="0 -960 960 960") at 48x48 targetSize
+	svgMat48 := `<svg xmlns="http://www.w3.org/2000/svg" height="48px" viewBox="0 -960 960 960" width="48px"><path d="M120-120v-720h720v720H120Z"/></svg>`
+	pMat48 := buildSVGRectAnchoredPaths("Mat48", svgMat48, svg.RECT_TOP_LEFT, 12.0, 6.0, SVGIconSize48, "#333333")
+	if len(pMat48) != 1 {
+		t.Fatalf("expected 1 path, got %d", len(pMat48))
+	}
+	if math.Abs(pMat48[0].AppliedScaling-0.05) > 1e-9 {
+		t.Errorf("Material 960->48 AppliedScaling = %v, want 0.05", pMat48[0].AppliedScaling)
+	}
+	// minY = -960 => yOffset = 6.0 - 0.05*(-960) = 54.0
+	if math.Abs(pMat48[0].Y_Offset-54.0) > 1e-6 {
+		t.Errorf("Material 960->48 Y_Offset = %v, want 54.0", pMat48[0].Y_Offset)
+	}
+
+	// 4. Bare path on a 48x48 grid
+	pBare48 := buildSVGRectAnchoredPaths("Bare48", "M 4 4 H 44 V 44 H 4 Z", svg.RECT_LEFT, 6.0, -24.0, SVGIconSize48, "#555555")
+	if len(pBare48) != 1 {
+		t.Fatalf("expected 1 path for 48x48 bare path, got %d", len(pBare48))
+	}
+	if math.Abs(pBare48[0].AppliedScaling-1.0) > 1e-6 {
+		t.Errorf("Bare 48->48 AppliedScaling = %v, want 1.0", pBare48[0].AppliedScaling)
+	}
+
+	// 5. Nested <g transform="scale(3)"> inside a 48x48 viewBox (e.g. 16x16 icon exported as 48x48)
+	svgTransformed := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g transform="translate(0,0) scale(3)" stroke="#2E7D32" stroke-width="1"><path d="M 2 2 H 14 V 14 H 2 Z"/></g></svg>`
+	pTf := buildSVGRectAnchoredPaths("Heli48", svgTransformed, svg.RECT_TOP_LEFT, 12.0, -54.0, SVGIconSize48, "#2E7D32")
+	if len(pTf) != 1 {
+		t.Fatalf("expected 1 transformed path, got %d", len(pTf))
+	}
+	if math.Abs(pTf[0].AppliedScaling-1.0) > 1e-6 {
+		t.Errorf("transformed 48->48 AppliedScaling = %v, want 1.0", pTf[0].AppliedScaling)
+	}
+	if pTf[0].Definition != "M 6 6 L 42 6 L 42 42 L 6 42 Z" {
+		t.Errorf("transformed path Definition = %q, want %q", pTf[0].Definition, "M 6 6 L 42 6 L 42 42 L 6 42 Z")
+	}
+	if math.Abs(pTf[0].StrokeWidth-3.0) > 1e-6 {
+		t.Errorf("transformed StrokeWidth = %v, want 3.0", pTf[0].StrokeWidth)
+	}
+}

@@ -10,6 +10,52 @@ import (
 	"github.com/fullstack-lang/gong/lib/svg/go/models/path"
 )
 
+const (
+	SVGIconScale2x     = 2.0
+	SVGIconSizeDefault = 24.0
+	SVGIconSize48      = 48.0
+)
+
+type svgMatrix struct {
+	a, b, c, d, e, f float64
+}
+
+func identitySVGMatrix() svgMatrix {
+	return svgMatrix{a: 1, d: 1}
+}
+
+func (m svgMatrix) isIdentity() bool {
+	return math.Abs(m.a-1) < 1e-9 &&
+		math.Abs(m.b) < 1e-9 &&
+		math.Abs(m.c) < 1e-9 &&
+		math.Abs(m.d-1) < 1e-9 &&
+		math.Abs(m.e) < 1e-9 &&
+		math.Abs(m.f) < 1e-9
+}
+
+func (m svgMatrix) mul(n svgMatrix) svgMatrix {
+	return svgMatrix{
+		a: m.a*n.a + m.c*n.b,
+		b: m.b*n.a + m.d*n.b,
+		c: m.a*n.c + m.c*n.d,
+		d: m.b*n.c + m.d*n.d,
+		e: m.a*n.e + m.c*n.f + m.e,
+		f: m.b*n.e + m.d*n.f + m.f,
+	}
+}
+
+func (m svgMatrix) applyPoint(x, y float64) (float64, float64) {
+	return m.a*x + m.c*y + m.e, m.b*x + m.d*y + m.f
+}
+
+func (m svgMatrix) uniformScale() float64 {
+	det := math.Abs(m.a*m.d - m.b*m.c)
+	if det <= 0 {
+		return 1.0
+	}
+	return math.Sqrt(det)
+}
+
 type svgStyleState struct {
 	fill                     string
 	stroke                   string
@@ -17,6 +63,7 @@ type svgStyleState struct {
 	fillOpacity              float64
 	strokeOpacity            float64
 	hasExplicitStrokeOpacity bool
+	transform                svgMatrix
 }
 
 func defaultSVGStyleState() svgStyleState {
@@ -26,6 +73,7 @@ func defaultSVGStyleState() svgStyleState {
 		strokeWidth:   1.0,
 		fillOpacity:   1.0,
 		strokeOpacity: 1.0,
+		transform:     identitySVGMatrix(),
 	}
 }
 
@@ -82,6 +130,10 @@ func (st svgStyleState) withAttrs(attrs map[string]string) svgStyleState {
 			}
 			applyKV(decl[:colon], decl[colon+1:])
 		}
+	}
+
+	if tf, ok := attrs["transform"]; ok && strings.TrimSpace(tf) != "" {
+		next.transform = st.transform.mul(parseSVGTransform(tf))
 	}
 
 	return next
@@ -218,9 +270,14 @@ func buildSVGRectAnchoredPaths(
 		}
 
 		if d := svgElementToPathD(tagName, attrs); d != "" {
+			shapeStyle := curStyle
+			if !curStyle.transform.isIdentity() {
+				d = transformSVGPathD(d, curStyle.transform)
+				shapeStyle.strokeWidth *= curStyle.transform.uniformScale()
+			}
 			shapes = append(shapes, parsedShape{
 				definition: d,
-				style:      curStyle,
+				style:      shapeStyle,
 			})
 		}
 
@@ -649,6 +706,9 @@ func inferBarePathViewBox(d string) (minX, minY, vbW, vbH float64) {
 		}
 		return 0, 0, 24, 24
 	}
+	if maxCoord <= 48.0 {
+		return 0, 0, 48, 48
+	}
 	return 0, 0, maxCoord, maxCoord
 }
 
@@ -664,4 +724,308 @@ func clamp01(v float64) float64 {
 		return 1
 	}
 	return v
+}
+
+func parseSVGTransform(s string) svgMatrix {
+	res := identitySVGMatrix()
+	i := 0
+	n := len(s)
+	for i < n {
+		for i < n && (isSVGWhitespace(s[i]) || s[i] == ',') {
+			i++
+		}
+		if i >= n {
+			break
+		}
+		nameStart := i
+		for i < n && s[i] != '(' && !isSVGWhitespace(s[i]) {
+			i++
+		}
+		fn := strings.ToLower(strings.TrimSpace(s[nameStart:i]))
+		for i < n && isSVGWhitespace(s[i]) {
+			i++
+		}
+		if i >= n || s[i] != '(' {
+			break
+		}
+		i++ // skip '('
+		argStart := i
+		for i < n && s[i] != ')' {
+			i++
+		}
+		args := parseSVGNumberList(s[argStart:i])
+		if i < n && s[i] == ')' {
+			i++
+		}
+		switch fn {
+		case "translate":
+			if len(args) >= 1 {
+				tx := args[0]
+				ty := 0.0
+				if len(args) >= 2 {
+					ty = args[1]
+				}
+				res = res.mul(svgMatrix{a: 1, d: 1, e: tx, f: ty})
+			}
+		case "scale":
+			if len(args) >= 1 {
+				sx := args[0]
+				sy := sx
+				if len(args) >= 2 {
+					sy = args[1]
+				}
+				res = res.mul(svgMatrix{a: sx, d: sy})
+			}
+		case "rotate":
+			if len(args) >= 1 {
+				rad := args[0] * math.Pi / 180.0
+				cosA, sinA := math.Cos(rad), math.Sin(rad)
+				if len(args) >= 3 {
+					cx, cy := args[1], args[2]
+					res = res.mul(svgMatrix{a: 1, d: 1, e: cx, f: cy})
+					res = res.mul(svgMatrix{a: cosA, b: sinA, c: -sinA, d: cosA})
+					res = res.mul(svgMatrix{a: 1, d: 1, e: -cx, f: -cy})
+				} else {
+					res = res.mul(svgMatrix{a: cosA, b: sinA, c: -sinA, d: cosA})
+				}
+			}
+		case "matrix":
+			if len(args) >= 6 {
+				res = res.mul(svgMatrix{
+					a: args[0], b: args[1], c: args[2],
+					d: args[3], e: args[4], f: args[5],
+				})
+			}
+		}
+	}
+	return res
+}
+
+func transformSVGPathD(d string, m svgMatrix) string {
+	if m.isIdentity() {
+		return d
+	}
+	var out strings.Builder
+	curX, curY := 0.0, 0.0
+	startX, startY := 0.0, 0.0
+	var cmd byte
+	i := 0
+	n := len(d)
+
+	readNumber := func() (float64, bool) {
+		for i < n && (isSVGWhitespace(d[i]) || d[i] == ',') {
+			i++
+		}
+		if i >= n {
+			return 0, false
+		}
+		start := i
+		if d[i] == '+' || d[i] == '-' {
+			i++
+		}
+		hasDot := false
+		hasDigit := false
+		for i < n {
+			c := d[i]
+			if c >= '0' && c <= '9' {
+				hasDigit = true
+				i++
+			} else if c == '.' && !hasDot {
+				hasDot = true
+				i++
+			} else if (c == 'e' || c == 'E') && hasDigit {
+				i++
+				if i < n && (d[i] == '+' || d[i] == '-') {
+					i++
+				}
+			} else {
+				break
+			}
+		}
+		if !hasDigit {
+			i = start
+			return 0, false
+		}
+		v, err := strconv.ParseFloat(d[start:i], 64)
+		if err != nil {
+			return 0, false
+		}
+		return v, true
+	}
+
+	readFlag := func() (int, bool) {
+		for i < n && (isSVGWhitespace(d[i]) || d[i] == ',') {
+			i++
+		}
+		if i < n && (d[i] == '0' || d[i] == '1') {
+			v := int(d[i] - '0')
+			i++
+			return v, true
+		}
+		f, ok := readNumber()
+		if !ok {
+			return 0, false
+		}
+		if f != 0 {
+			return 1, true
+		}
+		return 0, true
+	}
+
+	det := m.a*m.d - m.b*m.c
+	sx := math.Hypot(m.a, m.b)
+	sy := math.Hypot(m.c, m.d)
+
+	for i < n {
+		for i < n && (isSVGWhitespace(d[i]) || d[i] == ',') {
+			i++
+		}
+		if i >= n {
+			break
+		}
+		c := d[i]
+		if (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') {
+			cmd = c
+			i++
+			if cmd == 'Z' || cmd == 'z' {
+				out.WriteString(" Z")
+				curX, curY = startX, startY
+				continue
+			}
+		} else if cmd == 0 {
+			break
+		}
+
+		isRel := cmd >= 'a' && cmd <= 'z'
+		upper := cmd
+		if isRel {
+			upper = cmd - 'a' + 'A'
+		}
+
+		switch upper {
+		case 'M':
+			x, ok1 := readNumber()
+			y, ok2 := readNumber()
+			if !ok1 || !ok2 {
+				return strings.TrimSpace(out.String())
+			}
+			if isRel {
+				x += curX
+				y += curY
+			}
+			tx, ty := m.applyPoint(x, y)
+			fmt.Fprintf(&out, " M %g %g", tx, ty)
+			curX, curY = x, y
+			startX, startY = x, y
+			if isRel {
+				cmd = 'l'
+			} else {
+				cmd = 'L'
+			}
+		case 'L', 'T':
+			x, ok1 := readNumber()
+			y, ok2 := readNumber()
+			if !ok1 || !ok2 {
+				return strings.TrimSpace(out.String())
+			}
+			if isRel {
+				x += curX
+				y += curY
+			}
+			tx, ty := m.applyPoint(x, y)
+			fmt.Fprintf(&out, " %c %g %g", upper, tx, ty)
+			curX, curY = x, y
+		case 'H':
+			x, ok := readNumber()
+			if !ok {
+				return strings.TrimSpace(out.String())
+			}
+			if isRel {
+				x += curX
+			}
+			tx, ty := m.applyPoint(x, curY)
+			fmt.Fprintf(&out, " L %g %g", tx, ty)
+			curX = x
+		case 'V':
+			y, ok := readNumber()
+			if !ok {
+				return strings.TrimSpace(out.String())
+			}
+			if isRel {
+				y += curY
+			}
+			tx, ty := m.applyPoint(curX, y)
+			fmt.Fprintf(&out, " L %g %g", tx, ty)
+			curY = y
+		case 'Q', 'S':
+			x1, ok1 := readNumber()
+			y1, ok2 := readNumber()
+			x, ok3 := readNumber()
+			y, ok4 := readNumber()
+			if !ok1 || !ok2 || !ok3 || !ok4 {
+				return strings.TrimSpace(out.String())
+			}
+			if isRel {
+				x1 += curX
+				y1 += curY
+				x += curX
+				y += curY
+			}
+			tx1, ty1 := m.applyPoint(x1, y1)
+			tx, ty := m.applyPoint(x, y)
+			fmt.Fprintf(&out, " %c %g %g %g %g", upper, tx1, ty1, tx, ty)
+			curX, curY = x, y
+		case 'C':
+			x1, ok1 := readNumber()
+			y1, ok2 := readNumber()
+			x2, ok3 := readNumber()
+			y2, ok4 := readNumber()
+			x, ok5 := readNumber()
+			y, ok6 := readNumber()
+			if !ok1 || !ok2 || !ok3 || !ok4 || !ok5 || !ok6 {
+				return strings.TrimSpace(out.String())
+			}
+			if isRel {
+				x1 += curX
+				y1 += curY
+				x2 += curX
+				y2 += curY
+				x += curX
+				y += curY
+			}
+			tx1, ty1 := m.applyPoint(x1, y1)
+			tx2, ty2 := m.applyPoint(x2, y2)
+			tx, ty := m.applyPoint(x, y)
+			fmt.Fprintf(&out, " C %g %g %g %g %g %g", tx1, ty1, tx2, ty2, tx, ty)
+			curX, curY = x, y
+		case 'A':
+			rx, ok1 := readNumber()
+			ry, ok2 := readNumber()
+			rot, ok3 := readNumber()
+			largeArc, ok4 := readFlag()
+			sweep, ok5 := readFlag()
+			x, ok6 := readNumber()
+			y, ok7 := readNumber()
+			if !ok1 || !ok2 || !ok3 || !ok4 || !ok5 || !ok6 || !ok7 {
+				return strings.TrimSpace(out.String())
+			}
+			if isRel {
+				x += curX
+				y += curY
+			}
+			if det < 0 {
+				if sweep == 0 {
+					sweep = 1
+				} else {
+					sweep = 0
+				}
+			}
+			tx, ty := m.applyPoint(x, y)
+			fmt.Fprintf(&out, " A %g %g %g %d %d %g %g", rx*sx, ry*sy, rot, largeArc, sweep, tx, ty)
+			curX, curY = x, y
+		default:
+			return d
+		}
+	}
+	return strings.TrimSpace(out.String())
 }

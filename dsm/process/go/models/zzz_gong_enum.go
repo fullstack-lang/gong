@@ -2,6 +2,107 @@
 package models
 
 // insertion point of enum utility functions
+// Utility function for DataFlowDirection
+// if enum values are string, it is stored with the value
+// if enum values are int, they are stored with the code of the value
+func (dataflowdirection DataFlowDirection) ToString() (res string) {
+
+	// migration of former implementation of enum
+	switch dataflowdirection {
+	// insertion code per enum code
+	case Unspecified:
+		res = "Unspecified"
+	case Forward:
+		res = "Forward"
+	case Backward:
+		res = "Backward"
+	case BothWays:
+		res = "BothWays"
+	}
+	return
+}
+
+func (dataflowdirection *DataFlowDirection) FromString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "Unspecified":
+		*dataflowdirection = Unspecified
+		return
+	case "Forward":
+		*dataflowdirection = Forward
+		return
+	case "Backward":
+		*dataflowdirection = Backward
+		return
+	case "BothWays":
+		*dataflowdirection = BothWays
+		return
+	default:
+		return errUnkownEnum
+	}
+}
+
+func (dataflowdirection *DataFlowDirection) FromCodeString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "Unspecified":
+		*dataflowdirection = Unspecified
+	case "Forward":
+		*dataflowdirection = Forward
+	case "Backward":
+		*dataflowdirection = Backward
+	case "BothWays":
+		*dataflowdirection = BothWays
+	default:
+		err = errUnkownEnum
+	}
+	return
+}
+
+func (dataflowdirection *DataFlowDirection) ToCodeString() (res string) {
+
+	switch *dataflowdirection {
+	// insertion code per enum code
+	case Unspecified:
+		res = "Unspecified"
+	case Forward:
+		res = "Forward"
+	case Backward:
+		res = "Backward"
+	case BothWays:
+		res = "BothWays"
+	}
+	return
+}
+
+func (dataflowdirection DataFlowDirection) Codes() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "Unspecified")
+	res = append(res, "Forward")
+	res = append(res, "Backward")
+	res = append(res, "BothWays")
+
+	return
+}
+
+func (dataflowdirection DataFlowDirection) CodeValues() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "Unspecified")
+	res = append(res, "Forward")
+	res = append(res, "Backward")
+	res = append(res, "BothWays")
+
+	return
+}
+
 // Utility function for DataFlowType
 // if enum values are string, it is stored with the value
 // if enum values are int, they are stored with the code of the value

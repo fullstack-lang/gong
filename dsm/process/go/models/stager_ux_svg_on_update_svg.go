@@ -115,6 +115,7 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 		} else {
 			dataFlow := (&DataFlow{
 				Type:      DataFlow_Task2Task,
+				Direction: Forward,
 				StartTask: startTask,
 				EndTask:   endTask,
 			})
@@ -147,6 +148,7 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 
 		dataFlow := (&DataFlow{
 			Type:             DataFlow_ExternalParticipant2Task,
+			Direction:        Forward,
 			StartParticipant: startExternalParticipant,
 			EndTask:          endTask,
 		})
@@ -174,6 +176,7 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 
 		dataFlow := (&DataFlow{
 			Type:           DataFlow_Task2ExternalParticipant,
+			Direction:      Forward,
 			StartTask:      startTask,
 			EndParticipant: endExternalParticipant,
 		})
@@ -209,6 +212,7 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 		if dataFlow == nil {
 			dataFlow = (&DataFlow{
 				Type:           DataFlow_DataStore2Task,
+				Direction:      Forward,
 				StartDataStore: startDataStore,
 				EndTask:        endTask,
 			})
@@ -256,6 +260,7 @@ func (stager *Stager) onUpdateSVG(frontSVG *svg.SVG) {
 		if dataFlow == nil {
 			dataFlow = (&DataFlow{
 				Type:         DataFlow_Task2DataStore,
+				Direction:    Forward,
 				StartTask:    startTask,
 				EndDataStore: endDataStore,
 			})

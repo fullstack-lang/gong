@@ -211,6 +211,11 @@ func (stager *Stager) enforceDataFlowRules() (needCommit bool) {
 			}
 		}
 
+		if dataFlow.Direction == "" {
+			dataFlow.Direction = Forward
+			needCommit = true
+		}
+
 	}
 
 	return

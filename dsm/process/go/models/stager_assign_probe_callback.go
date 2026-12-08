@@ -49,10 +49,11 @@ func (stager *Stager) assignProbeCallback() bool {
 }
 
 func (stager *Stager) onParticipantResourcesUpdate(participant *Participant) {
+	reachableResources := collectReachableResources(participant.Resources)
 	for _, diagram := range stager.stage.GetInstancesSorted[*DiagramProcess]() {
 		var valid []*AllocatedResourceShape
 		for _, shape := range diagram.AllocatedResourceShapes {
-			if shape.Participant == participant && (shape.Resource == nil || !slices.Contains(participant.Resources, shape.Resource)) {
+			if shape.Participant == participant && (shape.Resource == nil || !reachableResources[shape.Resource]) {
 				shape.Unstage(stager.stage)
 				continue
 			}
@@ -101,10 +102,11 @@ func (stager *Stager) onParticipantResourcesUpdate(participant *Participant) {
 }
 
 func (stager *Stager) onExternalParticipantResourcesUpdate(externalParticipant *ExternalParticipant) {
+	reachableResources := collectReachableResources(externalParticipant.Resources)
 	for _, diagram := range stager.stage.GetInstancesSorted[*DiagramProcess]() {
 		var valid []*AllocatedResourceShape
 		for _, shape := range diagram.AllocatedResourceShapes {
-			if shape.ExternalParticipant == externalParticipant && (shape.Resource == nil || !slices.Contains(externalParticipant.Resources, shape.Resource)) {
+			if shape.ExternalParticipant == externalParticipant && (shape.Resource == nil || !reachableResources[shape.Resource]) {
 				shape.Unstage(stager.stage)
 				continue
 			}

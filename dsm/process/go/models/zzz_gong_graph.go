@@ -348,6 +348,9 @@ func (datastore *DataStore) GongStageBranch(stage *Stage) {
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _datastore := range datastore.SubDataStores {
+		stage.StageBranch(_datastore)
+	}
 	for _, _data := range datastore.Datas {
 		stage.StageBranch(_data)
 	}
@@ -813,6 +816,9 @@ func (resource *Resource) GongStageBranch(stage *Stage) {
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _resource := range resource.SubResources {
+		stage.StageBranch(_resource)
+	}
 
 }
 
@@ -1168,6 +1174,9 @@ func GongCopyBranchDataStore(mapOrigCopy map[any]any, datastoreFrom *DataStore) 
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _datastore := range datastoreFrom.SubDataStores {
+		datastoreTo.SubDataStores = append(datastoreTo.SubDataStores, GongCopyBranchDataStore(mapOrigCopy, _datastore))
+	}
 	for _, _data := range datastoreFrom.Datas {
 		datastoreTo.Datas = append(datastoreTo.Datas, GongCopyBranchData(mapOrigCopy, _data))
 	}
@@ -1633,6 +1642,9 @@ func GongCopyBranchResource(mapOrigCopy map[any]any, resourceFrom *Resource) (re
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _resource := range resourceFrom.SubResources {
+		resourceTo.SubResources = append(resourceTo.SubResources, GongCopyBranchResource(mapOrigCopy, _resource))
+	}
 
 	return
 }
@@ -1880,6 +1892,9 @@ func (datastore *DataStore) GongUnstageBranch(stage *Stage) {
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _datastore := range datastore.SubDataStores {
+		stage.UnstageBranch(_datastore)
+	}
 	for _, _data := range datastore.Datas {
 		stage.UnstageBranch(_data)
 	}
@@ -2345,6 +2360,9 @@ func (resource *Resource) GongUnstageBranch(stage *Stage) {
 	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _resource := range resource.SubResources {
+		stage.UnstageBranch(_resource)
+	}
 
 }
 
@@ -2449,6 +2467,7 @@ func (reference *DataShape) GongReconstructPointersFromReferences(stage *Stage, 
 func (reference *DataStore) GongReconstructPointersFromReferences(stage *Stage, instance *DataStore) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.SubDataStores, stage.DataStores_reference, instance.SubDataStores)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Datas, stage.Datas_reference, instance.Datas)
 }
 
@@ -2604,6 +2623,7 @@ func (reference *ProcessShape) GongReconstructPointersFromReferences(stage *Stag
 func (reference *Resource) GongReconstructPointersFromReferences(stage *Stage, instance *Resource) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.SubResources, stage.Resources_reference, instance.SubResources)
 }
 
 func (reference *Task) GongReconstructPointersFromReferences(stage *Stage, instance *Task) {
@@ -2683,6 +2703,7 @@ func (reference *DataShape) GongReconstructPointersFromInstances(stage *Stage) {
 func (reference *DataStore) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.SubDataStores, stage.DataStores_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Datas, stage.Datas_instance)
 }
 
@@ -2838,6 +2859,7 @@ func (reference *ProcessShape) GongReconstructPointersFromInstances(stage *Stage
 func (reference *Resource) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.SubResources, stage.Resources_instance)
 }
 
 func (reference *Task) GongReconstructPointersFromInstances(stage *Stage) {
@@ -3006,6 +3028,9 @@ func (data *Data) GongDiff(stage *Stage, dataOther *Data) (diffs []string) {
 	if data.SVG != dataOther.SVG {
 		diffs = append(diffs, data.GongMarshallField(stage, "SVG"))
 	}
+	if data.IsSVG48x48 != dataOther.IsSVG48x48 {
+		diffs = append(diffs, data.GongMarshallField(stage, "IsSVG48x48"))
+	}
 
 	return
 }
@@ -3022,6 +3047,9 @@ func (dataflow *DataFlow) GongDiff(stage *Stage, dataflowOther *DataFlow) (diffs
 	}
 	if dataflow.Description != dataflowOther.Description {
 		diffs = append(diffs, dataflow.GongMarshallField(stage, "Description"))
+	}
+	if dataflow.Direction != dataflowOther.Direction {
+		diffs = append(diffs, dataflow.GongMarshallField(stage, "Direction"))
 	}
 	if dataflow.ComputedPrefix != dataflowOther.ComputedPrefix {
 		diffs = append(diffs, dataflow.GongMarshallField(stage, "ComputedPrefix"))
@@ -3191,6 +3219,12 @@ func (datastore *DataStore) GongDiff(stage *Stage, datastoreOther *DataStore) (d
 	if datastore.Description != datastoreOther.Description {
 		diffs = append(diffs, datastore.GongMarshallField(stage, "Description"))
 	}
+	if ops := __gong__diffSliceOfPointers(stage, datastore, "SubDataStores", datastoreOther.SubDataStores, datastore.SubDataStores); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if datastore.IsSubDataStoresNodeExpanded != datastoreOther.IsSubDataStoresNodeExpanded {
+		diffs = append(diffs, datastore.GongMarshallField(stage, "IsSubDataStoresNodeExpanded"))
+	}
 	if ops := __gong__diffSliceOfPointers(stage, datastore, "Datas", datastoreOther.Datas, datastore.Datas); ops != "" {
 		diffs = append(diffs, ops)
 	}
@@ -3205,6 +3239,9 @@ func (datastore *DataStore) GongDiff(stage *Stage, datastoreOther *DataStore) (d
 	}
 	if datastore.SVG != datastoreOther.SVG {
 		diffs = append(diffs, datastore.GongMarshallField(stage, "SVG"))
+	}
+	if datastore.IsSVG48x48 != datastoreOther.IsSVG48x48 {
+		diffs = append(diffs, datastore.GongMarshallField(stage, "IsSVG48x48"))
 	}
 
 	return
@@ -3439,6 +3476,9 @@ func (externalparticipant *ExternalParticipant) GongDiff(stage *Stage, externalp
 	}
 	if externalparticipant.SVG != externalparticipantOther.SVG {
 		diffs = append(diffs, externalparticipant.GongMarshallField(stage, "SVG"))
+	}
+	if externalparticipant.IsSVG48x48 != externalparticipantOther.IsSVG48x48 {
+		diffs = append(diffs, externalparticipant.GongMarshallField(stage, "IsSVG48x48"))
 	}
 	if ops := __gong__diffSliceOfPointers(stage, externalparticipant, "Resources", externalparticipantOther.Resources, externalparticipant.Resources); ops != "" {
 		diffs = append(diffs, ops)
@@ -3918,6 +3958,9 @@ func (participant *Participant) GongDiff(stage *Stage, participantOther *Partici
 	if participant.SVG != participantOther.SVG {
 		diffs = append(diffs, participant.GongMarshallField(stage, "SVG"))
 	}
+	if participant.IsSVG48x48 != participantOther.IsSVG48x48 {
+		diffs = append(diffs, participant.GongMarshallField(stage, "IsSVG48x48"))
+	}
 	if ops := __gong__diffSliceOfPointers(stage, participant, "Resources", participantOther.Resources, participant.Resources); ops != "" {
 		diffs = append(diffs, ops)
 	}
@@ -4048,6 +4091,9 @@ func (process *Process) GongDiff(stage *Stage, processOther *Process) (diffs []s
 	if process.SVG != processOther.SVG {
 		diffs = append(diffs, process.GongMarshallField(stage, "SVG"))
 	}
+	if process.IsSVG48x48 != processOther.IsSVG48x48 {
+		diffs = append(diffs, process.GongMarshallField(stage, "IsSVG48x48"))
+	}
 	if ops := __gong__diffSliceOfPointers(stage, process, "DiagramProcesss", processOther.DiagramProcesss, process.DiagramProcesss); ops != "" {
 		diffs = append(diffs, ops)
 	}
@@ -4160,6 +4206,12 @@ func (resource *Resource) GongDiff(stage *Stage, resourceOther *Resource) (diffs
 	if resource.Description != resourceOther.Description {
 		diffs = append(diffs, resource.GongMarshallField(stage, "Description"))
 	}
+	if ops := __gong__diffSliceOfPointers(stage, resource, "SubResources", resourceOther.SubResources, resource.SubResources); ops != "" {
+		diffs = append(diffs, ops)
+	}
+	if resource.IsSubResourcesNodeExpanded != resourceOther.IsSubResourcesNodeExpanded {
+		diffs = append(diffs, resource.GongMarshallField(stage, "IsSubResourcesNodeExpanded"))
+	}
 	if resource.ComputedPrefix != resourceOther.ComputedPrefix {
 		diffs = append(diffs, resource.GongMarshallField(stage, "ComputedPrefix"))
 	}
@@ -4168,6 +4220,9 @@ func (resource *Resource) GongDiff(stage *Stage, resourceOther *Resource) (diffs
 	}
 	if resource.SVG != resourceOther.SVG {
 		diffs = append(diffs, resource.GongMarshallField(stage, "SVG"))
+	}
+	if resource.IsSVG48x48 != resourceOther.IsSVG48x48 {
+		diffs = append(diffs, resource.GongMarshallField(stage, "IsSVG48x48"))
 	}
 
 	return

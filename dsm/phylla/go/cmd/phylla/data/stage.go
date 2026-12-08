@@ -948,10 +948,10 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000000_.RhombusInsideAngle = 146.000000
 	__models__PlantAbstract__00000000_.RhombusSideLength = 95.000000
 	__models__PlantAbstract__00000000_.PlantType = models.TubeVase
-	__models__PlantAbstract__00000000_.CurrentView = models.VIEW_RAYTRACED_RENDER
+	__models__PlantAbstract__00000000_.CurrentView = models.VIEW_TUBE_VASE_3D
 	__models__PlantAbstract__00000000_.ComputedPrefix = ``
 	__models__PlantAbstract__00000000_.IsExpanded = false
-	__models__PlantAbstract__00000000_.IsSelected = false
+	__models__PlantAbstract__00000000_.IsSelected = true
 	__models__PlantAbstract__00000000_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000000_.IsPlant3DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000000_.IsVase2DDiagramsNodeExpanded = false
@@ -1109,7 +1109,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000007_.RhombusInsideAngle = 148.000000
 	__models__PlantAbstract__00000007_.RhombusSideLength = 180.000000
 	__models__PlantAbstract__00000007_.PlantType = models.Mirror
-	__models__PlantAbstract__00000007_.CurrentView = models.VIEW_RAYTRACED_RENDER
+	__models__PlantAbstract__00000007_.CurrentView = models.VIEW_MIRROR_3D
 	__models__PlantAbstract__00000007_.ComputedPrefix = ``
 	__models__PlantAbstract__00000007_.IsExpanded = true
 	__models__PlantAbstract__00000007_.IsSelected = false
@@ -1135,7 +1135,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000008_.CurrentView = models.VIEW_RAYTRACED_RENDER
 	__models__PlantAbstract__00000008_.ComputedPrefix = ``
 	__models__PlantAbstract__00000008_.IsExpanded = true
-	__models__PlantAbstract__00000008_.IsSelected = true
+	__models__PlantAbstract__00000008_.IsSelected = false
 	__models__PlantAbstract__00000008_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.IsPlant3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000008_.IsVase2DDiagramsNodeExpanded = false
@@ -1155,9 +1155,9 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000009_.RhombusInsideAngle = 130.000000
 	__models__PlantAbstract__00000009_.RhombusSideLength = 100.000000
 	__models__PlantAbstract__00000009_.PlantType = models.VaseTrapeze
-	__models__PlantAbstract__00000009_.CurrentView = models.VIEW_RAYTRACED_RENDER
+	__models__PlantAbstract__00000009_.CurrentView = models.VIEW_VASE_TRAPEZE_3D
 	__models__PlantAbstract__00000009_.ComputedPrefix = ``
-	__models__PlantAbstract__00000009_.IsExpanded = true
+	__models__PlantAbstract__00000009_.IsExpanded = false
 	__models__PlantAbstract__00000009_.IsSelected = false
 	__models__PlantAbstract__00000009_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000009_.IsPlant3DDiagramsNodeExpanded = true
@@ -1425,7 +1425,7 @@ func _(stage *models.Stage) {
 	__models__Table3DDiagram__00000000_.IsHiddenTableExtensions3DShape = false
 	__models__Table3DDiagram__00000000_.IsHiddenTableLegs3DShape = false
 	__models__Table3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
-	__models__Table3DDiagram__00000000_.IsChecked = true
+	__models__Table3DDiagram__00000000_.IsChecked = false
 	__models__Table3DDiagram__00000000_.ComputedPrefix = ``
 	__models__Table3DDiagram__00000000_.IsExpanded = true
 	__models__TopCurvePlane1Shape__00000000_.Name = `Plant 1-TubeVase3DDiagram-TopCurvePlane1Shape`
@@ -1466,7 +1466,7 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000000_.IsCutoffFlipped = false
 	__models__TubeVase3DDiagram__00000000_.CutoffAxis = models.CutoffAxisX
 	__models__TubeVase3DDiagram__00000000_.CutoffOffset = 0.000000
-	__models__TubeVase3DDiagram__00000000_.IsChecked = false
+	__models__TubeVase3DDiagram__00000000_.IsChecked = true
 	__models__TubeVase3DDiagram__00000000_.ComputedPrefix = ``
 	__models__TubeVase3DDiagram__00000000_.IsExpanded = true
 	__models__TubeVase3DDiagram__00000001_.Name = `Flower Pot-TubeVase3DDiagram`

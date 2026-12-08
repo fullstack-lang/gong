@@ -52,6 +52,13 @@ func (stage *Stage) ComputeReverseMaps() {
 
 	// Compute reverse map for named struct DataStore
 	// insertion point per field
+	stage.DataStore_SubDataStores_reverseMap = make(map[*DataStore]*DataStore)
+	for datastore := range stage.DataStores {
+		_ = datastore
+		for _, _datastore := range datastore.SubDataStores {
+			stage.DataStore_SubDataStores_reverseMap[_datastore] = datastore
+		}
+	}
 	stage.DataStore_Datas_reverseMap = make(map[*Data]*DataStore)
 	for datastore := range stage.DataStores {
 		_ = datastore
@@ -551,6 +558,16 @@ func (stage *Stage) ComputeReverseMaps() {
 		_ = process
 		for _, _externalparticipant := range process.ExternalParticipantWhoseNodeIsExpanded {
 			stage.Process_ExternalParticipantWhoseNodeIsExpanded_reverseMap[_externalparticipant] = process
+		}
+	}
+
+	// Compute reverse map for named struct Resource
+	// insertion point per field
+	stage.Resource_SubResources_reverseMap = make(map[*Resource]*Resource)
+	for resource := range stage.Resources {
+		_ = resource
+		for _, _resource := range resource.SubResources {
+			stage.Resource_SubResources_reverseMap[_resource] = resource
 		}
 	}
 

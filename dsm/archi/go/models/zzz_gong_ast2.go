@@ -2723,6 +2723,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsExpanded = GongExtractBool(rhs)
 					case "SVG":
 						inst.SVG = GongExtractString(rhs)
+					case "IsSVG48x48":
+						inst.IsSVG48x48 = GongExtractBool(rhs)
 					case "IF_to_data_correspondences":
 						GongUnmarshallSliceOfInterfaces(&inst.IF_to_data_correspondences, rhs, identifierMap)
 					}
@@ -2734,6 +2736,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						__gong__assignSliceOfPointers(&inst.Datas, rhs, identifierMap)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "Direction":
+						GongUnmarshallEnum(&inst.Direction, rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
@@ -2839,6 +2843,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Acronym = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "SubDataStores":
+						__gong__assignSliceOfPointers(&inst.SubDataStores, rhs, identifierMap)
+					case "IsSubDataStoresNodeExpanded":
+						inst.IsSubDataStoresNodeExpanded = GongExtractBool(rhs)
 					case "Datas":
 						__gong__assignSliceOfPointers(&inst.Datas, rhs, identifierMap)
 					case "IsDatasNodeExpanded":
@@ -2849,6 +2857,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsExpanded = GongExtractBool(rhs)
 					case "SVG":
 						inst.SVG = GongExtractString(rhs)
+					case "IsSVG48x48":
+						inst.IsSVG48x48 = GongExtractBool(rhs)
 					}
 				case *process.DataStoreShape:
 					switch fieldName {
@@ -2998,6 +3008,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Description = GongExtractString(rhs)
 					case "SVG":
 						inst.SVG = GongExtractString(rhs)
+					case "IsSVG48x48":
+						inst.IsSVG48x48 = GongExtractBool(rhs)
 					case "Resources":
 						__gong__assignSliceOfPointers(&inst.Resources, rhs, identifierMap)
 					case "IsResourcesNodeExpanded":
@@ -3298,6 +3310,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Description = GongExtractString(rhs)
 					case "SVG":
 						inst.SVG = GongExtractString(rhs)
+					case "IsSVG48x48":
+						inst.IsSVG48x48 = GongExtractBool(rhs)
 					case "Resources":
 						__gong__assignSliceOfPointers(&inst.Resources, rhs, identifierMap)
 					case "IsResourcesNodeExpanded":
@@ -3382,6 +3396,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsExpanded = GongExtractBool(rhs)
 					case "SVG":
 						inst.SVG = GongExtractString(rhs)
+					case "IsSVG48x48":
+						inst.IsSVG48x48 = GongExtractBool(rhs)
 					case "DiagramProcesss":
 						__gong__assignSliceOfPointers(&inst.DiagramProcesss, rhs, identifierMap)
 					case "DiagramProcessWhoseNodeIsExpanded":
@@ -3452,12 +3468,18 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Acronym = GongExtractString(rhs)
 					case "Description":
 						inst.Description = GongExtractString(rhs)
+					case "SubResources":
+						__gong__assignSliceOfPointers(&inst.SubResources, rhs, identifierMap)
+					case "IsSubResourcesNodeExpanded":
+						inst.IsSubResourcesNodeExpanded = GongExtractBool(rhs)
 					case "ComputedPrefix":
 						inst.ComputedPrefix = GongExtractString(rhs)
 					case "IsExpanded":
 						inst.IsExpanded = GongExtractBool(rhs)
 					case "SVG":
 						inst.SVG = GongExtractString(rhs)
+					case "IsSVG48x48":
+						inst.IsSVG48x48 = GongExtractBool(rhs)
 					case "IF_to_allocations":
 						GongUnmarshallSliceOfInterfaces(&inst.IF_to_allocations, rhs, identifierMap)
 					}
