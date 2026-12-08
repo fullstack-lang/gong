@@ -165,6 +165,11 @@ func (rectAnchoredText *RectAnchoredText) WriteSVG(sb *strings.Builder, x, y flo
 		sb.WriteString(fmt.Sprintf(`  <a href="%s"%s>`+"\n", html.EscapeString(rectAnchoredText.URLPath), targetAttr))
 	}
 
+	dominantBaseline := rectAnchoredText.DominantBaseline.ToString()
+	if rectAnchoredText.RectAnchorType == RECT_CENTER_MIDDLE {
+		dominantBaseline = DominantBaselineCentral.ToString()
+	}
+
 	sb.WriteString(
 		fmt.Sprintf(
 			`  <text
@@ -181,7 +186,7 @@ func (rectAnchoredText *RectAnchoredText) WriteSVG(sb *strings.Builder, x, y flo
 			formatFloat(x+rectAnchoredText.X_Offset),
 			formatFloat(y+rectAnchoredText.Y_Offset),
 			rectAnchoredText.WritingMode.ToString(),
-			rectAnchoredText.DominantBaseline.ToString(),
+			dominantBaseline,
 			rectAnchoredText.TextAnchorType.ToString(),
 			html.EscapeString(rectAnchoredText.FontFamily),
 			html.EscapeString(rectAnchoredText.FontWeight),
@@ -194,6 +199,8 @@ func (rectAnchoredText *RectAnchoredText) WriteSVG(sb *strings.Builder, x, y flo
 	sb.WriteString(" >")
 
 	lines := strings.Split(rectAnchoredText.Content, "\n")
+	isMiddleVertical := rectAnchoredText.RectAnchorType == RECT_CENTER_MIDDLE ||
+		rectAnchoredText.RectAnchorType == RECT_LEFT_MIDDLE
 	for i, line := range lines {
 
 		// if line is empty, it is not displayed by SVG
@@ -203,14 +210,29 @@ func (rectAnchoredText *RectAnchoredText) WriteSVG(sb *strings.Builder, x, y flo
 		escapedLine := html.EscapeString(line)
 
 		if i == 0 {
-			sb.WriteString(fmt.Sprintf("<tspan x=\"%s\" text-anchor=\"%s\">%s</tspan>",
-				formatFloat(x+rectAnchoredText.X_Offset),
-				rectAnchoredText.TextAnchorType.ToString(),
-				escapedLine,
-			))
+			if isMiddleVertical && len(lines) > 1 {
+				firstLineDy := fmt.Sprintf("%sem", formatFloat(-float64(len(lines)-1)/2.0))
+				sb.WriteString(fmt.Sprintf("<tspan x=\"%s\" dy=\"%s\" text-anchor=\"%s\">%s</tspan>",
+					formatFloat(x+rectAnchoredText.X_Offset),
+					firstLineDy,
+					rectAnchoredText.TextAnchorType.ToString(),
+					escapedLine,
+				))
+			} else {
+				sb.WriteString(fmt.Sprintf("<tspan x=\"%s\" text-anchor=\"%s\">%s</tspan>",
+					formatFloat(x+rectAnchoredText.X_Offset),
+					rectAnchoredText.TextAnchorType.ToString(),
+					escapedLine,
+				))
+			}
 		} else {
-			sb.WriteString(fmt.Sprintf("<tspan x=\"%s\" dy=\"1.2em\" text-anchor=\"%s\">%s</tspan>",
+			lineDy := "1.2em"
+			if isMiddleVertical {
+				lineDy = "1em"
+			}
+			sb.WriteString(fmt.Sprintf("<tspan x=\"%s\" dy=\"%s\" text-anchor=\"%s\">%s</tspan>",
 				formatFloat(x+rectAnchoredText.X_Offset),
+				lineDy,
 				rectAnchoredText.TextAnchorType.ToString(),
 				escapedLine,
 			))

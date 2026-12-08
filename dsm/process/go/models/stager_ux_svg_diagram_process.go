@@ -429,7 +429,7 @@ func (stager *Stager) drawExternalParticipantShapes(diagramProcess *DiagramProce
 				content = externalParticipantShape.GetAbstractElement().GetComputedPrefix() + " " + content
 			}
 
-			if rect.Width > 0 {
+			if rect.Width > 0 && root != nil && root.NbPixPerCharacter > 0 {
 				content = strutils.WrapStringPreservingNewlines(content, int(rect.Width/root.NbPixPerCharacter))
 			}
 			title.Content = content
@@ -441,7 +441,7 @@ func (stager *Stager) drawExternalParticipantShapes(diagramProcess *DiagramProce
 			title.FontWeight = "500"
 			title.X_Offset = 0
 			title.Y_Offset = 0
-			title.RectAnchorType = svg.RECT_CENTER
+			title.RectAnchorType = svg.RECT_CENTER_MIDDLE
 			title.TextAnchorType = svg.TEXT_ANCHOR_CENTER
 
 			rect.RectAnchoredTexts = append(rect.RectAnchoredTexts, title)

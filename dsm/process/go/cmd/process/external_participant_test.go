@@ -417,3 +417,103 @@ func TestIssue1541_AllDataFilesAndEmbeddedDiagramsLoadCleanly(t *testing.T) {
 		models.NewStager(stack.R, stack.Stage, stack.Probe)
 	}
 }
+
+func TestIssue1589_ExternalParticipantMultilineTextAlignment(t *testing.T) {
+	stack := level1stack.NewLevel1StackDelta("test_ext_multiline_align", "", "", true, true, false)
+	stager := models.NewStager(stack.R, stack.Stage, stack.Probe)
+	stage := stack.Stage
+
+	rootLib := stager.GetRootLibrary()
+	rootLib.Name = "RootLib"
+	rootLib.NbPixPerCharacter = 8
+
+	proc := (&models.Process{Name: "MainProcess"}).Stage(stage)
+	rootLib.RootProcesses = append(rootLib.RootProcesses, proc)
+
+	extParticipant := (&models.ExternalParticipant{
+		Name: "E1\nE1\nE1\nE1\nE1\nE1",
+	}).Stage(stage)
+	proc.ExternalParticipants = append(proc.ExternalParticipants, extParticipant)
+
+	diag := (&models.DiagramProcess{
+		Name:             "MainDiagram",
+		IsChecked:        true,
+		IsEditable_:      true,
+		DefaultBoxWidth:  200,
+		DefaultBoxHeigth: 70,
+		Width:            1200,
+		Height:           800,
+	}).Stage(stage)
+	proc.DiagramProcesss = append(proc.DiagramProcesss, diag)
+
+	procShape := (&models.ProcessShape{
+		Name:      "MainProcess-MainDiagram",
+		Process:   proc,
+		RectShape: models.RectShape{X: 300, Y: 50, Width: 600, Height: 600},
+	}).Stage(stage)
+	diag.Process_Shapes = append(diag.Process_Shapes, procShape)
+
+	extShape := (&models.ExternalParticipantShape{
+		Name:                "ExtShape",
+		ExternalParticipant: extParticipant,
+		RectShape:           models.RectShape{X: 40, Y: 100, Width: 140, Height: 180},
+		TailHeigth:          120,
+	}).Stage(stage)
+	diag.ExternalParticipant_Shapes = append(diag.ExternalParticipant_Shapes, extShape)
+
+	stage.Commit()
+
+	var extRect *svg.Rect
+	for _, r := range stager.GetSvgObject().Layers[0].Rects {
+		if r.Name == extShape.GetName() {
+			extRect = r
+			break
+		}
+	}
+	if extRect == nil {
+		t.Fatalf("expected ExternalParticipant svg.Rect %q", extShape.GetName())
+	}
+	if len(extRect.RectAnchoredTexts) != 1 {
+		t.Fatalf("expected 1 title RectAnchoredText on ExternalParticipant rect, got %d", len(extRect.RectAnchoredTexts))
+	}
+
+	title := extRect.RectAnchoredTexts[0]
+	if title.RectAnchorType != svg.RECT_CENTER_MIDDLE {
+		t.Errorf("expected ExternalParticipant title RectAnchorType %q so multiline text expands symmetrically up and down from center, got %q",
+			svg.RECT_CENTER_MIDDLE, title.RectAnchorType)
+	}
+	if title.TextAnchorType != svg.TEXT_ANCHOR_CENTER {
+		t.Errorf("expected TextAnchorType %q, got %q", svg.TEXT_ANCHOR_CENTER, title.TextAnchorType)
+	}
+	if title.Y_Offset != 0 {
+		t.Errorf("expected Y_Offset 0, got %v", title.Y_Offset)
+	}
+
+	// Verify static SVG generation also vertically centers all 6 lines around the middle of the rect
+	svgOut, _, _ := stager.GetSvgObject().GenerateString()
+	if !strings.Contains(svgOut, `dominant-baseline="central"`) {
+		t.Errorf("expected static SVG output to set dominant-baseline=\"central\" for RECT_CENTER_MIDDLE, got:\n%s", svgOut)
+	}
+	if !strings.Contains(svgOut, `dy="-2.5em"`) {
+		t.Errorf("expected 6-line RECT_CENTER_MIDDLE static SVG first tspan to shift up by dy=\"-2.5em\", got:\n%s", svgOut)
+	}
+
+	// Verify left SVG icon preserves RECT_CENTER_MIDDLE vertical centering
+	extParticipant.SVG = `<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>`
+	stage.Commit()
+
+	extRect = nil
+	for _, r := range stager.GetSvgObject().Layers[0].Rects {
+		if r.Name == extShape.GetName() {
+			extRect = r
+			break
+		}
+	}
+	if extRect == nil || len(extRect.RectAnchoredTexts) != 1 {
+		t.Fatalf("expected ExternalParticipant svg.Rect with 1 title text after adding SVG icon")
+	}
+	if extRect.RectAnchoredTexts[0].RectAnchorType != svg.RECT_CENTER_MIDDLE {
+		t.Errorf("expected RectAnchorType %q to be preserved with left icon, got %q",
+			svg.RECT_CENTER_MIDDLE, extRect.RectAnchoredTexts[0].RectAnchorType)
+	}
+}

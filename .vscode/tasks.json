@@ -550,6 +550,20 @@
             ],
             "group": "build"
         },
+                {
+            "label": "dsm - process: go run . edit",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/process/go/cmd/process"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit"
+            ],
+            "group": "build"
+        },
         {
             "label": "dsm - process: go run . edit data/issue1507.go",
             "type": "shell",

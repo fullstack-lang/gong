@@ -341,7 +341,7 @@ func getRectAnchorPointWithOffset(rect *Rect, anchorType RectAnchorType, xOffset
 		return rect.X + rect.Width/2 + xOffset, rect.Y + yOffset
 	case RECT_TOP_RIGHT:
 		return rect.X + rect.Width + xOffset, rect.Y + yOffset
-	case RECT_LEFT:
+	case RECT_LEFT, RECT_LEFT_MIDDLE:
 		return rect.X + xOffset, rect.Y + rect.Height/2 + yOffset
 	case RECT_CENTER:
 		return rect.X + rect.Width/2 + xOffset, rect.Y + rect.Height/2 + yOffset
