@@ -797,7 +797,7 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 		t.Fatalf("expected 'export strut STL' menu button on TelescopicStool plant node")
 	}
 
-	// Verify Joint Hole Clearance and Joint Snap Lip sliders and roundtrip
+	// Verify Socket Clearance and Socket Snap Lip sliders and roundtrip
 	stager.UxSlider()
 	var clearanceSl, snapLipSl *form.FormFieldFloat64
 	for _, div := range stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0].FormDivs {
@@ -806,15 +806,15 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 				continue
 			}
 			switch ff.Name {
-			case "Joint Hole Clearance":
+			case "Socket Clearance":
 				clearanceSl = ff.FormFieldFloat64
-			case "Joint Snap Lip":
+			case "Socket Snap Lip":
 				snapLipSl = ff.FormFieldFloat64
 			}
 		}
 	}
 	if clearanceSl == nil || snapLipSl == nil {
-		t.Fatalf("expected Joint Hole Clearance (%v) and Joint Snap Lip (%v) sliders", clearanceSl != nil, snapLipSl != nil)
+		t.Fatalf("expected Socket Clearance (%v) and Socket Snap Lip (%v) sliders", clearanceSl != nil, snapLipSl != nil)
 	}
 
 	// Verify AST Marshall / Parse roundtrip of new strut fields

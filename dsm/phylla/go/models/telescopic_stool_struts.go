@@ -21,14 +21,16 @@ type TelescopicStoolStrutKinematics struct {
 	OuterR        float64
 	JointR        float64
 	JointStandoff float64
-	StrutRadius   float64
-	PinRadius     float64
-	HoleRadius    float64
-	SnapRadius    float64
-	CollarRadius  float64
-	WallThickness float64
-	VertThickness float64
-	RadialReps    int
+	StrutRadius          float64
+	BallRadius           float64
+	SocketRadius         float64
+	SocketOuterRadius    float64
+	JawWallThickness     float64
+	SocketMouthHalfWidth float64
+	SocketMaxBetaRad     float64
+	WallThickness        float64
+	VertThickness        float64
+	RadialReps           int
 
 	BottomU      float64
 	TopU         float64
@@ -287,6 +289,38 @@ func (p *ringContactProfile) evalCenterlineFast(u float64) float64 {
 	return 0.5 * (yb + yt)
 }
 
+func (p *ringContactProfile) computeBallSocketGeometry(maxDth float64) (
+	standoff, jointR, strutR, ballR, socketR, socketOuterR, jawThick, mouthHalfW, maxBetaRad float64,
+) {
+	maxBallR := math.Max(0.50, 0.24*p.vThick)
+	ballR = math.Min(math.Max(2.15*p.strutRad, 1.25), maxBallR)
+	strutR = math.Min(p.strutRad, 0.76*ballR)
+	if strutR < 0.25 {
+		strutR = 0.25
+	}
+	socketR = ballR + p.holeClear
+	if socketR <= ballR+0.04 {
+		socketR = ballR + 0.04
+	}
+	jawThick = math.Max(0.85, 0.62*ballR)
+	if jawThick > 0.35*p.vThick {
+		jawThick = 0.35 * p.vThick
+	}
+	socketOuterR = socketR + jawThick
+
+	mouthHalfW = math.Max(0.58*ballR, math.Min(0.96*socketR, ballR-p.snapLip))
+	sinBeta := math.Max(0.35, math.Min(0.98, mouthHalfW/socketR))
+	maxBetaRad = math.Pi - math.Asin(sinBeta)
+
+	clampedDth := math.Min(maxDth, 0.78*math.Pi)
+	minClearanceR := (p.outerR + 1.25*strutR) / math.Cos(0.5*clampedDth)
+	backWall := math.Max(0.80, 0.55*strutR)
+	minBossStandoff := math.Max(socketR+backWall, socketOuterR*0.68+0.40)
+	standoff = math.Max(minClearanceR-p.outerR, minBossStandoff)
+	jointR = p.outerR + standoff
+	return
+}
+
 func (p *ringContactProfile) buildKinematicsForJoints(plant *PlantAbstract, u0, u1 float64, exactEndpoints bool) *TelescopicStoolStrutKinematics {
 	u0 = math.Mod(u0, 1.0)
 	if u0 < 0 {
@@ -323,25 +357,7 @@ func (p *ringContactProfile) buildKinematicsForJoints(plant *PlantAbstract, u0, 
 	dth1 := (uDiff + dx1) / p.globalR
 	maxDth := math.Max(math.Abs(dth0), math.Abs(dth1))
 
-	clampedDth := math.Min(maxDth, 0.78*math.Pi)
-	minClearanceR := (p.outerR + 1.25*p.strutRad) / math.Cos(0.5*clampedDth)
-	standoff := math.Max(minClearanceR-p.outerR, 2.6*p.strutRad)
-	jointR := p.outerR + standoff
-
-	maxSafeHoleR := 0.36 * p.vThick
-	if maxSafeHoleR < 0.35 {
-		maxSafeHoleR = 0.35
-	}
-	pinR := p.strutRad
-	if pinR+p.holeClear > maxSafeHoleR {
-		pinR = math.Max(0.25, maxSafeHoleR-p.holeClear)
-	}
-	holeR := math.Min(pinR+p.holeClear, maxSafeHoleR)
-	if holeR <= pinR {
-		holeR = pinR + 0.05
-	}
-	snapR := holeR + p.snapLip
-	collarR := math.Max(holeR+math.Max(0.45, 0.35*holeR), p.strutRad*1.65)
+	standoff, jointR, strutR, ballR, socketR, socketOuterR, jawThick, mouthHalfW, maxBetaRad := p.computeBallSocketGeometry(maxDth)
 
 	v := y1 - y0
 	L := 0.0
@@ -381,15 +397,17 @@ func (p *ringContactProfile) buildKinematicsForJoints(plant *PlantAbstract, u0, 
 		GlobalR:       p.globalR,
 		OuterR:        p.outerR,
 		JointR:        jointR,
-		JointStandoff: standoff,
-		StrutRadius:   p.strutRad,
-		PinRadius:     pinR,
-		HoleRadius:    holeR,
-		SnapRadius:    snapR,
-		CollarRadius:  collarR,
-		WallThickness: p.rThick,
-		VertThickness: p.vThick,
-		RadialReps:    p.radReps,
+		JointStandoff:        standoff,
+		StrutRadius:          strutR,
+		BallRadius:           ballR,
+		SocketRadius:         socketR,
+		SocketOuterRadius:    socketOuterR,
+		JawWallThickness:     jawThick,
+		SocketMouthHalfWidth: mouthHalfW,
+		SocketMaxBetaRad:     maxBetaRad,
+		WallThickness:        p.rThick,
+		VertThickness:        p.vThick,
+		RadialReps:           p.radReps,
 		BottomU:       u0,
 		TopU:          u1,
 		BottomLocalX:  x0,
@@ -427,16 +445,15 @@ func solveOptimalStrutJoints(plant *PlantAbstract, p *ringContactProfile) (bestU
 		if maxDth >= 0.85*math.Pi {
 			return 0, false
 		}
-		// Keep J0 and J1 holes well separated on middle rings so holes never collide.
+		_, rJ, _, _, _, socketOuterR, _, _, _ := p.computeBallSocketGeometry(maxDth)
+		// Keep J0 and J1 exterior C-cup sockets well separated on middle rings so sockets never collide.
 		du := math.Abs(u1 - u0)
 		if du > 0.5 {
 			du = 1.0 - du
 		}
-		minHoleSep := 3.0 * (p.strutRad + p.holeClear)
-		if du*p.circLen < minHoleSep {
+		if du*p.circLen < 2.6*socketOuterR {
 			return 0, false
 		}
-		rJ := p.outerR + math.Max((p.outerR+1.25*p.strutRad)/math.Cos(0.5*math.Min(maxDth, 0.78*math.Pi))-p.outerR, 2.6*p.strutRad)
 		c0 := 2.0 * rJ * math.Sin(0.5*dth0)
 		c1 := 2.0 * rJ * math.Sin(0.5*dth1)
 		d0Sq := c0*c0 + (v+dy0)*(v+dy0)

@@ -58,13 +58,93 @@ func TestPilotComposedDSM_ProcessStructure_FullLifecycle(t *testing.T) {
 	stager := archi.NewStager(stack.R, stack.Stage, stack.Probe)
 	stack.Stage.Commit()
 
-	// Verify all 5 composed Views exist on root splitStage ("")
+	// Verify all 5 composed Views exist on root splitStage ("") and follow the MMP two-tier banner architecture
 	rootSplit := stager.GetSplitStage()
 	if rootSplit.GetName() != "" {
 		t.Fatalf("expected root splitStage name \"\", got %q", rootSplit.GetName())
 	}
 	if got := len(*rootSplit.GetInstancesSet[*split.View]()); got != 5 {
 		t.Fatalf("expected 5 Views in unified splitStage, got %d", got)
+	}
+
+	var workbenchView, structureTopView, processTopView *split.View
+	for _, v := range rootSplit.GetInstancesSorted[*split.View]() {
+		switch v.Name {
+		case "Workbench: Structure | Correspondence | Process":
+			workbenchView = v
+		case "Structure":
+			structureTopView = v
+		case "Process":
+			processTopView = v
+		}
+	}
+	if workbenchView == nil || len(workbenchView.RootAsSplitAreas) != 4 {
+		t.Fatalf("expected 4 RootAsSplitAreas in Archi Workbench view, got %+v", workbenchView)
+	}
+	for i, check := range []struct {
+		wantStack string
+		wbStage   *split.Stage
+		wantMain  string
+	}{
+		{stager.GetWbStructureSplitStage().GetName(), stager.GetWbStructureSplitStage(), "Edit Structure"},
+		{stager.GetCorrSplitStage().GetName(), stager.GetCorrSplitStage(), "Pivot Correspondences"},
+		{stager.GetWbProcessSplitStage().GetName(), stager.GetWbProcessSplitStage(), "Edit Process"},
+	} {
+		area := workbenchView.RootAsSplitAreas[i]
+		if area.ShowNameInHeader {
+			t.Fatalf("expected Workbench column %d ShowNameInHeader=false (banner rendered via split.Stage), got true", i)
+		}
+		if area.Split == nil || area.Split.StackName != check.wantStack {
+			t.Fatalf("expected Workbench column %d to mount workbench split stack %q, got %+v", i, check.wantStack, area.Split)
+		}
+		wbViews := make(map[string]*split.View)
+		for _, v := range check.wbStage.GetInstancesSorted[*split.View]() {
+			wbViews[v.Name] = v
+		}
+		if mv := wbViews[check.wantMain]; mv == nil || !mv.ShowViewName || !mv.IsSelectedView {
+			t.Fatalf("expected primary view %q with ShowViewName=true & IsSelectedView=true in %q, got %+v", check.wantMain, check.wantStack, mv)
+		}
+		for _, sec := range []string{"Tree Probe", "Svg Probe"} {
+			if sv := wbViews[sec]; sv == nil || !sv.IsSecondaryView {
+				t.Fatalf("expected secondary view %q in %q, got %+v", sec, check.wantStack, sv)
+			}
+		}
+	}
+
+	if structureTopView == nil || len(structureTopView.RootAsSplitAreas) != 1 || structureTopView.RootAsSplitAreas[0].Split == nil ||
+		structureTopView.RootAsSplitAreas[0].Split.StackName != stager.GetStructureStager().GetSplitStage().GetName() {
+		t.Fatalf("expected top-level 'Structure' view to mount Structure DSM splitStage, got %+v", structureTopView)
+	}
+	if processTopView == nil || len(processTopView.RootAsSplitAreas) != 1 || processTopView.RootAsSplitAreas[0].Split == nil ||
+		processTopView.RootAsSplitAreas[0].Split.StackName != stager.GetProcessStager().GetSplitStage().GetName() {
+		t.Fatalf("expected top-level 'Process' view to mount Process DSM splitStage, got %+v", processTopView)
+	}
+
+	unifiedProbeSplitName := stack.Probe.GetSplitStage().GetName()
+	structureViews := make(map[string]*split.View)
+	for _, v := range stager.GetStructureStager().GetSplitStage().GetInstancesSorted[*split.View]() {
+		structureViews[v.Name] = v
+	}
+	for _, want := range []string{"Edit Structure", "Edit Structure with Probe", "Probe", "All", "Tree Probe", "Svg Probe", "ssg Probe"} {
+		if structureViews[want] == nil {
+			t.Fatalf("expected Structure splitStage to expose %q view, got %v", want, structureViews)
+		}
+	}
+	if pv := structureViews["Probe"]; len(pv.RootAsSplitAreas) != 1 || pv.RootAsSplitAreas[0].Split == nil || pv.RootAsSplitAreas[0].Split.StackName != unifiedProbeSplitName {
+		t.Fatalf("expected embedded Structure 'Probe' view to resolve unified probe split %q, got %+v", unifiedProbeSplitName, pv.RootAsSplitAreas)
+	}
+
+	processViews := make(map[string]*split.View)
+	for _, v := range stager.GetProcessStager().GetSplitStage().GetInstancesSorted[*split.View]() {
+		processViews[v.Name] = v
+	}
+	for _, want := range []string{"Edit Process", "Edit Process with Probe", "Probe", "All", "Tree Probe", "Svg Probe", "ssg Probe"} {
+		if processViews[want] == nil {
+			t.Fatalf("expected Process splitStage to expose %q view, got %v", want, processViews)
+		}
+	}
+	if pv := processViews["Probe"]; len(pv.RootAsSplitAreas) != 1 || pv.RootAsSplitAreas[0].Split == nil || pv.RootAsSplitAreas[0].Split.StackName != unifiedProbeSplitName {
+		t.Fatalf("expected embedded Process 'Probe' view to resolve unified probe split %q, got %+v", unifiedProbeSplitName, pv.RootAsSplitAreas)
 	}
 
 	// Verify zero sub-stack collisions across all 3 DSMs

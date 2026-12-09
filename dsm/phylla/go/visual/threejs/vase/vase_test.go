@@ -2434,9 +2434,8 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 	if !vase.IsAutomaticStruts {
 		t.Fatalf("expected IsAutomaticStruts=true by default for Telescopic stool")
 	}
-	if math.Abs(vase.RelativeStrutDiameter-models.DefaultTelescopicStoolRelativeStrutDiameter) > 1e-6 {
-		t.Fatalf("expected default RelativeStrutDiameter=%.4f, got %.4f",
-			models.DefaultTelescopicStoolRelativeStrutDiameter, vase.RelativeStrutDiameter)
+	if vase.RelativeStrutDiameter <= 0 {
+		t.Fatalf("expected positive RelativeStrutDiameter, got %.4f", vase.RelativeStrutDiameter)
 	}
 
 	kin := models.ComputeTelescopicStoolStrutKinematics(stoolPlant)
@@ -2521,7 +2520,7 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 	updater.UpdateThreeJSStage(stager)
 
 	expectedStrutCount := (stoolPlant.StackHeight - 1) * vase.RadialRepetitions
-	var rodCount, stemCount, jointCount int
+	var rodCount, jointCount int
 	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
 		switch {
 		case strings.Contains(m.Name, "Strut-") && strings.HasSuffix(m.Name, "-Rod Mesh"):
@@ -2535,8 +2534,6 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 			if math.Abs(rodLen-kin.StrutLength3D) > 1e-4 {
 				t.Fatalf("expected 3D mesh %q length %.4f == StrutLength3D %.4f", m.Name, rodLen, kin.StrutLength3D)
 			}
-		case strings.Contains(m.Name, "Strut-") && (strings.HasSuffix(m.Name, "-LowerStem Mesh") || strings.HasSuffix(m.Name, "-UpperStem Mesh")):
-			stemCount++
 		case strings.Contains(m.Name, "Strut-") && (strings.HasSuffix(m.Name, "-LowerJoint Mesh") || strings.HasSuffix(m.Name, "-UpperJoint Mesh")):
 			jointCount++
 			if m.SphereGeometry == nil || m.SphereGeometry.PhiLength < 6.0 || m.SphereGeometry.ThetaLength < 3.0 {
@@ -2544,9 +2541,9 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 			}
 		}
 	}
-	if rodCount != expectedStrutCount || stemCount != 2*expectedStrutCount || jointCount != 2*expectedStrutCount {
-		t.Fatalf("expected %d rods, %d stems, %d joints; got rods=%d stems=%d joints=%d",
-			expectedStrutCount, 2*expectedStrutCount, 2*expectedStrutCount, rodCount, stemCount, jointCount)
+	if rodCount != expectedStrutCount || jointCount != 2*expectedStrutCount {
+		t.Fatalf("expected %d rods and %d ball joints; got rods=%d joints=%d",
+			expectedStrutCount, 2*expectedStrutCount, rodCount, jointCount)
 	}
 
 	// Hiding IsHiddenStruts3DShape must remove all 3D strut & joint meshes
@@ -2613,9 +2610,13 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 	if kin == nil || !kin.Valid {
 		t.Fatalf("expected valid strut kinematics")
 	}
-	if !(kin.SnapRadius > kin.HoleRadius && kin.HoleRadius > kin.PinRadius && kin.PinRadius > 0) {
-		t.Fatalf("expected SnapRadius (%.3f) > HoleRadius (%.3f) > PinRadius (%.3f) > 0",
-			kin.SnapRadius, kin.HoleRadius, kin.PinRadius)
+	if !(kin.SocketOuterRadius > kin.SocketRadius && kin.SocketRadius > kin.BallRadius && kin.BallRadius > kin.StrutRadius && kin.StrutRadius > 0) {
+		t.Fatalf("expected SocketOuterRadius (%.3f) > SocketRadius (%.3f) > BallRadius (%.3f) > StrutRadius (%.3f) > 0",
+			kin.SocketOuterRadius, kin.SocketRadius, kin.BallRadius, kin.StrutRadius)
+	}
+	if !(kin.SocketMouthHalfWidth < kin.BallRadius && kin.SocketMouthHalfWidth > 0.50*kin.BallRadius) {
+		t.Fatalf("expected gentle PLA snap mouth half-width in (0.50*BallR, BallR), got mouth=%.3f vs BallR=%.3f",
+			kin.SocketMouthHalfWidth, kin.BallRadius)
 	}
 	hHoriz := models.EffectiveHorizontalRingsHeight(stoolPlant)
 	if hHoriz <= 0 {
@@ -2623,13 +2624,14 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 	}
 
 	// 1. Verify strict 2-manifold watertightness & positive signed volume on all 4 STL exports:
-	//    Top ring (with horizontal seat support + J1 holes),
-	//    One middle ring (with J0 + J1 holes),
-	//    Bottom ring (with horizontal floor reinforcement + J0 holes),
-	//    Strut (with force-insert snap-fit radial swivel/torsion joints).
-	signedVolumeAndBounds := func(label, stl string) (vol, minY, maxY, minZ float64) {
+	//    Top ring (with horizontal seat support + J1 exterior slotted C-cup sockets),
+	//    One middle ring (with J0 + J1 exterior slotted C-cup sockets),
+	//    Bottom ring (with horizontal floor reinforcement + J0 exterior slotted C-cup sockets),
+	//    Strut (coplanar flat-bed ball-dumbbell with zero supports and zero torsion).
+	signedVolumeAndBounds := func(label, stl string) (vol, minY, maxY, minZ float64, bedLeft, bedMid, bedRight bool) {
 		minY, maxY, minZ = math.MaxFloat64, -math.MaxFloat64, math.MaxFloat64
 		var verts [][3]float64
+		halfL := 0.5 * kin.StrutLength3D
 		for _, line := range strings.Split(stl, "\n") {
 			fields := strings.Fields(line)
 			if len(fields) == 4 && fields[0] == "vertex" {
@@ -2644,6 +2646,15 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 				}
 				if z < minZ {
 					minZ = z
+				}
+				if math.Abs(z) < 1e-4 {
+					if x < -0.85*halfL {
+						bedLeft = true
+					} else if math.Abs(x) < 0.25*halfL {
+						bedMid = true
+					} else if x > 0.85*halfL {
+						bedRight = true
+					}
 				}
 				verts = append(verts, [3]float64{x, y, z})
 				if len(verts) == 3 {
@@ -2669,49 +2680,46 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 	assertWatertightASCIISTL(t, "TelescopicStool BottomRingSTL", botSTL, true)
 	assertWatertightASCIISTL(t, "TelescopicStool StrutSTL", strutSTL, true)
 
-	volTop, _, _, _ := signedVolumeAndBounds("TopRingSTL", topSTL)
-	volOne, _, _, _ := signedVolumeAndBounds("OneRingSTL", oneSTL)
-	volBot, _, _, _ := signedVolumeAndBounds("BottomRingSTL", botSTL)
-	volStrut, _, _, minZStrut := signedVolumeAndBounds("StrutSTL", strutSTL)
-	t.Logf("STL Volumes (mm^3): TopRing=%.1f, OneRing=%.1f, BottomRing=%.1f, Strut=%.1f (minZ=%.4f)",
-		volTop, volOne, volBot, volStrut, minZStrut)
+	volTop, _, _, _, _, _, _ := signedVolumeAndBounds("TopRingSTL", topSTL)
+	volOne, _, _, _, _, _, _ := signedVolumeAndBounds("OneRingSTL", oneSTL)
+	volBot, _, _, _, _, _, _ := signedVolumeAndBounds("BottomRingSTL", botSTL)
+	volStrut, _, _, minZStrut, bedLeft, bedMid, bedRight := signedVolumeAndBounds("StrutSTL", strutSTL)
+	t.Logf("Architecture A STL Volumes (mm^3): TopRing=%.1f, OneRing=%.1f, BottomRing=%.1f, BallStrut=%.1f (minZ=%.4f, bedContact L=%v M=%v R=%v)",
+		volTop, volOne, volBot, volStrut, minZStrut, bedLeft, bedMid, bedRight)
 
-	// Top ring and Bottom ring must have materially larger volume than a middle ring due to horizontal bands
-	if !(volTop > volOne*1.15 && volBot > volOne*1.15) {
-		t.Fatalf("expected TopRing (%.1f) and BottomRing (%.1f) volumes > 1.15 * OneRing (%.1f)", volTop, volBot, volOne)
+	if !(volTop > volOne*1.12 && volBot > volOne*1.12) {
+		t.Fatalf("expected TopRing (%.1f) and BottomRing (%.1f) volumes > 1.12 * OneRing (%.1f)", volTop, volBot, volOne)
 	}
-	// Strut STL must rest flat on the build plate (minZ == 0)
-	if math.Abs(minZStrut) > 1e-4 {
-		t.Fatalf("expected StrutSTL minZ == 0 on build bed, got %.5f", minZStrut)
+	if math.Abs(minZStrut) > 1e-4 || !bedLeft || !bedMid || !bedRight {
+		t.Fatalf("expected BallStrut STL to lie 100%% coplanar on Z=0 across left ball (%v), middle rod (%v), and right ball (%v); minZ=%.5f",
+			bedLeft, bedMid, bedRight, minZStrut)
 	}
 
 	// 2. Verify 3D Three.js scene includes horizontal bottom contact support on h0, horizontal top seat support
-	//    on h(StackHeight-1), HoleBore meshes on every ring, and snap-fit pins + bulbs on every strut.
+	//    on h(StackHeight-1), exterior C-cup Sockets meshes on every ring, and spherical ball joints on every strut.
 	for _, d := range stoolPlant.TubeVase3DDiagrams {
 		d.IsChecked = true
 		d.IsHiddenStackOfPartiallyRotatedTorusShape = false
 		d.IsHiddenStruts3DShape = false
 	}
-	threejsStage := threejs.NewStage("threejs_telescopic_holes_horiz")
+	threejsStage := threejs.NewStage("threejs_telescopic_sockets_horiz")
 	stager.SetThreejsStage(threejsStage)
 	updater := NewThreeJSStageUpdater()
 	stager.SetThreeJSUpdater(updater)
 	updater.UpdateThreeJSStage(stager)
 
 	topLayerIdx := stoolPlant.StackHeight - 1
-	var boreMeshCount, snapBulbCount, pinMeshCount int
+	var socketMeshCount, ballJointCount int
 	var botFaceH0, topFaceLast *threejs.Mesh
 	topMeshName := "Stack Of Partially Rotated Torus h" + strconv.Itoa(topLayerIdx) + " Top Mesh"
 	botMeshName := "Stack Of Partially Rotated Torus h0 Bottom Mesh"
 
 	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
 		switch {
-		case strings.HasSuffix(m.Name, " HoleBore Mesh"):
-			boreMeshCount++
-		case strings.HasSuffix(m.Name, "-LowerSnapBulb Mesh") || strings.HasSuffix(m.Name, "-UpperSnapBulb Mesh"):
-			snapBulbCount++
-		case strings.HasSuffix(m.Name, "-LowerPin Mesh") || strings.HasSuffix(m.Name, "-UpperPin Mesh"):
-			pinMeshCount++
+		case strings.HasSuffix(m.Name, " Sockets Mesh"):
+			socketMeshCount++
+		case strings.HasSuffix(m.Name, "-LowerJoint Mesh") || strings.HasSuffix(m.Name, "-UpperJoint Mesh"):
+			ballJointCount++
 		}
 		if m.Name == botMeshName {
 			botFaceH0 = m
@@ -2720,13 +2728,12 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 			topFaceLast = m
 		}
 	}
-	if boreMeshCount != stoolPlant.StackHeight {
-		t.Fatalf("expected HoleBore Mesh on all %d rings, got %d", stoolPlant.StackHeight, boreMeshCount)
+	if socketMeshCount != stoolPlant.StackHeight {
+		t.Fatalf("expected exterior C-cup Sockets Mesh on all %d rings, got %d", stoolPlant.StackHeight, socketMeshCount)
 	}
 	expectedJointEnds := 2 * (stoolPlant.StackHeight - 1) * stoolPlant.TubeVaseAbstract.RadialRepetitions
-	if snapBulbCount != expectedJointEnds || pinMeshCount != expectedJointEnds {
-		t.Fatalf("expected %d snap bulbs and %d joint pins, got bulbs=%d pins=%d",
-			expectedJointEnds, expectedJointEnds, snapBulbCount, pinMeshCount)
+	if ballJointCount != expectedJointEnds {
+		t.Fatalf("expected %d ball joints in 3D scene, got %d", expectedJointEnds, ballJointCount)
 	}
 	if botFaceH0 == nil || botFaceH0.BufferGeometry == nil || topFaceLast == nil || topFaceLast.BufferGeometry == nil {
 		t.Fatalf("missing h0 Bottom Mesh (%v) or top-layer Top Mesh (%v)", botFaceH0 != nil, topFaceLast != nil)

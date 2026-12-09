@@ -33,8 +33,8 @@ func (u *ThreeJSStageUpdater) generateTelescopicStoolRing3DMeshes(
 
 	hasBottomHoriz := h == 0
 	hasTopHoriz := h == stackHeight-1
-	hasJ0Holes := h < stackHeight-1 || stackHeight <= 1
-	hasJ1Holes := h > 0 || stackHeight <= 1
+	hasJ0Sockets := h < stackHeight-1 || stackHeight <= 1
+	hasJ1Sockets := h > 0 || stackHeight <= 1
 
 	type qKey [3]int64
 	quant := func(p [3]float64) qKey {
@@ -92,13 +92,13 @@ func (u *ThreeJSStageUpdater) generateTelescopicStoolRing3DMeshes(
 	gInner := newGroup("Inner")
 	gTop := newGroup("Top")
 	gBottom := newGroup("Bottom")
-	gHoleBore := newGroup("HoleBore")
+	gSockets := newGroup("Sockets")
 
 	ok := models.EmitTelescopicStoolRingFacets(
 		plant,
 		thetaOffset, dy,
 		hasBottomHoriz, hasTopHoriz,
-		hasJ0Holes, hasJ1Holes,
+		hasJ0Sockets, hasJ1Sockets,
 		1.5,
 		func(kind models.TelescopicRingFacetKind, v1, v2, v3 [3]float64) {
 			switch kind {
@@ -110,8 +110,8 @@ func (u *ThreeJSStageUpdater) generateTelescopicStoolRing3DMeshes(
 				addTri(gTop, v1, v2, v3)
 			case models.TelescopicFacetBottom:
 				addTri(gBottom, v1, v2, v3)
-			case models.TelescopicFacetHoleBore:
-				addTri(gHoleBore, v1, v2, v3)
+			case models.TelescopicFacetSocket:
+				addTri(gSockets, v1, v2, v3)
 			}
 		},
 	)
@@ -126,7 +126,7 @@ func (u *ThreeJSStageUpdater) generateTelescopicStoolRing3DMeshes(
 		Opacity:              opacity,
 	}).Stage(threejsStage)
 
-	for _, g := range []*groupBuilder{gOuter, gInner, gTop, gBottom, gHoleBore} {
+	for _, g := range []*groupBuilder{gOuter, gInner, gTop, gBottom, gSockets} {
 		if len(g.geom.Faces) == 0 {
 			continue
 		}
@@ -241,39 +241,23 @@ func (u *ThreeJSStageUpdater) addTelescopicStoolStruts(
 		Opacity:              opacity,
 	}).Stage(threejsStage)
 
-	stemMat := (&threejs.MeshPhysicalMaterial{
-		Name:                 fmt.Sprintf("%s Telescopic Strut Stem Material", plant.Name),
-		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#48596a"},
-		Transparent:          isTransparent,
-		Opacity:              opacity,
-	}).Stage(threejsStage)
-
-	jointMat := (&threejs.MeshPhysicalMaterial{
-		Name:                 fmt.Sprintf("%s Telescopic Swivel Joint Material", plant.Name),
+	ballMat := (&threejs.MeshPhysicalMaterial{
+		Name:                 fmt.Sprintf("%s Telescopic Ball Joint Material", plant.Name),
 		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#d99b26"},
 		Transparent:          isTransparent,
 		Opacity:              opacity,
 	}).Stage(threejsStage)
 
-	jointSphereGeom := (&threejs.SphereGeometry{
-		Name:           fmt.Sprintf("%s Telescopic Swivel Joint SphereGeometry", plant.Name),
-		Radius:         kin.StrutRadius * 1.65,
+	ballSphereGeom := (&threejs.SphereGeometry{
+		Name:           fmt.Sprintf("%s Telescopic Ball Joint SphereGeometry", plant.Name),
+		Radius:         kin.BallRadius,
 		WidthSegments:  20,
 		HeightSegments: 14,
 		PhiLength:      2.0 * math.Pi,
 		ThetaLength:    math.Pi,
 	}).Stage(threejsStage)
 
-	snapBulbSphereGeom := (&threejs.SphereGeometry{
-		Name:           fmt.Sprintf("%s Telescopic SnapFit Bulb SphereGeometry", plant.Name),
-		Radius:         kin.SnapRadius,
-		WidthSegments:  16,
-		HeightSegments: 12,
-		PhiLength:      2.0 * math.Pi,
-		ThetaLength:    math.Pi,
-	}).Stage(threejsStage)
-
-	makeSegmentTubeMesh := func(name string, p0, p1 [3]float64, radius float64, tubularSegs int, mat *threejs.MeshPhysicalMaterial) *threejs.Mesh {
+	makeRodTubeMesh := func(name string, p0, p1 [3]float64) *threejs.Mesh {
 		v0 := (&threejs.Vector3{
 			Name: name + " P0",
 			X:    p0[0], Y: p0[1], Z: p0[2],
@@ -289,56 +273,40 @@ func (u *ThreeJSStageUpdater) addTelescopicStoolStruts(
 		tGeom := (&threejs.TubeGeometry{
 			Name:            name + " TubeGeom",
 			Path:            crv,
-			TubularSegments: tubularSegs,
-			Radius:          radius,
+			TubularSegments: 4,
+			Radius:          kin.StrutRadius,
 			RadialSegments:  12,
 			Closed:          false,
 		}).Stage(threejsStage)
 		return (&threejs.Mesh{
 			Name:                 name + " Mesh",
 			TubeGeometry:         tGeom,
-			MeshPhysicalMaterial: mat,
+			MeshPhysicalMaterial: strutMat,
 		}).Stage(threejsStage)
 	}
 
-	makeSphereMesh := func(name string, pos [3]float64, geom *threejs.SphereGeometry, mat *threejs.MeshPhysicalMaterial) *threejs.Mesh {
+	makeBallMesh := func(name string, pos [3]float64) *threejs.Mesh {
 		return (&threejs.Mesh{
 			Name:                 name + " Mesh",
 			Position:             threejs.Position{X: pos[0], Y: pos[1], Z: pos[2]},
-			SphereGeometry:       geom,
-			MeshPhysicalMaterial: mat,
+			SphereGeometry:       ballSphereGeom,
+			MeshPhysicalMaterial: ballMat,
 		}).Stage(threejsStage)
-	}
-
-	lerp3 := func(a, b [3]float64, t float64) [3]float64 {
-		return [3]float64{
-			(1.0-t)*a[0] + t*b[0],
-			(1.0-t)*a[1] + t*b[1],
-			(1.0-t)*a[2] + t*b[2],
-		}
 	}
 
 	for h, pair := range pairs {
 		for rep := range kin.RadialReps {
-			snapTip0, innerWall0, outerCollar0, joint0, snapTip1, innerWall1, outerCollar1, joint1 := kin.StrutSnapJoint3DPoints(
+			_, joint0, _, joint1 := kin.Joint3DPositions(
 				pair[0].dx, pair[0].dy,
 				pair[1].dx, pair[1].dy,
 				rep,
 			)
 			prefix := fmt.Sprintf("%s Strut-h%d-r%d", plant.Name, h, rep)
-			snapCenter0 := lerp3(innerWall0, snapTip0, 0.45)
-			snapCenter1 := lerp3(innerWall1, snapTip1, 0.45)
 
 			canvas.Meshs = append(canvas.Meshs,
-				makeSegmentTubeMesh(prefix+"-Rod", joint0, joint1, kin.StrutRadius, 4, strutMat),
-				makeSegmentTubeMesh(prefix+"-LowerStem", outerCollar0, joint0, kin.StrutRadius, 2, stemMat),
-				makeSegmentTubeMesh(prefix+"-UpperStem", outerCollar1, joint1, kin.StrutRadius, 2, stemMat),
-				makeSegmentTubeMesh(prefix+"-LowerPin", snapTip0, outerCollar0, kin.PinRadius, 2, stemMat),
-				makeSegmentTubeMesh(prefix+"-UpperPin", snapTip1, outerCollar1, kin.PinRadius, 2, stemMat),
-				makeSphereMesh(prefix+"-LowerJoint", joint0, jointSphereGeom, jointMat),
-				makeSphereMesh(prefix+"-UpperJoint", joint1, jointSphereGeom, jointMat),
-				makeSphereMesh(prefix+"-LowerSnapBulb", snapCenter0, snapBulbSphereGeom, jointMat),
-				makeSphereMesh(prefix+"-UpperSnapBulb", snapCenter1, snapBulbSphereGeom, jointMat),
+				makeRodTubeMesh(prefix+"-Rod", joint0, joint1),
+				makeBallMesh(prefix+"-LowerJoint", joint0),
+				makeBallMesh(prefix+"-UpperJoint", joint1),
 			)
 		}
 	}

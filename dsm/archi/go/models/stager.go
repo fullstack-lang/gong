@@ -28,9 +28,12 @@ import (
 )
 
 type Stager struct {
-	stage      *Stage
-	splitStage *split.Stage
-	probeForm  ProbeIF
+	stage                 *Stage
+	splitStage            *split.Stage
+	wbStructureSplitStage *split.Stage
+	corrSplitStage        *split.Stage
+	wbProcessSplitStage   *split.Stage
+	probeForm             ProbeIF
 
 	treeStage           *tree.Stage
 	svgStage            *svg.Stage
@@ -74,6 +77,18 @@ func (stager *Stager) GetProcessStager() *process.Stager {
 
 func (stager *Stager) GetStructureStager() *structure.Stager {
 	return stager.structureStager
+}
+
+func (stager *Stager) GetCorrSplitStage() *split.Stage {
+	return stager.corrSplitStage
+}
+
+func (stager *Stager) GetWbStructureSplitStage() *split.Stage {
+	return stager.wbStructureSplitStage
+}
+
+func (stager *Stager) GetWbProcessSplitStage() *split.Stage {
+	return stager.wbProcessSplitStage
 }
 
 func (stager *Stager) exportWebsite() {}
@@ -141,6 +156,9 @@ func newStager(
 	}
 
 	stager.splitStage = split_stack.NewStack(r, stager.RootOrEmbeddedSplitStackName(), "", "", "", false, false).Stage
+	stager.wbStructureSplitStage = split_stack.NewStack(r, stager.SubStackName("wb-structure-split"), "", "", "", false, false).Stage
+	stager.corrSplitStage = split_stack.NewStack(r, stager.SubStackName("corr-split"), "", "", "", false, false).Stage
+	stager.wbProcessSplitStage = split_stack.NewStack(r, stager.SubStackName("wb-process-split"), "", "", "", false, false).Stage
 	stager.treeStage = tree_stack.NewStack(r, stager.SubStackName("tree"), "", "", "", true, true).Stage
 	stager.treeStage.RegisterBeforeCommit(func(treeStage *tree.Stage) {
 		for node := range *treeStage.GetInstancesSet[*tree.Node]() {

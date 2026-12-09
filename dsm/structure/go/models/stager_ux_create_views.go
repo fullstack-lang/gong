@@ -12,12 +12,24 @@ func (stager *Stager) BuildDiagramAndTreeSplitArea() *split.AsSplitArea {
 	return stager.buildStandardDiagramAndTreeSplitArea(stager.systemDiagramSvgStage.GetName(), 36)
 }
 
+func (stager *Stager) getProbeSplitStackName() string {
+	if stager.probeForm != nil {
+		probe := stager.probeForm
+		if ew, ok := probe.(*embeddedProbeWrapper); ok && ew.GongProbeIF != nil {
+			probe = ew.GongProbeIF
+		}
+		if sp, ok := any(probe).(interface{ GetSplitStage() *split.Stage }); ok && sp.GetSplitStage() != nil {
+			return sp.GetSplitStage().GetName()
+		}
+	}
+	return stager.stage.GetProbeSplitStageName()
+}
+
 func (stager *Stager) createViews() {
 	stager.splitStage.Reset()
 
 	stager.StageTabTitle("Structure")
 
-	stage := stager.stage
 	stager.splitStage.StageBranch(&split.View{
 		Name:           "Edit Structure",
 		Direction:      split.Horizontal,
@@ -64,7 +76,7 @@ func (stager *Stager) createViews() {
 			{
 				Size: 38,
 				Split: &split.Split{
-					StackName: stage.GetProbeSplitStageName(),
+					StackName: stager.getProbeSplitStackName(),
 				},
 			},
 		},
@@ -75,7 +87,7 @@ func (stager *Stager) createViews() {
 		RootAsSplitAreas: []*split.AsSplitArea{
 			{
 				Split: &split.Split{
-					StackName: stager.stage.GetProbeSplitStageName(),
+					StackName: stager.getProbeSplitStackName(),
 				},
 			},
 		},
@@ -121,7 +133,7 @@ func (stager *Stager) createViews() {
 			{
 				Size: 65,
 				Split: &split.Split{
-					StackName: stage.GetProbeSplitStageName(),
+					StackName: stager.getProbeSplitStackName(),
 				},
 			},
 		},
