@@ -172,7 +172,7 @@ func TestFlowerPotVsVaseTrapezeInlineRenderButtonAndToolbarLabels(t *testing.T) 
 	stager.renderButtonStage = button_stack.NewStack(mux, "testRenderButton", "", "", "", true, true).Stage
 	stager.enforceSemantic()
 
-	var vaseTrapeze, flowerPot, mirrorPlant, tablePlant, sofaPlant *PlantAbstract
+	var vaseTrapeze, flowerPot, mirrorPlant, tablePlant, sofaPlant, telescopicStool *PlantAbstract
 	for p := range stage.PlantAbstracts {
 		switch p.Name {
 		case "Vase Trapeze":
@@ -185,10 +185,12 @@ func TestFlowerPotVsVaseTrapezeInlineRenderButtonAndToolbarLabels(t *testing.T) 
 			tablePlant = p
 		case "Sofa":
 			sofaPlant = p
+		case "Telescopic stool":
+			telescopicStool = p
 		}
 	}
-	if vaseTrapeze == nil || flowerPot == nil || mirrorPlant == nil || tablePlant == nil || sofaPlant == nil {
-		t.Fatalf("expected Vase Trapeze, Flower Pot, Mirror, Table, and Sofa in stage.go")
+	if vaseTrapeze == nil || flowerPot == nil || mirrorPlant == nil || tablePlant == nil || sofaPlant == nil || telescopicStool == nil {
+		t.Fatalf("expected Vase Trapeze, Flower Pot, Mirror, Table, Sofa, and Telescopic stool in stage.go")
 	}
 
 	if IsFlowerPotPlanter(vaseTrapeze) {
@@ -214,8 +216,9 @@ func TestFlowerPotVsVaseTrapezeInlineRenderButtonAndToolbarLabels(t *testing.T) 
 	assertInlineRenderBtn(mirrorPlant, "render Mirror Museum (Cycles)")
 	assertInlineRenderBtn(tablePlant, "render Salon Low Table (Cycles)")
 	assertInlineRenderBtn(sofaPlant, "render Sofa Museum (Cycles)")
+	assertInlineRenderBtn(telescopicStool, "render Telescopic Stool (Cycles)")
 
-	for _, p := range []*PlantAbstract{flowerPot, mirrorPlant, tablePlant, sofaPlant} {
+	for _, p := range []*PlantAbstract{flowerPot, mirrorPlant, tablePlant, sofaPlant, telescopicStool} {
 		stager.SetCurrentPlant(p)
 		stager.ux_button_render()
 		for btn := range stager.renderButtonStage.Buttons {

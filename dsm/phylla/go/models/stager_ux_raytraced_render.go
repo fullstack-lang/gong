@@ -19,16 +19,17 @@ import (
 type RaytraceSceneKind string
 
 const (
-	RaytraceSceneSuspension     RaytraceSceneKind = "suspension"
-	RaytraceSceneCrystalVase    RaytraceSceneKind = "crystal_vase"
-	RaytraceSceneTerracePlanter RaytraceSceneKind = "terrace_planter"
-	RaytraceSceneStoolHaussmann RaytraceSceneKind = "stool_haussmann"
-	RaytraceSceneClockMuseum    RaytraceSceneKind = "clock_museum"
+	RaytraceSceneSuspension          RaytraceSceneKind = "suspension"
+	RaytraceSceneTelescopicStool     RaytraceSceneKind = "telescopic_stool"
+	RaytraceSceneCrystalVase         RaytraceSceneKind = "crystal_vase"
+	RaytraceSceneTerracePlanter      RaytraceSceneKind = "terrace_planter"
+	RaytraceSceneStoolHaussmann      RaytraceSceneKind = "stool_haussmann"
+	RaytraceSceneClockMuseum         RaytraceSceneKind = "clock_museum"
 	RaytraceSceneMirrorMuseum        RaytraceSceneKind = "mirror_museum"
 	RaytraceSceneTableSalon          RaytraceSceneKind = "table_salon"
 	RaytraceSceneTableStoolsDetached RaytraceSceneKind = "table_stools_detached"
 	RaytraceSceneSofaMuseum          RaytraceSceneKind = "sofa_museum"
-	RaytraceSceneGalleryMuseum  RaytraceSceneKind = "gallery_museum"
+	RaytraceSceneGalleryMuseum       RaytraceSceneKind = "gallery_museum"
 )
 
 type raytraceJobStatus string
@@ -105,6 +106,8 @@ func (kind RaytraceSceneKind) TitleAndExpectedScenes() (string, int) {
 	switch kind {
 	case RaytraceSceneSuspension:
 		return "Architectural Suspension (Daylight & Void Lamps)", 2
+	case RaytraceSceneTelescopicStool:
+		return "Sleek Architectural Pavilion Telescopic Stool", 1
 	case RaytraceSceneCrystalVase:
 		return "East-of-France Lead Crystal Vase & Bouquet", 1
 	case RaytraceSceneTerracePlanter:
@@ -169,6 +172,12 @@ func (stager *Stager) StartRaytraceRender(kind RaytraceSceneKind, plant *PlantAb
 			subjectName = plant.Name
 			precision = stager.ResolvePlantRenderingPrecision(plant)
 			pyScript = GenerateTubeVaseSuspensionBlenderPy(plant)
+		}
+	case RaytraceSceneTelescopicStool:
+		if plant != nil {
+			subjectName = plant.Name
+			precision = stager.ResolvePlantRenderingPrecision(plant)
+			pyScript = stager.GenerateTelescopicStoolBlenderPy(plant)
 		}
 	case RaytraceSceneCrystalVase:
 		if plant != nil {
@@ -666,6 +675,15 @@ func (stager *Stager) ux_button_render() {
 					"Render Daylight & Void Lamps scenes via headless Blender Cycles",
 					button.MatButtonPaletteTypePrimary,
 					func() { stager.StartRaytraceRender(RaytraceSceneSuspension, p) },
+				)
+			case TelescopicStool:
+				p := plant
+				addBtn(
+					"Render Telescopic Stool",
+					string(buttons.BUTTON_photo_camera),
+					"Render Telescopic Stool in Sleek Architectural Pavilion via headless Blender Cycles",
+					button.MatButtonPaletteTypePrimary,
+					func() { stager.StartRaytraceRender(RaytraceSceneTelescopicStool, p) },
 				)
 			case VaseTrapeze:
 				p := plant

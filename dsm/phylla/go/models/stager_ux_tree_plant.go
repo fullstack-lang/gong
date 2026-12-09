@@ -380,6 +380,52 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				},
 			}
 			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, strutBtn)
+
+			renderTelescopicInlineBtn := &tree.Button{
+				Name:            "render Telescopic Stool (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render telescopic stool in sleek architectural environment inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneTelescopicStool, plant)
+				},
+			}
+			plantNode.Buttons = append([]*tree.Button{renderTelescopicInlineBtn}, plantNode.Buttons...)
+
+			renderTelescopicMenuBtn := &tree.Button{
+				Name:            "render Telescopic Stool (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render telescopic stool in sleek architectural environment inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneTelescopicStool, plant)
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderTelescopicMenuBtn)
+
+			blenderTelescopicBtn := &tree.Button{
+				Name:            "export Telescopic Stool Blender (.py)",
+				Icon:            string(buttons.BUTTON_blender),
+				ToolTipText:     "export Blender Python script (.py) presenting the telescopic stool within a sleek architectural environment",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.loadStage.Reset()
+					fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
+
+					pyContent := stager.GenerateTelescopicStoolBlenderPy(plant)
+
+					fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(pyContent))
+					fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-telescopic-stool-blender.py"
+					stager.loadStage.Commit()
+
+					time.Sleep(1 * time.Second)
+					stager.load()
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, blenderTelescopicBtn)
 		}
 
 		if plant.PlantType == Suspension {

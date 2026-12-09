@@ -1280,7 +1280,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000011_.RhombusInsideAngle = 120.000000
 	__models__PlantAbstract__00000011_.RhombusSideLength = 35.000000
 	__models__PlantAbstract__00000011_.PlantType = models.TelescopicStool
-	__models__PlantAbstract__00000011_.CurrentView = models.VIEW_TELESCOPIC_STOOL_3D
+	__models__PlantAbstract__00000011_.CurrentView = models.VIEW_RAYTRACED_RENDER
 	__models__PlantAbstract__00000011_.ComputedPrefix = ``
 	__models__PlantAbstract__00000011_.IsExpanded = true
 	__models__PlantAbstract__00000011_.IsSelected = true
@@ -1457,12 +1457,12 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000020_.TargetZ = 0.000000
 	__models__Rendered3DShape__00000020_.Fov = 0.000000
 	__models__Rendered3DShape__00000021_.Name = `Telescopic stool-TubeVase3DDiagram-Rendered3DShape`
-	__models__Rendered3DShape__00000021_.ViewX = 158.271568
-	__models__Rendered3DShape__00000021_.ViewY = 51.981484
-	__models__Rendered3DShape__00000021_.ViewZ = -95.239616
-	__models__Rendered3DShape__00000021_.TargetX = 0.000000
-	__models__Rendered3DShape__00000021_.TargetY = 72.430323
-	__models__Rendered3DShape__00000021_.TargetZ = 0.000000
+	__models__Rendered3DShape__00000021_.ViewX = 164.311761
+	__models__Rendered3DShape__00000021_.ViewY = 81.343704
+	__models__Rendered3DShape__00000021_.ViewZ = -86.909357
+	__models__Rendered3DShape__00000021_.TargetX = -3.849847
+	__models__Rendered3DShape__00000021_.TargetY = 43.954040
+	__models__Rendered3DShape__00000021_.TargetZ = 5.792506
 	__models__Rendered3DShape__00000021_.Fov = 50.000000
 	__models__Rendered3DShape__00000022_.Name = `Telescopic stool - 3D Diagram-Rendered3DShape`
 	__models__Rendered3DShape__00000022_.ViewX = 0.000000
