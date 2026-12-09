@@ -5544,6 +5544,11 @@ func updateStageSetTable_TubeVase3DDiagram_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenStruts3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "AmbientLightLevel"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -5858,6 +5863,12 @@ func updateStageSetTable_TubeVase3DDiagram_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsHiddenVoidLamps3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenVoidLamps3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenStruts3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenStruts3DShape}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -6327,6 +6338,26 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsAutomaticStruts"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrutBottomJointPos"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrutTopJointPos"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "RelativeStrutDiameter"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> TubeVaseAbstract"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -6650,6 +6681,30 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "IsAutomaticStruts"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsAutomaticStruts}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrutBottomJointPos"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrutBottomJointPos)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrutTopJointPos"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrutTopJointPos)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "RelativeStrutDiameter"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeStrutDiameter)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "(models.PlantAbstract) -> TubeVaseAbstract"}
 			var refNames []string
 			for src := range probe.stageOfInterest.PlantAbstracts {
@@ -6864,6 +6919,11 @@ func updateStageSetTable_Vase2DDiagram_Stage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenKeyHoleShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenStrutShape"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -7142,6 +7202,12 @@ func updateStageSetTable_Vase2DDiagram_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsHiddenKeyHoleShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenKeyHoleShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenStrutShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenStrutShape}
 			row.Cells = append(row.Cells, cell)
 		}
 

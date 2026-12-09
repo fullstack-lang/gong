@@ -1711,6 +1711,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenVaseTrapezeBasePlateShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenVaseTrapezeBasePlateShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenVoidLamps3DShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenVoidLamps3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenStruts3DShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenStruts3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.AmbientLightLevel = %f", tubevase3ddiagramIdent, tubevase3ddiagram.AmbientLightLevel))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsCutoffEnabled = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsCutoffEnabled))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsCutoffHelperVisible = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsCutoffHelperVisible))
@@ -1928,6 +1929,10 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.WidthKey = %f", tubevaseabstractIdent, tubevaseabstract.WidthKey))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeKeySize = %f", tubevaseabstractIdent, tubevaseabstract.RelativeKeySize))
 			values.WriteString(fmt.Sprintf("\n\t%s.MovieNbFrames = %d", tubevaseabstractIdent, tubevaseabstract.MovieNbFrames))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsAutomaticStruts = %t", tubevaseabstractIdent, tubevaseabstract.IsAutomaticStruts))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrutBottomJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutBottomJointPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrutTopJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutTopJointPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.RelativeStrutDiameter = %f", tubevaseabstractIdent, tubevaseabstract.RelativeStrutDiameter))
 		}
 	}
 	if stage != nil {
@@ -1982,6 +1987,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenPxShape = %t", vase2ddiagramIdent, vase2ddiagram.IsHiddenPxShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenChosenP1P2PairShape = %t", vase2ddiagramIdent, vase2ddiagram.IsHiddenChosenP1P2PairShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenKeyHoleShape = %t", vase2ddiagramIdent, vase2ddiagram.IsHiddenKeyHoleShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenStrutShape = %t", vase2ddiagramIdent, vase2ddiagram.IsHiddenStrutShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", vase2ddiagramIdent, vase2ddiagram.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", vase2ddiagramIdent, __gong__toRawStringLiteral(vase2ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", vase2ddiagramIdent, vase2ddiagram.IsExpanded))
@@ -4040,6 +4046,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenVaseTrapezeBasePlateShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenVaseTrapezeBasePlateShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenVoidLamps3DShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenVoidLamps3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenStruts3DShape = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsHiddenStruts3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.AmbientLightLevel = %f", tubevase3ddiagramIdent, tubevase3ddiagram.AmbientLightLevel))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsCutoffEnabled = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsCutoffEnabled))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsCutoffHelperVisible = %t", tubevase3ddiagramIdent, tubevase3ddiagram.IsCutoffHelperVisible))
@@ -4272,6 +4279,10 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.WidthKey = %f", tubevaseabstractIdent, tubevaseabstract.WidthKey))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeKeySize = %f", tubevaseabstractIdent, tubevaseabstract.RelativeKeySize))
 			values.WriteString(fmt.Sprintf("\n\t%s.MovieNbFrames = %d", tubevaseabstractIdent, tubevaseabstract.MovieNbFrames))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsAutomaticStruts = %t", tubevaseabstractIdent, tubevaseabstract.IsAutomaticStruts))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrutBottomJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutBottomJointPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrutTopJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutTopJointPos))
+			values.WriteString(fmt.Sprintf("\n\t%s.RelativeStrutDiameter = %f", tubevaseabstractIdent, tubevaseabstract.RelativeStrutDiameter))
 		}
 	}
 	if stage != nil {
@@ -4327,6 +4338,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenPxShape = %t", vase2ddiagramIdent, vase2ddiagram.IsHiddenPxShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenChosenP1P2PairShape = %t", vase2ddiagramIdent, vase2ddiagram.IsHiddenChosenP1P2PairShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenKeyHoleShape = %t", vase2ddiagramIdent, vase2ddiagram.IsHiddenKeyHoleShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenStrutShape = %t", vase2ddiagramIdent, vase2ddiagram.IsHiddenStrutShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", vase2ddiagramIdent, vase2ddiagram.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", vase2ddiagramIdent, __gong__toRawStringLiteral(vase2ddiagram.ComputedPrefix)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", vase2ddiagramIdent, vase2ddiagram.IsExpanded))
@@ -7517,6 +7529,52 @@ func (stool3ddiagram *Stool3DDiagram) GongMarshallField(stage *Stage, fieldName 
 	return
 }
 
+func (strutshape *StrutShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := strutshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", strutshape.Name)
+	case "BottomJointX":
+		res = __gong__marshallFloat(ident, "BottomJointX", strutshape.BottomJointX)
+	case "BottomJointY":
+		res = __gong__marshallFloat(ident, "BottomJointY", strutshape.BottomJointY)
+	case "TopJointX":
+		res = __gong__marshallFloat(ident, "TopJointX", strutshape.TopJointX)
+	case "TopJointY":
+		res = __gong__marshallFloat(ident, "TopJointY", strutshape.TopJointY)
+	case "StrutLength":
+		res = __gong__marshallFloat(ident, "StrutLength", strutshape.StrutLength)
+	case "GapAtRot0":
+		res = __gong__marshallFloat(ident, "GapAtRot0", strutshape.GapAtRot0)
+	case "GapAtRot1":
+		res = __gong__marshallFloat(ident, "GapAtRot1", strutshape.GapAtRot1)
+	case "MaxLift":
+		res = __gong__marshallFloat(ident, "MaxLift", strutshape.MaxLift)
+	case "MaxTorsionDeg":
+		res = __gong__marshallFloat(ident, "MaxTorsionDeg", strutshape.MaxTorsionDeg)
+	case "JointRadialStandoff":
+		res = __gong__marshallFloat(ident, "JointRadialStandoff", strutshape.JointRadialStandoff)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct StrutShape", fieldName)
+	}
+	return
+}
+
+func (struts3dshape *Struts3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := struts3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", struts3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct Struts3DShape", fieldName)
+	}
+	return
+}
+
 func (table3ddiagram *Table3DDiagram) GongMarshallField(stage *Stage, fieldName string) (res string) {
 	ident := table3ddiagram.GongGetIdentifier(stage)
 	_ = ident
@@ -8096,6 +8154,8 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongMarshallField(stage *Stage, fiel
 		res = __gong__marshallBool(ident, "IsHiddenVaseTrapezeBasePlateShape", tubevase3ddiagram.IsHiddenVaseTrapezeBasePlateShape)
 	case "IsHiddenVoidLamps3DShape":
 		res = __gong__marshallBool(ident, "IsHiddenVoidLamps3DShape", tubevase3ddiagram.IsHiddenVoidLamps3DShape)
+	case "IsHiddenStruts3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenStruts3DShape", tubevase3ddiagram.IsHiddenStruts3DShape)
 	case "AmbientLightLevel":
 		res = __gong__marshallFloat(ident, "AmbientLightLevel", tubevase3ddiagram.AmbientLightLevel)
 	case "IsCutoffEnabled":
@@ -8301,6 +8361,14 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallField(stage *Stage, fieldN
 		res = __gong__marshallFloat(ident, "RelativeKeySize", tubevaseabstract.RelativeKeySize)
 	case "MovieNbFrames":
 		res = __gong__marshallInt(ident, "MovieNbFrames", tubevaseabstract.MovieNbFrames)
+	case "IsAutomaticStruts":
+		res = __gong__marshallBool(ident, "IsAutomaticStruts", tubevaseabstract.IsAutomaticStruts)
+	case "StrutBottomJointPos":
+		res = __gong__marshallFloat(ident, "StrutBottomJointPos", tubevaseabstract.StrutBottomJointPos)
+	case "StrutTopJointPos":
+		res = __gong__marshallFloat(ident, "StrutTopJointPos", tubevaseabstract.StrutTopJointPos)
+	case "RelativeStrutDiameter":
+		res = __gong__marshallFloat(ident, "RelativeStrutDiameter", tubevaseabstract.RelativeStrutDiameter)
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct TubeVaseAbstract", fieldName)
@@ -8384,6 +8452,8 @@ func (vase2ddiagram *Vase2DDiagram) GongMarshallField(stage *Stage, fieldName st
 		res = __gong__marshallBool(ident, "IsHiddenChosenP1P2PairShape", vase2ddiagram.IsHiddenChosenP1P2PairShape)
 	case "IsHiddenKeyHoleShape":
 		res = __gong__marshallBool(ident, "IsHiddenKeyHoleShape", vase2ddiagram.IsHiddenKeyHoleShape)
+	case "IsHiddenStrutShape":
+		res = __gong__marshallBool(ident, "IsHiddenStrutShape", vase2ddiagram.IsHiddenStrutShape)
 	case "IsChecked":
 		res = __gong__marshallBool(ident, "IsChecked", vase2ddiagram.IsChecked)
 	case "ComputedPrefix":
@@ -10523,6 +10593,38 @@ func (stool3ddiagram *Stool3DDiagram) GongMarshallAllFields(stage *Stage) (initR
 	ptrRes = pointersInitializesStatements.String()
 	return
 }
+func (strutshape *StrutShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "BottomJointX"))
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "BottomJointY"))
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "TopJointX"))
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "TopJointY"))
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "StrutLength"))
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "GapAtRot0"))
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "GapAtRot1"))
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "MaxLift"))
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "MaxTorsionDeg"))
+		initializerStatements.WriteString(strutshape.GongMarshallField(stage, "JointRadialStandoff"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (struts3dshape *Struts3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(struts3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
 func (table3ddiagram *Table3DDiagram) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
 
 	var initializerStatements strings.Builder
@@ -10935,6 +11037,7 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongMarshallAllFields(stage *Stage) 
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape"))
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsHiddenVaseTrapezeBasePlateShape"))
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsHiddenVoidLamps3DShape"))
+		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsHiddenStruts3DShape"))
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "AmbientLightLevel"))
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsCutoffEnabled"))
 		initializerStatements.WriteString(tubevase3ddiagram.GongMarshallField(stage, "IsCutoffHelperVisible"))
@@ -11014,6 +11117,10 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallAllFields(stage *Stage) (i
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "WidthKey"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeKeySize"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "MovieNbFrames"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "IsAutomaticStruts"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutBottomJointPos"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutTopJointPos"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeStrutDiameter"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -11060,6 +11167,7 @@ func (vase2ddiagram *Vase2DDiagram) GongMarshallAllFields(stage *Stage) (initRes
 		initializerStatements.WriteString(vase2ddiagram.GongMarshallField(stage, "IsHiddenPxShape"))
 		initializerStatements.WriteString(vase2ddiagram.GongMarshallField(stage, "IsHiddenChosenP1P2PairShape"))
 		initializerStatements.WriteString(vase2ddiagram.GongMarshallField(stage, "IsHiddenKeyHoleShape"))
+		initializerStatements.WriteString(vase2ddiagram.GongMarshallField(stage, "IsHiddenStrutShape"))
 		initializerStatements.WriteString(vase2ddiagram.GongMarshallField(stage, "IsChecked"))
 		initializerStatements.WriteString(vase2ddiagram.GongMarshallField(stage, "ComputedPrefix"))
 		initializerStatements.WriteString(vase2ddiagram.GongMarshallField(stage, "IsExpanded"))

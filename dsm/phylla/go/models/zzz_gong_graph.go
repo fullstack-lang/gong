@@ -685,6 +685,16 @@ func (stool3ddiagram *Stool3DDiagram) GongIsStaged(stage *Stage) bool {
 	return ok
 }
 
+func (strutshape *StrutShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.StrutShapes[strutshape]
+	return ok
+}
+
+func (struts3dshape *Struts3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.Struts3DShapes[struts3dshape]
+	return ok
+}
+
 func (table3ddiagram *Table3DDiagram) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.Table3DDiagrams[table3ddiagram]
 	return ok
@@ -2965,6 +2975,36 @@ func (stool3ddiagram *Stool3DDiagram) GongStageBranch(stage *Stage) {
 
 }
 
+func (strutshape *StrutShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(strutshape) {
+		return
+	}
+
+	strutshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (struts3dshape *Struts3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(struts3dshape) {
+		return
+	}
+
+	struts3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (table3ddiagram *Table3DDiagram) GongStageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -4080,6 +4120,14 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 
 	case *Stool3DDiagram:
 		toT := GongCopyBranchStool3DDiagram(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *StrutShape:
+		toT := GongCopyBranchStrutShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *Struts3DShape:
+		toT := GongCopyBranchStruts3DShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	case *Table3DDiagram:
@@ -6320,6 +6368,36 @@ func GongCopyBranchStool3DDiagram(mapOrigCopy map[any]any, stool3ddiagramFrom *S
 	if stool3ddiagramFrom.Rendered3DShape != nil {
 		stool3ddiagramTo.Rendered3DShape = GongCopyBranchRendered3DShape(mapOrigCopy, stool3ddiagramFrom.Rendered3DShape)
 	}
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchStrutShape(mapOrigCopy map[any]any, strutshapeFrom *StrutShape) (strutshapeTo *StrutShape) {
+	var alreadyCopied bool
+	strutshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, strutshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	strutshapeFrom.GongCopyBasicFields(strutshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchStruts3DShape(mapOrigCopy map[any]any, struts3dshapeFrom *Struts3DShape) (struts3dshapeTo *Struts3DShape) {
+	var alreadyCopied bool
+	struts3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, struts3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	struts3dshapeFrom.GongCopyBasicFields(struts3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
 
 	//insertion point for the staging of instances referenced by slice of pointers
 
@@ -9005,6 +9083,36 @@ func (stool3ddiagram *Stool3DDiagram) GongUnstageBranch(stage *Stage) {
 
 }
 
+func (strutshape *StrutShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(strutshape) {
+		return
+	}
+
+	strutshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (struts3dshape *Struts3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(struts3dshape) {
+		return
+	}
+
+	struts3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (table3ddiagram *Table3DDiagram) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -10275,6 +10383,16 @@ func (reference *Stool3DDiagram) GongReconstructPointersFromReferences(stage *St
 	// insertion point for slice of pointers field
 }
 
+func (reference *StrutShape) GongReconstructPointersFromReferences(stage *Stage, instance *StrutShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *Struts3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *Struts3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
 func (reference *Table3DDiagram) GongReconstructPointersFromReferences(stage *Stage, instance *Table3DDiagram) {
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.Rendered3DShape, stage.Rendered3DShapes_reference, instance.Rendered3DShape)
@@ -11162,6 +11280,16 @@ func (reference *Stool3DDiagram) GongReconstructPointersFromInstances(stage *Sta
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.SampledPoints3DShape, stage.SampledPoints3DShapes_instance)
 	__gong__reconstructPointerFromInstance(&reference.Rendered3DShape, stage.Rendered3DShapes_instance)
+	// insertion point for slice of pointers fields
+}
+
+func (reference *StrutShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *Struts3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 }
 
@@ -14590,6 +14718,58 @@ func (stool3ddiagram *Stool3DDiagram) GongDiff(stage *Stage, stool3ddiagramOther
 
 // GongDiff computes the diff between the instance and another instance of same gong struct type
 // and returns the list of differences as strings
+func (strutshape *StrutShape) GongDiff(stage *Stage, strutshapeOther *StrutShape) (diffs []string) {
+	// insertion point for field diffs
+	if strutshape.Name != strutshapeOther.Name {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "Name"))
+	}
+	if strutshape.BottomJointX != strutshapeOther.BottomJointX {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "BottomJointX"))
+	}
+	if strutshape.BottomJointY != strutshapeOther.BottomJointY {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "BottomJointY"))
+	}
+	if strutshape.TopJointX != strutshapeOther.TopJointX {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "TopJointX"))
+	}
+	if strutshape.TopJointY != strutshapeOther.TopJointY {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "TopJointY"))
+	}
+	if strutshape.StrutLength != strutshapeOther.StrutLength {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "StrutLength"))
+	}
+	if strutshape.GapAtRot0 != strutshapeOther.GapAtRot0 {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "GapAtRot0"))
+	}
+	if strutshape.GapAtRot1 != strutshapeOther.GapAtRot1 {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "GapAtRot1"))
+	}
+	if strutshape.MaxLift != strutshapeOther.MaxLift {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "MaxLift"))
+	}
+	if strutshape.MaxTorsionDeg != strutshapeOther.MaxTorsionDeg {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "MaxTorsionDeg"))
+	}
+	if strutshape.JointRadialStandoff != strutshapeOther.JointRadialStandoff {
+		diffs = append(diffs, strutshape.GongMarshallField(stage, "JointRadialStandoff"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (struts3dshape *Struts3DShape) GongDiff(stage *Stage, struts3dshapeOther *Struts3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if struts3dshape.Name != struts3dshapeOther.Name {
+		diffs = append(diffs, struts3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
 func (table3ddiagram *Table3DDiagram) GongDiff(stage *Stage, table3ddiagramOther *Table3DDiagram) (diffs []string) {
 	// insertion point for field diffs
 	if table3ddiagram.Name != table3ddiagramOther.Name {
@@ -15219,6 +15399,9 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongDiff(stage *Stage, tubevase3ddia
 	if tubevase3ddiagram.IsHiddenVoidLamps3DShape != tubevase3ddiagramOther.IsHiddenVoidLamps3DShape {
 		diffs = append(diffs, tubevase3ddiagram.GongMarshallField(stage, "IsHiddenVoidLamps3DShape"))
 	}
+	if tubevase3ddiagram.IsHiddenStruts3DShape != tubevase3ddiagramOther.IsHiddenStruts3DShape {
+		diffs = append(diffs, tubevase3ddiagram.GongMarshallField(stage, "IsHiddenStruts3DShape"))
+	}
 	if tubevase3ddiagram.AmbientLightLevel != tubevase3ddiagramOther.AmbientLightLevel {
 		diffs = append(diffs, tubevase3ddiagram.GongMarshallField(stage, "AmbientLightLevel"))
 	}
@@ -15434,6 +15617,18 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	if tubevaseabstract.MovieNbFrames != tubevaseabstractOther.MovieNbFrames {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "MovieNbFrames"))
 	}
+	if tubevaseabstract.IsAutomaticStruts != tubevaseabstractOther.IsAutomaticStruts {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "IsAutomaticStruts"))
+	}
+	if tubevaseabstract.StrutBottomJointPos != tubevaseabstractOther.StrutBottomJointPos {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "StrutBottomJointPos"))
+	}
+	if tubevaseabstract.StrutTopJointPos != tubevaseabstractOther.StrutTopJointPos {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "StrutTopJointPos"))
+	}
+	if tubevaseabstract.RelativeStrutDiameter != tubevaseabstractOther.RelativeStrutDiameter {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "RelativeStrutDiameter"))
+	}
 
 	return
 }
@@ -15549,6 +15744,9 @@ func (vase2ddiagram *Vase2DDiagram) GongDiff(stage *Stage, vase2ddiagramOther *V
 	}
 	if vase2ddiagram.IsHiddenKeyHoleShape != vase2ddiagramOther.IsHiddenKeyHoleShape {
 		diffs = append(diffs, vase2ddiagram.GongMarshallField(stage, "IsHiddenKeyHoleShape"))
+	}
+	if vase2ddiagram.IsHiddenStrutShape != vase2ddiagramOther.IsHiddenStrutShape {
+		diffs = append(diffs, vase2ddiagram.GongMarshallField(stage, "IsHiddenStrutShape"))
 	}
 	if vase2ddiagram.IsChecked != vase2ddiagramOther.IsChecked {
 		diffs = append(diffs, vase2ddiagram.GongMarshallField(stage, "IsChecked"))
@@ -16303,6 +16501,14 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 	case *Stool3DDiagram:
 		if inst != nil {
 			return stage.Stool3DDiagrams_reference[inst]
+		}
+	case *StrutShape:
+		if inst != nil {
+			return stage.StrutShapes_reference[inst]
+		}
+	case *Struts3DShape:
+		if inst != nil {
+			return stage.Struts3DShapes_reference[inst]
 		}
 	case *Table3DDiagram:
 		if inst != nil {
@@ -17253,6 +17459,18 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 	case *Stool3DDiagram:
 		if ref != nil {
 			if inst, ok := stage.Stool3DDiagrams_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *StrutShape:
+		if ref != nil {
+			if inst, ok := stage.StrutShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *Struts3DShape:
+		if ref != nil {
+			if inst, ok := stage.Struts3DShapes_instance[ref]; ok {
 				return inst
 			}
 		}

@@ -766,6 +766,10 @@ func (stager *Stager) GetMarkdownStage() *markdown.Stage {
 	return stager.markdownStage
 }
 
+func (stager *Stager) GetSvgVaseStage() *svg.Stage {
+	return stager.svgVaseStage
+}
+
 func (stager *Stager) SetPlant3DUpdater(updater Plant3DStageUpdaterInterface) {
 	stager.plant3DUpdater = updater
 }

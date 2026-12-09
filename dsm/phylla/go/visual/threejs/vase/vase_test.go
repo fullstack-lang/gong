@@ -2402,3 +2402,182 @@ func TestTelescopicStoolRingArchitectureWithoutLamps(t *testing.T) {
 		t.Fatalf("expected telescopic extension h(1)=%.2f > h(0)=%.2f > 0", h1, h0)
 	}
 }
+
+func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
+	stagePath := filepath.Join("..", "..", "..", "cmd", "phylla", "data", "stage.go")
+	stage := models.NewStage("test_telescopic_stool_struts")
+	if err := stage.ParseAstFile(stagePath, true); err != nil {
+		t.Fatalf("failed to parse stage.go: %v", err)
+	}
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+
+	var stoolPlant *models.PlantAbstract
+	for plant := range stage.PlantAbstracts {
+		if plant.Name == "Telescopic stool" {
+			plant.IsSelected = true
+			stoolPlant = plant
+		} else {
+			plant.IsSelected = false
+		}
+	}
+	if stoolPlant == nil || stoolPlant.TubeVaseAbstract == nil {
+		t.Fatalf("Telescopic stool specimen not found in data/stage.go")
+	}
+
+	stager := models.NewStagerForTest(stage)
+	stager.SetCurrentPlant(stoolPlant)
+	stager.EnforceSemanticForTest()
+
+	vase := stoolPlant.TubeVaseAbstract
+	if !vase.IsAutomaticStruts {
+		t.Fatalf("expected IsAutomaticStruts=true by default for Telescopic stool")
+	}
+	if math.Abs(vase.RelativeStrutDiameter-models.DefaultTelescopicStoolRelativeStrutDiameter) > 1e-6 {
+		t.Fatalf("expected default RelativeStrutDiameter=%.4f, got %.4f",
+			models.DefaultTelescopicStoolRelativeStrutDiameter, vase.RelativeStrutDiameter)
+	}
+
+	kin := models.ComputeTelescopicStoolStrutKinematics(stoolPlant)
+	if kin == nil || !kin.Valid {
+		t.Fatalf("expected valid TelescopicStoolStrutKinematics")
+	}
+	t.Logf("Automatic optimal struts: u0=%.6f, u1=%.6f, L3D=%.3f, Gap0=%.4f, Gap1=%.4f, MaxLift=%.3f, MaxTorsion=%.2f deg, JointR=%.2f (OuterR=%.2f)",
+		kin.BottomU, kin.TopU, kin.StrutLength3D, kin.GapAtRot0, kin.GapAtRot1, kin.MaxLift, kin.MaxTorsionDeg, kin.JointR, kin.OuterR)
+
+	if math.Abs(vase.StrutBottomJointPos-kin.BottomU) > 1e-5 || math.Abs(vase.StrutTopJointPos-kin.TopU) > 1e-5 {
+		t.Fatalf("expected TubeVaseAbstract joint positions (%.6f, %.6f) to match optimal (%.6f, %.6f)",
+			vase.StrutBottomJointPos, vase.StrutTopJointPos, kin.BottomU, kin.TopU)
+	}
+	if kin.GapAtRot0 > 1e-2 || kin.GapAtRot1 > 1e-2 {
+		t.Fatalf("expected optimal struts to seat flush at r=0 and r=1, got GapAtRot0=%.4f GapAtRot1=%.4f",
+			kin.GapAtRot0, kin.GapAtRot1)
+	}
+	if !(kin.JointR > kin.OuterR+kin.StrutRadius) {
+		t.Fatalf("expected exterior joint radius %.2f > OuterR + StrutRadius (%.2f)", kin.JointR, kin.OuterR+kin.StrutRadius)
+	}
+	if vase.StrutShape == nil || math.Abs(vase.StrutShape.StrutLength-kin.StrutLength3D) > 1e-3 {
+		t.Fatalf("expected vase.StrutShape populated with StrutLength=%.3f, got %+v", kin.StrutLength3D, vase.StrutShape)
+	}
+
+	dist3D := func(a, b [3]float64) float64 {
+		dx := b[0] - a[0]
+		dy := b[1] - a[1]
+		dz := b[2] - a[2]
+		return math.Sqrt(dx*dx + dy*dy + dz*dz)
+	}
+
+	// Verify ring positions respect rigid 3D strut length and never interpenetrate across r in [0, 1]
+	const ratioChecks = 20
+	for step := 0; step <= ratioChecks; step++ {
+		r := float64(step) / float64(ratioChecks)
+		dx, dyStrut, _ := models.ComputePartiallyGrowthCurveDYForRatio(stoolPlant, r)
+		_, dyContact, _ := models.ComputeContactGrowthCurveDYForRatio(stoolPlant, r)
+
+		if dyStrut < dyContact-1e-3 {
+			t.Fatalf("ring interpenetration at r=%.2f: dyStrut=%.4f < dyContact=%.4f", r, dyStrut, dyContact)
+		}
+		if (step == 0 || step == ratioChecks) && math.Abs(dyStrut-dyContact) > 1e-2 {
+			t.Fatalf("expected flush endpoint contact at r=%.2f: dyStrut=%.4f vs dyContact=%.4f", r, dyStrut, dyContact)
+		}
+
+		for rep := range kin.RadialReps {
+			_, j0, _, j1 := kin.Joint3DPositions(0, 0, dx, dyStrut, rep)
+			d := dist3D(j0, j1)
+			if math.Abs(d-kin.StrutLength3D) > 1e-5 {
+				t.Fatalf("expected constant 3D strut length %.5f at r=%.2f rep=%d, got %.5f", kin.StrutLength3D, r, rep, d)
+			}
+			// Verify exterior strut chord clears outer ring wall
+			for s := 0; s <= 10; s++ {
+				u := float64(s) / 10.0
+				px := (1.0-u)*j0[0] + u*j1[0]
+				pz := (1.0-u)*j0[2] + u*j1[2]
+				rad := math.Hypot(px, pz)
+				if rad < kin.OuterR+kin.StrutRadius-1e-3 {
+					t.Fatalf("strut chord penetrates exterior ring wall at r=%.2f u=%.1f: rad=%.2f < %.2f",
+						r, u, rad, kin.OuterR+kin.StrutRadius)
+				}
+			}
+		}
+	}
+
+	// Verify 3D rendering of exterior struts, stems, and swivel joints across all stacked rings
+	var diag3D *models.TubeVase3DDiagram
+	for _, d := range stoolPlant.TubeVase3DDiagrams {
+		d.IsChecked = true
+		d.IsHiddenStackOfPartiallyRotatedTorusShape = false
+		d.IsHiddenStruts3DShape = false
+		diag3D = d
+	}
+	if diag3D == nil {
+		t.Fatalf("expected TubeVase3DDiagram on Telescopic stool")
+	}
+
+	threejsStage := threejs.NewStage("threejs_telescopic_struts")
+	stager.SetThreejsStage(threejsStage)
+	updater := NewThreeJSStageUpdater()
+	stager.SetThreeJSUpdater(updater)
+	updater.UpdateThreeJSStage(stager)
+
+	expectedStrutCount := (stoolPlant.StackHeight - 1) * vase.RadialRepetitions
+	var rodCount, stemCount, jointCount int
+	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
+		switch {
+		case strings.Contains(m.Name, "Strut-") && strings.HasSuffix(m.Name, "-Rod Mesh"):
+			rodCount++
+			if m.TubeGeometry == nil || m.TubeGeometry.Path == nil || len(m.TubeGeometry.Path.Points) != 2 {
+				t.Fatalf("expected 2-point TubeGeometry on strut rod %q", m.Name)
+			}
+			p0 := m.TubeGeometry.Path.Points[0]
+			p1 := m.TubeGeometry.Path.Points[1]
+			rodLen := dist3D([3]float64{p0.X, p0.Y, p0.Z}, [3]float64{p1.X, p1.Y, p1.Z})
+			if math.Abs(rodLen-kin.StrutLength3D) > 1e-4 {
+				t.Fatalf("expected 3D mesh %q length %.4f == StrutLength3D %.4f", m.Name, rodLen, kin.StrutLength3D)
+			}
+		case strings.Contains(m.Name, "Strut-") && (strings.HasSuffix(m.Name, "-LowerStem Mesh") || strings.HasSuffix(m.Name, "-UpperStem Mesh")):
+			stemCount++
+		case strings.Contains(m.Name, "Strut-") && (strings.HasSuffix(m.Name, "-LowerJoint Mesh") || strings.HasSuffix(m.Name, "-UpperJoint Mesh")):
+			jointCount++
+			if m.SphereGeometry == nil || m.SphereGeometry.PhiLength < 6.0 || m.SphereGeometry.ThetaLength < 3.0 {
+				t.Fatalf("expected full SphereGeometry on joint %q, got %+v", m.Name, m.SphereGeometry)
+			}
+		}
+	}
+	if rodCount != expectedStrutCount || stemCount != 2*expectedStrutCount || jointCount != 2*expectedStrutCount {
+		t.Fatalf("expected %d rods, %d stems, %d joints; got rods=%d stems=%d joints=%d",
+			expectedStrutCount, 2*expectedStrutCount, 2*expectedStrutCount, rodCount, stemCount, jointCount)
+	}
+
+	// Hiding IsHiddenStruts3DShape must remove all 3D strut & joint meshes
+	diag3D.IsHiddenStruts3DShape = true
+	updater.UpdateThreeJSStage(stager)
+	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
+		if strings.Contains(m.Name, "Strut-h") {
+			t.Fatalf("expected 3D strut mesh %q to be hidden when IsHiddenStruts3DShape=true", m.Name)
+		}
+	}
+
+	// Switching to manual joint positions must honor user parameters while preserving strut constraint
+	vase.IsAutomaticStruts = false
+	vase.StrutBottomJointPos = 0.15
+	vase.StrutTopJointPos = 0.75
+	stager.EnforceSemanticForTest()
+	if math.Abs(vase.StrutBottomJointPos-0.15) > 1e-6 || math.Abs(vase.StrutTopJointPos-0.75) > 1e-6 {
+		t.Fatalf("expected manual joint positions (0.15, 0.75) to be preserved, got (%.4f, %.4f)",
+			vase.StrutBottomJointPos, vase.StrutTopJointPos)
+	}
+	kinManual := models.ComputeTelescopicStoolStrutKinematics(stoolPlant)
+	if kinManual == nil || !kinManual.Valid {
+		t.Fatalf("expected valid kinematics in manual mode")
+	}
+	dxMid, dyMid, _ := models.ComputePartiallyGrowthCurveDYForRatio(stoolPlant, 0.5)
+	_, dyMidContact, _ := models.ComputeContactGrowthCurveDYForRatio(stoolPlant, 0.5)
+	if dyMid < dyMidContact-1e-3 {
+		t.Fatalf("manual mode interpenetration at r=0.5: dyStrut=%.4f < dyContact=%.4f", dyMid, dyMidContact)
+	}
+	_, mj0, _, mj1 := kinManual.Joint3DPositions(0, 0, dxMid, dyMid, 0)
+	if math.Abs(dist3D(mj0, mj1)-kinManual.StrutLength3D) > 1e-5 {
+		t.Fatalf("manual mode 3D strut distance mismatch: %.5f vs %.5f", dist3D(mj0, mj1), kinManual.StrutLength3D)
+	}
+}

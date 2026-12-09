@@ -2746,6 +2746,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsHiddenVaseTrapezeBasePlateShape = GongExtractBool(rhs)
 					case "IsHiddenVoidLamps3DShape":
 						inst.IsHiddenVoidLamps3DShape = GongExtractBool(rhs)
+					case "IsHiddenStruts3DShape":
+						inst.IsHiddenStruts3DShape = GongExtractBool(rhs)
 					case "AmbientLightLevel":
 						inst.AmbientLightLevel = GongExtractFloat(rhs)
 					case "IsCutoffEnabled":
@@ -2887,6 +2889,14 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.RelativeKeySize = GongExtractFloat(rhs)
 					case "MovieNbFrames":
 						inst.MovieNbFrames = GongExtractInt(rhs)
+					case "IsAutomaticStruts":
+						inst.IsAutomaticStruts = GongExtractBool(rhs)
+					case "StrutBottomJointPos":
+						inst.StrutBottomJointPos = GongExtractFloat(rhs)
+					case "StrutTopJointPos":
+						inst.StrutTopJointPos = GongExtractFloat(rhs)
+					case "RelativeStrutDiameter":
+						inst.RelativeStrutDiameter = GongExtractFloat(rhs)
 					}
 				case *Vase2DDiagram:
 					switch fieldName {
@@ -2962,6 +2972,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsHiddenChosenP1P2PairShape = GongExtractBool(rhs)
 					case "IsHiddenKeyHoleShape":
 						inst.IsHiddenKeyHoleShape = GongExtractBool(rhs)
+					case "IsHiddenStrutShape":
+						inst.IsHiddenStrutShape = GongExtractBool(rhs)
 					case "IsChecked":
 						inst.IsChecked = GongExtractBool(rhs)
 					case "ComputedPrefix":
@@ -6833,6 +6845,60 @@ func (u *Stool3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructI
 	return nil
 }
 
+type StrutShapeUnmarshaller struct{}
+
+func (u *StrutShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(StrutShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *StrutShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*StrutShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "BottomJointX":
+		instance.BottomJointX = GongExtractFloat(valueExpr)
+	case "BottomJointY":
+		instance.BottomJointY = GongExtractFloat(valueExpr)
+	case "TopJointX":
+		instance.TopJointX = GongExtractFloat(valueExpr)
+	case "TopJointY":
+		instance.TopJointY = GongExtractFloat(valueExpr)
+	case "StrutLength":
+		instance.StrutLength = GongExtractFloat(valueExpr)
+	case "GapAtRot0":
+		instance.GapAtRot0 = GongExtractFloat(valueExpr)
+	case "GapAtRot1":
+		instance.GapAtRot1 = GongExtractFloat(valueExpr)
+	case "MaxLift":
+		instance.MaxLift = GongExtractFloat(valueExpr)
+	case "MaxTorsionDeg":
+		instance.MaxTorsionDeg = GongExtractFloat(valueExpr)
+	case "JointRadialStandoff":
+		instance.JointRadialStandoff = GongExtractFloat(valueExpr)
+	}
+	return nil
+}
+
+type Struts3DShapeUnmarshaller struct{}
+
+func (u *Struts3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(Struts3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *Struts3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*Struts3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
 type Table3DDiagramUnmarshaller struct{}
 
 func (u *Table3DDiagramUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
@@ -7553,6 +7619,8 @@ func (u *TubeVase3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i Gongstru
 		instance.IsHiddenVaseTrapezeBasePlateShape = GongExtractBool(valueExpr)
 	case "IsHiddenVoidLamps3DShape":
 		instance.IsHiddenVoidLamps3DShape = GongExtractBool(valueExpr)
+	case "IsHiddenStruts3DShape":
+		instance.IsHiddenStruts3DShape = GongExtractBool(valueExpr)
 	case "AmbientLightLevel":
 		instance.AmbientLightLevel = GongExtractFloat(valueExpr)
 	case "IsCutoffEnabled":
@@ -7615,6 +7683,8 @@ func (u *TubeVase3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i Gongstru
 		GongUnmarshallPointer(&instance.VaseTrapezeBasePlateShape, valueExpr, identifierMap)
 	case "VoidLamps3DShape":
 		GongUnmarshallPointer(&instance.VoidLamps3DShape, valueExpr, identifierMap)
+	case "Struts3DShape":
+		GongUnmarshallPointer(&instance.Struts3DShape, valueExpr, identifierMap)
 	case "IsChecked":
 		instance.IsChecked = GongExtractBool(valueExpr)
 	case "ComputedPrefix":
@@ -7728,6 +7798,14 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.RelativeKeySize = GongExtractFloat(valueExpr)
 	case "MovieNbFrames":
 		instance.MovieNbFrames = GongExtractInt(valueExpr)
+	case "IsAutomaticStruts":
+		instance.IsAutomaticStruts = GongExtractBool(valueExpr)
+	case "StrutBottomJointPos":
+		instance.StrutBottomJointPos = GongExtractFloat(valueExpr)
+	case "StrutTopJointPos":
+		instance.StrutTopJointPos = GongExtractFloat(valueExpr)
+	case "RelativeStrutDiameter":
+		instance.RelativeStrutDiameter = GongExtractFloat(valueExpr)
 	case "PerpendicularVectorGridHalfway":
 		GongUnmarshallPointer(&instance.PerpendicularVectorGridHalfway, valueExpr, identifierMap)
 	case "TopStartArcShapeGrid":
@@ -7780,6 +7858,8 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		GongUnmarshallPointer(&instance.ChosenP1P2PairShape, valueExpr, identifierMap)
 	case "KeyHoleShape":
 		GongUnmarshallPointer(&instance.KeyHoleShape, valueExpr, identifierMap)
+	case "StrutShape":
+		GongUnmarshallPointer(&instance.StrutShape, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -7867,6 +7947,8 @@ func (u *Vase2DDiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 		instance.IsHiddenChosenP1P2PairShape = GongExtractBool(valueExpr)
 	case "IsHiddenKeyHoleShape":
 		instance.IsHiddenKeyHoleShape = GongExtractBool(valueExpr)
+	case "IsHiddenStrutShape":
+		instance.IsHiddenStrutShape = GongExtractBool(valueExpr)
 	case "IsChecked":
 		instance.IsChecked = GongExtractBool(valueExpr)
 	case "ComputedPrefix":

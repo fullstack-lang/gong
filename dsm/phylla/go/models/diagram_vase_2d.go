@@ -43,6 +43,7 @@ type Vase2DDiagram struct {
 	IsHiddenPxShape                                 bool
 	IsHiddenChosenP1P2PairShape                     bool
 	IsHiddenKeyHoleShape                            bool
+	IsHiddenStrutShape                              bool
 
 	IsChecked bool
 	AbstractTypeFields

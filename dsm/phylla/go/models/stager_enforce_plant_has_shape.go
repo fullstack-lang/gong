@@ -719,6 +719,18 @@ func (stager *Stager) enforceTubeVaseHasShapes() (needCommit bool) {
 	)
 	needCommit = n21_keyHole || needCommit
 
+	n21_strut := enforceTubeVaseHasShape[*StrutShape](
+		stager,
+		func() *StrutShape { return new(StrutShape) },
+		func(v *TubeVaseAbstract) *StrutShape { return v.StrutShape },
+		func(v *TubeVaseAbstract, shape *StrutShape) { v.StrutShape = shape },
+		func(v *TubeVaseAbstract, shape *StrutShape) bool {
+			return v.StrutShape == shape
+		},
+		"StrutShape",
+	)
+	needCommit = n21_strut || needCommit
+
 	n22 := enforceTubeVaseHasShape[*GrowthCurve2DRibbon](
 		stager,
 		func() *GrowthCurve2DRibbon { return new(GrowthCurve2DRibbon) },
@@ -979,6 +991,13 @@ func (stager *Stager) enforceTubeVaseShapeNames() (needCommit bool) {
 		"KeyHoleShape",
 	)
 	needCommit = n20_keyHole || needCommit
+
+	n20_strut := enforceTubeVaseShapeName[*StrutShape](
+		stager,
+		func(v *TubeVaseAbstract) *StrutShape { return v.StrutShape },
+		"StrutShape",
+	)
+	needCommit = n20_strut || needCommit
 
 	return needCommit
 }

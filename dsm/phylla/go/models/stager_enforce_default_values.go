@@ -161,6 +161,28 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				vase.FootRimWidth = DefaultVaseTrapezeFootRimWidthRatio
 				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default FootRimWidth set to %.3f", plant.Name, DefaultVaseTrapezeFootRimWidthRatio))
 			}
+			if vase.RelativeStrutDiameter <= 0.0 {
+				needCommit = true
+				if !vase.IsAutomaticStruts && vase.StrutBottomJointPos == 0.0 && vase.StrutTopJointPos == 0.0 {
+					vase.IsAutomaticStruts = true
+				}
+				vase.RelativeStrutDiameter = DefaultTelescopicStoolRelativeStrutDiameter
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default RelativeStrutDiameter set to %.3f", plant.Name, DefaultTelescopicStoolRelativeStrutDiameter))
+			}
+			if vase.StrutBottomJointPos < 0.0 {
+				needCommit = true
+				vase.StrutBottomJointPos = 0.0
+			} else if vase.StrutBottomJointPos > 1.0 {
+				needCommit = true
+				vase.StrutBottomJointPos = 1.0
+			}
+			if vase.StrutTopJointPos < 0.0 {
+				needCommit = true
+				vase.StrutTopJointPos = 0.0
+			} else if vase.StrutTopJointPos > 1.0 {
+				needCommit = true
+				vase.StrutTopJointPos = 1.0
+			}
 		}
 		if stool := plant.StoolAbstract; stool != nil {
 			if stool.RadialRepetitions < 1 {

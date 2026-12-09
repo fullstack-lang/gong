@@ -241,6 +241,16 @@ func (stager *Stager) ux_slider() {
 			form.AppendSlider(stager.sliderStage, formGroup, "Foot Rim Width", 0.01, 0.20, 0.005, &plant.TubeVaseAbstract.FootRimWidth, onUpdate)
 		}
 
+		if plant.PlantType == TelescopicStool {
+			form.StartAccordion(stager.sliderStage, formGroup, "Struts & Joints", true)
+			form.AppendCheckBox(stager.sliderStage, formGroup, "Automatic Strut Joints", &plant.TubeVaseAbstract.IsAutomaticStruts, onUpdate)
+			if !plant.TubeVaseAbstract.IsAutomaticStruts {
+				form.AppendSlider(stager.sliderStage, formGroup, "Bottom Joint Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutBottomJointPos, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Top Joint Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutTopJointPos, onUpdate)
+			}
+			form.AppendSlider(stager.sliderStage, formGroup, "Strut Rel Diameter", 0.005, 0.08, 0.002, &plant.TubeVaseAbstract.RelativeStrutDiameter, onUpdate)
+		}
+
 		if plant.PlantType.IsCylindricalRingStack() {
 			form.StartAccordion(stager.sliderStage, formGroup, "Trajectory, Key & Movie", true)
 			form.AppendSlider(stager.sliderStage, formGroup, "Traj offset X", -0.15, 0.15, 0.001, &plant.TubeVaseAbstract.RelativeTrajectoryOffsetX, onUpdate)

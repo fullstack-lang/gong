@@ -1,0 +1,193 @@
+package vase
+
+import (
+	"fmt"
+	"math"
+
+	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
+	threejs "github.com/fullstack-lang/gong/lib/threejs/go/models"
+)
+
+func (u *ThreeJSStageUpdater) addTelescopicStoolStruts(
+	stager *models.Stager,
+	plant *models.PlantAbstract,
+	checkedDiagram *models.TubeVase3DDiagram,
+	canvas *threejs.Canvas,
+) {
+	if plant == nil || plant.PlantType != models.TelescopicStool || plant.TubeVaseAbstract == nil {
+		return
+	}
+	if checkedDiagram == nil || checkedDiagram.IsHiddenStruts3DShape {
+		return
+	}
+
+	kin := models.ComputeTelescopicStoolStrutKinematics(plant)
+	if kin == nil || !kin.Valid || kin.RadialReps <= 0 {
+		return
+	}
+
+	type ringShift struct {
+		dx, dy float64
+	}
+
+	computeTelescopicPairs := func(stackHeight int, rotRatio float64) [][2]ringShift {
+		if stackHeight <= 1 {
+			return nil
+		}
+		numSteps := stackHeight - 1
+		dxs := make([]float64, stackHeight)
+		dys := make([]float64, stackHeight)
+		totalProgress := rotRatio * float64(numSteps)
+		var cumDX, cumDY float64
+		for k := 1; k <= numSteps; k++ {
+			var rK float64
+			kFloat := float64(numSteps - k + 1)
+			if totalProgress >= kFloat {
+				rK = 1.0
+			} else if totalProgress <= kFloat-1.0 {
+				rK = 0.0
+			} else {
+				rK = totalProgress - (kFloat - 1.0)
+			}
+			stepDX, stepDY, _ := models.ComputePartiallyGrowthCurveDYForRatio(plant, rK)
+			cumDX += stepDX
+			cumDY += stepDY
+			dxs[k] = cumDX
+			dys[k] = cumDY
+		}
+
+		res := make([][2]ringShift, 0, numSteps)
+		for h := 0; h < numSteps; h++ {
+			res = append(res, [2]ringShift{
+				{dx: dxs[h], dy: dys[h]},
+				{dx: dxs[h+1], dy: dys[h+1]},
+			})
+		}
+		return res
+	}
+
+	stackHeight := plant.StackHeight
+	rotRatio := plant.TubeVaseAbstract.RotationRatio
+	var pairs [][2]ringShift
+
+	if !checkedDiagram.IsHiddenStackOfPartiallyRotatedTorusShape && stackHeight > 1 {
+		pairs = computeTelescopicPairs(stackHeight, rotRatio)
+	} else if !checkedDiagram.IsHiddenPartiallyRotatedTorusShape {
+		dx, dy, _ := models.ComputePartiallyGrowthCurveDY(plant)
+		pairs = append(pairs, [2]ringShift{{dx: 0, dy: 0}, {dx: dx, dy: dy}})
+	} else if !checkedDiagram.IsHiddenTorusStackShape && stackHeight > 1 {
+		stepDX, stepDY, _ := models.ComputePartiallyGrowthCurveDYForRatio(plant, 1.0)
+		for h := 0; h < stackHeight-1; h++ {
+			pairs = append(pairs, [2]ringShift{
+				{dx: float64(h) * stepDX, dy: float64(h) * stepDY},
+				{dx: float64(h+1) * stepDX, dy: float64(h+1) * stepDY},
+			})
+		}
+	} else if stackHeight > 1 {
+		pairs = computeTelescopicPairs(stackHeight, rotRatio)
+	} else {
+		dx, dy, _ := models.ComputePartiallyGrowthCurveDY(plant)
+		pairs = append(pairs, [2]ringShift{{dx: 0, dy: 0}, {dx: dx, dy: dy}})
+	}
+
+	if len(pairs) == 0 {
+		return
+	}
+
+	threejsStage := stager.GetThreejsStage()
+	if threejsStage == nil {
+		return
+	}
+
+	transparency := plant.TubeVaseAbstract.Transparency
+	opacity := math.Max(0.0, math.Min(1.0, 1.0-transparency))
+	isTransparent := transparency > 0
+
+	strutMat := (&threejs.MeshPhysicalMaterial{
+		Name:                 fmt.Sprintf("%s Telescopic Strut Rod Material", plant.Name),
+		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#2b3a4a"},
+		Transparent:          isTransparent,
+		Opacity:              opacity,
+	}).Stage(threejsStage)
+
+	stemMat := (&threejs.MeshPhysicalMaterial{
+		Name:                 fmt.Sprintf("%s Telescopic Strut Stem Material", plant.Name),
+		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#48596a"},
+		Transparent:          isTransparent,
+		Opacity:              opacity,
+	}).Stage(threejsStage)
+
+	jointMat := (&threejs.MeshPhysicalMaterial{
+		Name:                 fmt.Sprintf("%s Telescopic Swivel Joint Material", plant.Name),
+		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#d99b26"},
+		Transparent:          isTransparent,
+		Opacity:              opacity,
+	}).Stage(threejsStage)
+
+	jointSphereGeom := (&threejs.SphereGeometry{
+		Name:           fmt.Sprintf("%s Telescopic Swivel Joint SphereGeometry", plant.Name),
+		Radius:         kin.StrutRadius * 1.65,
+		WidthSegments:  20,
+		HeightSegments: 14,
+		PhiLength:      2.0 * math.Pi,
+		ThetaLength:    math.Pi,
+	}).Stage(threejsStage)
+
+	makeSegmentTubeMesh := func(name string, p0, p1 [3]float64, radius float64, tubularSegs int, mat *threejs.MeshPhysicalMaterial) *threejs.Mesh {
+		v0 := (&threejs.Vector3{
+			Name: name + " P0",
+			X:    p0[0], Y: p0[1], Z: p0[2],
+		}).Stage(threejsStage)
+		v1 := (&threejs.Vector3{
+			Name: name + " P1",
+			X:    p1[0], Y: p1[1], Z: p1[2],
+		}).Stage(threejsStage)
+		crv := (&threejs.Curve{
+			Name:   name + " Curve",
+			Points: []*threejs.Vector3{v0, v1},
+		}).Stage(threejsStage)
+		tGeom := (&threejs.TubeGeometry{
+			Name:            name + " TubeGeom",
+			Path:            crv,
+			TubularSegments: tubularSegs,
+			Radius:          radius,
+			RadialSegments:  12,
+			Closed:          false,
+		}).Stage(threejsStage)
+		return (&threejs.Mesh{
+			Name:                 name + " Mesh",
+			TubeGeometry:         tGeom,
+			MeshPhysicalMaterial: mat,
+		}).Stage(threejsStage)
+	}
+
+	makeJointMesh := func(name string, pos [3]float64) *threejs.Mesh {
+		return (&threejs.Mesh{
+			Name:                 name + " Mesh",
+			Position:             threejs.Position{X: pos[0], Y: pos[1], Z: pos[2]},
+			SphereGeometry:       jointSphereGeom,
+			MeshPhysicalMaterial: jointMat,
+		}).Stage(threejsStage)
+	}
+
+	stemRadius := kin.StrutRadius * 0.85
+
+	for h, pair := range pairs {
+		for rep := range kin.RadialReps {
+			wall0, joint0, wall1, joint1 := kin.Joint3DPositions(
+				pair[0].dx, pair[0].dy,
+				pair[1].dx, pair[1].dy,
+				rep,
+			)
+			prefix := fmt.Sprintf("%s Strut-h%d-r%d", plant.Name, h, rep)
+
+			canvas.Meshs = append(canvas.Meshs,
+				makeSegmentTubeMesh(prefix+"-Rod", joint0, joint1, kin.StrutRadius, 4, strutMat),
+				makeSegmentTubeMesh(prefix+"-LowerStem", wall0, joint0, stemRadius, 2, stemMat),
+				makeSegmentTubeMesh(prefix+"-UpperStem", wall1, joint1, stemRadius, 2, stemMat),
+				makeJointMesh(prefix+"-LowerJoint", joint0),
+				makeJointMesh(prefix+"-UpperJoint", joint1),
+			)
+		}
+	}
+}

@@ -1278,9 +1278,9 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000011_.M = 2
 	__models__PlantAbstract__00000011_.StackHeight = 8
 	__models__PlantAbstract__00000011_.RhombusInsideAngle = 121.000000
-	__models__PlantAbstract__00000011_.RhombusSideLength = 335.000000
+	__models__PlantAbstract__00000011_.RhombusSideLength = 45.000000
 	__models__PlantAbstract__00000011_.PlantType = models.TelescopicStool
-	__models__PlantAbstract__00000011_.CurrentView = models.VIEW_TELESCOPIC_STOOL_2D
+	__models__PlantAbstract__00000011_.CurrentView = models.VIEW_TELESCOPIC_STOOL_3D
 	__models__PlantAbstract__00000011_.ComputedPrefix = ``
 	__models__PlantAbstract__00000011_.IsExpanded = true
 	__models__PlantAbstract__00000011_.IsSelected = true
@@ -1457,9 +1457,9 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000020_.TargetZ = 0.000000
 	__models__Rendered3DShape__00000020_.Fov = 0.000000
 	__models__Rendered3DShape__00000021_.Name = `Telescopic stool-TubeVase3DDiagram-Rendered3DShape`
-	__models__Rendered3DShape__00000021_.ViewX = 284.384599
-	__models__Rendered3DShape__00000021_.ViewY = 74.105321
-	__models__Rendered3DShape__00000021_.ViewZ = -77.940479
+	__models__Rendered3DShape__00000021_.ViewX = 315.107589
+	__models__Rendered3DShape__00000021_.ViewY = 74.286276
+	__models__Rendered3DShape__00000021_.ViewZ = -86.360642
 	__models__Rendered3DShape__00000021_.TargetX = 0.000000
 	__models__Rendered3DShape__00000021_.TargetY = 72.430323
 	__models__Rendered3DShape__00000021_.TargetZ = 0.000000
@@ -1584,6 +1584,7 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000000_.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = false
 	__models__TubeVase3DDiagram__00000000_.IsHiddenVaseTrapezeBasePlateShape = true
 	__models__TubeVase3DDiagram__00000000_.IsHiddenVoidLamps3DShape = false
+	__models__TubeVase3DDiagram__00000000_.IsHiddenStruts3DShape = false
 	__models__TubeVase3DDiagram__00000000_.AmbientLightLevel = 0.350000
 	__models__TubeVase3DDiagram__00000000_.IsCutoffEnabled = false
 	__models__TubeVase3DDiagram__00000000_.IsCutoffHelperVisible = false
@@ -1619,6 +1620,7 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000001_.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = false
 	__models__TubeVase3DDiagram__00000001_.IsHiddenVaseTrapezeBasePlateShape = true
 	__models__TubeVase3DDiagram__00000001_.IsHiddenVoidLamps3DShape = false
+	__models__TubeVase3DDiagram__00000001_.IsHiddenStruts3DShape = false
 	__models__TubeVase3DDiagram__00000001_.AmbientLightLevel = 0.050000
 	__models__TubeVase3DDiagram__00000001_.IsCutoffEnabled = false
 	__models__TubeVase3DDiagram__00000001_.IsCutoffHelperVisible = false
@@ -1654,6 +1656,7 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000002_.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = false
 	__models__TubeVase3DDiagram__00000002_.IsHiddenVaseTrapezeBasePlateShape = false
 	__models__TubeVase3DDiagram__00000002_.IsHiddenVoidLamps3DShape = false
+	__models__TubeVase3DDiagram__00000002_.IsHiddenStruts3DShape = false
 	__models__TubeVase3DDiagram__00000002_.AmbientLightLevel = 1.100000
 	__models__TubeVase3DDiagram__00000002_.IsCutoffEnabled = false
 	__models__TubeVase3DDiagram__00000002_.IsCutoffHelperVisible = false
@@ -1689,13 +1692,14 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000003_.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = true
 	__models__TubeVase3DDiagram__00000003_.IsHiddenVaseTrapezeBasePlateShape = true
 	__models__TubeVase3DDiagram__00000003_.IsHiddenVoidLamps3DShape = true
+	__models__TubeVase3DDiagram__00000003_.IsHiddenStruts3DShape = false
 	__models__TubeVase3DDiagram__00000003_.AmbientLightLevel = 1.100000
 	__models__TubeVase3DDiagram__00000003_.IsCutoffEnabled = false
 	__models__TubeVase3DDiagram__00000003_.IsCutoffHelperVisible = false
 	__models__TubeVase3DDiagram__00000003_.IsCutoffFlipped = false
 	__models__TubeVase3DDiagram__00000003_.CutoffAxis = models.CutoffAxisX
 	__models__TubeVase3DDiagram__00000003_.CutoffOffset = 0.000000
-	__models__TubeVase3DDiagram__00000003_.IsChecked = false
+	__models__TubeVase3DDiagram__00000003_.IsChecked = true
 	__models__TubeVase3DDiagram__00000003_.ComputedPrefix = ``
 	__models__TubeVase3DDiagram__00000003_.IsExpanded = true
 	__models__TubeVaseAbstract__00000000_.Name = `Suspension (2,1,104)-TubeVaseAbstract`
@@ -1744,6 +1748,10 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000000_.WidthKey = 30.000000
 	__models__TubeVaseAbstract__00000000_.RelativeKeySize = 0.200000
 	__models__TubeVaseAbstract__00000000_.MovieNbFrames = 1000
+	__models__TubeVaseAbstract__00000000_.IsAutomaticStruts = false
+	__models__TubeVaseAbstract__00000000_.StrutBottomJointPos = 0.000000
+	__models__TubeVaseAbstract__00000000_.StrutTopJointPos = 0.000000
+	__models__TubeVaseAbstract__00000000_.RelativeStrutDiameter = 0.024000
 	__models__TubeVaseAbstract__00000001_.Name = `Flower Pot-TubeVaseAbstract`
 	__models__TubeVaseAbstract__00000001_.Z_Ribbon = 7.570000
 	__models__TubeVaseAbstract__00000001_.RibbonVerticalScale = 6.330000
@@ -1790,6 +1798,10 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000001_.WidthKey = 30.000000
 	__models__TubeVaseAbstract__00000001_.RelativeKeySize = 0.200000
 	__models__TubeVaseAbstract__00000001_.MovieNbFrames = 1000
+	__models__TubeVaseAbstract__00000001_.IsAutomaticStruts = false
+	__models__TubeVaseAbstract__00000001_.StrutBottomJointPos = 0.000000
+	__models__TubeVaseAbstract__00000001_.StrutTopJointPos = 0.000000
+	__models__TubeVaseAbstract__00000001_.RelativeStrutDiameter = 0.024000
 	__models__TubeVaseAbstract__00000002_.Name = `Vase Trapeze-TubeVaseAbstract`
 	__models__TubeVaseAbstract__00000002_.Z_Ribbon = 7.570000
 	__models__TubeVaseAbstract__00000002_.RibbonVerticalScale = 6.330000
@@ -1836,6 +1848,10 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000002_.WidthKey = 30.000000
 	__models__TubeVaseAbstract__00000002_.RelativeKeySize = 0.200000
 	__models__TubeVaseAbstract__00000002_.MovieNbFrames = 1000
+	__models__TubeVaseAbstract__00000002_.IsAutomaticStruts = false
+	__models__TubeVaseAbstract__00000002_.StrutBottomJointPos = 0.000000
+	__models__TubeVaseAbstract__00000002_.StrutTopJointPos = 0.000000
+	__models__TubeVaseAbstract__00000002_.RelativeStrutDiameter = 0.024000
 	__models__TubeVaseAbstract__00000003_.Name = `Telescopic stool-TubeVaseAbstract`
 	__models__TubeVaseAbstract__00000003_.Z_Ribbon = 0.000000
 	__models__TubeVaseAbstract__00000003_.RibbonVerticalScale = 1.000000
@@ -1861,11 +1877,11 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000003_.HasFootRim = false
 	__models__TubeVaseAbstract__00000003_.FootRimHeight = 0.035000
 	__models__TubeVaseAbstract__00000003_.FootRimWidth = 0.045000
-	__models__TubeVaseAbstract__00000003_.RelativeVerticalThickness = 0.160000
+	__models__TubeVaseAbstract__00000003_.RelativeVerticalThickness = 0.210000
 	__models__TubeVaseAbstract__00000003_.RelativeRadialThickness = 0.040000
 	__models__TubeVaseAbstract__00000003_.RelativeCuttedStackFloorHeight = 0.000000
 	__models__TubeVaseAbstract__00000003_.RelativeRotatedTorusSeparation = 0.020000
-	__models__TubeVaseAbstract__00000003_.RotationRatio = 0.440000
+	__models__TubeVaseAbstract__00000003_.RotationRatio = 1.000000
 	__models__TubeVaseAbstract__00000003_.RadialRepetitions = 3
 	__models__TubeVaseAbstract__00000003_.Transparency = 0.000000
 	__models__TubeVaseAbstract__00000003_.ColorCombination = 1
@@ -1882,6 +1898,10 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000003_.WidthKey = 30.000000
 	__models__TubeVaseAbstract__00000003_.RelativeKeySize = 0.200000
 	__models__TubeVaseAbstract__00000003_.MovieNbFrames = 1000
+	__models__TubeVaseAbstract__00000003_.IsAutomaticStruts = true
+	__models__TubeVaseAbstract__00000003_.StrutBottomJointPos = 0.561111
+	__models__TubeVaseAbstract__00000003_.StrutTopJointPos = 0.269866
+	__models__TubeVaseAbstract__00000003_.RelativeStrutDiameter = 0.024000
 	__models__Vase2DDiagram__00000000_.Name = `Plant 1-Vase2DDiagram`
 	__models__Vase2DDiagram__00000000_.Zoom = 0.450000
 	__models__Vase2DDiagram__00000000_.IsVaseArcNodesExpanded = false
@@ -1918,6 +1938,7 @@ func _(stage *models.Stage) {
 	__models__Vase2DDiagram__00000000_.IsHiddenPxShape = true
 	__models__Vase2DDiagram__00000000_.IsHiddenChosenP1P2PairShape = true
 	__models__Vase2DDiagram__00000000_.IsHiddenKeyHoleShape = true
+	__models__Vase2DDiagram__00000000_.IsHiddenStrutShape = false
 	__models__Vase2DDiagram__00000000_.IsChecked = false
 	__models__Vase2DDiagram__00000000_.ComputedPrefix = ``
 	__models__Vase2DDiagram__00000000_.IsExpanded = true
@@ -1957,6 +1978,7 @@ func _(stage *models.Stage) {
 	__models__Vase2DDiagram__00000001_.IsHiddenPxShape = true
 	__models__Vase2DDiagram__00000001_.IsHiddenChosenP1P2PairShape = true
 	__models__Vase2DDiagram__00000001_.IsHiddenKeyHoleShape = true
+	__models__Vase2DDiagram__00000001_.IsHiddenStrutShape = false
 	__models__Vase2DDiagram__00000001_.IsChecked = false
 	__models__Vase2DDiagram__00000001_.ComputedPrefix = ``
 	__models__Vase2DDiagram__00000001_.IsExpanded = true
@@ -1996,6 +2018,7 @@ func _(stage *models.Stage) {
 	__models__Vase2DDiagram__00000002_.IsHiddenPxShape = true
 	__models__Vase2DDiagram__00000002_.IsHiddenChosenP1P2PairShape = true
 	__models__Vase2DDiagram__00000002_.IsHiddenKeyHoleShape = true
+	__models__Vase2DDiagram__00000002_.IsHiddenStrutShape = false
 	__models__Vase2DDiagram__00000002_.IsChecked = false
 	__models__Vase2DDiagram__00000002_.ComputedPrefix = ``
 	__models__Vase2DDiagram__00000002_.IsExpanded = true
@@ -2035,7 +2058,8 @@ func _(stage *models.Stage) {
 	__models__Vase2DDiagram__00000003_.IsHiddenPxShape = false
 	__models__Vase2DDiagram__00000003_.IsHiddenChosenP1P2PairShape = true
 	__models__Vase2DDiagram__00000003_.IsHiddenKeyHoleShape = true
-	__models__Vase2DDiagram__00000003_.IsChecked = true
+	__models__Vase2DDiagram__00000003_.IsHiddenStrutShape = false
+	__models__Vase2DDiagram__00000003_.IsChecked = false
 	__models__Vase2DDiagram__00000003_.ComputedPrefix = ``
 	__models__Vase2DDiagram__00000003_.IsExpanded = true
 	__models__VaseTrapezeBasePlateShape__00000000_.Name = `Flower Pot-TubeVase3DDiagram-VaseTrapezeBasePlateShape`

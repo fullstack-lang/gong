@@ -224,6 +224,9 @@ func (stager *Stager) enforcePlantRhombusGridShapeHasRhombuses() (needCommit boo
 			if vase.StackOfRotatedGrowthCurve2DRibbon != nil {
 				needCommit = enforceStackOfRotatedGrowthCurve2DRibbonHasShapes(stage, vase.StackOfRotatedGrowthCurve2DRibbon, vase.StackOfRotatedGrowthCurve2D, vase.TopStackOfRotatedGrowthCurve2D) || needCommit
 			}
+			if plant.PlantType == TelescopicStool {
+				needCommit = enforceTelescopicStoolStrutShape(stage, plant) || needCommit
+			}
 			if vase.PartiallyGrowthCurve2DRibbon != nil {
 				needCommit = enforcePartiallyGrowthCurve2DRibbonHasShapes(stage, plant) || needCommit
 			}

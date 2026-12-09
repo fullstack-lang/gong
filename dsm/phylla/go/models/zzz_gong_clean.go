@@ -559,6 +559,7 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongClean(stage *Stage) (modified bo
 	modified = stage.CleanPointer(&tubevase3ddiagram.StackOfRotatedCarvedOutVaseTrapezeRingsShape) || modified
 	modified = stage.CleanPointer(&tubevase3ddiagram.VaseTrapezeBasePlateShape) || modified
 	modified = stage.CleanPointer(&tubevase3ddiagram.VoidLamps3DShape) || modified
+	modified = stage.CleanPointer(&tubevase3ddiagram.Struts3DShape) || modified
 	return
 }
 
@@ -592,6 +593,7 @@ func (tubevaseabstract *TubeVaseAbstract) GongClean(stage *Stage) (modified bool
 	modified = stage.CleanPointer(&tubevaseabstract.PxShape) || modified
 	modified = stage.CleanPointer(&tubevaseabstract.ChosenP1P2PairShape) || modified
 	modified = stage.CleanPointer(&tubevaseabstract.KeyHoleShape) || modified
+	modified = stage.CleanPointer(&tubevaseabstract.StrutShape) || modified
 	return
 }
 

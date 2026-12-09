@@ -491,7 +491,7 @@ func enforcePartiallyGrowthCurve2DTrajectoryHasShapes(
 	var prevX, prevY float64
 	for step := 0; step <= numSteps; step++ {
 		r := float64(step) * 0.01
-		_, dy, currentDX := ComputePartiallyGrowthCurveDYForRatio(plant, r)
+		_, dy, currentDX := ComputeContactGrowthCurveDYForRatio(plant, r)
 
 		x := baseShape.BottomStartX + currentDX + trajOffsetX
 		y := baseShape.BottomStartY + dy + trajOffsetY

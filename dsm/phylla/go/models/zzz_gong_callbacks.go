@@ -3511,6 +3511,58 @@ func (stool3ddiagram *Stool3DDiagram) GongAfterDeleteFromFront(stage *Stage, fro
 	}
 }
 
+func (strutshape *StrutShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterStrutShapeCreateCallback != nil {
+		stage.OnAfterStrutShapeCreateCallback.OnAfterCreate(stage, strutshape)
+	}
+}
+
+func (strutshape *StrutShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterStrutShapeUpdateCallback != nil {
+		var frontStrutShape *StrutShape
+		if front != nil {
+			frontStrutShape, _ = front.(*StrutShape)
+		}
+		stage.OnAfterStrutShapeUpdateCallback.OnAfterUpdate(stage, strutshape, frontStrutShape)
+	}
+}
+
+func (strutshape *StrutShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterStrutShapeDeleteCallback != nil {
+		var frontStrutShape *StrutShape
+		if front != nil {
+			frontStrutShape, _ = front.(*StrutShape)
+		}
+		stage.OnAfterStrutShapeDeleteCallback.OnAfterDelete(stage, strutshape, frontStrutShape)
+	}
+}
+
+func (struts3dshape *Struts3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterStruts3DShapeCreateCallback != nil {
+		stage.OnAfterStruts3DShapeCreateCallback.OnAfterCreate(stage, struts3dshape)
+	}
+}
+
+func (struts3dshape *Struts3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterStruts3DShapeUpdateCallback != nil {
+		var frontStruts3DShape *Struts3DShape
+		if front != nil {
+			frontStruts3DShape, _ = front.(*Struts3DShape)
+		}
+		stage.OnAfterStruts3DShapeUpdateCallback.OnAfterUpdate(stage, struts3dshape, frontStruts3DShape)
+	}
+}
+
+func (struts3dshape *Struts3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterStruts3DShapeDeleteCallback != nil {
+		var frontStruts3DShape *Struts3DShape
+		if front != nil {
+			frontStruts3DShape, _ = front.(*Struts3DShape)
+		}
+		stage.OnAfterStruts3DShapeDeleteCallback.OnAfterDelete(stage, struts3dshape, frontStruts3DShape)
+	}
+}
+
 func (table3ddiagram *Table3DDiagram) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterTable3DDiagramCreateCallback != nil {
 		stage.OnAfterTable3DDiagramCreateCallback.OnAfterCreate(stage, table3ddiagram)

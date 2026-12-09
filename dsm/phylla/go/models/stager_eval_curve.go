@@ -104,7 +104,7 @@ func evalArcY(x0, y0, x1, y1, cx, cy, R, x float64) float64 {
 	return bestY
 }
 
-func ComputePartiallyGrowthCurveDYForRatio(plant *PlantAbstract, rotationRatio float64) (dx float64, dy float64, currentDX float64) {
+func ComputeContactGrowthCurveDYForRatio(plant *PlantAbstract, rotationRatio float64) (dx float64, dy float64, currentDX float64) {
 	if plant == nil || plant.RhombusStuff == nil || plant.RhombusStuff.PlantCircumferenceShape == nil || plant.GrowthVectorShape == nil || plant.PerpendicularVectorGrid == nil || len(plant.PerpendicularVectorGrid.PerpendicularVectors) == 0 {
 		return 0, 0, 0
 	}
@@ -181,6 +181,15 @@ func ComputePartiallyGrowthCurveDYForRatio(plant *PlantAbstract, rotationRatio f
 	dy += rotatedSeparation
 
 	return dx, dy, currentDX
+}
+
+func ComputePartiallyGrowthCurveDYForRatio(plant *PlantAbstract, rotationRatio float64) (dx float64, dy float64, currentDX float64) {
+	if plant != nil && plant.PlantType == TelescopicStool && plant.TubeVaseAbstract != nil {
+		if kin := ComputeTelescopicStoolStrutKinematics(plant); kin != nil && kin.Valid {
+			return kin.EvalStepForRatio(plant, rotationRatio)
+		}
+	}
+	return ComputeContactGrowthCurveDYForRatio(plant, rotationRatio)
 }
 
 func ComputePartiallyGrowthCurveDY(plant *PlantAbstract) (dx float64, dy float64, currentDX float64) {

@@ -1,8 +1,9 @@
 package models
 
 const (
-	DefaultTubeVaseVoidLampIntensity = 1.0
-	DefaultTubeVaseVoidLampDiameter  = 1.22
+	DefaultTubeVaseVoidLampIntensity             = 1.0
+	DefaultTubeVaseVoidLampDiameter              = 1.22
+	DefaultTelescopicStoolRelativeStrutDiameter  = 0.024
 )
 
 type TubeVaseAbstract struct {
@@ -165,6 +166,21 @@ type TubeVaseAbstract struct {
 	// The rotation increment per frame is 1.0 / MovieNbFrames.
 	MovieNbFrames int
 
+	// IsAutomaticStruts when true automatically computes optimal StrutBottomJointPos and StrutTopJointPos
+	// for TelescopicStool so rings rest flush at both rotation 0 and rotation 1 with minimal lift.
+	IsAutomaticStruts bool
+
+	// StrutBottomJointPos in [0.0, 1.0] is the normalized circumferential position of the lower strut joint
+	// along one radial repetition of the lower ring (on the ring centerline).
+	StrutBottomJointPos float64
+
+	// StrutTopJointPos in [0.0, 1.0] is the normalized circumferential position of the upper strut joint
+	// along one radial repetition of the upper ring (on the ring centerline, in local unrotated coordinates).
+	StrutTopJointPos float64
+
+	// RelativeStrutDiameter x RhombusSideLength is the diameter of the exterior 3D struts on a TelescopicStool.
+	RelativeStrutDiameter float64
+
 	PerpendicularVectorGridHalfway *PerpendicularVectorGridHalfway
 
 	// used to construe the xxxHalfwayArcShapeGrid (x)
@@ -200,6 +216,7 @@ type TubeVaseAbstract struct {
 	PxShape                                 *PxShape
 	ChosenP1P2PairShape                     *ChosenP1P2PairShape
 	KeyHoleShape                            *KeyHoleShape
+	StrutShape                              *StrutShape
 }
 
 // VaseColorPalettes defines 10 designer color combinations (1-indexed: 1 to 10),

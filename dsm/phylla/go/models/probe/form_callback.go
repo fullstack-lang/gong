@@ -852,6 +852,8 @@ func saveStageSet_TubeVase3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.IsHiddenVaseTrapezeBasePlateShape, formDiv)
 		case "IsHiddenVoidLamps3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenVoidLamps3DShape, formDiv)
+		case "IsHiddenStruts3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenStruts3DShape, formDiv)
 		case "AmbientLightLevel":
 			FormDivBasicFieldToField(&inst.AmbientLightLevel, formDiv)
 		case "IsCutoffEnabled":
@@ -1003,6 +1005,14 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.RelativeKeySize, formDiv)
 		case "MovieNbFrames":
 			FormDivBasicFieldToField(&inst.MovieNbFrames, formDiv)
+		case "IsAutomaticStruts":
+			FormDivBasicFieldToField(&inst.IsAutomaticStruts, formDiv)
+		case "StrutBottomJointPos":
+			FormDivBasicFieldToField(&inst.StrutBottomJointPos, formDiv)
+		case "StrutTopJointPos":
+			FormDivBasicFieldToField(&inst.StrutTopJointPos, formDiv)
+		case "RelativeStrutDiameter":
+			FormDivBasicFieldToField(&inst.RelativeStrutDiameter, formDiv)
 		}
 	}
 }
@@ -1086,6 +1096,8 @@ func saveStageSet_Vase2DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.IsHiddenChosenP1P2PairShape, formDiv)
 		case "IsHiddenKeyHoleShape":
 			FormDivBasicFieldToField(&inst.IsHiddenKeyHoleShape, formDiv)
+		case "IsHiddenStrutShape":
+			FormDivBasicFieldToField(&inst.IsHiddenStrutShape, formDiv)
 		case "IsChecked":
 			FormDivBasicFieldToField(&inst.IsChecked, formDiv)
 		case "ComputedPrefix":

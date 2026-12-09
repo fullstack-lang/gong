@@ -1274,6 +1274,30 @@ type SofaClassicalWireframe3DShape struct {
 	Name string
 }
 
+// StrutShape represents the 2D strut and its two joints solidarising consecutive rings of a TelescopicStool.
+// gong:omit
+type StrutShape struct {
+	Name string
+
+	BottomJointX float64
+	BottomJointY float64
+	TopJointX    float64
+	TopJointY    float64
+
+	StrutLength         float64
+	GapAtRot0           float64
+	GapAtRot1           float64
+	MaxLift             float64
+	MaxTorsionDeg       float64
+	JointRadialStandoff float64
+}
+
+// Struts3DShape toggles 3D exterior struts and joints on a TelescopicStool.
+// gong:omit
+type Struts3DShape struct {
+	Name string
+}
+
 
 
 

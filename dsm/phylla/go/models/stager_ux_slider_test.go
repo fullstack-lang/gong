@@ -10,6 +10,7 @@ import (
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models"
 	"github.com/fullstack-lang/gong/dsm/phylla/go/models/probe"
 	form "github.com/fullstack-lang/gong/lib/form/go/models"
+	svg "github.com/fullstack-lang/gong/lib/svg/go/models"
 	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
 )
 
@@ -603,6 +604,218 @@ func TestSuspensionAndTelescopicStoolSlidersAndTree(t *testing.T) {
 	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
 		if n.Name == "3D Void Lamps" {
 			t.Fatalf("did not expect '3D Void Lamps' node in Telescopic stool 3D diagram tree")
+		}
+	}
+}
+
+func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
+	var emptyFS embed.FS
+	mux := http.NewServeMux()
+	stage := models.NewStage("phylla-telescopic-struts-2d-test")
+	prb := probe.NewProbe(mux, emptyFS, emptyFS, true, stage)
+
+	lib := (&models.Library{
+		Name:          "Herbarium",
+		IsRootLibrary: true,
+		IsExpanded:    true,
+	}).Stage(stage)
+
+	telePlant := (&models.PlantAbstract{
+		Name:               "Telescopic stool",
+		N:                  1,
+		M:                  2,
+		RhombusSideLength:  335,
+		RhombusInsideAngle: 121,
+		StackHeight:        8,
+		PlantType:          models.TelescopicStool,
+		CurrentView:        models.VIEW_VASE_2D,
+		IsSelected:         true,
+	}).Stage(stage)
+	lib.Plants = append(lib.Plants, telePlant)
+
+	stager := models.NewStager(mux, stage, prb, "", nil, nil, nil, nil)
+	stager.SetCurrentPlant(telePlant)
+
+	vase := telePlant.TubeVaseAbstract
+	if vase == nil {
+		t.Fatalf("expected TubeVaseAbstract created by semantic enforcement")
+	}
+	vase.RadialRepetitions = 3
+	vase.RelativeVerticalThickness = 0.16
+	vase.RelativeRadialThickness = 0.04
+	vase.RelativeRotatedTorusSeparation = 0.02
+	if len(telePlant.Vase2DDiagrams) == 0 {
+		t.Fatalf("expected Vase2DDiagram created by semantic enforcement")
+	}
+	vase2DDiag := telePlant.Vase2DDiagrams[0]
+	vase2DDiag.IsChecked = true
+	vase2DDiag.IsVaseClampingNodesExpanded = true
+	vase2DDiag.IsExpanded = true
+	stage.Commit()
+	stager.UxSlider()
+
+	if !vase.IsAutomaticStruts {
+		t.Fatalf("expected IsAutomaticStruts=true by default")
+	}
+
+	// Verify 2D SVG renders strut bar, J0/J1 joint housings, J1 constraint arc, and readout with non-zero opacities
+	svgStage := stager.GetSvgVaseStage()
+	var foundBar, foundArc, foundJ0, foundJ1, foundReadout bool
+	for l := range *svgStage.GetInstancesSet[*svg.Line]() {
+		if strings.HasSuffix(l.Name, "-StrutShape-Primary-Bar") {
+			foundBar = true
+			if l.Presentation.StrokeOpacity <= 0 {
+				t.Fatalf("expected StrokeOpacity > 0 on %q", l.Name)
+			}
+		}
+		if strings.HasSuffix(l.Name, "-StrutShape-J1-Arc-0") {
+			foundArc = true
+			if l.Presentation.StrokeOpacity <= 0 {
+				t.Fatalf("expected StrokeOpacity > 0 on %q", l.Name)
+			}
+		}
+	}
+	for c := range *svgStage.GetInstancesSet[*svg.Circle]() {
+		if strings.HasSuffix(c.Name, "-StrutShape-Primary-J0-Housing") {
+			foundJ0 = true
+			if c.Presentation.StrokeOpacity <= 0 || c.Presentation.FillOpacity <= 0 {
+				t.Fatalf("expected StrokeOpacity and FillOpacity > 0 on %q", c.Name)
+			}
+		}
+		if strings.HasSuffix(c.Name, "-StrutShape-Primary-J1-Housing") {
+			foundJ1 = true
+		}
+	}
+	for txt := range *svgStage.GetInstancesSet[*svg.Text]() {
+		if strings.HasSuffix(txt.Name, "-StrutShape-Readout") {
+			foundReadout = true
+		}
+	}
+	if !foundBar || !foundArc || !foundJ0 || !foundJ1 || !foundReadout {
+		t.Fatalf("missing 2D SVG strut visuals: bar=%v arc=%v j0=%v j1=%v readout=%v",
+			foundBar, foundArc, foundJ0, foundJ1, foundReadout)
+	}
+
+	// Verify "Struts & Joints" tree node exists in 2D view
+	var found2DTreeNode bool
+	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
+		if n.Name == "Struts & Joints" {
+			found2DTreeNode = true
+		}
+	}
+	if !found2DTreeNode {
+		t.Fatalf("expected 'Struts & Joints' node in Vase2DDiagram tree for TelescopicStool")
+	}
+
+	// Verify "Struts & Joints" slider accordion in automatic mode hides manual joint sliders
+	findStrutControls := func() (hasAccordion bool, autoCB *form.CheckBox, botSlider, topSlider, diamSlider *form.FormFieldFloat64) {
+		fg := stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0]
+		for _, div := range fg.FormDivs {
+			if div.IsAStartAccordionGroup && div.AccordionGroupName == "Struts & Joints" {
+				hasAccordion = true
+			}
+			for _, cb := range div.CheckBoxs {
+				if cb.Name == "Automatic Strut Joints" {
+					autoCB = cb
+				}
+			}
+			for _, ff := range div.FormFields {
+				if ff.FormFieldFloat64 == nil {
+					continue
+				}
+				switch ff.Name {
+				case "Bottom Joint Pos":
+					botSlider = ff.FormFieldFloat64
+				case "Top Joint Pos":
+					topSlider = ff.FormFieldFloat64
+				case "Strut Rel Diameter":
+					diamSlider = ff.FormFieldFloat64
+				}
+			}
+		}
+		return
+	}
+
+	hasAcc, autoCB, botSl, topSl, diamSl := findStrutControls()
+	if !hasAcc || autoCB == nil || !autoCB.Value || diamSl == nil {
+		t.Fatalf("expected Struts & Joints accordion (%v), Automatic checkbox (%v), and Strut Rel Diameter slider (%v)",
+			hasAcc, autoCB != nil, diamSl != nil)
+	}
+	if botSl != nil || topSl != nil {
+		t.Fatalf("did not expect manual Bottom/Top Joint Pos sliders while IsAutomaticStruts=true")
+	}
+
+	// Toggle Automatic Strut Joints off -> manual sliders appear and update joint positions
+	frontAuto := *autoCB
+	frontAuto.Value = false
+	stager.GetSliderStage().OnAfterUpdateFromFront(autoCB, &frontAuto)
+	if vase.IsAutomaticStruts {
+		t.Fatalf("expected vase.IsAutomaticStruts=false after unchecking Automatic Strut Joints")
+	}
+	stager.UxSlider()
+	_, _, botSl, topSl, _ = findStrutControls()
+	if botSl == nil || topSl == nil {
+		t.Fatalf("expected Bottom Joint Pos and Top Joint Pos sliders when IsAutomaticStruts=false")
+	}
+
+	frontBot := *botSl
+	frontBot.Value = 0.22
+	stager.GetSliderStage().OnAfterUpdateFromFront(botSl, &frontBot)
+	frontTop := *topSl
+	frontTop.Value = 0.64
+	stager.GetSliderStage().OnAfterUpdateFromFront(topSl, &frontTop)
+	if vase.StrutBottomJointPos != 0.22 || vase.StrutTopJointPos != 0.64 {
+		t.Fatalf("expected manual joint positions (0.22, 0.64), got (%.4f, %.4f)",
+			vase.StrutBottomJointPos, vase.StrutTopJointPos)
+	}
+
+	// Switch to 3D view and verify "3D Struts and Joints" tree node
+	telePlant.CurrentView = models.VIEW_TELESCOPIC_STOOL_3D
+	if len(telePlant.TubeVase3DDiagrams) > 0 {
+		telePlant.TubeVase3DDiagrams[0].IsChecked = true
+		telePlant.TubeVase3DDiagrams[0].IsExpanded = true
+	}
+	stage.Commit()
+
+	var found3DTreeNode bool
+	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
+		if n.Name == "3D Struts and Joints" {
+			found3DTreeNode = true
+		}
+	}
+	if !found3DTreeNode {
+		t.Fatalf("expected '3D Struts and Joints' node in TubeVase3DDiagram tree for TelescopicStool")
+	}
+
+	// Verify AST Marshall / Parse roundtrip of new strut fields
+	vase2DDiag.IsHiddenStrutShape = true
+	telePlant.TubeVase3DDiagrams[0].IsHiddenStruts3DShape = true
+	vase.RelativeStrutDiameter = 0.032
+
+	tmpPath := filepath.Join(t.TempDir(), "stage_telescopic_struts.go")
+	stage.MarshallFile(tmpPath, "main")
+
+	stage2 := models.NewStage("phylla-telescopic-struts-roundtrip")
+	if err := stage2.ParseAstFile(tmpPath, true); err != nil {
+		t.Fatalf("failed to parse marshalled stage: %v", err)
+	}
+	var gotVase *models.TubeVaseAbstract
+	for v := range stage2.TubeVaseAbstracts {
+		gotVase = v
+	}
+	if gotVase == nil || gotVase.IsAutomaticStruts != false ||
+		gotVase.StrutBottomJointPos != 0.22 || gotVase.StrutTopJointPos != 0.64 ||
+		gotVase.RelativeStrutDiameter != 0.032 {
+		t.Fatalf("roundtrip mismatch on TubeVaseAbstract strut fields: %+v", gotVase)
+	}
+	for d2 := range stage2.Vase2DDiagrams {
+		if !d2.IsHiddenStrutShape {
+			t.Fatalf("expected Vase2DDiagram.IsHiddenStrutShape=true after roundtrip")
+		}
+	}
+	for d3 := range stage2.TubeVase3DDiagrams {
+		if !d3.IsHiddenStruts3DShape {
+			t.Fatalf("expected TubeVase3DDiagram.IsHiddenStruts3DShape=true after roundtrip")
 		}
 	}
 }

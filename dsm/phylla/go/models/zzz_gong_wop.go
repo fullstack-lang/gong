@@ -2681,6 +2681,48 @@ func (from *Stool3DDiagram) GongCopyBasicFields(to *Stool3DDiagram) {
 	to.IsExpanded = from.IsExpanded
 }
 
+type StrutShape_WOP struct {
+	// insertion point
+
+	Name string
+
+	BottomJointX float64
+
+	BottomJointY float64
+
+	TopJointX float64
+
+	TopJointY float64
+
+	StrutLength float64
+
+	GapAtRot0 float64
+
+	GapAtRot1 float64
+
+	MaxLift float64
+
+	MaxTorsionDeg float64
+
+	JointRadialStandoff float64
+}
+
+func (from *StrutShape) GongCopyBasicFields(to *StrutShape) {
+	// insertion point
+	*to = *from
+}
+
+type Struts3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *Struts3DShape) GongCopyBasicFields(to *Struts3DShape) {
+	// insertion point
+	*to = *from
+}
+
 type Table3DDiagram_WOP struct {
 	// insertion point
 
@@ -3206,6 +3248,8 @@ type TubeVase3DDiagram_WOP struct {
 
 	IsHiddenVoidLamps3DShape bool
 
+	IsHiddenStruts3DShape bool
+
 	AmbientLightLevel float64
 
 	IsCutoffEnabled bool
@@ -3253,6 +3297,7 @@ func (from *TubeVase3DDiagram) GongCopyBasicFields(to *TubeVase3DDiagram) {
 	to.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = from.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape
 	to.IsHiddenVaseTrapezeBasePlateShape = from.IsHiddenVaseTrapezeBasePlateShape
 	to.IsHiddenVoidLamps3DShape = from.IsHiddenVoidLamps3DShape
+	to.IsHiddenStruts3DShape = from.IsHiddenStruts3DShape
 	to.AmbientLightLevel = from.AmbientLightLevel
 	to.IsCutoffEnabled = from.IsCutoffEnabled
 	to.IsCutoffHelperVisible = from.IsCutoffHelperVisible
@@ -3358,6 +3403,14 @@ type TubeVaseAbstract_WOP struct {
 	RelativeKeySize float64
 
 	MovieNbFrames int
+
+	IsAutomaticStruts bool
+
+	StrutBottomJointPos float64
+
+	StrutTopJointPos float64
+
+	RelativeStrutDiameter float64
 }
 
 func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
@@ -3408,6 +3461,10 @@ func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
 	to.WidthKey = from.WidthKey
 	to.RelativeKeySize = from.RelativeKeySize
 	to.MovieNbFrames = from.MovieNbFrames
+	to.IsAutomaticStruts = from.IsAutomaticStruts
+	to.StrutBottomJointPos = from.StrutBottomJointPos
+	to.StrutTopJointPos = from.StrutTopJointPos
+	to.RelativeStrutDiameter = from.RelativeStrutDiameter
 }
 
 type Vase2DDiagram_WOP struct {
@@ -3484,6 +3541,8 @@ type Vase2DDiagram_WOP struct {
 	IsHiddenChosenP1P2PairShape bool
 
 	IsHiddenKeyHoleShape bool
+
+	IsHiddenStrutShape bool
 
 	IsChecked bool
 

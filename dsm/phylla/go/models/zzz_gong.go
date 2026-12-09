@@ -2108,6 +2108,34 @@ type Stage struct {
 	OnAfterStool3DDiagramUpdateCallback GongOnAfterUpdateInterface[Stool3DDiagram]
 	OnAfterStool3DDiagramDeleteCallback GongOnAfterDeleteInterface[Stool3DDiagram]
 
+	StrutShapes                map[*StrutShape]struct{}
+	StrutShapes_instance       map[*StrutShape]*StrutShape
+	StrutShapes_mapString      map[string]*StrutShape
+	StrutShapeOrder            uint
+	StrutShape_stagedOrder     map[*StrutShape]uint
+	StrutShape_orderStaged     map[uint]*StrutShape
+	StrutShapes_reference      map[*StrutShape]*StrutShape
+	StrutShapes_referenceOrder map[*StrutShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterStrutShapeCreateCallback GongOnAfterCreateInterface[StrutShape]
+	OnAfterStrutShapeUpdateCallback GongOnAfterUpdateInterface[StrutShape]
+	OnAfterStrutShapeDeleteCallback GongOnAfterDeleteInterface[StrutShape]
+
+	Struts3DShapes                map[*Struts3DShape]struct{}
+	Struts3DShapes_instance       map[*Struts3DShape]*Struts3DShape
+	Struts3DShapes_mapString      map[string]*Struts3DShape
+	Struts3DShapeOrder            uint
+	Struts3DShape_stagedOrder     map[*Struts3DShape]uint
+	Struts3DShape_orderStaged     map[uint]*Struts3DShape
+	Struts3DShapes_reference      map[*Struts3DShape]*Struts3DShape
+	Struts3DShapes_referenceOrder map[*Struts3DShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterStruts3DShapeCreateCallback GongOnAfterCreateInterface[Struts3DShape]
+	OnAfterStruts3DShapeUpdateCallback GongOnAfterUpdateInterface[Struts3DShape]
+	OnAfterStruts3DShapeDeleteCallback GongOnAfterDeleteInterface[Struts3DShape]
+
 	Table3DDiagrams                map[*Table3DDiagram]struct{}
 	Table3DDiagrams_instance       map[*Table3DDiagram]*Table3DDiagram
 	Table3DDiagrams_mapString      map[string]*Table3DDiagram
@@ -2974,6 +3002,10 @@ func (stage *Stage) Squash() {
 
 	__gong__clearReferences(&stage.Stool3DDiagrams_reference, &stage.Stool3DDiagrams_instance, &stage.Stool3DDiagrams_referenceOrder)
 
+	__gong__clearReferences(&stage.StrutShapes_reference, &stage.StrutShapes_instance, &stage.StrutShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Struts3DShapes_reference, &stage.Struts3DShapes_instance, &stage.Struts3DShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.Table3DDiagrams_reference, &stage.Table3DDiagrams_instance, &stage.Table3DDiagrams_referenceOrder)
 
 	__gong__clearReferences(&stage.TableExtensions3DShapes_reference, &stage.TableExtensions3DShapes_instance, &stage.TableExtensions3DShapes_referenceOrder)
@@ -3380,6 +3412,10 @@ func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
 
 	__gong__clearReferences(&stage.Stool3DDiagrams_reference, &stage.Stool3DDiagrams_instance, &stage.Stool3DDiagrams_referenceOrder)
 
+	__gong__clearReferences(&stage.StrutShapes_reference, &stage.StrutShapes_instance, &stage.StrutShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.Struts3DShapes_reference, &stage.Struts3DShapes_instance, &stage.Struts3DShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.Table3DDiagrams_reference, &stage.Table3DDiagrams_instance, &stage.Table3DDiagrams_referenceOrder)
 
 	__gong__clearReferences(&stage.TableExtensions3DShapes_reference, &stage.TableExtensions3DShapes_instance, &stage.TableExtensions3DShapes_referenceOrder)
@@ -3765,6 +3801,10 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 	__gong__compactStructOrders(stage, stage.Stool2DDiagrams, stage.Stool2DDiagram_stagedOrder, stage.Stool2DDiagram_orderStaged, &stage.Stool2DDiagramOrder, "phylla", "Stool2DDiagram", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.Stool3DDiagrams, stage.Stool3DDiagram_stagedOrder, stage.Stool3DDiagram_orderStaged, &stage.Stool3DDiagramOrder, "phylla", "Stool3DDiagram", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.StrutShapes, stage.StrutShape_stagedOrder, stage.StrutShape_orderStaged, &stage.StrutShapeOrder, "phylla", "StrutShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.Struts3DShapes, stage.Struts3DShape_stagedOrder, stage.Struts3DShape_orderStaged, &stage.Struts3DShapeOrder, "phylla", "Struts3DShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.Table3DDiagrams, stage.Table3DDiagram_stagedOrder, stage.Table3DDiagram_orderStaged, &stage.Table3DDiagramOrder, "phylla", "Table3DDiagram", keepExportIdents)
 
@@ -4162,6 +4202,10 @@ func (stage *Stage) recomputeOrders() {
 	stage.Stool2DDiagramOrder = __gong__recomputeOrder(stage, stage.Stool2DDiagram_stagedOrder)
 
 	stage.Stool3DDiagramOrder = __gong__recomputeOrder(stage, stage.Stool3DDiagram_stagedOrder)
+
+	stage.StrutShapeOrder = __gong__recomputeOrder(stage, stage.StrutShape_stagedOrder)
+
+	stage.Struts3DShapeOrder = __gong__recomputeOrder(stage, stage.Struts3DShape_stagedOrder)
 
 	stage.Table3DDiagramOrder = __gong__recomputeOrder(stage, stage.Table3DDiagram_stagedOrder)
 
@@ -6929,6 +6973,46 @@ func (*Stool3DDiagram) GongNewInstance() any {
 	return new(Stool3DDiagram)
 }
 
+func (*StrutShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.StrutShapes, stage.StrutShape_stagedOrder)
+}
+
+func (*StrutShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.StrutShape_orderStaged[order]
+}
+
+func (*StrutShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.StrutShapes_mapString
+}
+
+func (*StrutShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.StrutShapes
+}
+
+func (*StrutShape) GongNewInstance() any {
+	return new(StrutShape)
+}
+
+func (*Struts3DShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.Struts3DShapes, stage.Struts3DShape_stagedOrder)
+}
+
+func (*Struts3DShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.Struts3DShape_orderStaged[order]
+}
+
+func (*Struts3DShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.Struts3DShapes_mapString
+}
+
+func (*Struts3DShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.Struts3DShapes
+}
+
+func (*Struts3DShape) GongNewInstance() any {
+	return new(Struts3DShape)
+}
+
 func (*Table3DDiagram) GongGetInstancesByOrder(stage *Stage) any {
 	return __gong__getStructInstancesByOrder(stage.Table3DDiagrams, stage.Table3DDiagram_stagedOrder)
 }
@@ -8313,6 +8397,12 @@ func NewStage(name string) (stage *Stage) {
 		Stool3DDiagrams:           make(map[*Stool3DDiagram]struct{}),
 		Stool3DDiagrams_mapString: make(map[string]*Stool3DDiagram),
 
+		StrutShapes:           make(map[*StrutShape]struct{}),
+		StrutShapes_mapString: make(map[string]*StrutShape),
+
+		Struts3DShapes:           make(map[*Struts3DShape]struct{}),
+		Struts3DShapes_mapString: make(map[string]*Struts3DShape),
+
 		Table3DDiagrams:           make(map[*Table3DDiagram]struct{}),
 		Table3DDiagrams_mapString: make(map[string]*Table3DDiagram),
 
@@ -8962,6 +9052,14 @@ func NewStage(name string) (stage *Stage) {
 		Stool3DDiagram_orderStaged: make(map[uint]*Stool3DDiagram),
 		Stool3DDiagrams_reference:  make(map[*Stool3DDiagram]*Stool3DDiagram),
 
+		StrutShape_stagedOrder: make(map[*StrutShape]uint),
+		StrutShape_orderStaged: make(map[uint]*StrutShape),
+		StrutShapes_reference:  make(map[*StrutShape]*StrutShape),
+
+		Struts3DShape_stagedOrder: make(map[*Struts3DShape]uint),
+		Struts3DShape_orderStaged: make(map[uint]*Struts3DShape),
+		Struts3DShapes_reference:  make(map[*Struts3DShape]*Struts3DShape),
+
 		Table3DDiagram_stagedOrder: make(map[*Table3DDiagram]uint),
 		Table3DDiagram_orderStaged: make(map[uint]*Table3DDiagram),
 		Table3DDiagrams_reference:  make(map[*Table3DDiagram]*Table3DDiagram),
@@ -9371,6 +9469,10 @@ func NewStage(name string) (stage *Stage) {
 			"Stool2DDiagram": &Stool2DDiagramUnmarshaller{},
 
 			"Stool3DDiagram": &Stool3DDiagramUnmarshaller{},
+
+			"StrutShape": &StrutShapeUnmarshaller{},
+
+			"Struts3DShape": &Struts3DShapeUnmarshaller{},
 
 			"Table3DDiagram": &Table3DDiagramUnmarshaller{},
 
@@ -9815,6 +9917,8 @@ func (stage *Stage) ComputeInstancesNb() {
 	stage.Map_GongStructName_InstancesNb["StemCylinder3DShape"] = len(stage.StemCylinder3DShapes)
 	stage.Map_GongStructName_InstancesNb["Stool2DDiagram"] = len(stage.Stool2DDiagrams)
 	stage.Map_GongStructName_InstancesNb["Stool3DDiagram"] = len(stage.Stool3DDiagrams)
+	stage.Map_GongStructName_InstancesNb["StrutShape"] = len(stage.StrutShapes)
+	stage.Map_GongStructName_InstancesNb["Struts3DShape"] = len(stage.Struts3DShapes)
 	stage.Map_GongStructName_InstancesNb["Table3DDiagram"] = len(stage.Table3DDiagrams)
 	stage.Map_GongStructName_InstancesNb["TableExtensions3DShape"] = len(stage.TableExtensions3DShapes)
 	stage.Map_GongStructName_InstancesNb["TableInner3DShape"] = len(stage.TableInner3DShapes)
@@ -15709,6 +15813,92 @@ func (stool3ddiagram *Stool3DDiagram) SetName(name string) {
 	stool3ddiagram.Name = name
 }
 
+// Stage puts strutshape to the model stage
+func (strutshape *StrutShape) Stage(stage *Stage) *StrutShape {
+	__gong__stage(stage.StrutShapes, stage.StrutShape_stagedOrder, stage.StrutShape_orderStaged, &stage.StrutShapeOrder, stage.StrutShapes_mapString, strutshape, strutshape.Name)
+	return strutshape
+}
+
+// StagePreserveOrder puts strutshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.StrutShapeOrder
+// - update stage.StrutShapeOrder accordingly
+func (strutshape *StrutShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.StrutShapes, stage.StrutShape_stagedOrder, stage.StrutShape_orderStaged, &stage.StrutShapeOrder, stage.StrutShapes_mapString, strutshape, order, strutshape.Name)
+}
+
+// Unstage removes strutshape off the model stage
+func (strutshape *StrutShape) Unstage(stage *Stage) *StrutShape {
+	__gong__unstage(stage.StrutShapes, stage.StrutShapes_mapString, strutshape, strutshape.Name)
+	return strutshape
+}
+
+// UnstageVoid removes strutshape off the model stage
+func (strutshape *StrutShape) UnstageVoid(stage *Stage) {
+	strutshape.Unstage(stage)
+}
+
+func (strutshape *StrutShape) StageVoid(stage *Stage) {
+	strutshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (strutshape *StrutShape) GetName() (res string) {
+	if strutshape == nil {
+		return ""
+	}
+	return strutshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (strutshape *StrutShape) SetName(name string) {
+	strutshape.Name = name
+}
+
+// Stage puts struts3dshape to the model stage
+func (struts3dshape *Struts3DShape) Stage(stage *Stage) *Struts3DShape {
+	__gong__stage(stage.Struts3DShapes, stage.Struts3DShape_stagedOrder, stage.Struts3DShape_orderStaged, &stage.Struts3DShapeOrder, stage.Struts3DShapes_mapString, struts3dshape, struts3dshape.Name)
+	return struts3dshape
+}
+
+// StagePreserveOrder puts struts3dshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.Struts3DShapeOrder
+// - update stage.Struts3DShapeOrder accordingly
+func (struts3dshape *Struts3DShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.Struts3DShapes, stage.Struts3DShape_stagedOrder, stage.Struts3DShape_orderStaged, &stage.Struts3DShapeOrder, stage.Struts3DShapes_mapString, struts3dshape, order, struts3dshape.Name)
+}
+
+// Unstage removes struts3dshape off the model stage
+func (struts3dshape *Struts3DShape) Unstage(stage *Stage) *Struts3DShape {
+	__gong__unstage(stage.Struts3DShapes, stage.Struts3DShapes_mapString, struts3dshape, struts3dshape.Name)
+	return struts3dshape
+}
+
+// UnstageVoid removes struts3dshape off the model stage
+func (struts3dshape *Struts3DShape) UnstageVoid(stage *Stage) {
+	struts3dshape.Unstage(stage)
+}
+
+func (struts3dshape *Struts3DShape) StageVoid(stage *Stage) {
+	struts3dshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (struts3dshape *Struts3DShape) GetName() (res string) {
+	if struts3dshape == nil {
+		return ""
+	}
+	return struts3dshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (struts3dshape *Struts3DShape) SetName(name string) {
+	struts3dshape.Name = name
+}
+
 // Stage puts table3ddiagram to the model stage
 func (table3ddiagram *Table3DDiagram) Stage(stage *Stage) *Table3DDiagram {
 	__gong__stage(stage.Table3DDiagrams, stage.Table3DDiagram_stagedOrder, stage.Table3DDiagram_orderStaged, &stage.Table3DDiagramOrder, stage.Table3DDiagrams_mapString, table3ddiagram, table3ddiagram.Name)
@@ -17487,6 +17677,10 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 
 	__gong__resetStageType(&stage.Stool3DDiagrams, &stage.Stool3DDiagrams_mapString, &stage.Stool3DDiagram_stagedOrder, &stage.Stool3DDiagramOrder)
 
+	__gong__resetStageType(&stage.StrutShapes, &stage.StrutShapes_mapString, &stage.StrutShape_stagedOrder, &stage.StrutShapeOrder)
+
+	__gong__resetStageType(&stage.Struts3DShapes, &stage.Struts3DShapes_mapString, &stage.Struts3DShape_stagedOrder, &stage.Struts3DShapeOrder)
+
 	__gong__resetStageType(&stage.Table3DDiagrams, &stage.Table3DDiagrams_mapString, &stage.Table3DDiagram_stagedOrder, &stage.Table3DDiagramOrder)
 
 	__gong__resetStageType(&stage.TableExtensions3DShapes, &stage.TableExtensions3DShapes_mapString, &stage.TableExtensions3DShape_stagedOrder, &stage.TableExtensions3DShapeOrder)
@@ -18345,6 +18539,16 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 		}
 		return inst, true
 	case *Stool3DDiagram:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *StrutShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *Struts3DShape:
 		if inst == nil {
 			return nil, false
 		}
@@ -19381,6 +19585,16 @@ func (Stool3DDiagram) GongGetAssociationName() any {
 	}
 }
 
+func (StrutShape) GongGetAssociationName() any {
+	return &StrutShape{
+	}
+}
+
+func (Struts3DShape) GongGetAssociationName() any {
+	return &Struts3DShape{
+	}
+}
+
 func (Table3DDiagram) GongGetAssociationName() any {
 	return &Table3DDiagram{
 			TableInner3DShape: &TableInner3DShape{Name: "TableInner3DShape"},
@@ -19559,6 +19773,7 @@ func (TubeVase3DDiagram) GongGetAssociationName() any {
 			StackOfRotatedCarvedOutVaseTrapezeRingsShape: &StackOfRotatedCarvedOutVaseTrapezeRingsShape{Name: "StackOfRotatedCarvedOutVaseTrapezeRingsShape"},
 			VaseTrapezeBasePlateShape: &VaseTrapezeBasePlateShape{Name: "VaseTrapezeBasePlateShape"},
 			VoidLamps3DShape: &VoidLamps3DShape{Name: "VoidLamps3DShape"},
+			Struts3DShape: &Struts3DShape{Name: "Struts3DShape"},
 	}
 }
 
@@ -19590,6 +19805,7 @@ func (TubeVaseAbstract) GongGetAssociationName() any {
 			PxShape: &PxShape{Name: "PxShape"},
 			ChosenP1P2PairShape: &ChosenP1P2PairShape{Name: "ChosenP1P2PairShape"},
 			KeyHoleShape: &KeyHoleShape{Name: "KeyHoleShape"},
+			StrutShape: &StrutShape{Name: "StrutShape"},
 	}
 }
 
@@ -21506,6 +21722,16 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 			}
 			return any(res).(map[*End][]*Start)
 		}
+	// reverse maps of direct associations of StrutShape
+	case StrutShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of Struts3DShape
+	case Struts3DShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
 	// reverse maps of direct associations of Table3DDiagram
 	case Table3DDiagram:
 		switch fieldname {
@@ -22189,6 +22415,23 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "Struts3DShape":
+			res := make(map[*Struts3DShape][]*TubeVase3DDiagram)
+			for tubevase3ddiagram := range stage.TubeVase3DDiagrams {
+				if tubevase3ddiagram.Struts3DShape != nil {
+					struts3dshape_ := tubevase3ddiagram.Struts3DShape
+					var tubevase3ddiagrams []*TubeVase3DDiagram
+					_, ok := res[struts3dshape_]
+					if ok {
+						tubevase3ddiagrams = res[struts3dshape_]
+					} else {
+						tubevase3ddiagrams = make([]*TubeVase3DDiagram, 0)
+					}
+					tubevase3ddiagrams = append(tubevase3ddiagrams, tubevase3ddiagram)
+					res[struts3dshape_] = tubevase3ddiagrams
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of TubeVaseAbstract
 	case TubeVaseAbstract:
@@ -22633,6 +22876,23 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 					}
 					tubevaseabstracts = append(tubevaseabstracts, tubevaseabstract)
 					res[keyholeshape_] = tubevaseabstracts
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "StrutShape":
+			res := make(map[*StrutShape][]*TubeVaseAbstract)
+			for tubevaseabstract := range stage.TubeVaseAbstracts {
+				if tubevaseabstract.StrutShape != nil {
+					strutshape_ := tubevaseabstract.StrutShape
+					var tubevaseabstracts []*TubeVaseAbstract
+					_, ok := res[strutshape_]
+					if ok {
+						tubevaseabstracts = res[strutshape_]
+					} else {
+						tubevaseabstracts = make([]*TubeVaseAbstract, 0)
+					}
+					tubevaseabstracts = append(tubevaseabstracts, tubevaseabstract)
+					res[strutshape_] = tubevaseabstracts
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -23776,6 +24036,16 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 		}
 	// reverse maps of direct associations of Stool3DDiagram
 	case Stool3DDiagram:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of StrutShape
+	case StrutShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of Struts3DShape
+	case Struts3DShape:
 		switch fieldname {
 		// insertion point for per direct association field
 		}
@@ -24946,6 +25216,16 @@ func (*Stool3DDiagram) GongGetReverseFields() []GongReverseField {
 			GongstructName: "PlantAbstract",
 			Fieldname: "Stool3DDiagrams",
 		},
+	}
+}
+
+func (*StrutShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+	}
+}
+
+func (*Struts3DShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
 	}
 }
 
@@ -29511,6 +29791,68 @@ func (stool3ddiagram *Stool3DDiagram) GongGetFieldHeaders() (res []GongFieldHead
 	return
 }
 
+func (strutshape *StrutShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "BottomJointX",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "BottomJointY",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "TopJointX",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "TopJointY",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrutLength",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "GapAtRot0",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "GapAtRot1",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "MaxLift",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "MaxTorsionDeg",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "JointRadialStandoff",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+	}
+	return
+}
+
+func (struts3dshape *Struts3DShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+	}
+	return
+}
+
 func (table3ddiagram *Table3DDiagram) GongGetFieldHeaders() (res []GongFieldHeader) {
 	// insertion point for list of field headers
 	res = []GongFieldHeader{
@@ -30328,6 +30670,10 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongGetFieldHeaders() (res []GongFie
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
+			Name:               "IsHiddenStruts3DShape",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "AmbientLightLevel",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
@@ -30476,6 +30822,11 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongGetFieldHeaders() (res []GongFie
 			Name:                 "VoidLamps3DShape",
 			GongFieldValueType:   GongFieldValueTypePointer,
 			TargetGongstructName: "VoidLamps3DShape",
+		},
+		{
+			Name:                 "Struts3DShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "Struts3DShape",
 		},
 		{
 			Name:               "IsChecked",
@@ -30681,6 +31032,22 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 			GongFieldValueType: GongFieldValueTypeInt,
 		},
 		{
+			Name:               "IsAutomaticStruts",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "StrutBottomJointPos",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrutTopJointPos",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "RelativeStrutDiameter",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
 			Name:                 "PerpendicularVectorGridHalfway",
 			GongFieldValueType:   GongFieldValueTypePointer,
 			TargetGongstructName: "PerpendicularVectorGridHalfway",
@@ -30809,6 +31176,11 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 			Name:                 "KeyHoleShape",
 			GongFieldValueType:   GongFieldValueTypePointer,
 			TargetGongstructName: "KeyHoleShape",
+		},
+		{
+			Name:                 "StrutShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "StrutShape",
 		},
 	}
 	return
@@ -30959,6 +31331,10 @@ func (vase2ddiagram *Vase2DDiagram) GongGetFieldHeaders() (res []GongFieldHeader
 		},
 		{
 			Name:               "IsHiddenKeyHoleShape",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsHiddenStrutShape",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
@@ -35458,6 +35834,64 @@ func (stool3ddiagram *Stool3DDiagram) GongGetFieldValue(fieldName string, stage 
 	return
 }
 
+func (strutshape *StrutShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = strutshape.Name
+	case "BottomJointX":
+		res.valueString = fmt.Sprintf("%f", strutshape.BottomJointX)
+		res.valueFloat = strutshape.BottomJointX
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "BottomJointY":
+		res.valueString = fmt.Sprintf("%f", strutshape.BottomJointY)
+		res.valueFloat = strutshape.BottomJointY
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "TopJointX":
+		res.valueString = fmt.Sprintf("%f", strutshape.TopJointX)
+		res.valueFloat = strutshape.TopJointX
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "TopJointY":
+		res.valueString = fmt.Sprintf("%f", strutshape.TopJointY)
+		res.valueFloat = strutshape.TopJointY
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrutLength":
+		res.valueString = fmt.Sprintf("%f", strutshape.StrutLength)
+		res.valueFloat = strutshape.StrutLength
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "GapAtRot0":
+		res.valueString = fmt.Sprintf("%f", strutshape.GapAtRot0)
+		res.valueFloat = strutshape.GapAtRot0
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "GapAtRot1":
+		res.valueString = fmt.Sprintf("%f", strutshape.GapAtRot1)
+		res.valueFloat = strutshape.GapAtRot1
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "MaxLift":
+		res.valueString = fmt.Sprintf("%f", strutshape.MaxLift)
+		res.valueFloat = strutshape.MaxLift
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "MaxTorsionDeg":
+		res.valueString = fmt.Sprintf("%f", strutshape.MaxTorsionDeg)
+		res.valueFloat = strutshape.MaxTorsionDeg
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "JointRadialStandoff":
+		res.valueString = fmt.Sprintf("%f", strutshape.JointRadialStandoff)
+		res.valueFloat = strutshape.JointRadialStandoff
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	}
+	return
+}
+
+func (struts3dshape *Struts3DShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = struts3dshape.Name
+	}
+	return
+}
+
 func (table3ddiagram *Table3DDiagram) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
 	switch fieldName {
 	// string value of fields
@@ -36268,6 +36702,10 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongGetFieldValue(fieldName string, 
 		res.valueString = fmt.Sprintf("%t", tubevase3ddiagram.IsHiddenVoidLamps3DShape)
 		res.valueBool = tubevase3ddiagram.IsHiddenVoidLamps3DShape
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsHiddenStruts3DShape":
+		res.valueString = fmt.Sprintf("%t", tubevase3ddiagram.IsHiddenStruts3DShape)
+		res.valueBool = tubevase3ddiagram.IsHiddenStruts3DShape
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "AmbientLightLevel":
 		res.valueString = fmt.Sprintf("%f", tubevase3ddiagram.AmbientLightLevel)
 		res.valueFloat = tubevase3ddiagram.AmbientLightLevel
@@ -36440,6 +36878,12 @@ func (tubevase3ddiagram *TubeVase3DDiagram) GongGetFieldValue(fieldName string, 
 		if tubevase3ddiagram.VoidLamps3DShape != nil {
 			res.valueString = tubevase3ddiagram.VoidLamps3DShape.Name
 			res.ids = tubevase3ddiagram.VoidLamps3DShape.GongGetUUID(stage)
+		}
+	case "Struts3DShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if tubevase3ddiagram.Struts3DShape != nil {
+			res.valueString = tubevase3ddiagram.Struts3DShape.Name
+			res.ids = tubevase3ddiagram.Struts3DShape.GongGetUUID(stage)
 		}
 	case "IsChecked":
 		res.valueString = fmt.Sprintf("%t", tubevase3ddiagram.IsChecked)
@@ -36640,6 +37084,22 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 		res.valueString = fmt.Sprintf("%d", tubevaseabstract.MovieNbFrames)
 		res.valueInt = tubevaseabstract.MovieNbFrames
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "IsAutomaticStruts":
+		res.valueString = fmt.Sprintf("%t", tubevaseabstract.IsAutomaticStruts)
+		res.valueBool = tubevaseabstract.IsAutomaticStruts
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "StrutBottomJointPos":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.StrutBottomJointPos)
+		res.valueFloat = tubevaseabstract.StrutBottomJointPos
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrutTopJointPos":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.StrutTopJointPos)
+		res.valueFloat = tubevaseabstract.StrutTopJointPos
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "RelativeStrutDiameter":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.RelativeStrutDiameter)
+		res.valueFloat = tubevaseabstract.RelativeStrutDiameter
+		res.GongFieldValueType = GongFieldValueTypeFloat
 	case "PerpendicularVectorGridHalfway":
 		res.GongFieldValueType = GongFieldValueTypePointer
 		if tubevaseabstract.PerpendicularVectorGridHalfway != nil {
@@ -36796,6 +37256,12 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 			res.valueString = tubevaseabstract.KeyHoleShape.Name
 			res.ids = tubevaseabstract.KeyHoleShape.GongGetUUID(stage)
 		}
+	case "StrutShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if tubevaseabstract.StrutShape != nil {
+			res.valueString = tubevaseabstract.StrutShape.Name
+			res.ids = tubevaseabstract.StrutShape.GongGetUUID(stage)
+		}
 	}
 	return
 }
@@ -36944,6 +37410,10 @@ func (vase2ddiagram *Vase2DDiagram) GongGetFieldValue(fieldName string, stage *S
 	case "IsHiddenKeyHoleShape":
 		res.valueString = fmt.Sprintf("%t", vase2ddiagram.IsHiddenKeyHoleShape)
 		res.valueBool = vase2ddiagram.IsHiddenKeyHoleShape
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsHiddenStrutShape":
+		res.valueString = fmt.Sprintf("%t", vase2ddiagram.IsHiddenStrutShape)
+		res.valueBool = vase2ddiagram.IsHiddenStrutShape
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "IsChecked":
 		res.valueString = fmt.Sprintf("%t", vase2ddiagram.IsChecked)
@@ -37550,6 +38020,14 @@ func (stool3ddiagram *Stool3DDiagram) GongGetGongstructName() string {
 	return "Stool3DDiagram"
 }
 
+func (strutshape *StrutShape) GongGetGongstructName() string {
+	return "StrutShape"
+}
+
+func (struts3dshape *Struts3DShape) GongGetGongstructName() string {
+	return "Struts3DShape"
+}
+
 func (table3ddiagram *Table3DDiagram) GongGetGongstructName() string {
 	return "Table3DDiagram"
 }
@@ -37968,6 +38446,10 @@ func (stage *Stage) ResetMapStrings() {
 	__gong__rebuildMapString(stage.Stool2DDiagrams, &stage.Stool2DDiagrams_mapString)
 
 	__gong__rebuildMapString(stage.Stool3DDiagrams, &stage.Stool3DDiagrams_mapString)
+
+	__gong__rebuildMapString(stage.StrutShapes, &stage.StrutShapes_mapString)
+
+	__gong__rebuildMapString(stage.Struts3DShapes, &stage.Struts3DShapes_mapString)
 
 	__gong__rebuildMapString(stage.Table3DDiagrams, &stage.Table3DDiagrams_mapString)
 

@@ -99,6 +99,7 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	refPxShape := make(map[*PxShape]bool)
 	refChosenP1P2PairShape := make(map[*ChosenP1P2PairShape]bool)
 	refKeyHoleShape := make(map[*KeyHoleShape]bool)
+	refStrutShape := make(map[*StrutShape]bool)
 
 	refGrowthCurve2DRibbon := make(map[*GrowthCurve2DRibbon]bool)
 	refGrowthCurve2DRibbonStartShape := make(map[*GrowthCurve2DRibbonStartShape]bool)
@@ -162,6 +163,7 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	refStackOfRotatedCarvedOutVaseTrapezeRingsShape := make(map[*StackOfRotatedCarvedOutVaseTrapezeRingsShape]bool)
 	refVaseTrapezeBasePlateShape := make(map[*VaseTrapezeBasePlateShape]bool)
 	refVoidLamps3DShape := make(map[*VoidLamps3DShape]bool)
+	refStruts3DShape := make(map[*Struts3DShape]bool)
 
 	// Collect referenced shapes from all plants
 	for plant := range *stage.GetInstancesSet[*PlantAbstract]() {
@@ -434,6 +436,10 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 				refKeyHoleShape[vase.KeyHoleShape] = true
 			}
 
+			if vase.StrutShape != nil {
+				refStrutShape[vase.StrutShape] = true
+			}
+
 			if vase.GrowthCurve2DRibbon != nil {
 				refGrowthCurve2DRibbon[vase.GrowthCurve2DRibbon] = true
 				for _, start := range vase.GrowthCurve2DRibbon.GrowthCurve2DRibbonStartShapes {
@@ -558,6 +564,9 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 		}
 		if diagram.VoidLamps3DShape != nil {
 			refVoidLamps3DShape[diagram.VoidLamps3DShape] = true
+		}
+		if diagram.Struts3DShape != nil {
+			refStruts3DShape[diagram.Struts3DShape] = true
 		}
 	}
 	for diagram := range *stage.GetInstancesSet[*Stool3DDiagram]() {
@@ -1655,6 +1664,18 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	}
 	for shape := range *stage.GetInstancesSet[*VoidLamps3DShape]() {
 		if !refVoidLamps3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*StrutShape]() {
+		if !refStrutShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*Struts3DShape]() {
+		if !refStruts3DShape[shape] {
 			shape.Unstage(stage)
 			needCommit = true
 		}

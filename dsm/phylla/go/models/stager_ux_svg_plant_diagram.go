@@ -122,6 +122,9 @@ func (vase2DDiagram *Vase2DDiagram) drawVaseDiagram(stager *Stager, layer *svg.L
 	plant2DDiagram.drawGrowthCurve2DRibbon(stager, layer, plant, vase2DDiagram)
 	plant2DDiagram.drawShiftedRightGrowthCurve2DRibbon(stager, layer, plant, vase2DDiagram)
 	plant2DDiagram.drawShiftedLeftGrowthCurve2DRibbon(stager, layer, plant, vase2DDiagram)
+	if plant.PlantType == TelescopicStool {
+		plant2DDiagram.drawTelescopicStoolStrutShape(stager, layer, plant, vase2DDiagram)
+	}
 }
 
 func (stager *Stager) generateSvgPlantObject(plant2DDiagram *Plant2DDiagram, plant *PlantAbstract) (svg_ *svg.SVG) {
@@ -2998,4 +3001,152 @@ func (plant2DDiagram *Plant2DDiagram) drawChosenP1P2PairShape(stager *Stager, la
 			}
 		}
 	}
+}
+
+func (plant2DDiagram *Plant2DDiagram) drawTelescopicStoolStrutShape(stager *Stager, layer *svg.Layer, plant *PlantAbstract, vase2DDiagram *Vase2DDiagram) {
+	if vase2DDiagram == nil || vase2DDiagram.IsHiddenStrutShape || plant == nil || plant.PlantType != TelescopicStool || plant.TubeVaseAbstract == nil {
+		return
+	}
+
+	kin := ComputeTelescopicStoolStrutKinematics(plant)
+	if kin == nil || !kin.Valid {
+		return
+	}
+
+	vase := plant.TubeVaseAbstract
+	prefix := plant.Name + "-Strut2D"
+	if vase.StrutShape != nil && vase.StrutShape.Name != "" {
+		prefix = vase.StrutShape.Name
+	}
+
+	const arcSteps = 50
+	var prevArcX, prevArcY float64
+	for step := 0; step <= arcSteps; step++ {
+		r := float64(step) / float64(arcSteps)
+		_, _, j1ConnX, _, j1Y := kin.Eval2DJointPositionsForRatio(plant, r)
+		sx := plant2DDiagram.OriginX + j1ConnX
+		sy := plant2DDiagram.OriginY - j1Y
+		if step > 0 {
+			arcSeg := new(svg.Line)
+			layer.Lines = append(layer.Lines, arcSeg)
+			arcSeg.Name = fmt.Sprintf("%s-J1-Arc-%d", prefix, step-1)
+			arcSeg.X1 = prevArcX
+			arcSeg.Y1 = prevArcY
+			arcSeg.X2 = sx
+			arcSeg.Y2 = sy
+			arcSeg.Presentation.Stroke = "#1d4e89"
+			arcSeg.Presentation.StrokeWidth = 1.6
+			arcSeg.Presentation.StrokeOpacity = 0.75
+			arcSeg.Presentation.StrokeDashArray = "5, 4"
+		}
+		prevArcX, prevArcY = sx, sy
+	}
+
+	j0X, j0Y, j1ConnX, j1PrimX, j1Y := kin.Eval2DJointPositionsForRatio(plant, vase.RotationRatio)
+
+	drawJoint := func(name, label string, x, y, opacity float64) {
+		sx := plant2DDiagram.OriginX + x
+		sy := plant2DDiagram.OriginY - y
+
+		outer := new(svg.Circle)
+		layer.Circles = append(layer.Circles, outer)
+		outer.Name = name + "-Housing"
+		outer.CX = sx
+		outer.CY = sy
+		outer.Radius = 6.5
+		outer.Presentation.Color = "#d99b26"
+		outer.Presentation.FillOpacity = opacity
+		outer.Presentation.Stroke = "#2b3a4a"
+		outer.Presentation.StrokeWidth = 1.8
+		outer.Presentation.StrokeOpacity = opacity
+
+		pin := new(svg.Circle)
+		layer.Circles = append(layer.Circles, pin)
+		pin.Name = name + "-Pin"
+		pin.CX = sx
+		pin.CY = sy
+		pin.Radius = 2.4
+		pin.Presentation.Color = "#2b3a4a"
+		pin.Presentation.FillOpacity = opacity
+		pin.Presentation.Stroke = "white"
+		pin.Presentation.StrokeWidth = 0.8
+		pin.Presentation.StrokeOpacity = opacity
+
+		if label != "" {
+			txt := new(svg.Text)
+			layer.Texts = append(layer.Texts, txt)
+			txt.Name = name + "-Text"
+			txt.X = sx + 9
+			txt.Y = sy - 7
+			txt.Content = label
+			txt.Presentation.Color = "#2b3a4a"
+			txt.Presentation.FillOpacity = opacity
+		}
+	}
+
+	drawStrutAssembly := func(suffix string, x0, y0, x1, y1, opacity float64, withLabels bool, dashed bool) {
+		sx0 := plant2DDiagram.OriginX + x0
+		sy0 := plant2DDiagram.OriginY - y0
+		sx1 := plant2DDiagram.OriginX + x1
+		sy1 := plant2DDiagram.OriginY - y1
+
+		bar := new(svg.Line)
+		layer.Lines = append(layer.Lines, bar)
+		bar.Name = prefix + suffix + "-Bar"
+		bar.X1 = sx0
+		bar.Y1 = sy0
+		bar.X2 = sx1
+		bar.Y2 = sy1
+		bar.Presentation.Stroke = "#2b3a4a"
+		bar.Presentation.StrokeWidth = 4.2
+		bar.Presentation.StrokeOpacity = 0.95 * opacity
+		if dashed {
+			bar.Presentation.StrokeDashArray = "6, 4"
+		} else {
+			core := new(svg.Line)
+			layer.Lines = append(layer.Lines, core)
+			core.Name = prefix + suffix + "-Core"
+			core.X1 = sx0
+			core.Y1 = sy0
+			core.X2 = sx1
+			core.Y2 = sy1
+			core.Presentation.Stroke = "#9fb3c8"
+			core.Presentation.StrokeWidth = 1.2
+			core.Presentation.StrokeOpacity = 0.85 * opacity
+		}
+
+		lbl0, lbl1 := "", ""
+		if withLabels {
+			lbl0 = "J0"
+			lbl1 = "J1"
+		}
+		drawJoint(prefix+suffix+"-J0", lbl0, x0, y0, opacity)
+		drawJoint(prefix+suffix+"-J1", lbl1, x1, y1, opacity)
+	}
+
+	drawStrutAssembly("-Primary", j0X, j0Y, j1ConnX, j1Y, 1.0, true, false)
+
+	// If periodic wrapping placed j1ConnX outside the primary upper ribbon copy, also show the wrapped copy landing on j1PrimX.
+	if math.Abs(j1PrimX-j1ConnX) > 1e-2 {
+		shift := j1PrimX - j1ConnX
+		drawStrutAssembly("-WrappedUpper", j0X+shift, j0Y, j1PrimX, j1Y, 0.55, true, true)
+	}
+
+	circLen := kin.CircLen
+	if !vase2DDiagram.IsHiddenShiftedLeftGrowthCurve2DRibbon && circLen > 0 {
+		drawStrutAssembly("-ShiftedLeft", j0X-circLen, j0Y, j1ConnX-circLen, j1Y, 0.7, false, false)
+	}
+	if !vase2DDiagram.IsHiddenShiftedRightGrowthCurve2DRibbon && circLen > 0 {
+		drawStrutAssembly("-ShiftedRight", j0X+circLen, j0Y, j1ConnX+circLen, j1Y, 0.7, false, false)
+	}
+
+	info := new(svg.Text)
+	layer.Texts = append(layer.Texts, info)
+	info.Name = prefix + "-Readout"
+	info.X = plant2DDiagram.OriginX + j0X - 20
+	info.Y = plant2DDiagram.OriginY - j0Y + 22
+	info.Content = fmt.Sprintf("Strut L: %.1f  Gap(0): %.2f  Gap(1): %.2f  Max lift: %.1f",
+		kin.StrutLength3D, kin.GapAtRot0, kin.GapAtRot1, kin.MaxLift)
+	info.Presentation.Color = "#2b3a4a"
+	info.Presentation.FillOpacity = 1.0
 }

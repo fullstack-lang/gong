@@ -418,6 +418,10 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 
 	res = __gong__appendInstances(res, stage.Stool3DDiagrams)
 
+	res = __gong__appendInstances(res, stage.StrutShapes)
+
+	res = __gong__appendInstances(res, stage.Struts3DShapes)
+
 	res = __gong__appendInstances(res, stage.Table3DDiagrams)
 
 	res = __gong__appendInstances(res, stage.TableExtensions3DShapes)
@@ -1296,6 +1300,18 @@ func (stool3ddiagram *Stool3DDiagram) GongCopy() GongstructIF {
 	return newInstance
 }
 
+func (strutshape *StrutShape) GongCopy() GongstructIF {
+	newInstance := new(StrutShape)
+	strutshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (struts3dshape *Struts3DShape) GongCopy() GongstructIF {
+	newInstance := new(Struts3DShape)
+	struts3dshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
 func (table3ddiagram *Table3DDiagram) GongCopy() GongstructIF {
 	newInstance := new(Table3DDiagram)
 	table3ddiagram.GongCopyBasicFields(newInstance)
@@ -2041,6 +2057,14 @@ func (stool2ddiagram *Stool2DDiagram) GongGetUUID(stage *Stage) string {
 
 func (stool3ddiagram *Stool3DDiagram) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, stool3ddiagram)
+}
+
+func (strutshape *StrutShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, strutshape)
+}
+
+func (struts3dshape *Struts3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, struts3dshape)
 }
 
 func (table3ddiagram *Table3DDiagram) GongGetUUID(stage *Stage) string {
@@ -3202,6 +3226,10 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass1(stage, stage.Stool3DDiagrams, &stage.Stool3DDiagrams_reference, &stage.Stool3DDiagrams_referenceOrder, &stage.Stool3DDiagrams_instance)
 
+	__gong__computeReferencePass1(stage, stage.StrutShapes, &stage.StrutShapes_reference, &stage.StrutShapes_referenceOrder, &stage.StrutShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.Struts3DShapes, &stage.Struts3DShapes_reference, &stage.Struts3DShapes_referenceOrder, &stage.Struts3DShapes_instance)
+
 	__gong__computeReferencePass1(stage, stage.Table3DDiagrams, &stage.Table3DDiagrams_reference, &stage.Table3DDiagrams_referenceOrder, &stage.Table3DDiagrams_instance)
 
 	__gong__computeReferencePass1(stage, stage.TableExtensions3DShapes, &stage.TableExtensions3DShapes_reference, &stage.TableExtensions3DShapes_referenceOrder, &stage.TableExtensions3DShapes_instance)
@@ -3540,6 +3568,10 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass2(stage.Stool2DDiagrams, stage.Stool2DDiagrams_reference, stage)
 
 	__gong__computeReferencePass2(stage.Stool3DDiagrams, stage.Stool3DDiagrams_reference, stage)
+
+	__gong__computeReferencePass2(stage.StrutShapes, stage.StrutShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.Struts3DShapes, stage.Struts3DShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.Table3DDiagrams, stage.Table3DDiagrams_reference, stage)
 
@@ -4155,6 +4187,14 @@ func (stool2ddiagram *Stool2DDiagram) GongGetOrder(stage *Stage) uint {
 
 func (stool3ddiagram *Stool3DDiagram) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.Stool3DDiagram_stagedOrder, stage.Stool3DDiagrams_referenceOrder, stool3ddiagram, "Stool3DDiagram")
+}
+
+func (strutshape *StrutShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.StrutShape_stagedOrder, stage.StrutShapes_referenceOrder, strutshape, "StrutShape")
+}
+
+func (struts3dshape *Struts3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.Struts3DShape_stagedOrder, stage.Struts3DShapes_referenceOrder, struts3dshape, "Struts3DShape")
 }
 
 func (table3ddiagram *Table3DDiagram) GongGetOrder(stage *Stage) uint {
@@ -5508,6 +5548,24 @@ func (stool3ddiagram *Stool3DDiagram) GongGetReferenceIdentifier(stage *Stage) s
 	return stool3ddiagram.GongGetIdentifier(stage)
 }
 
+func (strutshape *StrutShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(strutshape, strutshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (strutshape *StrutShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return strutshape.GongGetIdentifier(stage)
+}
+
+func (struts3dshape *Struts3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(struts3dshape, struts3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (struts3dshape *Struts3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return struts3dshape.GongGetIdentifier(stage)
+}
+
 func (table3ddiagram *Table3DDiagram) GongGetIdentifier(stage *Stage) string {
 	return __gong__formatIdentifier(table3ddiagram, table3ddiagram.GongGetOrder(stage))
 }
@@ -6362,6 +6420,14 @@ func (stool3ddiagram *Stool3DDiagram) GongMarshallIdentifier(stage *Stage) strin
 	return __gong__marshallIdentifier(stool3ddiagram.GongGetIdentifier(stage), "Stool3DDiagram", stool3ddiagram.Name)
 }
 
+func (strutshape *StrutShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(strutshape.GongGetIdentifier(stage), "StrutShape", strutshape.Name)
+}
+
+func (struts3dshape *Struts3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(struts3dshape.GongGetIdentifier(stage), "Struts3DShape", struts3dshape.Name)
+}
+
 func (table3ddiagram *Table3DDiagram) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(table3ddiagram.GongGetIdentifier(stage), "Table3DDiagram", table3ddiagram.Name)
 }
@@ -7037,6 +7103,14 @@ func (stool2ddiagram *Stool2DDiagram) GongMarshallUnstaging(stage *Stage) string
 
 func (stool3ddiagram *Stool3DDiagram) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(stool3ddiagram.GongGetReferenceIdentifier(stage))
+}
+
+func (strutshape *StrutShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(strutshape.GongGetReferenceIdentifier(stage))
+}
+
+func (struts3dshape *Struts3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(struts3dshape.GongGetReferenceIdentifier(stage))
 }
 
 func (table3ddiagram *Table3DDiagram) GongMarshallUnstaging(stage *Stage) string {

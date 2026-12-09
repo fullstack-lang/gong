@@ -39,6 +39,7 @@ type TubeVase3DDiagram struct {
 	IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape bool
 	IsHiddenVaseTrapezeBasePlateShape                    bool
 	IsHiddenVoidLamps3DShape                             bool
+	IsHiddenStruts3DShape                                bool
 
 	AmbientLightLevel float64
 
@@ -74,6 +75,7 @@ type TubeVase3DDiagram struct {
 	StackOfRotatedCarvedOutVaseTrapezeRingsShape *StackOfRotatedCarvedOutVaseTrapezeRingsShape
 	VaseTrapezeBasePlateShape                    *VaseTrapezeBasePlateShape
 	VoidLamps3DShape                             *VoidLamps3DShape
+	Struts3DShape                                *Struts3DShape
 
 	IsChecked bool
 	AbstractTypeFields

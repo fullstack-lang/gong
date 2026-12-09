@@ -614,6 +614,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape", inst.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenVaseTrapezeBasePlateShape", inst.IsHiddenVaseTrapezeBasePlateShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenVoidLamps3DShape", inst.IsHiddenVoidLamps3DShape, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenStruts3DShape", inst.IsHiddenStruts3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("AmbientLightLevel", inst.AmbientLightLevel, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsCutoffEnabled", inst.IsCutoffEnabled, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsCutoffHelperVisible", inst.IsCutoffHelperVisible, probe.formStage, formGroup)
@@ -686,6 +687,10 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("WidthKey", inst.WidthKey, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RelativeKeySize", inst.RelativeKeySize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("MovieNbFrames", inst.MovieNbFrames, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsAutomaticStruts", inst.IsAutomaticStruts, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrutBottomJointPos", inst.StrutBottomJointPos, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrutTopJointPos", inst.StrutTopJointPos, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("RelativeStrutDiameter", inst.RelativeStrutDiameter, probe.formStage, formGroup)
 
 		{
 			var refNames []string
@@ -734,6 +739,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsHiddenPxShape", inst.IsHiddenPxShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenChosenP1P2PairShape", inst.IsHiddenChosenP1P2PairShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenKeyHoleShape", inst.IsHiddenKeyHoleShape, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenStrutShape", inst.IsHiddenStrutShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("ComputedPrefix", inst.ComputedPrefix, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsExpanded", inst.IsExpanded, probe.formStage, formGroup)

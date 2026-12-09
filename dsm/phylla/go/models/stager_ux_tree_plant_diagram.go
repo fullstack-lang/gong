@@ -319,6 +319,9 @@ func (stager *Stager) treeVase2DDiagram(plant *PlantAbstract, diagram *Vase2DDia
 			appendDiagramNode(stager, vaseClampingNodes, "Chosen P1 P2 Pair Shape", vase.ChosenP1P2PairShape, &diagram.IsHiddenChosenP1P2PairShape)
 			appendDiagramNode(stager, vaseClampingNodes, "Key Hole", vase.KeyHoleShape, &diagram.IsHiddenKeyHoleShape)
 		}
+		if plant.PlantType == TelescopicStool {
+			appendDiagramNode(stager, vaseClampingNodes, "Struts & Joints", vase.StrutShape, &diagram.IsHiddenStrutShape)
+		}
 		appendDiagramNode(stager, vaseClampingNodes, "Stack Of Growth Curve 2D", vase.StackOfGrowthCurve2D, &diagram.IsHiddenStackOfGrowthCurve2D)
 		appendDiagramNode(stager, vaseClampingNodes, "Top Stack Of Growth Curve 2D", vase.TopStackOfGrowthCurve2D, &diagram.IsHiddenTopStackOfGrowthCurve2D)
 		appendDiagramNode(stager, vaseClampingNodes, "Stack Of Growth Curve 2D Ribbon", vase.StackOfGrowthCurve2DRibbon, &diagram.IsHiddenStackOfGrowthCurve2DRibbon)
@@ -337,6 +340,30 @@ func (stager *Stager) treeVase2DDiagram(plant *PlantAbstract, diagram *Vase2DDia
 				&diagram.IsHiddenPartiallyGrowthCurve2DRibbon,
 				&diagram.IsHiddenShiftedLeftPartiallyGrowthCurve2DRibbon,
 				&diagram.IsHiddenPartiallyGrowthCurve2DTrajectory,
+				&diagram.IsHiddenStackOfGrowthCurve2D,
+				&diagram.IsHiddenTopStackOfGrowthCurve2D,
+				&diagram.IsHiddenStackOfGrowthCurve2DRibbon,
+			)
+		} else if plant.PlantType == TelescopicStool {
+			stager.addHideAllButton(vaseClampingNodes,
+				&diagram.IsHiddenStartHalfwayArcShapeGrid,
+				&diagram.IsHiddenTopStartHalfwayArcShapeGrid,
+				&diagram.IsHiddenEndHalfwayArcShapeGrid,
+				&diagram.IsHiddenTopEndHalfwayArcShapeGrid,
+				&diagram.IsHiddenStackOfGrowthCurve,
+				&diagram.IsHiddenTopStackOfGrowthCurve,
+				&diagram.IsHiddenStackOfRotatedGrowthCurve2DRibbon,
+				&diagram.IsHiddenGrowthCurve2DRibbon,
+				&diagram.IsHiddenShiftedRightGrowthCurve2DRibbon,
+				&diagram.IsHiddenShiftedLeftGrowthCurve2DRibbon,
+				&diagram.IsHiddenPartiallyGrowthCurve2DRibbon,
+				&diagram.IsHiddenShiftedLeftPartiallyGrowthCurve2DRibbon,
+				&diagram.IsHiddenPartiallyGrowthCurve2DTrajectory,
+				&diagram.IsHiddenPartiallyGrowthCurve2DTrajectoryP1P2,
+				&diagram.IsHiddenPxShape,
+				&diagram.IsHiddenChosenP1P2PairShape,
+				&diagram.IsHiddenKeyHoleShape,
+				&diagram.IsHiddenStrutShape,
 				&diagram.IsHiddenStackOfGrowthCurve2D,
 				&diagram.IsHiddenTopStackOfGrowthCurve2D,
 				&diagram.IsHiddenStackOfGrowthCurve2DRibbon,
@@ -476,6 +503,9 @@ func (stager *Stager) treeTubeVase3DDiagram(plant *PlantAbstract, diagram *TubeV
 			appendDiagramNode(stager, node, "Vertical 3D Torus Stack", diagram.VerticalTorusStackShape, &diagram.IsHiddenVerticalTorusStackShape)
 			appendDiagramNode(stager, node, "Partially Rotated 3D Torus", diagram.PartiallyRotatedTorusShape, &diagram.IsHiddenPartiallyRotatedTorusShape)
 			appendDiagramNode(stager, node, "Stack Of Partially Rotated 3D Torus", diagram.StackOfPartiallyRotatedTorusShape, &diagram.IsHiddenStackOfPartiallyRotatedTorusShape)
+			if plant.PlantType == TelescopicStool {
+				appendDiagramNode(stager, node, "3D Struts and Joints", diagram.Struts3DShape, &diagram.IsHiddenStruts3DShape)
+			}
 			if plant.PlantType == Suspension {
 				appendDiagramNode(stager, node, "3D Void Lamps", diagram.VoidLamps3DShape, &diagram.IsHiddenVoidLamps3DShape)
 			}
