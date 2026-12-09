@@ -116,7 +116,7 @@ func ComputePartiallyGrowthCurveDYForRatio(plant *PlantAbstract, rotationRatio f
 
 	vThickness := 0.0
 	rotatedSeparation := 0.0
-	if plant.PlantType == TubeVase || plant.PlantType == VaseTrapeze {
+	if plant.PlantType.UsesTubeVaseAbstract() {
 		length := plant.RhombusSideLength
 		vThickness = plant.TubeVaseAbstract.RelativeVerticalThickness * length
 		rotatedSeparation = plant.TubeVaseAbstract.RelativeRotatedTorusSeparation * length
@@ -185,7 +185,7 @@ func ComputePartiallyGrowthCurveDYForRatio(plant *PlantAbstract, rotationRatio f
 
 func ComputePartiallyGrowthCurveDY(plant *PlantAbstract) (dx float64, dy float64, currentDX float64) {
 	rotRatio := 0.0
-	if plant.PlantType == TubeVase {
+	if plant.PlantType.IsCylindricalRingStack() {
 		rotRatio = plant.TubeVaseAbstract.RotationRatio
 	}
 	return ComputePartiallyGrowthCurveDYForRatio(plant, rotRatio)

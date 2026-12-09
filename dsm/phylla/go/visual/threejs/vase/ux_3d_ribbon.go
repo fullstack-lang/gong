@@ -36,7 +36,7 @@ func (u *ThreeJSStageUpdater) generateRibbonMesh(
 	trajOffsetXRel := 0.0
 	trajOffsetYRel := 0.0
 	rotRatio := 0.0
-	if plant.PlantType == models.TubeVase || plant.PlantType == models.VaseTrapeze {
+	if plant.PlantType.UsesTubeVaseAbstract() {
 		vase := plant.TubeVaseAbstract
 		if vase != nil {
 			colorCombination = vase.ColorCombination

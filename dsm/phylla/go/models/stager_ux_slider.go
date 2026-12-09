@@ -5,26 +5,23 @@ import (
 )
 
 func appendPlantTypeSelect(stager *Stager, formGroup *form.FormGroup, plant *PlantAbstract) {
-	codes := plant.PlantType.Codes()
 	codeValues := plant.PlantType.CodeValues()
-	currentCode := ""
-	for idx, code := range codes {
-		if codeValues[idx] == plant.PlantType.ToString() {
-			currentCode = code
-			break
-		}
-	}
+	currentValue := plant.PlantType.ToString()
 
 	form.AppendSelect(
 		stager.sliderStage,
 		formGroup,
 		"PlantType",
 		"Plant Type",
-		codes,
-		currentCode,
+		codeValues,
+		currentValue,
 		func(selected string) {
 			var newType PlantType
-			if err := (&newType).FromCodeString(selected); err == nil {
+			err := (&newType).FromString(selected)
+			if err != nil {
+				err = (&newType).FromCodeString(selected)
+			}
+			if err == nil {
 				if plant.PlantType != newType {
 					plant.PlantType = newType
 					if plant.CurrentView == VIEW_RAYTRACED_RENDER {
@@ -51,7 +48,28 @@ func appendPlantTypeSelect(stager *Stager, formGroup *form.FormGroup, plant *Pla
 						}
 					} else if newType == Sofa {
 						plant.CurrentView = VIEW_SOFA_3D
-					} else if newType != TubeVase && newType != TrapezeVase {
+					} else if newType == Suspension {
+						switch plant.CurrentView {
+						case VIEW_TELESCOPIC_STOOL_2D, VIEW_VASE_TRAPEZE_2D:
+							plant.CurrentView = VIEW_SUSPENSION_2D
+						case VIEW_TELESCOPIC_STOOL_3D, VIEW_VASE_TRAPEZE_3D:
+							plant.CurrentView = VIEW_SUSPENSION_3D
+						}
+					} else if newType == TelescopicStool {
+						switch plant.CurrentView {
+						case VIEW_SUSPENSION_2D, VIEW_VASE_TRAPEZE_2D:
+							plant.CurrentView = VIEW_TELESCOPIC_STOOL_2D
+						case VIEW_SUSPENSION_3D, VIEW_VASE_TRAPEZE_3D:
+							plant.CurrentView = VIEW_TELESCOPIC_STOOL_3D
+						}
+					} else if newType == VaseTrapeze {
+						switch plant.CurrentView {
+						case VIEW_SUSPENSION_2D, VIEW_TELESCOPIC_STOOL_2D:
+							plant.CurrentView = VIEW_VASE_TRAPEZE_2D
+						case VIEW_SUSPENSION_3D, VIEW_TELESCOPIC_STOOL_3D:
+							plant.CurrentView = VIEW_VASE_TRAPEZE_3D
+						}
+					} else if !newType.UsesTubeVaseAbstract() {
 						if plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 							plant.CurrentView = VIEW_PLANT_2D
 						}
@@ -164,7 +182,7 @@ func (stager *Stager) ux_slider() {
 
 	form.AppendSlider(stager.sliderStage, formGroup, "Inside Angle", 0, 180, 1, &plant.RhombusInsideAngle, onUpdate)
 	stackHeightMax := 20
-	if plant.PlantType == TubeVase {
+	if plant.PlantType.IsCylindricalRingStack() {
 		stackHeightMax = 80
 	}
 	form.AppendSlider(stager.sliderStage, formGroup, "Stack Height", 0, stackHeightMax, 1, &plant.StackHeight, onUpdate)
@@ -175,12 +193,12 @@ func (stager *Stager) ux_slider() {
 		}
 	}
 
-	if plant.CurrentView != VIEW_PLANT_2D && (plant.PlantType == TubeVase || plant.PlantType == VaseTrapeze) && plant.TubeVaseAbstract != nil {
+	if plant.CurrentView != VIEW_PLANT_2D && plant.PlantType.UsesTubeVaseAbstract() && plant.TubeVaseAbstract != nil {
 		form.StartAccordion(stager.sliderStage, formGroup, "Vase Core", true)
 
 		form.AppendSlider(stager.sliderStage, formGroup, "Thickness", 0.01, 0.3, 0.01, &plant.TubeVaseAbstract.RelativeVerticalThickness, onUpdate)
 
-		if plant.PlantType == TubeVase {
+		if plant.PlantType.IsCylindricalRingStack() {
 			form.AppendSlider(stager.sliderStage, formGroup, "2D Separation", 0.0, 0.1, 0.002, &plant.TubeVaseAbstract.RelativeCuttedStackFloorHeight, onUpdate)
 		}
 
@@ -223,7 +241,7 @@ func (stager *Stager) ux_slider() {
 			form.AppendSlider(stager.sliderStage, formGroup, "Foot Rim Width", 0.01, 0.20, 0.005, &plant.TubeVaseAbstract.FootRimWidth, onUpdate)
 		}
 
-		if plant.PlantType == TubeVase {
+		if plant.PlantType.IsCylindricalRingStack() {
 			form.StartAccordion(stager.sliderStage, formGroup, "Trajectory, Key & Movie", true)
 			form.AppendSlider(stager.sliderStage, formGroup, "Traj offset X", -0.15, 0.15, 0.001, &plant.TubeVaseAbstract.RelativeTrajectoryOffsetX, onUpdate)
 			form.AppendSlider(stager.sliderStage, formGroup, "Traj offset Y", -0.15, 0.15, 0.001, &plant.TubeVaseAbstract.RelativeTrajectoryOffsetY, onUpdate)
@@ -236,14 +254,14 @@ func (stager *Stager) ux_slider() {
 			form.AppendSlider(stager.sliderStage, formGroup, "Height Key", 0, 500, 1, &plant.TubeVaseAbstract.HeightKey, onUpdate)
 			form.AppendSlider(stager.sliderStage, formGroup, "Key Size Reduction", 0.0, 1.0, 0.01, &plant.TubeVaseAbstract.RelativeKeySize, onUpdate)
 			form.AppendSlider(stager.sliderStage, formGroup, "Movie Nb Frames", 0, 1000, 1, &plant.TubeVaseAbstract.MovieNbFrames, onUpdate)
-			if plant.CurrentView != VIEW_TUBE_VASE_3D {
+			if plant.PlantType == Suspension && plant.CurrentView != VIEW_SUSPENSION_3D {
 				form.StartAccordion(stager.sliderStage, formGroup, "Lighting", true)
 				form.AppendSlider(stager.sliderStage, formGroup, "Void Lamp Intensity", 0.05, 5.0, 0.05, &plant.TubeVaseAbstract.VoidLampIntensity, onUpdate)
 				form.AppendSlider(stager.sliderStage, formGroup, "Void Lamp Diameter", 0.60, 2.20, 0.02, &plant.TubeVaseAbstract.VoidLampDiameter, onUpdate)
 			}
 		}
 
-		if plant.CurrentView == VIEW_TUBE_VASE_3D || plant.CurrentView == VIEW_VASE_TRAPEZE_3D {
+		if plant.CurrentView == VIEW_SUSPENSION_3D || plant.CurrentView == VIEW_TELESCOPIC_STOOL_3D || plant.CurrentView == VIEW_VASE_TRAPEZE_3D {
 			if diagram := getActiveTubeVase3DDiagram(plant); diagram != nil {
 				onUpdateLighting := func() {
 					stager.UpdateAmbientLight()
@@ -251,7 +269,7 @@ func (stager *Stager) ux_slider() {
 				}
 				form.StartAccordion(stager.sliderStage, formGroup, "Lighting", true)
 				form.AppendSlider(stager.sliderStage, formGroup, "Ambient Light", 0.05, 3.0, 0.05, &diagram.AmbientLightLevel, onUpdateLighting)
-				if plant.PlantType == TubeVase {
+				if plant.PlantType == Suspension {
 					form.AppendSlider(stager.sliderStage, formGroup, "Void Lamp Intensity", 0.05, 5.0, 0.05, &plant.TubeVaseAbstract.VoidLampIntensity, onUpdate)
 					form.AppendSlider(stager.sliderStage, formGroup, "Void Lamp Diameter", 0.60, 2.20, 0.02, &plant.TubeVaseAbstract.VoidLampDiameter, onUpdate)
 				}
@@ -637,7 +655,7 @@ func getActive2DDiagramZoom(plant *PlantAbstract) *float64 {
 		return nil
 	}
 
-	if plant.CurrentView == VIEW_VASE_2D || plant.CurrentView == VIEW_TUBE_VASE_2D || plant.CurrentView == VIEW_VASE_TRAPEZE_2D {
+	if plant.CurrentView == VIEW_VASE_2D || plant.CurrentView == VIEW_SUSPENSION_2D || plant.CurrentView == VIEW_TELESCOPIC_STOOL_2D || plant.CurrentView == VIEW_VASE_TRAPEZE_2D {
 		for _, d := range plant.Vase2DDiagrams {
 			if d.IsChecked {
 				return &d.Zoom

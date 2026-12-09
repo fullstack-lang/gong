@@ -31,9 +31,9 @@ func TestCutoffPlaneAxisAlignedAndFloorUnclipped(t *testing.T) {
 		RhombusSideLength:  80,
 		RhombusInsideAngle: 120,
 		StackHeight:        3,
-		PlantType:          models.TubeVase,
+		PlantType:          models.Suspension,
 		TubeVaseAbstract:   vase,
-		CurrentView:        models.VIEW_TUBE_VASE_3D,
+		CurrentView:        models.VIEW_SUSPENSION_3D,
 		IsSelected:         true,
 	}).Stage(stage)
 	lib.Plants = append(lib.Plants, plant)

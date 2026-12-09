@@ -384,7 +384,7 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 		}
 
 		checkDefaultDiagramForPlant := func(p *PlantAbstract) {
-			if p.PlantType == TubeVase {
+			if p.PlantType.IsCylindricalRingStack() {
 				if len(p.TubeVase3DDiagrams) > 0 {
 					p.TubeVase3DDiagrams[0].IsChecked = true
 					p.TubeVase3DDiagrams[0].IsExpanded = true
@@ -499,7 +499,11 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 			stager.selectedPlant.CurrentView = VIEW_SOFA_3D
 			modified = true
 			stager.logAndNotify(fmt.Sprintf("Plant %s: reset invalid CurrentView to VIEW_SOFA_3D", stager.selectedPlant.Name))
-		} else if stager.selectedPlant.PlantType == TubeVase && stager.selectedPlant.CurrentView != VIEW_PLANT_2D && stager.selectedPlant.CurrentView != VIEW_PLANT_3D && stager.selectedPlant.CurrentView != VIEW_VASE_FORM && stager.selectedPlant.CurrentView != VIEW_VASE_2D && stager.selectedPlant.CurrentView != VIEW_TUBE_VASE_2D && stager.selectedPlant.CurrentView != VIEW_TUBE_VASE_3D && stager.selectedPlant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+		} else if stager.selectedPlant.PlantType == Suspension && stager.selectedPlant.CurrentView != VIEW_PLANT_2D && stager.selectedPlant.CurrentView != VIEW_PLANT_3D && stager.selectedPlant.CurrentView != VIEW_VASE_FORM && stager.selectedPlant.CurrentView != VIEW_VASE_2D && stager.selectedPlant.CurrentView != VIEW_SUSPENSION_2D && stager.selectedPlant.CurrentView != VIEW_SUSPENSION_3D && stager.selectedPlant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+			stager.selectedPlant.CurrentView = VIEW_PLANT_2D
+			modified = true
+			stager.logAndNotify(fmt.Sprintf("Plant %s: reset invalid CurrentView to VIEW_PLANT_2D", stager.selectedPlant.Name))
+		} else if stager.selectedPlant.PlantType == TelescopicStool && stager.selectedPlant.CurrentView != VIEW_PLANT_2D && stager.selectedPlant.CurrentView != VIEW_PLANT_3D && stager.selectedPlant.CurrentView != VIEW_VASE_FORM && stager.selectedPlant.CurrentView != VIEW_VASE_2D && stager.selectedPlant.CurrentView != VIEW_TELESCOPIC_STOOL_2D && stager.selectedPlant.CurrentView != VIEW_TELESCOPIC_STOOL_3D && stager.selectedPlant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 			stager.selectedPlant.CurrentView = VIEW_PLANT_2D
 			modified = true
 			stager.logAndNotify(fmt.Sprintf("Plant %s: reset invalid CurrentView to VIEW_PLANT_2D", stager.selectedPlant.Name))
@@ -515,7 +519,7 @@ func (stager *Stager) enforceSingleSelectedPlant() bool {
 func (stager *Stager) enforcePlantRotationRatioHeights() bool {
 	modified := false
 	for plant := range *stager.stage.GetInstancesSet[*PlantAbstract]() {
-		if plant.PlantType != TubeVase {
+		if !plant.PlantType.IsCylindricalRingStack() || plant.TubeVaseAbstract == nil {
 			continue
 		}
 		h0 := ComputeStackHeightForRotationRatio(plant, 0.0)

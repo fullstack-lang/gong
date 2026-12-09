@@ -18,8 +18,8 @@ func TestGenerateTubeVaseSuspensionBlenderPySnapshot(t *testing.T) {
 
 	plant := (&PlantAbstract{
 		Name:               "Tube Vase (2,1,104)",
-		PlantType:          TubeVase,
-		CurrentView:        VIEW_TUBE_VASE_3D,
+		PlantType:          Suspension,
+		CurrentView:        VIEW_SUSPENSION_3D,
 		N:                  8,
 		M:                  13,
 		StackHeight:        20,
@@ -204,7 +204,7 @@ func TestGenerateTubeVaseSuspensionBlenderPyFromStage(t *testing.T) {
 
 	var targetPlant *PlantAbstract
 	for plant := range stage.PlantAbstracts {
-		if plant.PlantType == TubeVase {
+		if plant.PlantType == Suspension {
 			targetPlant = plant
 			break
 		}

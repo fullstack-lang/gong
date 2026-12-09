@@ -207,7 +207,7 @@ func GenerateGalleryMuseumBlenderPy(stager *models.Stager) string {
 			if sofaPlant == nil && p.SofaAbstract != nil {
 				sofaPlant = p
 			}
-		case models.TubeVase:
+		case models.Suspension:
 			if tubeVasePlant == nil && p.TubeVaseAbstract != nil {
 				tubeVasePlant = p
 			}

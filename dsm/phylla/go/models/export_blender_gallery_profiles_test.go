@@ -116,7 +116,7 @@ func TestRootLibraryGalleryMuseumButtonAndProfiles(t *testing.T) {
 		case "Vase Trapeze":
 			vaseTrapeze = p
 		}
-		if p.PlantType == TubeVase && tubeVase == nil {
+		if p.PlantType == Suspension && tubeVase == nil {
 			tubeVase = p
 		}
 	}

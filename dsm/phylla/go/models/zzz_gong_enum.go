@@ -260,8 +260,10 @@ func (planttype PlantType) ToString() (res string) {
 	// insertion code per enum code
 	case Plant:
 		res = "Plant"
-	case TubeVase:
-		res = "Tube Vase"
+	case Suspension:
+		res = "Suspension"
+	case TelescopicStool:
+		res = "Telescopic stool"
 	case VaseTrapeze:
 		res = "Vase Trapeze"
 	case Stool:
@@ -289,8 +291,11 @@ func (planttype *PlantType) FromString(input string) (err error) {
 	case "Plant":
 		*planttype = Plant
 		return
-	case "Tube Vase":
-		*planttype = TubeVase
+	case "Suspension":
+		*planttype = Suspension
+		return
+	case "Telescopic stool":
+		*planttype = TelescopicStool
 		return
 	case "Vase Trapeze":
 		*planttype = VaseTrapeze
@@ -327,8 +332,10 @@ func (planttype *PlantType) FromCodeString(input string) (err error) {
 	// insertion code per enum code
 	case "Plant":
 		*planttype = Plant
-	case "TubeVase":
-		*planttype = TubeVase
+	case "Suspension":
+		*planttype = Suspension
+	case "TelescopicStool":
+		*planttype = TelescopicStool
 	case "VaseTrapeze":
 		*planttype = VaseTrapeze
 	case "Stool":
@@ -357,8 +364,10 @@ func (planttype *PlantType) ToCodeString() (res string) {
 	// insertion code per enum code
 	case Plant:
 		res = "Plant"
-	case TubeVase:
-		res = "TubeVase"
+	case Suspension:
+		res = "Suspension"
+	case TelescopicStool:
+		res = "TelescopicStool"
 	case VaseTrapeze:
 		res = "VaseTrapeze"
 	case Stool:
@@ -385,7 +394,8 @@ func (planttype PlantType) Codes() (res []string) {
 
 	// insertion code per enum code
 	res = append(res, "Plant")
-	res = append(res, "TubeVase")
+	res = append(res, "Suspension")
+	res = append(res, "TelescopicStool")
 	res = append(res, "VaseTrapeze")
 	res = append(res, "Stool")
 	res = append(res, "ClockLegacy")
@@ -404,7 +414,8 @@ func (planttype PlantType) CodeValues() (res []string) {
 
 	// insertion code per enum code
 	res = append(res, "Plant")
-	res = append(res, "Tube Vase")
+	res = append(res, "Suspension")
+	res = append(res, "Telescopic stool")
 	res = append(res, "Vase Trapeze")
 	res = append(res, "Stool")
 	res = append(res, "Clock Legacy")
@@ -435,6 +446,14 @@ func (raytracescenekind RaytraceSceneKind) ToString() (res string) {
 		res = "stool_haussmann"
 	case RaytraceSceneClockMuseum:
 		res = "clock_museum"
+	case RaytraceSceneMirrorMuseum:
+		res = "mirror_museum"
+	case RaytraceSceneTableSalon:
+		res = "table_salon"
+	case RaytraceSceneTableStoolsDetached:
+		res = "table_stools_detached"
+	case RaytraceSceneSofaMuseum:
+		res = "sofa_museum"
 	case RaytraceSceneGalleryMuseum:
 		res = "gallery_museum"
 	}
@@ -460,6 +479,18 @@ func (raytracescenekind *RaytraceSceneKind) FromString(input string) (err error)
 	case "clock_museum":
 		*raytracescenekind = RaytraceSceneClockMuseum
 		return
+	case "mirror_museum":
+		*raytracescenekind = RaytraceSceneMirrorMuseum
+		return
+	case "table_salon":
+		*raytracescenekind = RaytraceSceneTableSalon
+		return
+	case "table_stools_detached":
+		*raytracescenekind = RaytraceSceneTableStoolsDetached
+		return
+	case "sofa_museum":
+		*raytracescenekind = RaytraceSceneSofaMuseum
+		return
 	case "gallery_museum":
 		*raytracescenekind = RaytraceSceneGalleryMuseum
 		return
@@ -482,6 +513,14 @@ func (raytracescenekind *RaytraceSceneKind) FromCodeString(input string) (err er
 		*raytracescenekind = RaytraceSceneStoolHaussmann
 	case "RaytraceSceneClockMuseum":
 		*raytracescenekind = RaytraceSceneClockMuseum
+	case "RaytraceSceneMirrorMuseum":
+		*raytracescenekind = RaytraceSceneMirrorMuseum
+	case "RaytraceSceneTableSalon":
+		*raytracescenekind = RaytraceSceneTableSalon
+	case "RaytraceSceneTableStoolsDetached":
+		*raytracescenekind = RaytraceSceneTableStoolsDetached
+	case "RaytraceSceneSofaMuseum":
+		*raytracescenekind = RaytraceSceneSofaMuseum
 	case "RaytraceSceneGalleryMuseum":
 		*raytracescenekind = RaytraceSceneGalleryMuseum
 	default:
@@ -504,6 +543,14 @@ func (raytracescenekind *RaytraceSceneKind) ToCodeString() (res string) {
 		res = "RaytraceSceneStoolHaussmann"
 	case RaytraceSceneClockMuseum:
 		res = "RaytraceSceneClockMuseum"
+	case RaytraceSceneMirrorMuseum:
+		res = "RaytraceSceneMirrorMuseum"
+	case RaytraceSceneTableSalon:
+		res = "RaytraceSceneTableSalon"
+	case RaytraceSceneTableStoolsDetached:
+		res = "RaytraceSceneTableStoolsDetached"
+	case RaytraceSceneSofaMuseum:
+		res = "RaytraceSceneSofaMuseum"
 	case RaytraceSceneGalleryMuseum:
 		res = "RaytraceSceneGalleryMuseum"
 	}
@@ -520,6 +567,10 @@ func (raytracescenekind RaytraceSceneKind) Codes() (res []string) {
 	res = append(res, "RaytraceSceneTerracePlanter")
 	res = append(res, "RaytraceSceneStoolHaussmann")
 	res = append(res, "RaytraceSceneClockMuseum")
+	res = append(res, "RaytraceSceneMirrorMuseum")
+	res = append(res, "RaytraceSceneTableSalon")
+	res = append(res, "RaytraceSceneTableStoolsDetached")
+	res = append(res, "RaytraceSceneSofaMuseum")
 	res = append(res, "RaytraceSceneGalleryMuseum")
 
 	return
@@ -535,6 +586,10 @@ func (raytracescenekind RaytraceSceneKind) CodeValues() (res []string) {
 	res = append(res, "terrace_planter")
 	res = append(res, "stool_haussmann")
 	res = append(res, "clock_museum")
+	res = append(res, "mirror_museum")
+	res = append(res, "table_salon")
+	res = append(res, "table_stools_detached")
+	res = append(res, "sofa_museum")
 	res = append(res, "gallery_museum")
 
 	return
@@ -769,10 +824,14 @@ func (viewtype ViewType) ToString() (res string) {
 		res = "Vase Form"
 	case VIEW_VASE_2D:
 		res = "Vase 2D"
-	case VIEW_TUBE_VASE_2D:
-		res = "Tube Vase 2D"
-	case VIEW_TUBE_VASE_3D:
-		res = "Tube Vase 3D"
+	case VIEW_SUSPENSION_2D:
+		res = "Suspension 2D"
+	case VIEW_SUSPENSION_3D:
+		res = "Suspension 3D"
+	case VIEW_TELESCOPIC_STOOL_2D:
+		res = "Telescopic stool 2D"
+	case VIEW_TELESCOPIC_STOOL_3D:
+		res = "Telescopic stool 3D"
 	case VIEW_VASE_TRAPEZE_2D:
 		res = "Vase Trapeze 2D"
 	case VIEW_VASE_TRAPEZE_3D:
@@ -815,11 +874,17 @@ func (viewtype *ViewType) FromString(input string) (err error) {
 	case "Vase 2D":
 		*viewtype = VIEW_VASE_2D
 		return
-	case "Tube Vase 2D":
-		*viewtype = VIEW_TUBE_VASE_2D
+	case "Suspension 2D":
+		*viewtype = VIEW_SUSPENSION_2D
 		return
-	case "Tube Vase 3D":
-		*viewtype = VIEW_TUBE_VASE_3D
+	case "Suspension 3D":
+		*viewtype = VIEW_SUSPENSION_3D
+		return
+	case "Telescopic stool 2D":
+		*viewtype = VIEW_TELESCOPIC_STOOL_2D
+		return
+	case "Telescopic stool 3D":
+		*viewtype = VIEW_TELESCOPIC_STOOL_3D
 		return
 	case "Vase Trapeze 2D":
 		*viewtype = VIEW_VASE_TRAPEZE_2D
@@ -871,10 +936,14 @@ func (viewtype *ViewType) FromCodeString(input string) (err error) {
 		*viewtype = VIEW_VASE_FORM
 	case "VIEW_VASE_2D":
 		*viewtype = VIEW_VASE_2D
-	case "VIEW_TUBE_VASE_2D":
-		*viewtype = VIEW_TUBE_VASE_2D
-	case "VIEW_TUBE_VASE_3D":
-		*viewtype = VIEW_TUBE_VASE_3D
+	case "VIEW_SUSPENSION_2D":
+		*viewtype = VIEW_SUSPENSION_2D
+	case "VIEW_SUSPENSION_3D":
+		*viewtype = VIEW_SUSPENSION_3D
+	case "VIEW_TELESCOPIC_STOOL_2D":
+		*viewtype = VIEW_TELESCOPIC_STOOL_2D
+	case "VIEW_TELESCOPIC_STOOL_3D":
+		*viewtype = VIEW_TELESCOPIC_STOOL_3D
 	case "VIEW_VASE_TRAPEZE_2D":
 		*viewtype = VIEW_VASE_TRAPEZE_2D
 	case "VIEW_VASE_TRAPEZE_3D":
@@ -915,10 +984,14 @@ func (viewtype *ViewType) ToCodeString() (res string) {
 		res = "VIEW_VASE_FORM"
 	case VIEW_VASE_2D:
 		res = "VIEW_VASE_2D"
-	case VIEW_TUBE_VASE_2D:
-		res = "VIEW_TUBE_VASE_2D"
-	case VIEW_TUBE_VASE_3D:
-		res = "VIEW_TUBE_VASE_3D"
+	case VIEW_SUSPENSION_2D:
+		res = "VIEW_SUSPENSION_2D"
+	case VIEW_SUSPENSION_3D:
+		res = "VIEW_SUSPENSION_3D"
+	case VIEW_TELESCOPIC_STOOL_2D:
+		res = "VIEW_TELESCOPIC_STOOL_2D"
+	case VIEW_TELESCOPIC_STOOL_3D:
+		res = "VIEW_TELESCOPIC_STOOL_3D"
 	case VIEW_VASE_TRAPEZE_2D:
 		res = "VIEW_VASE_TRAPEZE_2D"
 	case VIEW_VASE_TRAPEZE_3D:
@@ -954,8 +1027,10 @@ func (viewtype ViewType) Codes() (res []string) {
 	res = append(res, "VIEW_PLANT_3D")
 	res = append(res, "VIEW_VASE_FORM")
 	res = append(res, "VIEW_VASE_2D")
-	res = append(res, "VIEW_TUBE_VASE_2D")
-	res = append(res, "VIEW_TUBE_VASE_3D")
+	res = append(res, "VIEW_SUSPENSION_2D")
+	res = append(res, "VIEW_SUSPENSION_3D")
+	res = append(res, "VIEW_TELESCOPIC_STOOL_2D")
+	res = append(res, "VIEW_TELESCOPIC_STOOL_3D")
 	res = append(res, "VIEW_VASE_TRAPEZE_2D")
 	res = append(res, "VIEW_VASE_TRAPEZE_3D")
 	res = append(res, "VIEW_STOOL_3D")
@@ -980,8 +1055,10 @@ func (viewtype ViewType) CodeValues() (res []string) {
 	res = append(res, "Plant 3D")
 	res = append(res, "Vase Form")
 	res = append(res, "Vase 2D")
-	res = append(res, "Tube Vase 2D")
-	res = append(res, "Tube Vase 3D")
+	res = append(res, "Suspension 2D")
+	res = append(res, "Suspension 3D")
+	res = append(res, "Telescopic stool 2D")
+	res = append(res, "Telescopic stool 3D")
 	res = append(res, "Vase Trapeze 2D")
 	res = append(res, "Vase Trapeze 3D")
 	res = append(res, "Stool 3D")

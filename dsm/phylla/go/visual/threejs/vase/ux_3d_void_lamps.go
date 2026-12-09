@@ -34,7 +34,7 @@ func (u *ThreeJSStageUpdater) addTubeVaseVoidLamps(
 	checkedDiagram *models.TubeVase3DDiagram,
 	canvas *threejs.Canvas,
 ) {
-	if plant == nil || plant.PlantType != models.TubeVase || plant.TubeVaseAbstract == nil {
+	if plant == nil || plant.PlantType != models.Suspension || plant.TubeVaseAbstract == nil {
 		return
 	}
 	if checkedDiagram != nil && checkedDiagram.IsHiddenVoidLamps3DShape {

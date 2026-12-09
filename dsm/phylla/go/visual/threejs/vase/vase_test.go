@@ -2217,8 +2217,8 @@ func TestTubeVase3DVoidLampsAndIntensity(t *testing.T) {
 
 	plant := (&models.PlantAbstract{
 		Name:               "Tube Vase Lamps",
-		PlantType:          models.TubeVase,
-		CurrentView:        models.VIEW_TUBE_VASE_3D,
+		PlantType:          models.Suspension,
+		CurrentView:        models.VIEW_SUSPENSION_3D,
 		N:                  8,
 		M:                  13,
 		StackHeight:        20,
@@ -2316,5 +2316,89 @@ func TestTubeVase3DVoidLampsAndIntensity(t *testing.T) {
 	updater.UpdateThreeJSStage(stager)
 	if findMesh("Tube Vase Lamps Void Lamps Glass Mesh") != nil {
 		t.Errorf("expected Void Lamps Glass Mesh to be hidden when IsHiddenVoidLamps3DShape=true")
+	}
+}
+
+func TestTelescopicStoolRingArchitectureWithoutLamps(t *testing.T) {
+	if models.Suspension.ToString() != "Suspension" {
+		t.Fatalf("expected Suspension.ToString() == 'Suspension', got %q", models.Suspension.ToString())
+	}
+	if models.TelescopicStool.ToString() != "Telescopic stool" {
+		t.Fatalf("expected TelescopicStool.ToString() == 'Telescopic stool', got %q", models.TelescopicStool.ToString())
+	}
+
+	stage := models.NewStage("test_telescopic_stool_rings")
+	lib := (&models.Library{
+		Name:              "Herbarium",
+		NbPixPerCharacter: 8.0,
+		IsRootLibrary:     true,
+	}).Stage(stage)
+
+	plant := (&models.PlantAbstract{
+		Name:               "Telescopic Stool Specimen",
+		PlantType:          models.TelescopicStool,
+		CurrentView:        models.VIEW_TELESCOPIC_STOOL_3D,
+		N:                  2,
+		M:                  3,
+		StackHeight:        14,
+		RhombusInsideAngle: 146.0,
+		RhombusSideLength:  95.0,
+		IsSelected:         true,
+	}).Stage(stage)
+	lib.Plants = append(lib.Plants, plant)
+
+	vase := (&models.TubeVaseAbstract{
+		Name:                           "Telescopic Stool Specimen-TubeVaseAbstract",
+		RibbonVerticalScale:            1.0,
+		RelativeVerticalThickness:      0.16,
+		RelativeRadialThickness:        0.04,
+		RelativeRotatedTorusSeparation: 0.02,
+		RotationRatio:                  1.0,
+		RadialRepetitions:              1,
+		ColorCombination:               1,
+	}).Stage(stage)
+	plant.TubeVaseAbstract = vase
+
+	stager := models.NewStagerForTest(stage)
+	stager.SetCurrentPlant(plant)
+	stager.EnforceSemanticForTest()
+
+	if len(plant.TubeVase3DDiagrams) == 0 {
+		t.Fatalf("expected semantic enforcement to create TubeVase3DDiagram for TelescopicStool")
+	}
+	diag := plant.TubeVase3DDiagrams[0]
+	diag.IsChecked = true
+	diag.IsHiddenTorusStackShape = true
+	diag.IsHiddenStackOfPartiallyRotatedTorusShape = false
+	// Even if someone toggled IsHiddenVoidLamps3DShape to false, TelescopicStool must never emit void lamps
+	diag.IsHiddenVoidLamps3DShape = false
+
+	if lamps := models.ComputeTubeVaseVoidLamps(plant, diag); len(lamps) != 0 {
+		t.Fatalf("expected 0 void lamps for TelescopicStool, got %d", len(lamps))
+	}
+
+	threejsStage := threejs.NewStage("threejs_telescopic_stool_test")
+	stager.SetThreejsStage(threejsStage)
+	updater := new(ThreeJSStageUpdater)
+	stager.SetThreeJSUpdater(updater)
+	updater.UpdateThreeJSStage(stager)
+
+	var ringMeshCount int
+	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
+		if strings.Contains(m.Name, "Void Lamps") {
+			t.Fatalf("did not expect any Void Lamps mesh for TelescopicStool, found %q", m.Name)
+		}
+		if strings.Contains(m.Name, "Stack Of Partially Rotated Torus") {
+			ringMeshCount++
+		}
+	}
+	if ringMeshCount == 0 {
+		t.Fatalf("expected stacked ring meshes to be generated for TelescopicStool")
+	}
+
+	h0 := models.ComputeStackHeightForRotationRatio(plant, 0.0)
+	h1 := models.ComputeStackHeightForRotationRatio(plant, 1.0)
+	if !(h1 > h0 && h0 > 0) {
+		t.Fatalf("expected telescopic extension h(1)=%.2f > h(0)=%.2f > 0", h1, h0)
 	}
 }

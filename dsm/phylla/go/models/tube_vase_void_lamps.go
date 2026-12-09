@@ -288,7 +288,7 @@ func ComputeTubeVaseActiveLayerConfigs(plant *PlantAbstract, checkedDiagram *Tub
 // stacked rings of a TubeVase and computes the spherical white lamp nestled inside the
 // suspension tangentially against the inner edges of the rings at each void.
 func ComputeTubeVaseVoidLamps(plant *PlantAbstract, checkedDiagram *TubeVase3DDiagram) []TubeVaseVoidLamp {
-	if plant == nil || plant.PlantType != TubeVase || plant.TubeVaseAbstract == nil {
+	if plant == nil || plant.PlantType != Suspension || plant.TubeVaseAbstract == nil {
 		return nil
 	}
 	globalR, radialThickness, resBot, resTop, ok := ComputeTubeVaseResampledBaseCurves(plant)

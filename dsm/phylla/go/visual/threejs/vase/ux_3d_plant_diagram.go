@@ -81,7 +81,7 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 		!checkedDiagram.IsHiddenCarvedOutVaseTrapezeRingShape ||
 		!checkedDiagram.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape ||
 		!checkedDiagram.IsHiddenVaseTrapezeBasePlateShape ||
-		(plant.PlantType == models.TubeVase && !checkedDiagram.IsHiddenVoidLamps3DShape)
+		(plant.PlantType == models.Suspension && !checkedDiagram.IsHiddenVoidLamps3DShape)
 
 	// Ribbon generated from GrowthCurve2D and TopGrowthCurve2D
 	if !isOne3DShapeVisible || plant.StackHeight == 0 {
@@ -125,7 +125,7 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 	heightKey := 0.0
 	relativeKeySize := 0.0
 	thickness := 5.0
-	if plant.PlantType == models.TubeVase || plant.PlantType == models.VaseTrapeze {
+	if plant.PlantType.UsesTubeVaseAbstract() {
 		vase := plant.TubeVaseAbstract
 		sideLength = plant.RhombusSideLength
 		if vase != nil {
@@ -1849,7 +1849,7 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 		}
 	}
 
-	if plant.PlantType == models.TubeVase && !checkedDiagram.IsHiddenVoidLamps3DShape {
+	if plant.PlantType == models.Suspension && !checkedDiagram.IsHiddenVoidLamps3DShape {
 		u.addTubeVaseVoidLamps(stager, plant, checkedDiagram, canvas)
 	}
 

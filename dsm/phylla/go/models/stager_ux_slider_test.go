@@ -205,7 +205,7 @@ func TestTubeVase3DCutoffSliderControlsAndRoundtrip(t *testing.T) {
 		RhombusSideLength:  50,
 		RhombusInsideAngle: 60,
 		StackHeight:        5,
-		PlantType:          models.TubeVase,
+		PlantType:          models.Suspension,
 		TubeVaseAbstract:   vase,
 		CurrentView:        models.VIEW_PLANT_3D,
 	}).Stage(stage)
@@ -224,7 +224,7 @@ func TestTubeVase3DCutoffSliderControlsAndRoundtrip(t *testing.T) {
 	}
 
 	// Shown in VIEW_TUBE_VASE_3D
-	plant.CurrentView = models.VIEW_TUBE_VASE_3D
+	plant.CurrentView = models.VIEW_SUSPENSION_3D
 	stager.UxSlider()
 	fg = stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0]
 
@@ -361,8 +361,8 @@ func TestLibraryNodeClickShowsLiveLibraryControlsAndScalesBlenderExports(t *test
 		RhombusSideLength:  95,
 		RhombusInsideAngle: 172,
 		StackHeight:        12,
-		PlantType:          models.TubeVase,
-		CurrentView:        models.VIEW_TUBE_VASE_3D,
+		PlantType:          models.Suspension,
+		CurrentView:        models.VIEW_SUSPENSION_3D,
 	}).Stage(stage)
 	lib.Plants = append(lib.Plants, tubePlant)
 
@@ -516,6 +516,93 @@ func TestLibraryNodeClickShowsLiveLibraryControlsAndScalesBlenderExports(t *test
 	for l2 := range stage2.Librarys {
 		if l2.IsRootLibrary && l2.RenderingPrecision != models.RenderingPrecisionDraft {
 			t.Fatalf("roundtrip lost Library.RenderingPrecision: got %q, want %q", l2.RenderingPrecision, models.RenderingPrecisionDraft)
+		}
+	}
+}
+
+func TestSuspensionAndTelescopicStoolSlidersAndTree(t *testing.T) {
+	var emptyFS embed.FS
+	mux := http.NewServeMux()
+	stage := models.NewStage("phylla-telescopic-stool-ui-test")
+	prb := probe.NewProbe(mux, emptyFS, emptyFS, true, stage)
+
+	lib := (&models.Library{
+		Name:          "Herbarium",
+		IsRootLibrary: true,
+		IsExpanded:    true,
+	}).Stage(stage)
+
+	telePlant := (&models.PlantAbstract{
+		Name:               "Telescopic stool",
+		N:                  2,
+		M:                  3,
+		RhombusSideLength:  95,
+		RhombusInsideAngle: 146,
+		StackHeight:        14,
+		PlantType:          models.TelescopicStool,
+		CurrentView:        models.VIEW_PLANT_2D,
+		IsSelected:         true,
+	}).Stage(stage)
+	lib.Plants = append(lib.Plants, telePlant)
+
+	stager := models.NewStager(mux, stage, prb, "", nil, nil, nil, nil)
+	stager.SetCurrentPlant(telePlant)
+	stager.UxSlider()
+
+	// 1. Verify PlantType dropdown in VIEW_PLANT_2D includes "Suspension" and "Telescopic stool", and no "Tube Vase"
+	fg2D := stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0]
+	var plantTypeSelect *form.FormFieldSelect
+	for _, div := range fg2D.FormDivs {
+		if div.Name == "PlantType" && len(div.FormFields) == 1 {
+			plantTypeSelect = div.FormFields[0].FormFieldSelect
+		}
+	}
+	if plantTypeSelect == nil {
+		t.Fatalf("expected PlantType select in VIEW_PLANT_2D")
+	}
+	optNames := map[string]bool{}
+	for _, opt := range plantTypeSelect.Options {
+		optNames[opt.Name] = true
+	}
+	if !optNames["Suspension"] || !optNames["Telescopic stool"] {
+		t.Fatalf("expected 'Suspension' and 'Telescopic stool' options in PlantType select, got %v", optNames)
+	}
+	if optNames["Tube Vase"] || optNames["TubeVase"] {
+		t.Fatalf("did not expect legacy 'Tube Vase' option in PlantType select, got %v", optNames)
+	}
+
+	// 2. Switch to VIEW_TELESCOPIC_STOOL_3D and verify ring sliders exist without Void Lamp sliders or 3D Void Lamps tree node
+	telePlant.CurrentView = models.VIEW_TELESCOPIC_STOOL_3D
+	if len(telePlant.TubeVase3DDiagrams) > 0 {
+		telePlant.TubeVase3DDiagrams[0].IsChecked = true
+	}
+	stage.Commit()
+	stager.UxSlider()
+
+	fg3D := stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0]
+	var hasRotRatio, hasAmbientLight, hasVoidLampSlider bool
+	for _, div := range fg3D.FormDivs {
+		for _, ff := range div.FormFields {
+			switch ff.Name {
+			case "Rot Ratio":
+				hasRotRatio = true
+			case "Ambient Light":
+				hasAmbientLight = true
+			case "Void Lamp Intensity", "Void Lamp Diameter":
+				hasVoidLampSlider = true
+			}
+		}
+	}
+	if !hasRotRatio || !hasAmbientLight {
+		t.Fatalf("expected Rot Ratio (%v) and Ambient Light (%v) sliders in Telescopic stool 3D view", hasRotRatio, hasAmbientLight)
+	}
+	if hasVoidLampSlider {
+		t.Fatalf("did not expect Void Lamp sliders in Telescopic stool 3D view")
+	}
+
+	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
+		if n.Name == "3D Void Lamps" {
+			t.Fatalf("did not expect '3D Void Lamps' node in Telescopic stool 3D diagram tree")
 		}
 	}
 }

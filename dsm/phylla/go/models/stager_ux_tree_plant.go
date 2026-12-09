@@ -14,7 +14,7 @@ import (
 
 func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node, currentView ViewType) {
 	nodeName := plant.Name
-	if !plant.isInRenameMode && plant.PlantType == TubeVase && plant.TubeVaseAbstract != nil {
+	if !plant.isInRenameMode && plant.PlantType.IsCylindricalRingStack() && plant.TubeVaseAbstract != nil {
 		h0 := plant.TubeVaseAbstract.heightAtRotRatio0
 		h1 := plant.TubeVaseAbstract.heightAtRotRatio1
 		var ratio float64
@@ -90,9 +90,13 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_SOFA_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
 				plant.CurrentView = VIEW_SOFA_3D
 			}
-		} else if plant.PlantType == TubeVase {
-			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_VASE_FORM && plant.CurrentView != VIEW_VASE_2D && plant.CurrentView != VIEW_TUBE_VASE_2D && plant.CurrentView != VIEW_TUBE_VASE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
-				plant.CurrentView = VIEW_TUBE_VASE_3D
+		} else if plant.PlantType == Suspension {
+			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_VASE_FORM && plant.CurrentView != VIEW_VASE_2D && plant.CurrentView != VIEW_SUSPENSION_2D && plant.CurrentView != VIEW_SUSPENSION_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+				plant.CurrentView = VIEW_SUSPENSION_3D
+			}
+		} else if plant.PlantType == TelescopicStool {
+			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_VASE_FORM && plant.CurrentView != VIEW_VASE_2D && plant.CurrentView != VIEW_TELESCOPIC_STOOL_2D && plant.CurrentView != VIEW_TELESCOPIC_STOOL_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
+				plant.CurrentView = VIEW_TELESCOPIC_STOOL_3D
 			}
 		} else if plant.PlantType == VaseTrapeze {
 			if plant.CurrentView != VIEW_PLANT_2D && plant.CurrentView != VIEW_PLANT_3D && plant.CurrentView != VIEW_VASE_FORM && plant.CurrentView != VIEW_VASE_TRAPEZE_2D && plant.CurrentView != VIEW_VASE_TRAPEZE_3D && plant.CurrentView != VIEW_ABOUT_SPIRAL_PLANTS {
@@ -180,7 +184,7 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				plant.Plant2DDiagrams[0].IsChecked = true
 				plant.Plant2DDiagrams[0].IsExpanded = true
 			}
-		case VIEW_VASE_2D, VIEW_TUBE_VASE_2D, VIEW_VASE_TRAPEZE_2D, VIEW_VASE_FORM:
+		case VIEW_VASE_2D, VIEW_SUSPENSION_2D, VIEW_TELESCOPIC_STOOL_2D, VIEW_VASE_TRAPEZE_2D, VIEW_VASE_FORM:
 			for _, d := range plant.Vase2DDiagrams {
 				if d.IsChecked {
 					hasCheckedDiagramForView = true
@@ -192,7 +196,7 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				plant.Vase2DDiagrams[0].IsChecked = true
 				plant.Vase2DDiagrams[0].IsExpanded = true
 			}
-		case VIEW_TUBE_VASE_3D, VIEW_VASE_TRAPEZE_3D:
+		case VIEW_SUSPENSION_3D, VIEW_TELESCOPIC_STOOL_3D, VIEW_VASE_TRAPEZE_3D:
 			for _, d := range plant.TubeVase3DDiagrams {
 				if d.IsChecked {
 					hasCheckedDiagramForView = true
@@ -287,7 +291,7 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		stager.stage.Commit()
 	}
 
-	if plant.PlantType == TubeVase {
+	if plant.PlantType.IsCylindricalRingStack() {
 		topRingBtn := &tree.Button{
 			Name:            "export Top ring STL",
 			Icon:            string(buttons.BUTTON_vertical_align_top),
@@ -354,51 +358,53 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		}
 		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, bottomRingBtn)
 
-		renderSuspensionInlineBtn := &tree.Button{
-			Name:            "render Suspension (Cycles)",
-			Icon:            string(buttons.BUTTON_photo_camera),
-			ToolTipText:     "render room suspension (daylight & void lamps) inside Phylla via headless Blender Cycles",
-			HasToolTip:      true,
-			ToolTipPosition: tree.Above,
-			OnClick: func() {
-				stager.StartRaytraceRender(RaytraceSceneSuspension, plant)
-			},
+		if plant.PlantType == Suspension {
+			renderSuspensionInlineBtn := &tree.Button{
+				Name:            "render Suspension (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render room suspension (daylight & void lamps) inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneSuspension, plant)
+				},
+			}
+			plantNode.Buttons = append([]*tree.Button{renderSuspensionInlineBtn}, plantNode.Buttons...)
+
+			renderSuspensionMenuBtn := &tree.Button{
+				Name:            "render Suspension (Cycles)",
+				Icon:            string(buttons.BUTTON_photo_camera),
+				ToolTipText:     "render room suspension (daylight & void lamps) inside Phylla via headless Blender Cycles",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneSuspension, plant)
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderSuspensionMenuBtn)
+
+			blenderSuspensionBtn := &tree.Button{
+				Name:            "export Suspension Blender (.py)",
+				Icon:            string(buttons.BUTTON_blender),
+				ToolTipText:     "export Blender Python script (.py) for room suspension rendering (pure & void lamps)",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.loadStage.Reset()
+					fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
+
+					pyContent := GenerateTubeVaseSuspensionBlenderPy(plant)
+
+					fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(pyContent))
+					fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-suspension-blender.py"
+					stager.loadStage.Commit()
+
+					time.Sleep(1 * time.Second)
+					stager.load()
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, blenderSuspensionBtn)
 		}
-		plantNode.Buttons = append([]*tree.Button{renderSuspensionInlineBtn}, plantNode.Buttons...)
-
-		renderSuspensionMenuBtn := &tree.Button{
-			Name:            "render Suspension (Cycles)",
-			Icon:            string(buttons.BUTTON_photo_camera),
-			ToolTipText:     "render room suspension (daylight & void lamps) inside Phylla via headless Blender Cycles",
-			HasToolTip:      true,
-			ToolTipPosition: tree.Right,
-			OnClick: func() {
-				stager.StartRaytraceRender(RaytraceSceneSuspension, plant)
-			},
-		}
-		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderSuspensionMenuBtn)
-
-		blenderSuspensionBtn := &tree.Button{
-			Name:            "export Suspension Blender (.py)",
-			Icon:            string(buttons.BUTTON_blender),
-			ToolTipText:     "export Blender Python script (.py) for room suspension rendering (pure & void lamps)",
-			HasToolTip:      true,
-			ToolTipPosition: tree.Right,
-			OnClick: func() {
-				stager.loadStage.Reset()
-				fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
-
-				pyContent := GenerateTubeVaseSuspensionBlenderPy(plant)
-
-				fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(pyContent))
-				fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-suspension-blender.py"
-				stager.loadStage.Commit()
-
-				time.Sleep(1 * time.Second)
-				stager.load()
-			},
-		}
-		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, blenderSuspensionBtn)
 	} else if plant.PlantType == Stool {
 		objBtn := &tree.Button{
 			Name:            "export Stool OBJ",
@@ -930,8 +936,8 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		for _, diag := range plant.Plant3DDiagrams {
 			stager.treePlant3DDiagram(plant, diag, &plantNode.Children, true)
 		}
-	case VIEW_VASE_2D, VIEW_TUBE_VASE_2D, VIEW_VASE_TRAPEZE_2D, VIEW_VASE_FORM:
-		if plant.PlantType == TubeVase || plant.PlantType == VaseTrapeze {
+	case VIEW_VASE_2D, VIEW_SUSPENSION_2D, VIEW_TELESCOPIC_STOOL_2D, VIEW_VASE_TRAPEZE_2D, VIEW_VASE_FORM:
+		if plant.PlantType.UsesTubeVaseAbstract() {
 			confVase2D := ItemButtonConfiguration[Vase2DDiagram, *Vase2DDiagram, PlantAbstract, *PlantAbstract]{
 				parentNode:                         plantNode,
 				sliceForNewAddedItem:               &plant.Vase2DDiagrams,
@@ -945,17 +951,20 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				if plant.PlantType == VaseTrapeze {
 					cb.button.Name = "Add Vase Trapeze 2D Diagram"
 					cb.button.ToolTipText = "Add a Vase Trapeze 2D Diagram"
+				} else if plant.PlantType == TelescopicStool {
+					cb.button.Name = "Add Telescopic stool 2D Diagram"
+					cb.button.ToolTipText = "Add a Telescopic stool 2D Diagram"
 				} else {
-					cb.button.Name = "Add Tube Vase 2D Diagram"
-					cb.button.ToolTipText = "Add a Tube Vase 2D Diagram"
+					cb.button.Name = "Add Suspension 2D Diagram"
+					cb.button.ToolTipText = "Add a Suspension 2D Diagram"
 				}
 			}
 			for _, diag := range plant.Vase2DDiagrams {
 				stager.treeVase2DDiagram(plant, diag, &plantNode.Children, false)
 			}
 		}
-	case VIEW_TUBE_VASE_3D, VIEW_VASE_TRAPEZE_3D:
-		if plant.PlantType == TubeVase || plant.PlantType == VaseTrapeze {
+	case VIEW_SUSPENSION_3D, VIEW_TELESCOPIC_STOOL_3D, VIEW_VASE_TRAPEZE_3D:
+		if plant.PlantType.UsesTubeVaseAbstract() {
 			confTubeVase3D := ItemButtonConfiguration[TubeVase3DDiagram, *TubeVase3DDiagram, PlantAbstract, *PlantAbstract]{
 				parentNode:                         plantNode,
 				sliceForNewAddedItem:               &plant.TubeVase3DDiagrams,
@@ -969,9 +978,12 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 				if plant.PlantType == VaseTrapeze {
 					cb.button.Name = "Add Vase Trapeze 3D Diagram"
 					cb.button.ToolTipText = "Add a Vase Trapeze 3D Diagram"
+				} else if plant.PlantType == TelescopicStool {
+					cb.button.Name = "Add Telescopic stool 3D Diagram"
+					cb.button.ToolTipText = "Add a Telescopic stool 3D Diagram"
 				} else {
-					cb.button.Name = "Add Tube Vase 3D Diagram"
-					cb.button.ToolTipText = "Add a Tube Vase 3D Diagram"
+					cb.button.Name = "Add Suspension 3D Diagram"
+					cb.button.ToolTipText = "Add a Suspension 3D Diagram"
 				}
 			}
 			for _, diag := range plant.TubeVase3DDiagrams {

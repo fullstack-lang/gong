@@ -29,7 +29,7 @@ func (stager *Stager) onToggleVisibility(isHidden *bool, btn *tree.Button) func(
 		// only regenerate the 3D stage when the user is actually looking at the 3D view
 		plant := stager.GetCurrentPlant()
 		if plant != nil {
-			if plant.CurrentView == VIEW_TUBE_VASE_3D || plant.CurrentView == VIEW_VASE_TRAPEZE_3D {
+			if plant.CurrentView == VIEW_SUSPENSION_3D || plant.CurrentView == VIEW_TELESCOPIC_STOOL_3D || plant.CurrentView == VIEW_VASE_TRAPEZE_3D {
 				stager.UpdateThreeJSStage()
 			}
 			if plant.CurrentView == VIEW_STOOL_3D {
@@ -242,8 +242,10 @@ func (stager *Stager) treeVase2DDiagram(plant *PlantAbstract, diagram *Vase2DDia
 			view := VIEW_VASE_2D
 			if plant.PlantType == VaseTrapeze {
 				view = VIEW_VASE_TRAPEZE_2D
-			} else if plant.PlantType == TubeVase {
-				view = VIEW_TUBE_VASE_2D
+			} else if plant.PlantType == TelescopicStool {
+				view = VIEW_TELESCOPIC_STOOL_2D
+			} else if plant.PlantType == Suspension {
+				view = VIEW_SUSPENSION_2D
 			}
 			stager.handleDiagramCheck(diagram, plant, view)
 			diagram.IsChecked = true
@@ -260,8 +262,10 @@ func (stager *Stager) treeVase2DDiagram(plant *PlantAbstract, diagram *Vase2DDia
 		view := VIEW_VASE_2D
 		if plant.PlantType == VaseTrapeze {
 			view = VIEW_VASE_TRAPEZE_2D
-		} else if plant.PlantType == TubeVase {
-			view = VIEW_TUBE_VASE_2D
+		} else if plant.PlantType == TelescopicStool {
+			view = VIEW_TELESCOPIC_STOOL_2D
+		} else if plant.PlantType == Suspension {
+			view = VIEW_SUSPENSION_2D
 		}
 		stager.handleDiagramCheck(diagram, plant, view)
 		diagram.IsChecked = true
@@ -393,7 +397,7 @@ func (stager *Stager) treeTubeVase3DDiagram(plant *PlantAbstract, diagram *TubeV
 	node.Buttons = append(node.Buttons, suppressBtn)
 
 	// Record Movie Button
-	if is3DView && (plant.CurrentView == VIEW_TUBE_VASE_3D || plant.CurrentView == VIEW_VASE_TRAPEZE_3D) {
+	if is3DView && (plant.CurrentView == VIEW_SUSPENSION_3D || plant.CurrentView == VIEW_TELESCOPIC_STOOL_3D || plant.CurrentView == VIEW_VASE_TRAPEZE_3D) {
 		recordMovieBtn := &tree.Button{
 			Name: "Record Movie", Icon: string(buttons.BUTTON_videocam), ToolTipText: "Record movie frames from rot 0.0 to 1.0", HasToolTip: true, ToolTipPosition: tree.Right,
 			OnClick: func() {
@@ -406,7 +410,7 @@ func (stager *Stager) treeTubeVase3DDiagram(plant *PlantAbstract, diagram *TubeV
 		}
 		if stager.IsMovieRecording() {
 			rotRatio := 0.0
-			if (plant.PlantType == TubeVase || plant.PlantType == VaseTrapeze) && plant.TubeVaseAbstract != nil {
+			if plant.PlantType.UsesTubeVaseAbstract() && plant.TubeVaseAbstract != nil {
 				rotRatio = plant.TubeVaseAbstract.RotationRatio
 			}
 			recordMovieBtn.Name = "Stop Recording"
@@ -418,9 +422,11 @@ func (stager *Stager) treeTubeVase3DDiagram(plant *PlantAbstract, diagram *TubeV
 
 	node.OnIsCheckedChanged = func(isChecked bool) {
 		if isChecked {
-			view := VIEW_TUBE_VASE_3D
+			view := VIEW_SUSPENSION_3D
 			if plant.PlantType == VaseTrapeze {
 				view = VIEW_VASE_TRAPEZE_3D
+			} else if plant.PlantType == TelescopicStool {
+				view = VIEW_TELESCOPIC_STOOL_3D
 			}
 			stager.handleDiagramCheck(diagram, plant, view)
 			diagram.IsChecked = true
@@ -436,9 +442,11 @@ func (stager *Stager) treeTubeVase3DDiagram(plant *PlantAbstract, diagram *TubeV
 	node.OnNameChange = stager.onNameChange(diagram)
 	node.OnClick = func(frontNode *tree.Node) {
 		stager.probeForm.FillUpFormFromGongstruct(diagram, GetPointerToGongstructName[*TubeVase3DDiagram]())
-		view := VIEW_TUBE_VASE_3D
+		view := VIEW_SUSPENSION_3D
 		if plant.PlantType == VaseTrapeze {
 			view = VIEW_VASE_TRAPEZE_3D
+		} else if plant.PlantType == TelescopicStool {
+			view = VIEW_TELESCOPIC_STOOL_3D
 		}
 		stager.handleDiagramCheck(diagram, plant, view)
 		diagram.IsChecked = true
@@ -468,7 +476,9 @@ func (stager *Stager) treeTubeVase3DDiagram(plant *PlantAbstract, diagram *TubeV
 			appendDiagramNode(stager, node, "Vertical 3D Torus Stack", diagram.VerticalTorusStackShape, &diagram.IsHiddenVerticalTorusStackShape)
 			appendDiagramNode(stager, node, "Partially Rotated 3D Torus", diagram.PartiallyRotatedTorusShape, &diagram.IsHiddenPartiallyRotatedTorusShape)
 			appendDiagramNode(stager, node, "Stack Of Partially Rotated 3D Torus", diagram.StackOfPartiallyRotatedTorusShape, &diagram.IsHiddenStackOfPartiallyRotatedTorusShape)
-			appendDiagramNode(stager, node, "3D Void Lamps", diagram.VoidLamps3DShape, &diagram.IsHiddenVoidLamps3DShape)
+			if plant.PlantType == Suspension {
+				appendDiagramNode(stager, node, "3D Void Lamps", diagram.VoidLamps3DShape, &diagram.IsHiddenVoidLamps3DShape)
+			}
 			appendDiagramNode(stager, node, "3D Key Hole", diagram.KeyHole3DShape, &diagram.IsHiddenKeyHole3DShape)
 			appendDiagramNode(stager, node, "3D Key", diagram.Key3DShape, &diagram.IsHiddenKey3DShape)
 			appendDiagramNode(stager, node, "3D Volume Key", diagram.VolumeKey3DShape, &diagram.IsHiddenVolumeKey3DShape)

@@ -393,7 +393,7 @@ func GenerateSTLWithPart(plant *PlantAbstract, part STLExportPart) string {
 	radialRepetitions := 1
 	thickness := 5.0
 
-	if (plant.PlantType == TubeVase || plant.PlantType == VaseTrapeze) && plant.TubeVaseAbstract != nil {
+	if plant.PlantType.UsesTubeVaseAbstract() && plant.TubeVaseAbstract != nil {
 		vase := plant.TubeVaseAbstract
 		radialRepetitions = max(vase.RadialRepetitions, 1)
 		sideLength = plant.RhombusSideLength

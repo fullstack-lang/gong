@@ -104,7 +104,7 @@ func IsFlowerPotPlanter(plant *PlantAbstract) bool {
 func (kind RaytraceSceneKind) TitleAndExpectedScenes() (string, int) {
 	switch kind {
 	case RaytraceSceneSuspension:
-		return "TubeVase Architectural Suspension (Daylight & Void Lamps)", 2
+		return "Architectural Suspension (Daylight & Void Lamps)", 2
 	case RaytraceSceneCrystalVase:
 		return "East-of-France Lead Crystal Vase & Bouquet", 1
 	case RaytraceSceneTerracePlanter:
@@ -439,7 +439,7 @@ func (stager *Stager) ux_raytraced_render() {
 		md.WriteString("### Autonomous Headless Blender Cycles in Phylla\n\n")
 		md.WriteString("- Use the **Render ... (Cycles)** buttons in the toolbar above (or the camera buttons in the left tree) to launch headless Blender directly from Gong.\n")
 		md.WriteString("- Adjust **Rendering Precision** (`Draft`, `Preview`, `Standard`, `High`) on the Library node to trade render speed vs. resolution & sample count.\n")
-		md.WriteString("- Multi-view scenes (**TubeVase Suspension** and **Museum Clock**) stream each completed PNG into this view as soon as it finishes.\n")
+		md.WriteString("- Multi-view scenes (**Suspension** and **Museum Clock**) stream each completed PNG into this view as soon as it finishes.\n")
 	}
 
 	(&markdown.Content{
@@ -658,7 +658,7 @@ func (stager *Stager) ux_button_render() {
 	} else {
 		if plant != nil {
 			switch plant.PlantType {
-			case TubeVase:
+			case Suspension:
 				p := plant
 				addBtn(
 					"Render Suspension",

@@ -907,7 +907,7 @@ GUERIDON_REF_CAM_DZ = %.6f
 // the Tube Vase ceiling suspension (sculptural phyllotactic rings + spherical white opal
 // void lamps nestled inside against the rings + fine ceiling suspension cables) inside the Gallery / Museum scene.
 func WritePyGallerySuspensionData(sb *strings.Builder, plant *PlantAbstract) bool {
-	if plant == nil || plant.PlantType != TubeVase || plant.TubeVaseAbstract == nil {
+	if plant == nil || plant.PlantType != Suspension || plant.TubeVaseAbstract == nil {
 		sb.WriteString("SUSP_HAS_DATA = False\n\n")
 		return false
 	}

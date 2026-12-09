@@ -17,7 +17,7 @@ func (u *ThreeJSStageUpdater) computeMassiveCurves(
 	threejsStage := stager.GetThreejsStage()
 
 	radialRepetition := 1
-	if (plant.PlantType == models.TubeVase || plant.PlantType == models.VaseTrapeze) && plant.TubeVaseAbstract != nil {
+	if plant.PlantType.UsesTubeVaseAbstract() && plant.TubeVaseAbstract != nil {
 		radialRepetition = plant.TubeVaseAbstract.RadialRepetitions
 	}
 
@@ -53,7 +53,7 @@ func (u *ThreeJSStageUpdater) generateLayerWithModulo(
 	threejsStage := stager.GetThreejsStage()
 
 	h_horiz := 0.0
-	if (plant.PlantType == models.TubeVase || plant.PlantType == models.VaseTrapeze) && plant.TubeVaseAbstract != nil {
+	if plant.PlantType.UsesTubeVaseAbstract() && plant.TubeVaseAbstract != nil {
 		h_horiz = plant.TubeVaseAbstract.RelativeHorizontalRingsHeight * plant.RhombusSideLength
 	}
 

@@ -15,7 +15,7 @@ func TestGenerateSTLParts(t *testing.T) {
 
 	plant := (&PlantAbstract{
 		Name:               "TestVase",
-		PlantType:          TubeVase,
+		PlantType:          Suspension,
 		RhombusSideLength:  350.0,
 		RhombusInsideAngle: 127.0,
 		N:                  1,

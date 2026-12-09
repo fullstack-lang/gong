@@ -47,7 +47,7 @@ func (stager *Stager) enforcePlantHasDiagram() (needCommit bool) {
 			needCommit = true
 		}
 
-		if (plant.PlantType == TubeVase || plant.PlantType == VaseTrapeze) && len(plant.Vase2DDiagrams) == 0 {
+		if plant.PlantType.UsesTubeVaseAbstract() && len(plant.Vase2DDiagrams) == 0 {
 			vase2DDiagram := new(Vase2DDiagram).Stage(stage)
 			vase2DDiagram.Name = plant.Name + "-Vase2DDiagram"
 			vase2DDiagram.Zoom = 0.45
@@ -63,7 +63,7 @@ func (stager *Stager) enforcePlantHasDiagram() (needCommit bool) {
 			needCommit = true
 		}
 
-		if (plant.PlantType == TubeVase || plant.PlantType == VaseTrapeze) && len(plant.TubeVase3DDiagrams) == 0 {
+		if plant.PlantType.UsesTubeVaseAbstract() && len(plant.TubeVase3DDiagrams) == 0 {
 			vase3DDiagram := new(TubeVase3DDiagram).Stage(stage)
 			vase3DDiagram.Name = plant.Name + "-TubeVase3DDiagram"
 			vase3DDiagram.IsExpanded = true
@@ -102,6 +102,9 @@ func (stager *Stager) enforcePlantHasDiagram() (needCommit bool) {
 				vase3DDiagram.IsHiddenCarvedOutVaseTrapezeRingShape = true
 				vase3DDiagram.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = true
 				vase3DDiagram.IsHiddenVaseTrapezeBasePlateShape = true
+				if plant.PlantType == TelescopicStool {
+					vase3DDiagram.IsHiddenVoidLamps3DShape = true
+				}
 			}
 			plant.TubeVase3DDiagrams = append(plant.TubeVase3DDiagrams, vase3DDiagram)
 			stager.logAndNotify(fmt.Sprintf("Added default TubeVase3DDiagram for plant %s", plant.Name))

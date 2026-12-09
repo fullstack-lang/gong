@@ -1770,7 +1770,7 @@ func (plant2DDiagram *Plant2DDiagram) drawStackOfGrowthCurve2DRibbon(stager *Sta
 
 		path.Presentation.FillOpacity = 0.3
 		path.Presentation.Color = "blue"
-		if plant.PlantType == TubeVase && plant.TubeVaseAbstract.ColorCombination > 1 {
+		if plant.PlantType.IsCylindricalRingStack() && plant.TubeVaseAbstract.ColorCombination > 1 {
 			path.Presentation.Color = GetVaseRingColor(plant.TubeVaseAbstract.ColorCombination, i)
 		}
 		path.Presentation.Stroke = "none"
@@ -1824,7 +1824,7 @@ func (plant2DDiagram *Plant2DDiagram) drawStackOfGrowthCurve2DRibbon(stager *Sta
 
 		path.Presentation.FillOpacity = 0.3
 		path.Presentation.Color = "blue"
-		if plant.PlantType == TubeVase && plant.TubeVaseAbstract.ColorCombination > 1 {
+		if plant.PlantType.IsCylindricalRingStack() && plant.TubeVaseAbstract.ColorCombination > 1 {
 			path.Presentation.Color = GetVaseRingColor(plant.TubeVaseAbstract.ColorCombination, i)
 		}
 		path.Presentation.Stroke = "none"
@@ -1887,7 +1887,7 @@ func (plant2DDiagram *Plant2DDiagram) drawStackOfRotatedGrowthCurve2DRibbon(stag
 
 		path.Presentation.FillOpacity = 0.3
 		path.Presentation.Color = "purple"
-		if plant.PlantType == TubeVase && plant.TubeVaseAbstract.ColorCombination > 1 {
+		if plant.PlantType.IsCylindricalRingStack() && plant.TubeVaseAbstract.ColorCombination > 1 {
 			path.Presentation.Color = GetVaseRingColor(plant.TubeVaseAbstract.ColorCombination, i)
 		}
 		path.Presentation.Stroke = "none"
@@ -1941,7 +1941,7 @@ func (plant2DDiagram *Plant2DDiagram) drawStackOfRotatedGrowthCurve2DRibbon(stag
 
 		path.Presentation.FillOpacity = 0.3
 		path.Presentation.Color = "purple"
-		if plant.PlantType == TubeVase && plant.TubeVaseAbstract.ColorCombination > 1 {
+		if plant.PlantType.IsCylindricalRingStack() && plant.TubeVaseAbstract.ColorCombination > 1 {
 			path.Presentation.Color = GetVaseRingColor(plant.TubeVaseAbstract.ColorCombination, i)
 		}
 		path.Presentation.Stroke = "none"
@@ -2725,7 +2725,7 @@ func (plant2DDiagram *Plant2DDiagram) drawKeyHoleShape(stager *Stager, layer *sv
 	}
 
 	keyHole := plant.TubeVaseAbstract.KeyHoleShape
-	if plant.PlantType == TubeVase {
+	if plant.PlantType.IsCylindricalRingStack() {
 		keyHole.X = plant.TubeVaseAbstract.OffsetKeyX
 		keyHole.Y = plant.TubeVaseAbstract.OffsetKeyY
 		keyHole.Width = plant.TubeVaseAbstract.WidthKey
@@ -2737,7 +2737,7 @@ func (plant2DDiagram *Plant2DDiagram) drawKeyHoleShape(stager *Stager, layer *sv
 	heightKey := 0.0
 	offsetKeyX := 0.0
 	offsetKeyY := 0.0
-	if plant.PlantType == TubeVase {
+	if plant.PlantType.IsCylindricalRingStack() {
 		vThickness = plant.TubeVaseAbstract.RelativeVerticalThickness * plant.RhombusSideLength * plant2DDiagram.getZoom()
 		widthKey = plant.TubeVaseAbstract.WidthKey
 		heightKey = plant.TubeVaseAbstract.HeightKey
@@ -2936,7 +2936,7 @@ func (plant2DDiagram *Plant2DDiagram) drawChosenP1P2PairShape(stager *Stager, la
 						if R1 >= 0 && R2 > 0 {
 							refSteps := 10
 							chosenK := 0
-							if plant.PlantType == TubeVase {
+							if plant.PlantType.IsCylindricalRingStack() {
 								refSteps = plant.TubeVaseAbstract.NbStepP1P2
 								chosenK = plant.TubeVaseAbstract.ChosenStep
 							}
