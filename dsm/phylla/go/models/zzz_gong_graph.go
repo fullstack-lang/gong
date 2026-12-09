@@ -15629,6 +15629,12 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	if tubevaseabstract.RelativeStrutDiameter != tubevaseabstractOther.RelativeStrutDiameter {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "RelativeStrutDiameter"))
 	}
+	if tubevaseabstract.StrutHoleClearance != tubevaseabstractOther.StrutHoleClearance {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "StrutHoleClearance"))
+	}
+	if tubevaseabstract.StrutSnapInterference != tubevaseabstractOther.StrutSnapInterference {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "StrutSnapInterference"))
+	}
 
 	return
 }

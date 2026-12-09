@@ -862,7 +862,7 @@ func _(stage *models.Stage) {
 	__models__Plant2DDiagram__00000014_.Name = `Telescopic stool - Diagram`
 	__models__Plant2DDiagram__00000014_.OriginX = 280.000000
 	__models__Plant2DDiagram__00000014_.OriginY = 950.000000
-	__models__Plant2DDiagram__00000014_.Zoom = 0.500000
+	__models__Plant2DDiagram__00000014_.Zoom = 1.400000
 	__models__Plant2DDiagram__00000014_.IsRhombusNodesExpanded = false
 	__models__Plant2DDiagram__00000014_.IsArcNodesExpanded = false
 	__models__Plant2DDiagram__00000014_.IsHiddenAxesShape = false
@@ -1457,9 +1457,9 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000020_.TargetZ = 0.000000
 	__models__Rendered3DShape__00000020_.Fov = 0.000000
 	__models__Rendered3DShape__00000021_.Name = `Telescopic stool-TubeVase3DDiagram-Rendered3DShape`
-	__models__Rendered3DShape__00000021_.ViewX = 315.107589
-	__models__Rendered3DShape__00000021_.ViewY = 74.286276
-	__models__Rendered3DShape__00000021_.ViewZ = -86.360642
+	__models__Rendered3DShape__00000021_.ViewX = 318.331078
+	__models__Rendered3DShape__00000021_.ViewY = 110.706506
+	__models__Rendered3DShape__00000021_.ViewZ = 62.886056
 	__models__Rendered3DShape__00000021_.TargetX = 0.000000
 	__models__Rendered3DShape__00000021_.TargetY = 72.430323
 	__models__Rendered3DShape__00000021_.TargetZ = 0.000000
@@ -1752,6 +1752,8 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000000_.StrutBottomJointPos = 0.000000
 	__models__TubeVaseAbstract__00000000_.StrutTopJointPos = 0.000000
 	__models__TubeVaseAbstract__00000000_.RelativeStrutDiameter = 0.024000
+	__models__TubeVaseAbstract__00000000_.StrutHoleClearance = 0.200000
+	__models__TubeVaseAbstract__00000000_.StrutSnapInterference = 0.180000
 	__models__TubeVaseAbstract__00000001_.Name = `Flower Pot-TubeVaseAbstract`
 	__models__TubeVaseAbstract__00000001_.Z_Ribbon = 7.570000
 	__models__TubeVaseAbstract__00000001_.RibbonVerticalScale = 6.330000
@@ -1802,6 +1804,8 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000001_.StrutBottomJointPos = 0.000000
 	__models__TubeVaseAbstract__00000001_.StrutTopJointPos = 0.000000
 	__models__TubeVaseAbstract__00000001_.RelativeStrutDiameter = 0.024000
+	__models__TubeVaseAbstract__00000001_.StrutHoleClearance = 0.200000
+	__models__TubeVaseAbstract__00000001_.StrutSnapInterference = 0.180000
 	__models__TubeVaseAbstract__00000002_.Name = `Vase Trapeze-TubeVaseAbstract`
 	__models__TubeVaseAbstract__00000002_.Z_Ribbon = 7.570000
 	__models__TubeVaseAbstract__00000002_.RibbonVerticalScale = 6.330000
@@ -1852,6 +1856,8 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000002_.StrutBottomJointPos = 0.000000
 	__models__TubeVaseAbstract__00000002_.StrutTopJointPos = 0.000000
 	__models__TubeVaseAbstract__00000002_.RelativeStrutDiameter = 0.024000
+	__models__TubeVaseAbstract__00000002_.StrutHoleClearance = 0.200000
+	__models__TubeVaseAbstract__00000002_.StrutSnapInterference = 0.180000
 	__models__TubeVaseAbstract__00000003_.Name = `Telescopic stool-TubeVaseAbstract`
 	__models__TubeVaseAbstract__00000003_.Z_Ribbon = 0.000000
 	__models__TubeVaseAbstract__00000003_.RibbonVerticalScale = 1.000000
@@ -1880,7 +1886,7 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000003_.RelativeVerticalThickness = 0.210000
 	__models__TubeVaseAbstract__00000003_.RelativeRadialThickness = 0.040000
 	__models__TubeVaseAbstract__00000003_.RelativeCuttedStackFloorHeight = 0.000000
-	__models__TubeVaseAbstract__00000003_.RelativeRotatedTorusSeparation = 0.020000
+	__models__TubeVaseAbstract__00000003_.RelativeRotatedTorusSeparation = 0.000000
 	__models__TubeVaseAbstract__00000003_.RotationRatio = 1.000000
 	__models__TubeVaseAbstract__00000003_.RadialRepetitions = 3
 	__models__TubeVaseAbstract__00000003_.Transparency = 0.000000
@@ -1899,9 +1905,11 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000003_.RelativeKeySize = 0.200000
 	__models__TubeVaseAbstract__00000003_.MovieNbFrames = 1000
 	__models__TubeVaseAbstract__00000003_.IsAutomaticStruts = true
-	__models__TubeVaseAbstract__00000003_.StrutBottomJointPos = 0.561111
-	__models__TubeVaseAbstract__00000003_.StrutTopJointPos = 0.269866
+	__models__TubeVaseAbstract__00000003_.StrutBottomJointPos = 0.738889
+	__models__TubeVaseAbstract__00000003_.StrutTopJointPos = 0.445955
 	__models__TubeVaseAbstract__00000003_.RelativeStrutDiameter = 0.024000
+	__models__TubeVaseAbstract__00000003_.StrutHoleClearance = 0.200000
+	__models__TubeVaseAbstract__00000003_.StrutSnapInterference = 0.180000
 	__models__Vase2DDiagram__00000000_.Name = `Plant 1-Vase2DDiagram`
 	__models__Vase2DDiagram__00000000_.Zoom = 0.450000
 	__models__Vase2DDiagram__00000000_.IsVaseArcNodesExpanded = false

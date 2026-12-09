@@ -3411,6 +3411,10 @@ type TubeVaseAbstract_WOP struct {
 	StrutTopJointPos float64
 
 	RelativeStrutDiameter float64
+
+	StrutHoleClearance float64
+
+	StrutSnapInterference float64
 }
 
 func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
@@ -3465,6 +3469,8 @@ func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
 	to.StrutBottomJointPos = from.StrutBottomJointPos
 	to.StrutTopJointPos = from.StrutTopJointPos
 	to.RelativeStrutDiameter = from.RelativeStrutDiameter
+	to.StrutHoleClearance = from.StrutHoleClearance
+	to.StrutSnapInterference = from.StrutSnapInterference
 }
 
 type Vase2DDiagram_WOP struct {

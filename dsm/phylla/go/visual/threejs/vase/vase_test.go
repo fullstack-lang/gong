@@ -2581,3 +2581,189 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 		t.Fatalf("manual mode 3D strut distance mismatch: %.5f vs %.5f", dist3D(mj0, mj1), kinManual.StrutLength3D)
 	}
 }
+
+func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
+	stagePath := filepath.Join("..", "..", "..", "cmd", "phylla", "data", "stage.go")
+	stage := models.NewStage("test_telescopic_stool_stl_holes")
+	if err := stage.ParseAstFile(stagePath, true); err != nil {
+		t.Fatalf("failed to parse stage.go: %v", err)
+	}
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+
+	var stoolPlant *models.PlantAbstract
+	for plant := range stage.PlantAbstracts {
+		if plant.Name == "Telescopic stool" {
+			plant.IsSelected = true
+			stoolPlant = plant
+		} else {
+			plant.IsSelected = false
+		}
+	}
+	if stoolPlant == nil || stoolPlant.TubeVaseAbstract == nil {
+		t.Fatalf("Telescopic stool specimen not found")
+	}
+
+	stager := models.NewStagerForTest(stage)
+	stager.SetCurrentPlant(stoolPlant)
+	stager.EnforceSemanticForTest()
+
+	kin := models.ComputeTelescopicStoolStrutKinematics(stoolPlant)
+	if kin == nil || !kin.Valid {
+		t.Fatalf("expected valid strut kinematics")
+	}
+	if !(kin.SnapRadius > kin.HoleRadius && kin.HoleRadius > kin.PinRadius && kin.PinRadius > 0) {
+		t.Fatalf("expected SnapRadius (%.3f) > HoleRadius (%.3f) > PinRadius (%.3f) > 0",
+			kin.SnapRadius, kin.HoleRadius, kin.PinRadius)
+	}
+	hHoriz := models.EffectiveHorizontalRingsHeight(stoolPlant)
+	if hHoriz <= 0 {
+		t.Fatalf("expected positive EffectiveHorizontalRingsHeight for TelescopicStool, got %.4f", hHoriz)
+	}
+
+	// 1. Verify strict 2-manifold watertightness & positive signed volume on all 4 STL exports:
+	//    Top ring (with horizontal seat support + J1 holes),
+	//    One middle ring (with J0 + J1 holes),
+	//    Bottom ring (with horizontal floor reinforcement + J0 holes),
+	//    Strut (with force-insert snap-fit radial swivel/torsion joints).
+	signedVolumeAndBounds := func(label, stl string) (vol, minY, maxY, minZ float64) {
+		minY, maxY, minZ = math.MaxFloat64, -math.MaxFloat64, math.MaxFloat64
+		var verts [][3]float64
+		for _, line := range strings.Split(stl, "\n") {
+			fields := strings.Fields(line)
+			if len(fields) == 4 && fields[0] == "vertex" {
+				x, _ := strconv.ParseFloat(fields[1], 64)
+				y, _ := strconv.ParseFloat(fields[2], 64)
+				z, _ := strconv.ParseFloat(fields[3], 64)
+				if y < minY {
+					minY = y
+				}
+				if y > maxY {
+					maxY = y
+				}
+				if z < minZ {
+					minZ = z
+				}
+				verts = append(verts, [3]float64{x, y, z})
+				if len(verts) == 3 {
+					a, b, c := verts[0], verts[1], verts[2]
+					verts = verts[:0]
+					vol += (a[0]*(b[1]*c[2]-b[2]*c[1]) - a[1]*(b[0]*c[2]-b[2]*c[0]) + a[2]*(b[0]*c[1]-b[1]*c[0])) / 6.0
+				}
+			}
+		}
+		if vol <= 0 {
+			t.Fatalf("%s: expected positive outward-oriented volume, got %.4f", label, vol)
+		}
+		return
+	}
+
+	topSTL := models.GenerateTopRingSTL(stoolPlant)
+	oneSTL := models.GenerateOneRingSTL(stoolPlant)
+	botSTL := models.GenerateBottomRingSTL(stoolPlant)
+	strutSTL := models.GenerateStrutSTL(stoolPlant)
+
+	assertWatertightASCIISTL(t, "TelescopicStool TopRingSTL", topSTL, true)
+	assertWatertightASCIISTL(t, "TelescopicStool OneRingSTL", oneSTL, true)
+	assertWatertightASCIISTL(t, "TelescopicStool BottomRingSTL", botSTL, true)
+	assertWatertightASCIISTL(t, "TelescopicStool StrutSTL", strutSTL, true)
+
+	volTop, _, _, _ := signedVolumeAndBounds("TopRingSTL", topSTL)
+	volOne, _, _, _ := signedVolumeAndBounds("OneRingSTL", oneSTL)
+	volBot, _, _, _ := signedVolumeAndBounds("BottomRingSTL", botSTL)
+	volStrut, _, _, minZStrut := signedVolumeAndBounds("StrutSTL", strutSTL)
+	t.Logf("STL Volumes (mm^3): TopRing=%.1f, OneRing=%.1f, BottomRing=%.1f, Strut=%.1f (minZ=%.4f)",
+		volTop, volOne, volBot, volStrut, minZStrut)
+
+	// Top ring and Bottom ring must have materially larger volume than a middle ring due to horizontal bands
+	if !(volTop > volOne*1.15 && volBot > volOne*1.15) {
+		t.Fatalf("expected TopRing (%.1f) and BottomRing (%.1f) volumes > 1.15 * OneRing (%.1f)", volTop, volBot, volOne)
+	}
+	// Strut STL must rest flat on the build plate (minZ == 0)
+	if math.Abs(minZStrut) > 1e-4 {
+		t.Fatalf("expected StrutSTL minZ == 0 on build bed, got %.5f", minZStrut)
+	}
+
+	// 2. Verify 3D Three.js scene includes horizontal bottom contact support on h0, horizontal top seat support
+	//    on h(StackHeight-1), HoleBore meshes on every ring, and snap-fit pins + bulbs on every strut.
+	for _, d := range stoolPlant.TubeVase3DDiagrams {
+		d.IsChecked = true
+		d.IsHiddenStackOfPartiallyRotatedTorusShape = false
+		d.IsHiddenStruts3DShape = false
+	}
+	threejsStage := threejs.NewStage("threejs_telescopic_holes_horiz")
+	stager.SetThreejsStage(threejsStage)
+	updater := NewThreeJSStageUpdater()
+	stager.SetThreeJSUpdater(updater)
+	updater.UpdateThreeJSStage(stager)
+
+	topLayerIdx := stoolPlant.StackHeight - 1
+	var boreMeshCount, snapBulbCount, pinMeshCount int
+	var botFaceH0, topFaceLast *threejs.Mesh
+	topMeshName := "Stack Of Partially Rotated Torus h" + strconv.Itoa(topLayerIdx) + " Top Mesh"
+	botMeshName := "Stack Of Partially Rotated Torus h0 Bottom Mesh"
+
+	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
+		switch {
+		case strings.HasSuffix(m.Name, " HoleBore Mesh"):
+			boreMeshCount++
+		case strings.HasSuffix(m.Name, "-LowerSnapBulb Mesh") || strings.HasSuffix(m.Name, "-UpperSnapBulb Mesh"):
+			snapBulbCount++
+		case strings.HasSuffix(m.Name, "-LowerPin Mesh") || strings.HasSuffix(m.Name, "-UpperPin Mesh"):
+			pinMeshCount++
+		}
+		if m.Name == botMeshName {
+			botFaceH0 = m
+		}
+		if m.Name == topMeshName {
+			topFaceLast = m
+		}
+	}
+	if boreMeshCount != stoolPlant.StackHeight {
+		t.Fatalf("expected HoleBore Mesh on all %d rings, got %d", stoolPlant.StackHeight, boreMeshCount)
+	}
+	expectedJointEnds := 2 * (stoolPlant.StackHeight - 1) * stoolPlant.TubeVaseAbstract.RadialRepetitions
+	if snapBulbCount != expectedJointEnds || pinMeshCount != expectedJointEnds {
+		t.Fatalf("expected %d snap bulbs and %d joint pins, got bulbs=%d pins=%d",
+			expectedJointEnds, expectedJointEnds, snapBulbCount, pinMeshCount)
+	}
+	if botFaceH0 == nil || botFaceH0.BufferGeometry == nil || topFaceLast == nil || topFaceLast.BufferGeometry == nil {
+		t.Fatalf("missing h0 Bottom Mesh (%v) or top-layer Top Mesh (%v)", botFaceH0 != nil, topFaceLast != nil)
+	}
+
+	// Check that h0 Bottom Mesh has a full 360-degree horizontal ring at minY, and top-layer Top Mesh has a full 360-degree horizontal ring at maxY
+	minBotY := math.MaxFloat64
+	for _, v := range botFaceH0.BufferGeometry.Vertices {
+		if v.Y < minBotY {
+			minBotY = v.Y
+		}
+	}
+	var floorContactVerts int
+	for _, v := range botFaceH0.BufferGeometry.Vertices {
+		if math.Abs(v.Y-minBotY) < 1e-3 {
+			floorContactVerts++
+		}
+	}
+	if floorContactVerts < 200 {
+		t.Fatalf("expected full 360-deg horizontal floor contact on bottom ring (>=200 vertices at minY=%.2f), got %d",
+			minBotY, floorContactVerts)
+	}
+
+	maxTopY := -math.MaxFloat64
+	for _, v := range topFaceLast.BufferGeometry.Vertices {
+		if v.Y > maxTopY {
+			maxTopY = v.Y
+		}
+	}
+	var seatSupportVerts int
+	for _, v := range topFaceLast.BufferGeometry.Vertices {
+		if math.Abs(v.Y-maxTopY) < 1e-3 {
+			seatSupportVerts++
+		}
+	}
+	if seatSupportVerts < 200 {
+		t.Fatalf("expected full 360-deg horizontal seat support on top ring (>=200 vertices at maxY=%.2f), got %d",
+			maxTopY, seatSupportVerts)
+	}
+}

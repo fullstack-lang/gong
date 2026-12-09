@@ -2897,6 +2897,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.StrutTopJointPos = GongExtractFloat(rhs)
 					case "RelativeStrutDiameter":
 						inst.RelativeStrutDiameter = GongExtractFloat(rhs)
+					case "StrutHoleClearance":
+						inst.StrutHoleClearance = GongExtractFloat(rhs)
+					case "StrutSnapInterference":
+						inst.StrutSnapInterference = GongExtractFloat(rhs)
 					}
 				case *Vase2DDiagram:
 					switch fieldName {
@@ -7806,6 +7810,10 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.StrutTopJointPos = GongExtractFloat(valueExpr)
 	case "RelativeStrutDiameter":
 		instance.RelativeStrutDiameter = GongExtractFloat(valueExpr)
+	case "StrutHoleClearance":
+		instance.StrutHoleClearance = GongExtractFloat(valueExpr)
+	case "StrutSnapInterference":
+		instance.StrutSnapInterference = GongExtractFloat(valueExpr)
 	case "PerpendicularVectorGridHalfway":
 		GongUnmarshallPointer(&instance.PerpendicularVectorGridHalfway, valueExpr, identifierMap)
 	case "TopStartArcShapeGrid":

@@ -4,6 +4,8 @@ const (
 	DefaultTubeVaseVoidLampIntensity             = 1.0
 	DefaultTubeVaseVoidLampDiameter              = 1.22
 	DefaultTelescopicStoolRelativeStrutDiameter  = 0.024
+	DefaultTelescopicStoolStrutHoleClearance     = 0.20
+	DefaultTelescopicStoolStrutSnapInterference  = 0.18
 )
 
 type TubeVaseAbstract struct {
@@ -180,6 +182,14 @@ type TubeVaseAbstract struct {
 
 	// RelativeStrutDiameter x RhombusSideLength is the diameter of the exterior 3D struts on a TelescopicStool.
 	RelativeStrutDiameter float64
+
+	// StrutHoleClearance is the radial clearance (in model units / mm) between the strut joint pin radius
+	// and the circular radial through-hole in the TelescopicStool ring wall.
+	StrutHoleClearance float64
+
+	// StrutSnapInterference is the radial snap-fit lip interference (in model units / mm) by which the inner
+	// retention bulb of the strut joint exceeds the ring hole radius for force-insertion snap locking.
+	StrutSnapInterference float64
 
 	PerpendicularVectorGridHalfway *PerpendicularVectorGridHalfway
 

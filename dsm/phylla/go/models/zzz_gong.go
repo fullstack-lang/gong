@@ -31048,6 +31048,14 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
+			Name:               "StrutHoleClearance",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "StrutSnapInterference",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
 			Name:                 "PerpendicularVectorGridHalfway",
 			GongFieldValueType:   GongFieldValueTypePointer,
 			TargetGongstructName: "PerpendicularVectorGridHalfway",
@@ -37099,6 +37107,14 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 	case "RelativeStrutDiameter":
 		res.valueString = fmt.Sprintf("%f", tubevaseabstract.RelativeStrutDiameter)
 		res.valueFloat = tubevaseabstract.RelativeStrutDiameter
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrutHoleClearance":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.StrutHoleClearance)
+		res.valueFloat = tubevaseabstract.StrutHoleClearance
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "StrutSnapInterference":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.StrutSnapInterference)
+		res.valueFloat = tubevaseabstract.StrutSnapInterference
 		res.GongFieldValueType = GongFieldValueTypeFloat
 	case "PerpendicularVectorGridHalfway":
 		res.GongFieldValueType = GongFieldValueTypePointer

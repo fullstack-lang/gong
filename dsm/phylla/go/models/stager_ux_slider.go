@@ -249,6 +249,8 @@ func (stager *Stager) ux_slider() {
 				form.AppendSlider(stager.sliderStage, formGroup, "Top Joint Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutTopJointPos, onUpdate)
 			}
 			form.AppendSlider(stager.sliderStage, formGroup, "Strut Rel Diameter", 0.005, 0.08, 0.002, &plant.TubeVaseAbstract.RelativeStrutDiameter, onUpdate)
+			form.AppendSlider(stager.sliderStage, formGroup, "Joint Hole Clearance", 0.05, 1.50, 0.02, &plant.TubeVaseAbstract.StrutHoleClearance, onUpdate)
+			form.AppendSlider(stager.sliderStage, formGroup, "Joint Snap Lip", 0.00, 1.20, 0.02, &plant.TubeVaseAbstract.StrutSnapInterference, onUpdate)
 		}
 
 		if plant.PlantType.IsCylindricalRingStack() {

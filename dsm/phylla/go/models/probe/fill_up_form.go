@@ -691,6 +691,8 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("StrutBottomJointPos", inst.StrutBottomJointPos, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("StrutTopJointPos", inst.StrutTopJointPos, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RelativeStrutDiameter", inst.RelativeStrutDiameter, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrutHoleClearance", inst.StrutHoleClearance, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("StrutSnapInterference", inst.StrutSnapInterference, probe.formStage, formGroup)
 
 		{
 			var refNames []string

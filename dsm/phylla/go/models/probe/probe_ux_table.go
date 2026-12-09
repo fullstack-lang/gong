@@ -6358,6 +6358,16 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "StrutHoleClearance"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "StrutSnapInterference"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> TubeVaseAbstract"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -6701,6 +6711,18 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "RelativeStrutDiameter"}
 			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeStrutDiameter)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrutHoleClearance"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrutHoleClearance)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "StrutSnapInterference"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrutSnapInterference)}
 			row.Cells = append(row.Cells, cell)
 		}
 

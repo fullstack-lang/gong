@@ -1013,6 +1013,10 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.StrutTopJointPos, formDiv)
 		case "RelativeStrutDiameter":
 			FormDivBasicFieldToField(&inst.RelativeStrutDiameter, formDiv)
+		case "StrutHoleClearance":
+			FormDivBasicFieldToField(&inst.StrutHoleClearance, formDiv)
+		case "StrutSnapInterference":
+			FormDivBasicFieldToField(&inst.StrutSnapInterference, formDiv)
 		}
 	}
 }

@@ -65,6 +65,11 @@ func (u *ThreeJSStageUpdater) generateLayerWithModulo(
 		u.addPointSpheres(stager, massiveTopCurve.Points, "blue", canvas, namePrefix+" Top", dy, numPointsPerRep)
 	}
 
+	if plant.PlantType == models.TelescopicStool {
+		u.generateTelescopicStoolRing3DMeshes(stager, h, stackHeight, thetaOffset, dy, namePrefix, plant, canvas)
+		return massiveBottomCurve, massiveTopCurve
+	}
+
 	u.generateRibbonMesh(stager, h, stackHeight, thetaOffset, namePrefix, plant, checkedDiagram, massiveBottomCurve, massiveTopCurve, dy, thickness, globalR, canvas)
 
 	if h_horiz > 0 && h == 0 && len(massiveBottomCurve.Points) > 0 {

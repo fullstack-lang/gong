@@ -777,20 +777,52 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 	}
 	stage.Commit()
 
-	var found3DTreeNode bool
+	var found3DTreeNode, foundExportStrutBtn bool
 	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
 		if n.Name == "3D Struts and Joints" {
 			found3DTreeNode = true
 		}
+		if n.Menu != nil {
+			for _, btn := range n.Menu.Buttons {
+				if btn.Name == "export strut STL" {
+					foundExportStrutBtn = true
+				}
+			}
+		}
 	}
 	if !found3DTreeNode {
 		t.Fatalf("expected '3D Struts and Joints' node in TubeVase3DDiagram tree for TelescopicStool")
+	}
+	if !foundExportStrutBtn {
+		t.Fatalf("expected 'export strut STL' menu button on TelescopicStool plant node")
+	}
+
+	// Verify Joint Hole Clearance and Joint Snap Lip sliders and roundtrip
+	stager.UxSlider()
+	var clearanceSl, snapLipSl *form.FormFieldFloat64
+	for _, div := range stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0].FormDivs {
+		for _, ff := range div.FormFields {
+			if ff.FormFieldFloat64 == nil {
+				continue
+			}
+			switch ff.Name {
+			case "Joint Hole Clearance":
+				clearanceSl = ff.FormFieldFloat64
+			case "Joint Snap Lip":
+				snapLipSl = ff.FormFieldFloat64
+			}
+		}
+	}
+	if clearanceSl == nil || snapLipSl == nil {
+		t.Fatalf("expected Joint Hole Clearance (%v) and Joint Snap Lip (%v) sliders", clearanceSl != nil, snapLipSl != nil)
 	}
 
 	// Verify AST Marshall / Parse roundtrip of new strut fields
 	vase2DDiag.IsHiddenStrutShape = true
 	telePlant.TubeVase3DDiagrams[0].IsHiddenStruts3DShape = true
 	vase.RelativeStrutDiameter = 0.032
+	vase.StrutHoleClearance = 0.26
+	vase.StrutSnapInterference = 0.22
 
 	tmpPath := filepath.Join(t.TempDir(), "stage_telescopic_struts.go")
 	stage.MarshallFile(tmpPath, "main")
@@ -805,7 +837,8 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 	}
 	if gotVase == nil || gotVase.IsAutomaticStruts != false ||
 		gotVase.StrutBottomJointPos != 0.22 || gotVase.StrutTopJointPos != 0.64 ||
-		gotVase.RelativeStrutDiameter != 0.032 {
+		gotVase.RelativeStrutDiameter != 0.032 ||
+		gotVase.StrutHoleClearance != 0.26 || gotVase.StrutSnapInterference != 0.22 {
 		t.Fatalf("roundtrip mismatch on TubeVaseAbstract strut fields: %+v", gotVase)
 	}
 	for d2 := range stage2.Vase2DDiagrams {

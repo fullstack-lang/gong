@@ -981,7 +981,7 @@ func WritePyGallerySuspensionData(sb *strings.Builder, plant *PlantAbstract) boo
 		})
 	}
 
-	hHoriz := vase.RelativeHorizontalRingsHeight * sideLength
+	hHoriz := EffectiveHorizontalRingsHeight(plant)
 	if hHoriz > 0 && len(layerConfigs) > 0 {
 		massiveBot0, _ := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, layerConfigs[0].ThetaOffset)
 		minYBottom := math.MaxFloat64

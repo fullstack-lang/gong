@@ -320,6 +320,7 @@ const (
 	STLExportOneRing
 	STLExportBottomRing
 	STLExportVaseTrapezeBaseAndFirstRing
+	STLExportStrut
 )
 
 func buildBaseRingSTL(resampledBaseBottom, resampledBaseTop []vector3, radialRepetitions int, thetaOffset float64) (massiveBottom, massiveTop []vector3) {
@@ -378,10 +379,18 @@ func GenerateSTLWithPart(plant *PlantAbstract, part STLExportPart) string {
 		solidName = plant.Name + "_bottom_ring"
 	case STLExportVaseTrapezeBaseAndFirstRing:
 		solidName = plant.Name + "_base_first_ring"
+	case STLExportStrut:
+		solidName = plant.Name + "_strut"
 	}
 
 	var sb strings.Builder
 	sb.WriteString(fmt.Sprintf("solid %s\n", solidName))
+
+	if part == STLExportStrut {
+		writeTelescopicStoolStrutSTL(&sb, plant)
+		sb.WriteString(fmt.Sprintf("endsolid %s\n", solidName))
+		return sb.String()
+	}
 
 	sideLength := 0.0
 	relativeRadialThickness := 0.0
@@ -567,6 +576,12 @@ func GenerateSTLWithPart(plant *PlantAbstract, part STLExportPart) string {
 					}
 				}
 				writeVaseTrapezeSTL(&sb, plant, resampledBaseBottom, resampledBaseTop, radialRepetitions, part, hasTrapezeConstantThickness)
+			} else if plant.PlantType == TelescopicStool && part == STLExportBottomRing {
+				writeTelescopicStoolRingSTL(&sb, plant, 0.0, 0.0, true, false, true, false)
+			} else if plant.PlantType == TelescopicStool && part == STLExportOneRing {
+				writeTelescopicStoolRingSTL(&sb, plant, 0.0, 0.0, false, false, true, true)
+			} else if plant.PlantType == TelescopicStool && part == STLExportTopRing {
+				writeTelescopicStoolRingSTL(&sb, plant, 0.0, 0.0, false, true, false, true)
 			} else if part == STLExportBottomRing {
 				massiveBottom, massiveTop := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, 0.0)
 				writeRibbonLayerSTL(&sb, massiveBottom, massiveTop, 0.0, thickness, radialRepetitions)
@@ -724,6 +739,20 @@ func GenerateSTLWithPart(plant *PlantAbstract, part STLExportPart) string {
 				}
 
 				for _, run := range activeShapeRuns {
+					if plant.PlantType == TelescopicStool {
+						for h, cfg := range run {
+							isBot := h == 0
+							isTop := h == len(run)-1
+							hasJ0 := h < len(run)-1
+							hasJ1 := h > 0
+							if len(run) == 1 {
+								hasJ0 = true
+								hasJ1 = true
+							}
+							writeTelescopicStoolRingSTL(&sb, plant, cfg.thetaOffset, cfg.dy, isBot, isTop, hasJ0, hasJ1)
+						}
+						continue
+					}
 					for h, cfg := range run {
 						massiveBottom, massiveTop := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, cfg.thetaOffset)
 						writeRibbonLayerSTL(&sb, massiveBottom, massiveTop, cfg.dy, thickness, radialRepetitions)

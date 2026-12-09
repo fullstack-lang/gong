@@ -169,6 +169,18 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				vase.RelativeStrutDiameter = DefaultTelescopicStoolRelativeStrutDiameter
 				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default RelativeStrutDiameter set to %.3f", plant.Name, DefaultTelescopicStoolRelativeStrutDiameter))
 			}
+			if vase.StrutHoleClearance <= 0.0 {
+				needCommit = true
+				if vase.StrutSnapInterference == 0.0 {
+					vase.StrutSnapInterference = DefaultTelescopicStoolStrutSnapInterference
+				}
+				vase.StrutHoleClearance = DefaultTelescopicStoolStrutHoleClearance
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default StrutHoleClearance set to %.2f", plant.Name, DefaultTelescopicStoolStrutHoleClearance))
+			}
+			if vase.StrutSnapInterference < 0.0 {
+				needCommit = true
+				vase.StrutSnapInterference = 0.0
+			}
 			if vase.StrutBottomJointPos < 0.0 {
 				needCommit = true
 				vase.StrutBottomJointPos = 0.0

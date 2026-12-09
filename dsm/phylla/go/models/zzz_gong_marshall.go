@@ -1933,6 +1933,8 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutBottomJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutBottomJointPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutTopJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutTopJointPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeStrutDiameter = %f", tubevaseabstractIdent, tubevaseabstract.RelativeStrutDiameter))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrutHoleClearance = %f", tubevaseabstractIdent, tubevaseabstract.StrutHoleClearance))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrutSnapInterference = %f", tubevaseabstractIdent, tubevaseabstract.StrutSnapInterference))
 		}
 	}
 	if stage != nil {
@@ -4283,6 +4285,8 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutBottomJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutBottomJointPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutTopJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutTopJointPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeStrutDiameter = %f", tubevaseabstractIdent, tubevaseabstract.RelativeStrutDiameter))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrutHoleClearance = %f", tubevaseabstractIdent, tubevaseabstract.StrutHoleClearance))
+			values.WriteString(fmt.Sprintf("\n\t%s.StrutSnapInterference = %f", tubevaseabstractIdent, tubevaseabstract.StrutSnapInterference))
 		}
 	}
 	if stage != nil {
@@ -8369,6 +8373,10 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallField(stage *Stage, fieldN
 		res = __gong__marshallFloat(ident, "StrutTopJointPos", tubevaseabstract.StrutTopJointPos)
 	case "RelativeStrutDiameter":
 		res = __gong__marshallFloat(ident, "RelativeStrutDiameter", tubevaseabstract.RelativeStrutDiameter)
+	case "StrutHoleClearance":
+		res = __gong__marshallFloat(ident, "StrutHoleClearance", tubevaseabstract.StrutHoleClearance)
+	case "StrutSnapInterference":
+		res = __gong__marshallFloat(ident, "StrutSnapInterference", tubevaseabstract.StrutSnapInterference)
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct TubeVaseAbstract", fieldName)
@@ -11121,6 +11129,8 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallAllFields(stage *Stage) (i
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutBottomJointPos"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutTopJointPos"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeStrutDiameter"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutHoleClearance"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutSnapInterference"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
