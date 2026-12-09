@@ -1,0 +1,8 @@
+vendor/
+go/cmd/git/git
+*-app-portable.html
+*-app-portable.zip
+.tmp_build/
+__debug_bin*
+*.exe
+.DS_Store

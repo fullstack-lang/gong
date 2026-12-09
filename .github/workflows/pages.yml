@@ -74,6 +74,13 @@ jobs:
           gong portable
           cp reqif-app-portable.html ../../../../../public-site/
           zip ../../../../../public-site/reqif-app-portable.zip reqif-app-portable.html
+
+      - name: Build git portable app
+        run: |
+          cd app/git/go/cmd/git
+          gong portable
+          cp git-app-portable.html ../../../../../public-site/
+          zip ../../../../../public-site/git-app-portable.zip git-app-portable.html
           
       - name: Build statemachines portable app
         run: |

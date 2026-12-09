@@ -830,6 +830,59 @@
             ]
         },
         {
+            "label": "app - git: gong generate",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/app/git/go/models"
+            },
+            "command": "gong",
+            "group": "build",
+            "args": [
+                "generate",
+                "--skipGoModCommands"
+            ]
+        },
+        {
+            "label": "app - git: gong portable",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/app/git"
+            },
+            "command": "gong",
+            "group": "build",
+            "args": [
+                "portable",
+                "go/cmd/git"
+            ]
+        },
+        {
+            "label": "app - git: go test ./...",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/app/git"
+            },
+            "command": "go",
+            "group": "build",
+            "args": [
+                "test",
+                "./..."
+            ]
+        },
+        {
+            "label": "app - git: go run . edit",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/app/git/go/cmd/git"
+            },
+            "command": "go",
+            "group": "build",
+            "args": [
+                "run",
+                ".",
+                "edit"
+            ]
+        },
+        {
             "label": "dsm - scenario: go run . edit",
             "type": "shell",
             "options": {

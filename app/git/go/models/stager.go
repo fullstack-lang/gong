@@ -1,0 +1,520 @@
+package models
+
+import (
+	"fmt"
+	"net/http"
+	"strings"
+	"sync"
+
+	"github.com/fullstack-lang/gong/app/git/go/fsbridge"
+	"github.com/fullstack-lang/gong/app/git/go/gitengine"
+
+	button "github.com/fullstack-lang/gong/lib/button/go/models"
+	button_stack "github.com/fullstack-lang/gong/lib/button/go/stack"
+
+	form "github.com/fullstack-lang/gong/lib/form/go/models"
+	form_stack "github.com/fullstack-lang/gong/lib/form/go/stack"
+
+	markdown "github.com/fullstack-lang/gong/lib/markdown/go/models"
+	markdown_stack "github.com/fullstack-lang/gong/lib/markdown/go/stack"
+
+	split "github.com/fullstack-lang/gong/lib/split/go/models"
+	split_stack "github.com/fullstack-lang/gong/lib/split/go/stack"
+
+	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
+	tree_stack "github.com/fullstack-lang/gong/lib/tree/go/stack"
+)
+
+const (
+	buttonStackName   = "git-buttons"
+	treeStackName     = "git-tree"
+	markdownStackName = "git-markdown"
+	formStackName     = "git-form"
+)
+
+type Stager struct {
+	mu sync.Mutex
+
+	stage      *Stage
+	splitStage *split.Stage
+	probeForm  ProbeIF
+
+	buttonStage   *button.Stage
+	treeStage     *tree.Stage
+	markdownStage *markdown.Stage
+	formStage     *form.Stage
+
+	engine   *gitengine.Engine
+	provider fsbridge.Provider
+
+	nativeDirInput string
+	defaultBranch  string
+	isBusy         bool
+}
+
+func NewStager(
+	r *http.ServeMux,
+	stage *Stage,
+	probeForm ProbeIF,
+) *Stager {
+	return NewStagerWithProvider(r, stage, probeForm, fsbridge.NewDefaultProvider(""))
+}
+
+func NewStagerWithProvider(
+	r *http.ServeMux,
+	stage *Stage,
+	probeForm ProbeIF,
+	provider fsbridge.Provider,
+) *Stager {
+	stager := &Stager{
+		stage:         stage,
+		probeForm:     probeForm,
+		engine:        gitengine.NewEngine(),
+		provider:      provider,
+		defaultBranch: "main",
+	}
+
+	stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
+	stager.buttonStage = button_stack.NewStack(r, buttonStackName, "", "", "", true, true).Stage
+	stager.treeStage = tree_stack.NewStack(r, treeStackName, "", "", "", true, true).Stage
+	stager.markdownStage = markdown_stack.NewStack(r, markdownStackName, "", "", "", true, true).Stage
+	stager.formStage = form_stack.NewStack(r, formStackName, "", "", "", true, true).Stage
+
+	stager.ensureRepositoryObjectLocked()
+	stager.createViews()
+
+	stager.stage.RegisterAfterCommit(func(*Stage) {
+		stager.refreshViews()
+	})
+
+	stager.refreshViews()
+	return stager
+}
+
+func (stager *Stager) GetRepository() *Repository {
+	stager.mu.Lock()
+	defer stager.mu.Unlock()
+	return stager.ensureRepositoryObjectLocked()
+}
+
+func (stager *Stager) ensureRepositoryObjectLocked() *Repository {
+	repos := stager.stage.GetInstancesSorted[*Repository]()
+	if len(repos) > 0 {
+		return repos[0]
+	}
+
+	savedName, savedEmail := "", ""
+	if stager.provider != nil {
+		savedName, savedEmail = stager.provider.LoadAuthorPrefs()
+	}
+	if savedName == "" {
+		savedName = "Browser User"
+	}
+	if savedEmail == "" {
+		savedEmail = "user@browser.local"
+	}
+
+	repo := (&Repository{
+		Name:                   "No directory opened",
+		RepoState:              RepoStateNoDirectory,
+		AuthorName:             savedName,
+		AuthorEmail:            savedEmail,
+		AutoStageAll:           true,
+		SelectionKind:          SelectionOverview,
+		IsStagedNodeExpanded:   true,
+		IsUnstagedNodeExpanded: true,
+		IsCommitsNodeExpanded:  true,
+	}).Stage(stager.stage)
+	return repo
+}
+
+func (stager *Stager) refreshViews() {
+	stager.updateTabTitle()
+	stager.uxButtons()
+	stager.uxTree()
+	stager.uxMarkdown()
+	stager.uxForm()
+	if stager.probeForm != nil {
+		stager.probeForm.Refresh()
+	}
+}
+
+func (stager *Stager) syncDomainFromEngineLocked(banner string) {
+	repo := stager.ensureRepositoryObjectLocked()
+
+	// Clear old child instances before re-populating from fresh inspection
+	for _, fs := range stager.stage.GetInstancesSorted[*FileStatus]() {
+		fs.Unstage(stager.stage)
+	}
+	for _, ce := range stager.stage.GetInstancesSorted[*CommitEntry]() {
+		ce.Unstage(stager.stage)
+	}
+	repo.StagedFiles = nil
+	repo.UnstagedFiles = nil
+	repo.Commits = nil
+
+	insp, err := stager.engine.InspectState()
+	if err != nil {
+		repo.StatusBanner = fmt.Sprintf("Error inspecting repository: %v", err)
+		return
+	}
+
+	if !insp.HasDirectory {
+		repo.Name = "No directory opened"
+		repo.RepoState = RepoStateNoDirectory
+		repo.BranchName = ""
+		repo.HeadShortHash = ""
+		repo.TotalFilesCount = 0
+		if banner != "" {
+			repo.StatusBanner = banner
+		}
+		return
+	}
+
+	repo.Name = insp.DirName
+	repo.TotalFilesCount = insp.TotalWorktreeFiles
+
+	if !insp.IsInitialized {
+		repo.RepoState = RepoStateUninitialized
+		repo.BranchName = ""
+		repo.HeadShortHash = ""
+		repo.SelectionKind = SelectionOverview
+		repo.SelectedKey = ""
+		if banner != "" {
+			repo.StatusBanner = banner
+		}
+		return
+	}
+
+	repo.RepoState = RepoStateReady
+	repo.BranchName = insp.BranchName
+	repo.HeadShortHash = insp.HeadShortHash
+
+	// Adopt .git/config user details when current values are still defaults or empty
+	if insp.ConfigAuthorName != "" && (repo.AuthorName == "" || repo.AuthorName == "Browser User") {
+		repo.AuthorName = insp.ConfigAuthorName
+	}
+	if insp.ConfigAuthorEmail != "" && (repo.AuthorEmail == "" || repo.AuthorEmail == "user@browser.local") {
+		repo.AuthorEmail = insp.ConfigAuthorEmail
+	}
+
+	for _, sf := range insp.StagedFiles {
+		fsObj := (&FileStatus{
+			Name:        fmt.Sprintf("[Staged %s] %s", sf.StatusCode, sf.Path),
+			FilePath:    sf.Path,
+			Area:        FileAreaStaged,
+			StatusCode:  sf.StatusCode,
+			IsStaged:    true,
+			IsBinary:    sf.IsBinary,
+			Additions:   sf.Additions,
+			Deletions:   sf.Deletions,
+			UnifiedDiff: sf.UnifiedDiff,
+		}).Stage(stager.stage)
+		repo.StagedFiles = append(repo.StagedFiles, fsObj)
+	}
+
+	for _, uf := range insp.UnstagedFiles {
+		fsObj := (&FileStatus{
+			Name:        fmt.Sprintf("[Worktree %s] %s", uf.StatusCode, uf.Path),
+			FilePath:    uf.Path,
+			Area:        FileAreaUnstaged,
+			StatusCode:  uf.StatusCode,
+			IsStaged:    false,
+			IsBinary:    uf.IsBinary,
+			Additions:   uf.Additions,
+			Deletions:   uf.Deletions,
+			UnifiedDiff: uf.UnifiedDiff,
+		}).Stage(stager.stage)
+		repo.UnstagedFiles = append(repo.UnstagedFiles, fsObj)
+	}
+
+	for _, c := range insp.Commits {
+		ceObj := (&CommitEntry{
+			Name:         fmt.Sprintf("%s %s", c.ShortHash, c.Subject),
+			Hash:         c.Hash,
+			ShortHash:    c.ShortHash,
+			Subject:      c.Subject,
+			Message:      c.Message,
+			AuthorName:   c.AuthorName,
+			AuthorEmail:  c.AuthorEmail,
+			CommittedAt:  c.CommittedAt,
+			FilesChanged: c.FilesChanged,
+			Additions:    c.Additions,
+			Deletions:    c.Deletions,
+			UnifiedPatch: c.UnifiedPatch,
+		}).Stage(stager.stage)
+		repo.Commits = append(repo.Commits, ceObj)
+	}
+
+	// Validate current selection still exists; fall back sensibly if it disappeared after staging/committing
+	stager.ensureValidSelectionLocked(repo)
+
+	if banner != "" {
+		repo.StatusBanner = banner
+	}
+}
+
+func fileSelectionKey(area FileAreaEnum, relPath string) string {
+	return string(area) + ":" + relPath
+}
+
+func (stager *Stager) ensureValidSelectionLocked(repo *Repository) {
+	switch repo.SelectionKind {
+	case SelectionFile:
+		for _, f := range repo.StagedFiles {
+			if fileSelectionKey(FileAreaStaged, f.FilePath) == repo.SelectedKey {
+				return
+			}
+		}
+		for _, f := range repo.UnstagedFiles {
+			if fileSelectionKey(FileAreaUnstaged, f.FilePath) == repo.SelectedKey {
+				return
+			}
+		}
+		// Check if same path moved between unstaged <-> staged
+		if _, pathPart, ok := strings.Cut(repo.SelectedKey, ":"); ok && pathPart != "" {
+			for _, f := range repo.StagedFiles {
+				if f.FilePath == pathPart {
+					repo.SelectedKey = fileSelectionKey(FileAreaStaged, f.FilePath)
+					return
+				}
+			}
+			for _, f := range repo.UnstagedFiles {
+				if f.FilePath == pathPart {
+					repo.SelectedKey = fileSelectionKey(FileAreaUnstaged, f.FilePath)
+					return
+				}
+			}
+		}
+		repo.SelectionKind = SelectionOverview
+		repo.SelectedKey = ""
+	case SelectionCommit:
+		for _, c := range repo.Commits {
+			if c.Hash == repo.SelectedKey {
+				return
+			}
+		}
+		repo.SelectionKind = SelectionOverview
+		repo.SelectedKey = ""
+	}
+}
+
+// --- Action handlers ---
+
+func (stager *Stager) handleOpenDirectoryClick() {
+	if stager.provider == nil {
+		return
+	}
+	// OpenDirectory MUST be invoked synchronously before spawning goroutines so WASM
+	// preserves transient user activation for window.showDirectoryPicker().
+	stager.provider.OpenDirectory(func(res fsbridge.DirectoryReadResult) {
+		stager.handleDirectoryLoaded(res, "Opened")
+	})
+}
+
+func (stager *Stager) handleRefreshDirectoryClick() {
+	if stager.provider == nil {
+		return
+	}
+	stager.provider.RefreshDirectory(func(res fsbridge.DirectoryReadResult) {
+		stager.handleDirectoryLoaded(res, "Refreshed")
+	})
+}
+
+func (stager *Stager) handleOpenNativePath(dirPath string) {
+	if stager.provider == nil {
+		return
+	}
+	stager.mu.Lock()
+	stager.nativeDirInput = strings.TrimSpace(dirPath)
+	stager.mu.Unlock()
+
+	stager.provider.SetNativePath(dirPath, func(res fsbridge.DirectoryReadResult) {
+		stager.handleDirectoryLoaded(res, "Opened")
+	})
+}
+
+func (stager *Stager) handleDirectoryLoaded(res fsbridge.DirectoryReadResult, verb string) {
+	if res.Aborted {
+		return
+	}
+	stager.mu.Lock()
+	defer stager.mu.Unlock()
+
+	repo := stager.ensureRepositoryObjectLocked()
+	if res.Err != nil {
+		repo.StatusBanner = fmt.Sprintf("⚠️ %v", res.Err)
+		stager.stage.Commit()
+		return
+	}
+
+	if err := stager.engine.LoadDirectory(res.DirName, res.Files); err != nil {
+		repo.StatusBanner = fmt.Sprintf("⚠️ Failed loading %s/: %v", res.DirName, err)
+		stager.stage.Commit()
+		return
+	}
+
+	stager.syncDomainFromEngineLocked(fmt.Sprintf("%s directory '%s/' (%d files scanned).", verb, res.DirName, len(res.Files)))
+	// Auto-select first changed file on load if repository is dirty
+	if repo.RepoState == RepoStateReady && repo.SelectionKind == SelectionOverview {
+		if len(repo.UnstagedFiles) > 0 {
+			repo.SelectionKind = SelectionFile
+			repo.SelectedKey = fileSelectionKey(FileAreaUnstaged, repo.UnstagedFiles[0].FilePath)
+		} else if len(repo.StagedFiles) > 0 {
+			repo.SelectionKind = SelectionFile
+			repo.SelectedKey = fileSelectionKey(FileAreaStaged, repo.StagedFiles[0].FilePath)
+		}
+	}
+	stager.stage.Commit()
+}
+
+func (stager *Stager) applyEngineDeltaAndRefresh(delta gitengine.DiskDelta, successBanner string, onBeforeSync func(*Repository)) {
+	if stager.provider == nil {
+		stager.mu.Lock()
+		stager.engine.MarkDeltaSynced(delta)
+		repo := stager.ensureRepositoryObjectLocked()
+		if onBeforeSync != nil {
+			onBeforeSync(repo)
+		}
+		stager.syncDomainFromEngineLocked(successBanner)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+
+	stager.provider.ApplyDelta(delta, func(err error) {
+		stager.mu.Lock()
+		defer stager.mu.Unlock()
+
+		repo := stager.ensureRepositoryObjectLocked()
+		if err != nil {
+			stager.syncDomainFromEngineLocked(fmt.Sprintf("⚠️ Disk sync error: %v", err))
+			stager.stage.Commit()
+			return
+		}
+
+		stager.engine.MarkDeltaSynced(delta)
+		if onBeforeSync != nil {
+			onBeforeSync(repo)
+		}
+		stager.syncDomainFromEngineLocked(successBanner)
+		stager.stage.Commit()
+	})
+}
+
+func (stager *Stager) handleInitRepo(branchName string) {
+	if strings.TrimSpace(branchName) == "" {
+		branchName = "main"
+	}
+	delta, err := stager.engine.InitRepo(branchName)
+	if err != nil {
+		stager.mu.Lock()
+		repo := stager.ensureRepositoryObjectLocked()
+		repo.StatusBanner = fmt.Sprintf("⚠️ %v", err)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+
+	banner := fmt.Sprintf("✅ Initialized Git repository on branch '%s' (%d .git files written).", branchName, len(delta.Writes))
+	stager.applyEngineDeltaAndRefresh(delta, banner, nil)
+}
+
+func (stager *Stager) handleStageFile(relPath string) {
+	delta, err := stager.engine.StageFile(relPath)
+	if err != nil {
+		stager.mu.Lock()
+		stager.ensureRepositoryObjectLocked().StatusBanner = fmt.Sprintf("⚠️ %v", err)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+	stager.applyEngineDeltaAndRefresh(delta, fmt.Sprintf("Staged %s", relPath), nil)
+}
+
+func (stager *Stager) handleUnstageFile(relPath string) {
+	delta, err := stager.engine.UnstageFile(relPath)
+	if err != nil {
+		stager.mu.Lock()
+		stager.ensureRepositoryObjectLocked().StatusBanner = fmt.Sprintf("⚠️ %v", err)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+	stager.applyEngineDeltaAndRefresh(delta, fmt.Sprintf("Unstaged %s", relPath), nil)
+}
+
+func (stager *Stager) handleStageAll() {
+	delta, err := stager.engine.StageAll()
+	if err != nil {
+		stager.mu.Lock()
+		stager.ensureRepositoryObjectLocked().StatusBanner = fmt.Sprintf("⚠️ %v", err)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+	stager.applyEngineDeltaAndRefresh(delta, "Staged all working-tree changes.", nil)
+}
+
+func (stager *Stager) handleUnstageAll() {
+	delta, err := stager.engine.UnstageAll()
+	if err != nil {
+		stager.mu.Lock()
+		stager.ensureRepositoryObjectLocked().StatusBanner = fmt.Sprintf("⚠️ %v", err)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+	stager.applyEngineDeltaAndRefresh(delta, "Unstaged all files.", nil)
+}
+
+func (stager *Stager) handleDiscardFile(relPath string) {
+	delta, err := stager.engine.DiscardFileChanges(relPath)
+	if err != nil {
+		stager.mu.Lock()
+		stager.ensureRepositoryObjectLocked().StatusBanner = fmt.Sprintf("⚠️ %v", err)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+	stager.applyEngineDeltaAndRefresh(delta, fmt.Sprintf("Discarded working-tree changes in %s.", relPath), nil)
+}
+
+func (stager *Stager) handleCommit(authorName, authorEmail, commitMsg string, autoStageAll bool) {
+	authorName = strings.TrimSpace(authorName)
+	authorEmail = strings.TrimSpace(authorEmail)
+	commitMsg = strings.TrimSpace(commitMsg)
+
+	stager.mu.Lock()
+	repo := stager.ensureRepositoryObjectLocked()
+	repo.AuthorName = authorName
+	repo.AuthorEmail = authorEmail
+	repo.CommitMessage = commitMsg
+	repo.AutoStageAll = autoStageAll
+	stager.mu.Unlock()
+
+	if stager.provider != nil {
+		stager.provider.SaveAuthorPrefs(authorName, authorEmail)
+	}
+
+	hash, delta, err := stager.engine.Commit(authorName, authorEmail, commitMsg, autoStageAll)
+	if err != nil {
+		stager.mu.Lock()
+		stager.ensureRepositoryObjectLocked().StatusBanner = fmt.Sprintf("⚠️ Commit aborted: %v", err)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+
+	fullHash := hash.String()
+	shortHash := fullHash
+	if len(shortHash) > 7 {
+		shortHash = shortHash[:7]
+	}
+	banner := fmt.Sprintf("✅ Created commit %s (%d .git files synced to disk).", shortHash, len(delta.Writes))
+	stager.applyEngineDeltaAndRefresh(delta, banner, func(r *Repository) {
+		r.CommitMessage = ""
+		r.SelectionKind = SelectionCommit
+		r.SelectedKey = fullHash
+	})
+}

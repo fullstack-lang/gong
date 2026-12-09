@@ -36,6 +36,10 @@
 - [Scenario](https://fullstack-lang.github.io/gong/scenario-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/scenario-app-portable.zip)): exploration of operational scenarios, actor state evolutions, timeline trajectories, and parameter trade-offs.
 - [Floss](https://fullstack-lang.github.io/gong/floss-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/floss-app-portable.zip)): analysis of system complexity, performance, and effort trade-offs (based on de Weck's FLOSS equations).
 
+## Configuration and Version Management
+
+- **Browser-native Git repository management**: [Git](https://fullstack-lang.github.io/gong/git-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/git-app-portable.zip)) enables opening local directories via the browser File System Access API, initializing `.git` repositories (`git init`), inspecting unified working-tree and staged diffs, staging/unstaging files, authoring commits, and browsing commit history entirely in WebAssembly without requiring a local Git installation.
+
 ## Stage Inspection and Diagnostics
 
 Diagrams are rendered using Scalable Vector Graphics (SVG). Gong provides a Go-based representation (Go stage) for SVG rendering.
