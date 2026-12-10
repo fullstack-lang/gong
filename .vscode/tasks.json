@@ -200,7 +200,7 @@
             "group": "build"
         },
         {
-            "label": "dsm - barrgraph: go run . edit data/cubism and abstract art.go",
+            "label": "dsm - barrgraph: go run . edit data/cubism_and_abstract_art.go",
             "type": "shell",
             "options": {
                 "cwd": "dsm/barrgraph/go/cmd/barrgraph"
@@ -210,7 +210,7 @@
                 "run",
                 ".",
                 "edit",
-                "data/cubism and abstract art.go"
+                "data/cubism_and_abstract_art.go"
             ],
             "group": "build"
         },
@@ -303,7 +303,7 @@
             "group": "build"
         },
         {
-            "label": "dsm - capture: go run . edit data/capture_process.go",
+            "label": "dsm - capture: go run . edit data/simple_dsm_workbench.go",
             "type": "shell",
             "options": {
                 "cwd": "dsm/capture/go/cmd/capture"
@@ -313,12 +313,12 @@
                 "run",
                 ".",
                 "edit",
-                "data/capture_process.go"
+                "data/simple_dsm_workbench.go"
             ],
             "group": "build"
         },
         {
-            "label": "dsm - capture: go run . edit data/15288.go",
+            "label": "dsm - capture: go run . edit data/iso_15288_lifecycle.go",
             "type": "shell",
             "options": {
                 "cwd": "dsm/capture/go/cmd/capture"
@@ -328,7 +328,7 @@
                 "run",
                 ".",
                 "edit",
-                "data/15288.go"
+                "data/iso_15288_lifecycle.go"
             ],
             "group": "build"
         },
@@ -565,7 +565,7 @@
             "group": "build"
         },
         {
-            "label": "dsm - process: go run . edit data/issue1507.go",
+            "label": "dsm - process: go run . edit data/lara.go",
             "type": "shell",
             "options": {
                 "cwd": "./dsm/process/go/cmd/process"
@@ -575,7 +575,7 @@
                 "run",
                 ".",
                 "edit",
-                "data/issue1507.go"
+                "data/lara.go"
             ],
             "group": "build"
         },
@@ -597,7 +597,7 @@
             "group": "build"
         },
         {
-            "label": "dsm - process: go run . edit --dir --skip-go-mod ../../archi/go/cmd/archi/data/atcc",
+            "label": "dsm - process: go run . edit --dir --skip-go-mod ../../../../archi/go/cmd/archi/data/atcc",
             "type": "shell",
             "options": {
                 "cwd": "./dsm/process/go/cmd/process"
@@ -609,7 +609,7 @@
                 "edit",
                 "--dir",
                 "--skip-go-mod",
-                "../../archi/go/cmd/archi/data/atcc"
+                "../../../../archi/go/cmd/archi/data/atcc"
             ],
             "group": "build"
         },
@@ -661,7 +661,7 @@
             "group": "build"
         },
         {
-            "label": "dsm - project: go run . edit data/starline_report.go",
+            "label": "dsm - project: go run . edit data/starline_program.go",
             "type": "shell",
             "options": {
                 "cwd": "./dsm/project/go/cmd/project"
@@ -671,12 +671,12 @@
                 "run",
                 ".",
                 "edit",
-                "data/starline_report.go"
+                "data/starline_program.go"
             ],
             "group": "build"
         },
         {
-            "label": "dsm - project: go run . edit data/eurocontol.go",
+            "label": "dsm - project: go run . edit data/eurocontrol_nmd.go",
             "type": "shell",
             "options": {
                 "cwd": "./dsm/project/go/cmd/project"
@@ -686,12 +686,12 @@
                 "run",
                 ".",
                 "edit",
-                "data/eurocontol.go"
+                "data/eurocontrol_nmd.go"
             ],
             "group": "build"
         },
         {
-            "label": "dsm - project: go run . edit data/schedule.go",
+            "label": "dsm - project: go run . edit data/simple_product_launch.go",
             "type": "shell",
             "options": {
                 "cwd": "./dsm/project/go/cmd/project"
@@ -701,12 +701,12 @@
                 "run",
                 ".",
                 "edit",
-                "data/schedule.go"
+                "data/simple_product_launch.go"
             ],
             "group": "build"
         },
         {
-            "label": "dsm - project: go run . edit data/complex_schedule.go",
+            "label": "dsm - project: go run . edit data/cloud_platform_migration.go",
             "type": "shell",
             "options": {
                 "cwd": "./dsm/project/go/cmd/project"
@@ -716,37 +716,7 @@
                 "run",
                 ".",
                 "edit",
-                "data/complex_schedule.go"
-            ],
-            "group": "build"
-        },
-        {
-            "label": "dsm - project: go run . edit data/issue1428.go",
-            "type": "shell",
-            "options": {
-                "cwd": "./dsm/project/go/cmd/project"
-            },
-            "command": "go",
-            "args": [
-                "run",
-                ".",
-                "edit",
-                "data/issue1428.go"
-            ],
-            "group": "build"
-        },
-        {
-            "label": "dsm - project: go run . edit data/issue325_stager.go",
-            "type": "shell",
-            "options": {
-                "cwd": "./dsm/project/go/cmd/project"
-            },
-            "command": "go",
-            "args": [
-                "run",
-                ".",
-                "edit",
-                "data/issue325_stager.go"
+                "data/cloud_platform_migration.go"
             ],
             "group": "build"
         },
@@ -931,7 +901,7 @@
             "group": "build"
         },
         {
-            "label": "dsm - statemachines: go run . edit data/uxloop.go",
+            "label": "dsm - statemachines: go run . edit data/simple_traffic_lights.go",
             "type": "shell",
             "options": {
                 "cwd": "./dsm/statemachines/go/cmd/statemachines"
@@ -941,37 +911,7 @@
                 "run",
                 ".",
                 "edit",
-                "data/uxloop.go"
-            ],
-            "group": "build"
-        },
-        {
-            "label": "dsm - statemachines: go run . edit data/issue1415.go",
-            "type": "shell",
-            "options": {
-                "cwd": "./dsm/statemachines/go/cmd/statemachines"
-            },
-            "command": "go",
-            "args": [
-                "run",
-                ".",
-                "edit",
-                "data/issue1415.go"
-            ],
-            "group": "build"
-        },
-        {
-            "label": "dsm - statemachines: go run . edit data/issue1507.go",
-            "type": "shell",
-            "options": {
-                "cwd": "./dsm/statemachines/go/cmd/statemachines"
-            },
-            "command": "go",
-            "args": [
-                "run",
-                ".",
-                "edit",
-                "data/issue1507.go"
+                "data/simple_traffic_lights.go"
             ],
             "group": "build"
         },
@@ -991,7 +931,7 @@
             "group": "build"
         },
         {
-            "label": "dsm - statemachines: go run . edit data/two cliques.go",
+            "label": "dsm - statemachines: go run . edit data/atc_cpdlc_clearance.go",
             "type": "shell",
             "options": {
                 "cwd": "./dsm/statemachines/go/cmd/statemachines"
@@ -1001,7 +941,7 @@
                 "run",
                 ".",
                 "edit",
-                "data/two cliques.go"
+                "data/atc_cpdlc_clearance.go"
             ],
             "group": "build"
         },
@@ -1044,7 +984,7 @@
             "group": "build"
         },
         {
-            "label": "dsm - structure: go run . edit --dir --skip-go-mod ../../archi/go/cmd/archi/data/atcc",
+            "label": "dsm - structure: go run . edit --dir --skip-go-mod ../../../../archi/go/cmd/archi/data/atcc",
             "type": "shell",
             "options": {
                 "cwd": "./dsm/structure/go/cmd/structure"
@@ -1056,7 +996,7 @@
                 "edit",
                 "--dir",
                 "--skip-go-mod",
-                "../../archi/go/cmd/archi/data/atcc"
+                "../../../../archi/go/cmd/archi/data/atcc"
             ],
             "group": "build"
         },

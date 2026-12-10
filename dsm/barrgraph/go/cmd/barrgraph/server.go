@@ -12,7 +12,7 @@ import (
 	"github.com/fullstack-lang/gong/dsm/barrgraph/go/models"
 )
 
-//go:embed "data/cubism and abstract art.go"
+//go:embed data/cubism_and_abstract_art.go
 var stageGo string
 
 //go:embed data/*

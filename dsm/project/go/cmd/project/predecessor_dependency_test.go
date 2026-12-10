@@ -384,7 +384,7 @@ func TestDependencyArrowsLayerInTimeDiagram(t *testing.T) {
 
 func TestEditMultiStageIssue1337(t *testing.T) {
 	outPath := filepath.Join(t.TempDir(), "issue1337_out.go")
-	stack := level1stack.NewLevel1StackDelta("test_issue1337", "data/issue1337.go", outPath, false, false, false)
+	stack := level1stack.NewLevel1StackDelta("test_issue1337", "testdata/issue1337.go", outPath, false, false, false)
 	if stack == nil {
 		t.Fatal("expected non-nil stack")
 	}

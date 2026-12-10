@@ -184,17 +184,17 @@ func TestLibraryShapeDoubleClickEditableWhenAlreadySelected(t *testing.T) {
 }
 
 func TestParse15288Data(t *testing.T) {
-	data, err := os.ReadFile("../cmd/capture/data/15288.go")
+	data, err := os.ReadFile("../cmd/capture/data/iso_15288_lifecycle.go")
 	if err != nil {
-		t.Fatalf("failed to read 15288.go: %v", err)
+		t.Fatalf("failed to read iso_15288_lifecycle.go: %v", err)
 	}
 	stage := NewStage("test15288")
 	if err := ParseAstFromBytes(stage, data); err != nil {
-		t.Fatalf("failed to parse 15288.go: %v", err)
+		t.Fatalf("failed to parse iso_15288_lifecycle.go: %v", err)
 	}
 	libShapes := stage.GetInstancesSorted[*LibraryShape]()
 	if len(libShapes) != 64 {
-		t.Fatalf("expected 64 LibraryShapes in 15288.go, got %d", len(libShapes))
+		t.Fatalf("expected 64 LibraryShapes in iso_15288_lifecycle.go, got %d", len(libShapes))
 	}
 	for _, s := range libShapes {
 		if s.Library == nil {

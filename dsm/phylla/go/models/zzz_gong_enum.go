@@ -438,6 +438,8 @@ func (raytracescenekind RaytraceSceneKind) ToString() (res string) {
 	// insertion code per enum code
 	case RaytraceSceneSuspension:
 		res = "suspension"
+	case RaytraceSceneTelescopicStool:
+		res = "telescopic_stool"
 	case RaytraceSceneCrystalVase:
 		res = "crystal_vase"
 	case RaytraceSceneTerracePlanter:
@@ -466,6 +468,9 @@ func (raytracescenekind *RaytraceSceneKind) FromString(input string) (err error)
 	// insertion code per enum code
 	case "suspension":
 		*raytracescenekind = RaytraceSceneSuspension
+		return
+	case "telescopic_stool":
+		*raytracescenekind = RaytraceSceneTelescopicStool
 		return
 	case "crystal_vase":
 		*raytracescenekind = RaytraceSceneCrystalVase
@@ -505,6 +510,8 @@ func (raytracescenekind *RaytraceSceneKind) FromCodeString(input string) (err er
 	// insertion code per enum code
 	case "RaytraceSceneSuspension":
 		*raytracescenekind = RaytraceSceneSuspension
+	case "RaytraceSceneTelescopicStool":
+		*raytracescenekind = RaytraceSceneTelescopicStool
 	case "RaytraceSceneCrystalVase":
 		*raytracescenekind = RaytraceSceneCrystalVase
 	case "RaytraceSceneTerracePlanter":
@@ -535,6 +542,8 @@ func (raytracescenekind *RaytraceSceneKind) ToCodeString() (res string) {
 	// insertion code per enum code
 	case RaytraceSceneSuspension:
 		res = "RaytraceSceneSuspension"
+	case RaytraceSceneTelescopicStool:
+		res = "RaytraceSceneTelescopicStool"
 	case RaytraceSceneCrystalVase:
 		res = "RaytraceSceneCrystalVase"
 	case RaytraceSceneTerracePlanter:
@@ -563,6 +572,7 @@ func (raytracescenekind RaytraceSceneKind) Codes() (res []string) {
 
 	// insertion code per enum code
 	res = append(res, "RaytraceSceneSuspension")
+	res = append(res, "RaytraceSceneTelescopicStool")
 	res = append(res, "RaytraceSceneCrystalVase")
 	res = append(res, "RaytraceSceneTerracePlanter")
 	res = append(res, "RaytraceSceneStoolHaussmann")
@@ -582,6 +592,7 @@ func (raytracescenekind RaytraceSceneKind) CodeValues() (res []string) {
 
 	// insertion code per enum code
 	res = append(res, "suspension")
+	res = append(res, "telescopic_stool")
 	res = append(res, "crystal_vase")
 	res = append(res, "terrace_planter")
 	res = append(res, "stool_haussmann")
@@ -714,6 +725,8 @@ func (stlexportpart STLExportPart) ToInt() (res int) {
 		res = 3
 	case STLExportVaseTrapezeBaseAndFirstRing:
 		res = 4
+	case STLExportStrut:
+		res = 5
 	}
 	return
 }
@@ -737,6 +750,9 @@ func (stlexportpart *STLExportPart) FromInt(input int) (err error) {
 	case 4:
 		*stlexportpart = STLExportVaseTrapezeBaseAndFirstRing
 		return
+	case 5:
+		*stlexportpart = STLExportStrut
+		return
 	default:
 		return errUnkownEnum
 	}
@@ -756,6 +772,8 @@ func (stlexportpart *STLExportPart) FromCodeString(input string) (err error) {
 		*stlexportpart = STLExportBottomRing
 	case "STLExportVaseTrapezeBaseAndFirstRing":
 		*stlexportpart = STLExportVaseTrapezeBaseAndFirstRing
+	case "STLExportStrut":
+		*stlexportpart = STLExportStrut
 	default:
 		err = errUnkownEnum
 	}
@@ -776,6 +794,8 @@ func (stlexportpart *STLExportPart) ToCodeString() (res string) {
 		res = "STLExportBottomRing"
 	case STLExportVaseTrapezeBaseAndFirstRing:
 		res = "STLExportVaseTrapezeBaseAndFirstRing"
+	case STLExportStrut:
+		res = "STLExportStrut"
 	}
 	return
 }
@@ -790,11 +810,125 @@ func (stlexportpart STLExportPart) Codes() (res []string) {
 	res = append(res, "STLExportOneRing")
 	res = append(res, "STLExportBottomRing")
 	res = append(res, "STLExportVaseTrapezeBaseAndFirstRing")
+	res = append(res, "STLExportStrut")
 
 	return
 }
 
 func (stlexportpart STLExportPart) CodeValues() (res []int) {
+
+	res = make([]int, 0)
+
+	// insertion code per enum code
+	res = append(res, 0)
+	res = append(res, 1)
+	res = append(res, 2)
+	res = append(res, 3)
+	res = append(res, 4)
+	res = append(res, 5)
+
+	return
+}
+
+// Utility function for TelescopicRingFacetKind
+// if enum values are string, it is stored with the value
+// if enum values are int, they are stored with the code of the value
+func (telescopicringfacetkind TelescopicRingFacetKind) ToInt() (res int) {
+
+	// migration of former implementation of enum
+	switch telescopicringfacetkind {
+	// insertion code per enum code
+	case TelescopicFacetOuter:
+		res = 0
+	case TelescopicFacetInner:
+		res = 1
+	case TelescopicFacetTop:
+		res = 2
+	case TelescopicFacetBottom:
+		res = 3
+	case TelescopicFacetSocket:
+		res = 4
+	}
+	return
+}
+
+func (telescopicringfacetkind *TelescopicRingFacetKind) FromInt(input int) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case 0:
+		*telescopicringfacetkind = TelescopicFacetOuter
+		return
+	case 1:
+		*telescopicringfacetkind = TelescopicFacetInner
+		return
+	case 2:
+		*telescopicringfacetkind = TelescopicFacetTop
+		return
+	case 3:
+		*telescopicringfacetkind = TelescopicFacetBottom
+		return
+	case 4:
+		*telescopicringfacetkind = TelescopicFacetSocket
+		return
+	default:
+		return errUnkownEnum
+	}
+}
+
+func (telescopicringfacetkind *TelescopicRingFacetKind) FromCodeString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "TelescopicFacetOuter":
+		*telescopicringfacetkind = TelescopicFacetOuter
+	case "TelescopicFacetInner":
+		*telescopicringfacetkind = TelescopicFacetInner
+	case "TelescopicFacetTop":
+		*telescopicringfacetkind = TelescopicFacetTop
+	case "TelescopicFacetBottom":
+		*telescopicringfacetkind = TelescopicFacetBottom
+	case "TelescopicFacetSocket":
+		*telescopicringfacetkind = TelescopicFacetSocket
+	default:
+		err = errUnkownEnum
+	}
+	return
+}
+
+func (telescopicringfacetkind *TelescopicRingFacetKind) ToCodeString() (res string) {
+
+	switch *telescopicringfacetkind {
+	// insertion code per enum code
+	case TelescopicFacetOuter:
+		res = "TelescopicFacetOuter"
+	case TelescopicFacetInner:
+		res = "TelescopicFacetInner"
+	case TelescopicFacetTop:
+		res = "TelescopicFacetTop"
+	case TelescopicFacetBottom:
+		res = "TelescopicFacetBottom"
+	case TelescopicFacetSocket:
+		res = "TelescopicFacetSocket"
+	}
+	return
+}
+
+func (telescopicringfacetkind TelescopicRingFacetKind) Codes() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "TelescopicFacetOuter")
+	res = append(res, "TelescopicFacetInner")
+	res = append(res, "TelescopicFacetTop")
+	res = append(res, "TelescopicFacetBottom")
+	res = append(res, "TelescopicFacetSocket")
+
+	return
+}
+
+func (telescopicringfacetkind TelescopicRingFacetKind) CodeValues() (res []int) {
 
 	res = make([]int, 0)
 
@@ -1089,13 +1223,13 @@ type GongEnumStringPointer interface {
 type PointerToGongstructEnumStringField = GongEnumStringPointer
 
 type GongstructEnumIntField interface {
-	int | LayoutDirection | STLExportPart
+	int | LayoutDirection | STLExportPart | TelescopicRingFacetKind
 	Codes() []string
 	CodeValues() []int
 }
 
 type GongEnumIntPointer interface {
-	//insertion point for pointers to enum int types | *LayoutDirection | *STLExportPart
+	//insertion point for pointers to enum int types | *LayoutDirection | *STLExportPart | *TelescopicRingFacetKind
 	FromCodeString(input string) (err error)
 }
 

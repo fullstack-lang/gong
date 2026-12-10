@@ -11,7 +11,7 @@ import (
 	"github.com/fullstack-lang/gong/lib/wasmregistry"
 )
 
-//go:embed "data/cubism and abstract art.go"
+//go:embed data/cubism_and_abstract_art.go
 var stageGo string
 
 //go:embed data/*

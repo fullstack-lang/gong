@@ -328,7 +328,7 @@ func TestExportPPTX_TreeButtonAndHierarchy(t *testing.T) {
 }
 
 func TestExportPPTX_15288SampleDataset(t *testing.T) {
-	dataPath := filepath.Join("..", "cmd", "capture", "data", "15288.go")
+	dataPath := filepath.Join("..", "cmd", "capture", "data", "iso_15288_lifecycle.go")
 	rawBytes, err := os.ReadFile(dataPath)
 	if err != nil {
 		t.Fatalf("failed reading %s: %v", dataPath, err)
@@ -336,7 +336,7 @@ func TestExportPPTX_15288SampleDataset(t *testing.T) {
 
 	stage := NewStage("test15288Pptx")
 	if err := ParseAstFromBytes(stage, rawBytes); err != nil {
-		t.Fatalf("ParseAstFromBytes failed on 15288.go: %v", err)
+		t.Fatalf("ParseAstFromBytes failed on iso_15288_lifecycle.go: %v", err)
 	}
 	stage.ComputeReverseMaps()
 	stage.ComputeInstancesNb()
@@ -347,10 +347,10 @@ func TestExportPPTX_15288SampleDataset(t *testing.T) {
 
 	pptxBytes, slideCount, err := stager.GeneratePPTX(stager.GetRootLibrary())
 	if err != nil {
-		t.Fatalf("GeneratePPTX failed on 15288.go: %v", err)
+		t.Fatalf("GeneratePPTX failed on iso_15288_lifecycle.go: %v", err)
 	}
 	if slideCount != 35 {
-		t.Fatalf("expected 35 slides from 15288.go, got %d", slideCount)
+		t.Fatalf("expected 35 slides from iso_15288_lifecycle.go, got %d", slideCount)
 	}
 
 	assertValidPptxArchive(t, pptxBytes, 35)

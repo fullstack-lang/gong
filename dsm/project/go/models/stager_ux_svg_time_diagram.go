@@ -250,7 +250,9 @@ func (stager *Stager) generateTimeDiagram(diagram *Diagram, svgObject *svg.SVG) 
 				}
 				if taskGroupShape.GetFontColor() != "" {
 					laneText.Color = taskGroupShape.GetFontColor()
-					laneText.Stroke = taskGroupShape.GetFontColor()
+					if laneText.StrokeWidth > 0 {
+						laneText.Stroke = taskGroupShape.GetFontColor()
+					}
 				}
 			} else {
 				taskGroupShape.SetFontSize(laneText.FontSize)
@@ -583,7 +585,9 @@ func (stager *Stager) displayTaskTitle(task *Task, taskShape *TaskShape, diagram
 			}
 			if taskShape.GetFontColor() != "" {
 				barText.Color = taskShape.GetFontColor()
-				barText.Stroke = taskShape.GetFontColor()
+				if barText.StrokeWidth > 0 {
+					barText.Stroke = taskShape.GetFontColor()
+				}
 			}
 		} else {
 			taskShape.SetFontSize(barText.FontSize)
@@ -847,7 +851,9 @@ func (stager *Stager) displayMilestone(diagram *Diagram, task *Task, taskShape *
 				}
 				if taskShape.GetFontColor() != "" {
 					milestoneText.Color = taskShape.GetFontColor()
-					milestoneText.Stroke = taskShape.GetFontColor()
+					if milestoneText.StrokeWidth > 0 {
+						milestoneText.Stroke = taskShape.GetFontColor()
+					}
 				}
 			} else {
 				taskShape.SetFontSize(milestoneText.FontSize)

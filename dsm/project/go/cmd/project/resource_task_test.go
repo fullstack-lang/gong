@@ -201,14 +201,14 @@ func TestMigratedDataFilesParseCleanly(t *testing.T) {
 			if err != nil {
 				t.Fatalf("ParseAstFile(%q) failed: %v", f, err)
 			}
-			if filepath.Base(f) == "starline_report.go" {
+			if filepath.Base(f) == "starline_program.go" {
 				rts := stage.GetInstancesSorted[*models.ResourceTask]()
 				if len(rts) != 1 {
-					t.Fatalf("expected 1 migrated ResourceTask in starline_report.go, got %d", len(rts))
+					t.Fatalf("expected 1 migrated ResourceTask in starline_program.go, got %d", len(rts))
 				}
 				rtShapes := stage.GetInstancesSorted[*models.ResourceTaskShape]()
 				if len(rtShapes) != 1 || rtShapes[0].ResourceTask != rts[0] {
-					t.Fatalf("expected 1 migrated ResourceTaskShape pointing to ResourceTask in starline_report.go")
+					t.Fatalf("expected 1 migrated ResourceTaskShape pointing to ResourceTask in starline_program.go")
 				}
 			}
 		})

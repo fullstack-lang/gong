@@ -44,7 +44,7 @@ func (stager *Stager) ux_tree() {
 						continue
 					}
 					entryName := entry.Name()
-					if !strings.HasSuffix(entryName, ".go") {
+					if !strings.HasSuffix(entryName, ".go") || entryName == "stage.go" || entryName == "dummy.go" {
 						continue
 					}
 					examplesNode.Menu.Buttons = append(examplesNode.Menu.Buttons, &tree.Button{

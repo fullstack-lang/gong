@@ -219,9 +219,9 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) *svg.SVG {
 				dateText.Content += " - " + taskShape.Task.End.Format(dateFormat)
 			}
 
-			dateText.Stroke = svg.Black.ToString()
-			dateText.StrokeWidth = 1
-			dateText.StrokeOpacity = 1
+			dateText.Stroke = ""
+			dateText.StrokeWidth = 0
+			dateText.StrokeOpacity = 0
 			dateText.Color = svg.Black.ToString()
 			dateText.FillOpacity = 1
 			dateText.FontSize = "12px"

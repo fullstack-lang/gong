@@ -146,14 +146,14 @@
             ]
         },
         {
-            "name": "dsm - barrgraph: go run aviva stool",
+            "name": "dsm - barrgraph: go run aviva_stool",
             "type": "go",
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/dsm/barrgraph/go/cmd/barrgraph",
             "args": [
                 "edit",
-                "data/aviva stool.go"
+                "data/aviva_stool.go"
             ]
         },
         {
@@ -167,36 +167,36 @@
             ]
         },
         {
-            "name": "dsm - barrgraph: go run cubism and abstract art",
+            "name": "dsm - barrgraph: go run cubism_and_abstract_art",
             "type": "go",
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/dsm/barrgraph/go/cmd/barrgraph",
             "args": [
                 "edit",
-                "data/cubism and abstract art.go"
+                "data/cubism_and_abstract_art.go"
             ]
         },
         {
-            "name": "dsm - barrgraph: go run modern design",
+            "name": "dsm - barrgraph: go run modern_design",
             "type": "go",
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/dsm/barrgraph/go/cmd/barrgraph",
             "args": [
                 "edit",
-                "data/modern design.go"
+                "data/modern_design.go"
             ]
         },
         {
-            "name": "dsm - barrgraph: go run netherland golden century",
+            "name": "dsm - barrgraph: go run netherland_golden_century",
             "type": "go",
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/dsm/barrgraph/go/cmd/barrgraph",
             "args": [
                 "edit",
-                "data/netherland golden century.go"
+                "data/netherland_golden_century.go"
             ]
         },
         {
@@ -233,36 +233,36 @@
             ]
         },
         {
-            "name": "dsm - capture: go edit 15288.go",
+            "name": "dsm - capture: go edit iso_15288_lifecycle.go",
             "type": "go",
             "request": "launch",
             "mode": "debug",
             "program": "${workspaceFolder}/dsm/capture/go/cmd/capture",
             "args": [
                 "edit",
-                "data/15288.go"
+                "data/iso_15288_lifecycle.go"
             ]
         },
         {
-            "name": "dsm - capture: go edit statemachines.go",
+            "name": "dsm - capture: go edit sesar_tbo_conops.go",
             "type": "go",
             "request": "launch",
             "mode": "debug",
             "program": "${workspaceFolder}/dsm/capture/go/cmd/capture",
             "args": [
                 "edit",
-                "data/statemachines.go"
+                "data/sesar_tbo_conops.go"
             ]
         },
         {
-            "name": "dsm - capture: go edit capture_process.go",
+            "name": "dsm - capture: go edit simple_dsm_workbench.go",
             "type": "go",
             "request": "launch",
             "mode": "debug",
             "program": "${workspaceFolder}/dsm/capture/go/cmd/capture",
             "args": [
                 "edit",
-                "data/capture_process.go"
+                "data/simple_dsm_workbench.go"
             ]
         },
         {
@@ -291,30 +291,6 @@
             ]
         },
         {
-            "name": "dsm - process: go run issue1475.go",
-            "type": "go",
-            "request": "launch",
-            "mode": "auto",
-            "program": "${workspaceFolder}/dsm/process/go/cmd/process",
-            "args": [
-                "edit",
-                "data/issue1475.go",
-                "--embedded-diagrams=false"
-            ]
-        },
-        {
-            "name": "dsm - process: go run foo.go",
-            "type": "go",
-            "request": "launch",
-            "mode": "auto",
-            "program": "${workspaceFolder}/dsm/process/go/cmd/process",
-            "args": [
-                "edit",
-                "data/foo.go",
-                "--embedded-diagrams=false"
-            ]
-        },
-        {
             "name": "dsm - process: go run icao4444.go",
             "type": "go",
             "request": "launch",
@@ -327,38 +303,26 @@
             ]
         },
         {
-            "name": "dsm - process: go run ifps_ops.go",
+            "name": "dsm - process: go run lara.go",
             "type": "go",
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/dsm/process/go/cmd/process",
             "args": [
                 "edit",
-                "data/ifps_ops.go",
+                "data/lara.go",
                 "--embedded-diagrams=false"
             ]
         },
         {
-            "name": "dsm - process: go run rqs_spl_v1.go",
+            "name": "dsm - process: go run order_to_cash.go",
             "type": "go",
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/dsm/process/go/cmd/process",
             "args": [
                 "edit",
-                "data/rqs_spl_v1.go",
-                "--embedded-diagrams=false"
-            ]
-        },
-        {
-            "name": "dsm - process: go run rqs_spl_v2.go",
-            "type": "go",
-            "request": "launch",
-            "mode": "auto",
-            "program": "${workspaceFolder}/dsm/process/go/cmd/process",
-            "args": [
-                "edit",
-                "data/rqs_spl_v2.go",
+                "data/order_to_cash.go",
                 "--embedded-diagrams=false"
             ]
         },
@@ -411,7 +375,7 @@
             ]
         },
         {
-            "name": "dsm - project: go run issue1121.go",
+            "name": "dsm - project: go run simple_product_launch.go",
             "type": "go",
             "request": "launch",
             "mode": "auto",
@@ -419,11 +383,11 @@
             "args": [
                 "edit",
                 "--embedded-diagrams=false",
-                "data/issue1121.go"
+                "data/simple_product_launch.go"
             ]
         },
         {
-            "name": "dsm - project: go run issue1263.go",
+            "name": "dsm - project: go run cloud_platform_migration.go",
             "type": "go",
             "request": "launch",
             "mode": "auto",
@@ -431,11 +395,11 @@
             "args": [
                 "edit",
                 "--embedded-diagrams=false",
-                "data/issue1263.go"
+                "data/cloud_platform_migration.go"
             ]
         },
         {
-            "name": "dsm - project: go run issue1337.go",
+            "name": "dsm - project: go run eurocontrol_nmd.go",
             "type": "go",
             "request": "launch",
             "mode": "auto",
@@ -443,19 +407,7 @@
             "args": [
                 "edit",
                 "--embedded-diagrams=false",
-                "data/issue1337.go"
-            ]
-        },
-        {
-            "name": "dsm - project: go run simple.go",
-            "type": "go",
-            "request": "launch",
-            "mode": "auto",
-            "program": "${workspaceFolder}/dsm/project/go/cmd/project",
-            "args": [
-                "edit",
-                "--embedded-diagrams=false",
-                "data/simple.go"
+                "data/eurocontrol_nmd.go"
             ]
         },
         {
@@ -471,14 +423,14 @@
             ]
         },
         {
-            "name": "dsm - project: go run starlinereport",
+            "name": "dsm - project: go run starline_program.go",
             "type": "go",
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/dsm/project/go/cmd/project",
             "args": [
                 "edit",
-                "data/starline_report.go",
+                "data/starline_program.go",
                 "--embedded-diagrams=false"
             ]
         },
@@ -516,36 +468,25 @@
             ]
         },
         {
-            "name": "dsm - statemachines: go run . edit data/foo.go",
+            "name": "dsm - statemachines: go run . edit data/simple_traffic_lights.go",
             "type": "go",
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/dsm/statemachines/go/cmd/statemachines",
             "args": [
                 "edit",
-                "data/foo.go"
+                "data/simple_traffic_lights.go"
             ]
         },
         {
-            "name": "dsm - statemachines: go run . edit data/issue1366.go",
+            "name": "dsm - statemachines: go run . edit data/tcp_connection_rfc9293.go",
             "type": "go",
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/dsm/statemachines/go/cmd/statemachines",
             "args": [
                 "edit",
-                "data/issue1366.go"
-            ]
-        },
-        {
-            "name": "dsm - statemachines: go run . edit data/massive_probe_edit.go",
-            "type": "go",
-            "request": "launch",
-            "mode": "auto",
-            "program": "${workspaceFolder}/dsm/statemachines/go/cmd/statemachines",
-            "args": [
-                "edit",
-                "data/massive_probe_edit.go"
+                "data/tcp_connection_rfc9293.go"
             ]
         },
         {
@@ -557,17 +498,6 @@
             "args": [
                 "edit",
                 "data/stage.go"
-            ]
-        },
-        {
-            "name": "dsm - statemachines: go run . edit data/uxloop.go",
-            "type": "go",
-            "request": "launch",
-            "mode": "auto",
-            "program": "${workspaceFolder}/dsm/statemachines/go/cmd/statemachines",
-            "args": [
-                "edit",
-                "data/uxloop.go"
             ]
         },
         {

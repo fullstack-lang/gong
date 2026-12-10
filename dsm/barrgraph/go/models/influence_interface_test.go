@@ -17,10 +17,10 @@ func TestBarrgraphMigratedDataFiles(t *testing.T) {
 		filename       string
 		wantInfluences int
 	}{
-		{"aviva stool.go", 0},
-		{"cubism and abstract art.go", 49},
-		{"modern design.go", 15},
-		{"netherland golden century.go", 19},
+		{"aviva_stool.go", 0},
+		{"cubism_and_abstract_art.go", 49},
+		{"modern_design.go", 15},
+		{"netherland_golden_century.go", 19},
 		{"renaissance.go", 13},
 	}
 

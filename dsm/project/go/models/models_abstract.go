@@ -52,13 +52,13 @@ type Task struct {
 	//gong:accordion-end
 
 	//gong:accordion-start "Duration"
-	DurationYears  float64
-	DurationMonths float64
-	DurationWeeks  float64
-	DurationDays   float64
-	DurationHours  float64
-	//gong:accordion-end
 	IsEndDateComputedFromDuration bool
+	DurationYears                 float64
+	DurationMonths                float64
+	DurationWeeks                 float64
+	DurationDays                  float64
+	//gong:accordion-end
+	DurationHours float64
 
 	Inputs []*Product
 

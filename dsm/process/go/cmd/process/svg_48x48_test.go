@@ -472,7 +472,7 @@ func TestIssue1592_Lara2xStage(t *testing.T) {
 
 		genStager := models.NewStager(genStack.R, genStage, genStack.Probe)
 		genStage.Commit()
-		genStage.MarshallFile("data/lara_2x.go", "github.com/fullstack-lang/gong/dsm/process/go/models", "main")
+		genStage.MarshallFile("testdata/lara_2x.go", "github.com/fullstack-lang/gong/dsm/process/go/models", "main")
 
 		svgStr, maxX, maxY := genStager.GetSvgObject().GenerateString()
 		svgStr = strings.Replace(svgStr, `width="100%"`, fmt.Sprintf(`width="%.0f"`, maxX), 1)
@@ -480,8 +480,8 @@ func TestIssue1592_Lara2xStage(t *testing.T) {
 		_ = os.WriteFile("/tmp/lara_2x.svg", []byte(svgStr), 0644)
 	}
 
-	// Verify data/lara_2x.go loads cleanly and renders 2x icons across Participants, ExternalParticipants, Resources, and Datas
-	stack := level1stack.NewLevel1StackDelta("lara_2x_verify", "data/lara_2x.go", "", true, true, false)
+	// Verify testdata/lara_2x.go loads cleanly and renders 2x icons across Participants, ExternalParticipants, Resources, and Datas
+	stack := level1stack.NewLevel1StackDelta("lara_2x_verify", "testdata/lara_2x.go", "", true, true, false)
 	stager := models.NewStager(stack.R, stack.Stage, stack.Probe)
 
 	participant2xCount := 0
@@ -491,7 +491,7 @@ func TestIssue1592_Lara2xStage(t *testing.T) {
 		}
 	}
 	if participant2xCount != 3 {
-		t.Errorf("expected 3 Participants with IsSVG48x48=true in data/lara_2x.go, got %d", participant2xCount)
+		t.Errorf("expected 3 Participants with IsSVG48x48=true in testdata/lara_2x.go, got %d", participant2xCount)
 	}
 
 	resource2xCount := 0
@@ -501,7 +501,7 @@ func TestIssue1592_Lara2xStage(t *testing.T) {
 		}
 	}
 	if resource2xCount != 4 {
-		t.Errorf("expected 4 Resources with IsSVG48x48=true in data/lara_2x.go, got %d", resource2xCount)
+		t.Errorf("expected 4 Resources with IsSVG48x48=true in testdata/lara_2x.go, got %d", resource2xCount)
 	}
 
 	data2xCount := 0
@@ -511,12 +511,12 @@ func TestIssue1592_Lara2xStage(t *testing.T) {
 		}
 	}
 	if data2xCount != 7 {
-		t.Errorf("expected 7 Datas with IsSVG48x48=true in data/lara_2x.go, got %d", data2xCount)
+		t.Errorf("expected 7 Datas with IsSVG48x48=true in testdata/lara_2x.go, got %d", data2xCount)
 	}
 
 	svgObj := stager.GetSvgObject()
 	if svgObj == nil || len(svgObj.Layers) == 0 {
-		t.Fatalf("expected generated SVG object for data/lara_2x.go")
+		t.Fatalf("expected generated SVG object for testdata/lara_2x.go")
 	}
 	svgOut, _, _ := svgObj.GenerateString()
 	if !strings.Contains(svgOut, "scale(2 2)") || !strings.Contains(svgOut, "scale(1.5 1.5)") {

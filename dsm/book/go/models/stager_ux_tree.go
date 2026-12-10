@@ -73,7 +73,7 @@ func (stager *Stager) ux_tree() {
 		}
 		if entries, err := DataFS.ReadDir("data"); err == nil {
 			for _, entry := range entries {
-				if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || entry.Name() == "dummy.go" {
+				if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || entry.Name() == "dummy.go" || entry.Name() == "stage.go" {
 					continue
 				}
 				entryName := entry.Name()

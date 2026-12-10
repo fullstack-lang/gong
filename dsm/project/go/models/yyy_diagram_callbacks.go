@@ -442,9 +442,9 @@ func svgRect[CT interface {
 	title := new(svg.RectAnchoredText)
 	{
 		title.Name = abstractElement.GetName()
-		title.Stroke = svg.Black.ToString()
-		title.StrokeWidth = 1
-		title.StrokeOpacity = 1
+		title.Stroke = ""
+		title.StrokeWidth = 0
+		title.StrokeOpacity = 0
 		title.Color = svg.Black.ToString()
 		title.FillOpacity = 1
 
@@ -506,7 +506,9 @@ func syncRectPresentation(shape RectShapeInterface, rect *svg.Rect) {
 			}
 			if shape.GetFontColor() != "" {
 				title.Color = shape.GetFontColor()
-				title.Stroke = shape.GetFontColor()
+				if title.StrokeWidth > 0 {
+					title.Stroke = shape.GetFontColor()
+				}
 			}
 		}
 	} else {
@@ -821,7 +823,9 @@ func syncLinkPresentation(shape LinkShapeInterface, link *svg.Link) {
 			}
 			if shape.GetFontColor() != "" {
 				txt.Color = shape.GetFontColor()
-				txt.Stroke = shape.GetFontColor()
+				if txt.StrokeWidth > 0 {
+					txt.Stroke = shape.GetFontColor()
+				}
 			}
 		}
 		for _, txt := range link.TextAtArrowEnd {
@@ -830,7 +834,9 @@ func syncLinkPresentation(shape LinkShapeInterface, link *svg.Link) {
 			}
 			if shape.GetFontColor() != "" {
 				txt.Color = shape.GetFontColor()
-				txt.Stroke = shape.GetFontColor()
+				if txt.StrokeWidth > 0 {
+					txt.Stroke = shape.GetFontColor()
+				}
 			}
 		}
 		for _, txt := range link.TextAtCorner {
@@ -839,7 +845,9 @@ func syncLinkPresentation(shape LinkShapeInterface, link *svg.Link) {
 			}
 			if shape.GetFontColor() != "" {
 				txt.Color = shape.GetFontColor()
-				txt.Stroke = shape.GetFontColor()
+				if txt.StrokeWidth > 0 {
+					txt.Stroke = shape.GetFontColor()
+				}
 			}
 		}
 	} else {
