@@ -57,6 +57,10 @@ export * from './lib/linkanchoredtext-api'
 export * from './lib/linkanchoredtext'
 export * from './lib/linkanchoredtext.service'
 
+export * from './lib/menuitem-api'
+export * from './lib/menuitem'
+export * from './lib/menuitem.service'
+
 export * from './lib/path-api'
 export * from './lib/path'
 export * from './lib/path.service'

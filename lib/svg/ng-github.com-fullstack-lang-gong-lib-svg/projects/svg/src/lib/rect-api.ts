@@ -2,6 +2,7 @@
 // insertion point for imports
 import { ConditionAPI } from './condition-api'
 import { AnimateAPI } from './animate-api'
+import { MenuItemAPI } from './menuitem-api'
 import { RectAnchoredTextAPI } from './rectanchoredtext-api'
 import { RectAnchoredRectAPI } from './rectanchoredrect-api'
 import { RectAnchoredPathAPI } from './rectanchoredpath-api'
@@ -33,6 +34,8 @@ export class RectAPI {
 	Transform: string = ""
 	IsSelectable: boolean = false
 	IsSelected: boolean = false
+	IsHighlighted: boolean = false
+	IsFocused: boolean = false
 	CanHaveLeftHandle: boolean = false
 	HasLeftHandle: boolean = false
 	CanHaveRightHandle: boolean = false
@@ -77,6 +80,7 @@ export class RectPointersEncoding {
 	HoveringTrigger: number[] = []
 	DisplayConditions: number[] = []
 	Animations: number[] = []
+	MenuItems: number[] = []
 	RectAnchoredTexts: number[] = []
 	RectAnchoredRects: number[] = []
 	RectAnchoredPaths: number[] = []

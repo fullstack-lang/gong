@@ -151,6 +151,7 @@ func (stager *Stager) treeResourceinDiagram(diagram *Diagram, resource *Resource
 
 			resourceTaskShape, shapePresent := diagram.map_ResourceTask_ResourceTaskShape[rt]
 			taskNode.OnClick = func(frontNode *tree.Node) {
+				clearStagerNavigationHighlight(stager)
 				if stager.probeForm != nil {
 					stager.probeForm.FillUpFormFromGongstruct(rt, "ResourceTask")
 				}
@@ -162,8 +163,10 @@ func (stager *Stager) treeResourceinDiagram(diagram *Diagram, resource *Resource
 				stager.stage.CommitWithSuspendedCallbacks()
 			}
 
+			var taskHasShape bool
 			if task != nil {
-				if _, ok := diagram.map_Task_TaskShape[task]; ok {
+				_, taskHasShape = diagram.map_Task_TaskShape[task]
+				if taskHasShape {
 					if _, ok := diagram.map_Resource_ResourceShape[resource]; ok {
 						taskNode.IsCheckboxDisabled = false
 						taskNode.IsChecked = shapePresent
@@ -210,6 +213,7 @@ func (stager *Stager) treeResourceinDiagram(diagram *Diagram, resource *Resource
 					}
 				}
 			}
+			wireAssociationNodeNavigation(stager, diagram, taskNode, resourceTaskShape, resourceTaskShape, shapePresent, rt, task, taskHasShape, "resource:"+resource.Name)
 		}
 	}
 }

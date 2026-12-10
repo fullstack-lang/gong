@@ -251,21 +251,17 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 			inputProductNode.OnNameChange = stager.onNameChange(product)
 			inputProductNode.OnClick = onNodeClicked(stager, product)
 
+			_, inputProdHasShape := diagram.map_Product_ProductShape[product]
+			taskInputShape, hasInputLink := diagram.map_Task_TaskInputShape[taskProductKey{Task: task, Product: product}]
 			// if input task is present in diagram as well as the input product
 			// display the show/hide input relation button
-			if _, ok := diagram.map_Product_ProductShape[product]; ok {
+			if inputProdHasShape {
 				if _, ok := diagram.map_Task_TaskShape[task]; ok {
 
 					inputProductNode.HasCheckboxButton = true
+					inputProductNode.IsChecked = hasInputLink
 
-					taskProductKey := taskProductKey{
-						Task:    task,
-						Product: product,
-					}
-					taskInputShape, ok := diagram.map_Task_TaskInputShape[taskProductKey]
-					inputProductNode.IsChecked = ok
-
-					if ok {
+					if hasInputLink {
 						inputProductNode.CheckboxToolTipText = "Uncheck to remove shape from diagram"
 					} else {
 						inputProductNode.CheckboxToolTipText = "Check to shape to diagram"
@@ -299,7 +295,7 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 							},
 						},
 					}
-					if ok {
+					if hasInputLink {
 						if taskInputShape.GetIsHidden() {
 							inputProductNode.Buttons[0].Icon = string(buttons.BUTTON_visibility)
 							// inputProductNode.Buttons[0].SVGIcon = svgIconLinkVisibilityOn
@@ -310,6 +306,8 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 					}
 				}
 			}
+			wireAssociationNodeNavigation(stager, diagram, inputProductNode, taskInputShape, taskInputShape, hasInputLink, task, product, inputProdHasShape, "")
+			EnsureRenameIsFirst(inputProductNode)
 		}
 
 	}
@@ -341,21 +339,17 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 			outputProductNode.OnNameChange = stager.onNameChange(product)
 			outputProductNode.OnClick = onNodeClicked(stager, product)
 
+			_, outputProdHasShape := diagram.map_Product_ProductShape[product]
+			taskOutputShape, hasOutputLink := diagram.map_Task_TaskOutputShape[taskProductKey{Task: task, Product: product}]
 			// if output task is present in diagram as well as the output product
 			// display the show/hide output relation button
-			if _, ok := diagram.map_Product_ProductShape[product]; ok {
+			if outputProdHasShape {
 				if _, ok := diagram.map_Task_TaskShape[task]; ok {
 
 					outputProductNode.HasCheckboxButton = true
+					outputProductNode.IsChecked = hasOutputLink
 
-					taskProductKey := taskProductKey{
-						Task:    task,
-						Product: product,
-					}
-					taskOutputShape, ok := diagram.map_Task_TaskOutputShape[taskProductKey]
-					outputProductNode.IsChecked = ok
-
-					if ok {
+					if hasOutputLink {
 						outputProductNode.CheckboxToolTipText = "Uncheck to remove shape from diagram"
 					} else {
 						outputProductNode.CheckboxToolTipText = "Check to shape to diagram"
@@ -388,7 +382,7 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 							},
 						},
 					}
-					if ok {
+					if hasOutputLink {
 						if taskOutputShape.GetIsHidden() {
 							outputProductNode.Buttons[0].Icon = string(buttons.BUTTON_visibility)
 							outputProductNode.Buttons[0].ToolTipText = "Show link on diagram"
@@ -398,6 +392,8 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 					}
 				}
 			}
+			wireAssociationNodeNavigation(stager, diagram, outputProductNode, taskOutputShape, taskOutputShape, hasOutputLink, task, product, outputProdHasShape, "")
+			EnsureRenameIsFirst(outputProductNode)
 		}
 	}
 
@@ -429,21 +425,17 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 			predecessorNode.OnNameChange = stager.onNameChange(predecessor)
 			predecessorNode.OnClick = onNodeClicked(stager, predecessor)
 
+			_, predHasShape := diagram.map_Task_TaskShape[predecessor]
+			taskPredecessorShape, hasPredLink := diagram.map_Task_TaskPredecessorShape[taskPredecessorKey{Task: task, Predecessor: predecessor}]
 			// if predecessor task is present in diagram as well as the task
 			// display the show/hide predecessor relation button
-			if _, ok := diagram.map_Task_TaskShape[predecessor]; ok {
+			if predHasShape {
 				if _, ok := diagram.map_Task_TaskShape[task]; ok {
 
 					predecessorNode.HasCheckboxButton = true
+					predecessorNode.IsChecked = hasPredLink
 
-					taskPredecessorKey := taskPredecessorKey{
-						Task:        task,
-						Predecessor: predecessor,
-					}
-					taskPredecessorShape, ok := diagram.map_Task_TaskPredecessorShape[taskPredecessorKey]
-					predecessorNode.IsChecked = ok
-
-					if ok {
+					if hasPredLink {
 						predecessorNode.CheckboxToolTipText = "Uncheck to remove shape from diagram"
 					} else {
 						predecessorNode.CheckboxToolTipText = "Check to shape to diagram"
@@ -486,7 +478,7 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 							},
 						},
 					}
-					if ok {
+					if hasPredLink {
 						if taskPredecessorShape.GetIsHidden() {
 							predecessorNode.Buttons[0].Icon = string(buttons.BUTTON_visibility)
 							predecessorNode.Buttons[0].ToolTipText = "Show link on diagram"
@@ -496,6 +488,8 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 					}
 				}
 			}
+			wireAssociationNodeNavigation(stager, diagram, predecessorNode, taskPredecessorShape, taskPredecessorShape, hasPredLink, task, predecessor, predHasShape, "")
+			EnsureRenameIsFirst(predecessorNode)
 		}
 	}
 
@@ -534,6 +528,7 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 
 			resourceTaskShape, shapePresent := diagram.map_ResourceTask_ResourceTaskShape[rt]
 			resourceNode.OnClick = func(frontNode *tree.Node) {
+				clearStagerNavigationHighlight(stager)
 				if stager.probeForm != nil {
 					stager.probeForm.FillUpFormFromGongstruct(rt, "ResourceTask")
 				}
@@ -545,8 +540,10 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 				stager.stage.CommitWithSuspendedCallbacks()
 			}
 
+			var resHasShape bool
 			if resource != nil {
-				if _, ok := diagram.map_Resource_ResourceShape[resource]; ok {
+				_, resHasShape = diagram.map_Resource_ResourceShape[resource]
+				if resHasShape {
 					if _, ok := diagram.map_Task_TaskShape[task]; ok {
 						resourceNode.HasCheckboxButton = true
 						resourceNode.IsChecked = shapePresent
@@ -593,6 +590,8 @@ func (stager *Stager) treeTask(diagram *Diagram, task *Task, parentNode *tree.No
 					}
 				}
 			}
+			wireAssociationNodeNavigation(stager, diagram, resourceNode, resourceTaskShape, resourceTaskShape, shapePresent, rt, resource, resHasShape, "")
+			applyTreeNodeNavigationHighlight(stager, diagram, rt, "", resourceNode)
 		}
 	}
 }

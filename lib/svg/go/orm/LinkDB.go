@@ -79,6 +79,9 @@ type LinkPointersEncoding struct {
 
 	// field ControlPoints is a slice of pointers to another Struct (optional or 0..1)
 	ControlPoints IntSlice `gorm:"type:TEXT"`
+
+	// field MenuItems is a slice of pointers to another Struct (optional or 0..1)
+	MenuItems IntSlice `gorm:"type:TEXT"`
 }
 
 // LinkDB describes a link in the database
@@ -170,6 +173,14 @@ type LinkDB struct {
 	// Declation for basic field linkDB.Transform
 	Transform_Data sql.NullString
 
+	// Declation for basic field linkDB.IsHighlighted
+	// provide the sql storage for the boolan
+	IsHighlighted_Data sql.NullBool
+
+	// Declation for basic field linkDB.IsFocused
+	// provide the sql storage for the boolan
+	IsFocused_Data sql.NullBool
+
 	// Declation for basic field linkDB.MouseX
 	MouseX_Data sql.NullFloat64
 
@@ -251,11 +262,15 @@ type LinkWOP struct {
 
 	Transform string `xlsx:"25"`
 
-	MouseX float64 `xlsx:"26"`
+	IsHighlighted bool `xlsx:"26"`
 
-	MouseY float64 `xlsx:"27"`
+	IsFocused bool `xlsx:"27"`
 
-	MouseEventKey models.MouseEventKey `xlsx:"28"`
+	MouseX float64 `xlsx:"28"`
+
+	MouseY float64 `xlsx:"29"`
+
+	MouseEventKey models.MouseEventKey `xlsx:"30"`
 	// insertion for WOP pointer fields
 }
 
@@ -287,6 +302,8 @@ var Link_Fields = []string{
 	"StrokeDashArray",
 	"StrokeDashArrayWhenSelected",
 	"Transform",
+	"IsHighlighted",
+	"IsFocused",
 	"MouseX",
 	"MouseY",
 	"MouseEventKey",
@@ -570,6 +587,24 @@ func (backRepoLink *BackRepoLinkStruct) CommitPhaseTwoInstance(backRepo *BackRep
 				append(linkDB.LinkPointersEncoding.ControlPoints, int(controlpointAssocEnd_DB.ID))
 		}
 
+		// 1. reset
+		linkDB.LinkPointersEncoding.MenuItems = make([]int, 0)
+		// 2. encode
+		for _, menuitemAssocEnd := range link.MenuItems {
+			menuitemAssocEnd_DB :=
+				backRepo.BackRepoMenuItem.GetMenuItemDBFromMenuItemPtr(menuitemAssocEnd)
+
+			// the stage might be inconsistant, meaning that the menuitemAssocEnd_DB might
+			// be missing from the stage. In this case, the commit operation is robust
+			// An alternative would be to crash here to reveal the missing element.
+			if menuitemAssocEnd_DB == nil {
+				continue
+			}
+
+			linkDB.LinkPointersEncoding.MenuItems =
+				append(linkDB.LinkPointersEncoding.MenuItems, int(menuitemAssocEnd_DB.ID))
+		}
+
 		_, err := backRepoLink.db.Save(linkDB)
 		if err != nil {
 			log.Fatal(err)
@@ -787,6 +822,15 @@ func (linkDB *LinkDB) DecodePointers(backRepo *BackRepoStruct, link *models.Link
 		link.ControlPoints = append(link.ControlPoints, backRepo.BackRepoControlPoint.Map_ControlPointDBID_ControlPointPtr[uint(_ControlPointid)])
 	}
 
+	// This loop redeem link.MenuItems in the stage from the encode in the back repo
+	// It parses all MenuItemDB in the back repo and if the reverse pointer encoding matches the back repo ID
+	// it appends the stage instance
+	// 1. reset the slice
+	link.MenuItems = link.MenuItems[:0]
+	for _, _MenuItemid := range linkDB.LinkPointersEncoding.MenuItems {
+		link.MenuItems = append(link.MenuItems, backRepo.BackRepoMenuItem.Map_MenuItemDBID_MenuItemPtr[uint(_MenuItemid)])
+	}
+
 }
 
 // CommitLink allows commit of a single link (if already staged)
@@ -895,6 +939,12 @@ func (linkDB *LinkDB) CopyBasicFieldsFromLink(link *models.Link) {
 	linkDB.Transform_Data.String = link.Transform
 	linkDB.Transform_Data.Valid = true
 
+	linkDB.IsHighlighted_Data.Bool = link.IsHighlighted
+	linkDB.IsHighlighted_Data.Valid = true
+
+	linkDB.IsFocused_Data.Bool = link.IsFocused
+	linkDB.IsFocused_Data.Valid = true
+
 	linkDB.MouseX_Data.Float64 = link.MouseX
 	linkDB.MouseX_Data.Valid = true
 
@@ -983,6 +1033,12 @@ func (linkDB *LinkDB) CopyBasicFieldsFromLink_WOP(link *models.Link_WOP) {
 
 	linkDB.Transform_Data.String = link.Transform
 	linkDB.Transform_Data.Valid = true
+
+	linkDB.IsHighlighted_Data.Bool = link.IsHighlighted
+	linkDB.IsHighlighted_Data.Valid = true
+
+	linkDB.IsFocused_Data.Bool = link.IsFocused
+	linkDB.IsFocused_Data.Valid = true
 
 	linkDB.MouseX_Data.Float64 = link.MouseX
 	linkDB.MouseX_Data.Valid = true
@@ -1073,6 +1129,12 @@ func (linkDB *LinkDB) CopyBasicFieldsFromLinkWOP(link *LinkWOP) {
 	linkDB.Transform_Data.String = link.Transform
 	linkDB.Transform_Data.Valid = true
 
+	linkDB.IsHighlighted_Data.Bool = link.IsHighlighted
+	linkDB.IsHighlighted_Data.Valid = true
+
+	linkDB.IsFocused_Data.Bool = link.IsFocused
+	linkDB.IsFocused_Data.Valid = true
+
 	linkDB.MouseX_Data.Float64 = link.MouseX
 	linkDB.MouseX_Data.Valid = true
 
@@ -1111,6 +1173,8 @@ func (linkDB *LinkDB) CopyBasicFieldsToLink(link *models.Link) {
 	link.StrokeDashArray = linkDB.StrokeDashArray_Data.String
 	link.StrokeDashArrayWhenSelected = linkDB.StrokeDashArrayWhenSelected_Data.String
 	link.Transform = linkDB.Transform_Data.String
+	link.IsHighlighted = linkDB.IsHighlighted_Data.Bool
+	link.IsFocused = linkDB.IsFocused_Data.Bool
 	link.MouseX = linkDB.MouseX_Data.Float64
 	link.MouseY = linkDB.MouseY_Data.Float64
 	link.MouseEventKey.FromString(linkDB.MouseEventKey_Data.String)
@@ -1144,6 +1208,8 @@ func (linkDB *LinkDB) CopyBasicFieldsToLink_WOP(link *models.Link_WOP) {
 	link.StrokeDashArray = linkDB.StrokeDashArray_Data.String
 	link.StrokeDashArrayWhenSelected = linkDB.StrokeDashArrayWhenSelected_Data.String
 	link.Transform = linkDB.Transform_Data.String
+	link.IsHighlighted = linkDB.IsHighlighted_Data.Bool
+	link.IsFocused = linkDB.IsFocused_Data.Bool
 	link.MouseX = linkDB.MouseX_Data.Float64
 	link.MouseY = linkDB.MouseY_Data.Float64
 	link.MouseEventKey.FromString(linkDB.MouseEventKey_Data.String)
@@ -1178,6 +1244,8 @@ func (linkDB *LinkDB) CopyBasicFieldsToLinkWOP(link *LinkWOP) {
 	link.StrokeDashArray = linkDB.StrokeDashArray_Data.String
 	link.StrokeDashArrayWhenSelected = linkDB.StrokeDashArrayWhenSelected_Data.String
 	link.Transform = linkDB.Transform_Data.String
+	link.IsHighlighted = linkDB.IsHighlighted_Data.Bool
+	link.IsFocused = linkDB.IsFocused_Data.Bool
 	link.MouseX = linkDB.MouseX_Data.Float64
 	link.MouseY = linkDB.MouseY_Data.Float64
 	link.MouseEventKey.FromString(linkDB.MouseEventKey_Data.String)

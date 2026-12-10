@@ -39,11 +39,21 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("ClientOnY", instanceWithInferedType.ClientOnY, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		AssociationSliceToForm("SubButtons", instanceWithInferedType, &instanceWithInferedType.SubButtons, formGroup, probe)
 		formDivDivider := (&form.FormDiv{
 			Name:       "",
 			IsADivider: true,
 		}).Stage(probe.formStage)
 		formGroup.FormDivs = append(formGroup.FormDivs, formDivDivider)
+		AssociationReverseSliceToForm(
+			"Button",
+			"SubButtons",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Button) []*models.Button {
+				return owner.SubButtons
+			})
 		AssociationReverseSliceToForm(
 			"Menu",
 			"Buttons",
@@ -85,6 +95,8 @@ func FillUpForm(
 		EnumTypeStringToForm("FontStyle", instanceWithInferedType.FontStyle, instanceWithInferedType, probe.formStage, formGroup)
 		InterfaceFieldToForm("Impl", instanceWithInferedType.Impl, __gong__getCandidates_NodeImplInterface, "NodeImplInterface", formGroup, probe)
 		BasicFieldtoForm("BackgroundColor", instanceWithInferedType.BackgroundColor, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsFocused", instanceWithInferedType.IsFocused, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsExpanded", instanceWithInferedType.IsExpanded, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)

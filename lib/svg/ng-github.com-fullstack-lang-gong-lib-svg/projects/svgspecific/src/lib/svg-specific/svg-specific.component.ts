@@ -11,6 +11,7 @@ import { MatDividerModule } from '@angular/material/divider'
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltipModule, TooltipPosition } from '@angular/material/tooltip';
 import { provideAnimations } from '@angular/platform-browser/animations';
 
@@ -56,6 +57,7 @@ import { controlPointToPoint, pointToControlPoint } from '../control-points';
     MatSliderModule,
     MatInputModule,     // <-- Add if not present
     MatDividerModule,
+    MatMenuModule,
     MatTooltipModule,
 
     TextWidthCalculatorComponent,
@@ -67,6 +69,9 @@ import { controlPointToPoint, pointToControlPoint } from '../control-points';
 export class SvgSpecificComponent implements OnInit, OnDestroy, AfterViewInit {
 
   @ViewChild('controlsContainer') controlsContainerRef!: ElementRef<HTMLDivElement>;
+  @ViewChild('svgContextMenuTrigger') svgContextMenuTrigger?: MatMenuTrigger;
+  svgContextMenuPosition = { x: 0, y: 0 };
+  activeContextMenuItems: svg.MenuItem[] = [];
 
   private destroy$ = new Subject<void>();
   private resizeSubject = new Subject<void>();
@@ -271,6 +276,7 @@ export class SvgSpecificComponent implements OnInit, OnDestroy, AfterViewInit {
     private anchoredTextService: svg.LinkAnchoredTextService,
     private rectAnchoredPathService: svg.RectAnchoredPathService,
     private svgTextService: svg.SvgTextService,
+    private menuItemService: svg.MenuItemService,
     public fileToDownloadService: svg.FileToDownloadService,
 
     private changeDetectorRef: ChangeDetectorRef,
@@ -412,11 +418,14 @@ export class SvgSpecificComponent implements OnInit, OnDestroy, AfterViewInit {
 
         this.resetAllLinksPreviousStartEndRects()
 
-        // Reset all animations
-        this.resetAnimationsProgrammatically()
-
         // Manually trigger change detection
         this.changeDetectorRef.detectChanges()
+
+        // Restart any newly added SVG <animate> elements (such as sonar focus rings)
+        this.resetAnimationsProgrammatically()
+
+        // Pan viewport smoothly if a focused shape or link is off-screen
+        this.panToFocusedElementIfNeeded()
 
         if (this.svg.IsSVGFrontEndFileGenerated) {
           this.generatesSVG(false)
@@ -1071,6 +1080,10 @@ if (this.State == StateEnumType.RECTS_DRAGGING) {
   }
 
   backgroundOnMouseDown(event: MouseEvent): void {
+    if (event.button === 2 && !event.altKey) {
+      return;
+    }
+    this.clearNavigationHighlights();
     this.PointAtMouseDown = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY)
 
     if (this.State == StateEnumType.WAITING_FOR_USER_INPUT && event.shiftKey) {
@@ -1106,6 +1119,9 @@ if (this.State == StateEnumType.RECTS_DRAGGING) {
   }
 
   backgroundOnMouseUp(event: MouseEvent): void {
+    if (event.button === 2 && !event.altKey) {
+      return;
+    }
     this.PointAtMouseUp = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY)
     console.log(getFunctionName(), "state at entry", this.State)
 
@@ -1113,6 +1129,10 @@ if (this.State == StateEnumType.RECTS_DRAGGING) {
   }
 
   rectMouseDown(event: MouseEvent, rect: svg.Rect): void {
+    if (event.button === 2 && !event.altKey) {
+      return;
+    }
+    this.clearNavigationHighlights();
     this.PointAtMouseDown = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY)
     console.log(getFunctionName(), "state at entry", this.State)
 
@@ -1168,6 +1188,9 @@ if (this.State == StateEnumType.RECTS_DRAGGING) {
   }
 
   rectMouseUp(event: MouseEvent, rect: svg.Rect): void {
+    if (event.button === 2 && !event.altKey) {
+      return;
+    }
     this.PointAtMouseUp = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY)
     console.log(getFunctionName(), "state at entry", this.State)
 
@@ -1202,6 +1225,10 @@ if (this.State == StateEnumType.RECTS_DRAGGING) {
   }
 
   linkMouseDown(event: MouseEvent, segmentNumber: number, link: svg.Link): void {
+    if (event.button === 2 && !event.altKey) {
+      return;
+    }
+    this.clearNavigationHighlights();
     if (this.State == StateEnumType.WAITING_FOR_USER_INPUT && !event.altKey && !event.shiftKey) {
       this.State = StateEnumType.LINK_DRAGGING
       console.log(getFunctionName(), "state at entry", this.State)
@@ -1216,6 +1243,9 @@ if (this.State == StateEnumType.RECTS_DRAGGING) {
     }
   }
   linkMouseUp(event: MouseEvent, link: svg.Link, segmentNumber: number = 0): void {
+    if (event.button === 2 && !event.altKey) {
+      return;
+    }
     this.PointAtMouseUp = mouseCoordInComponentRef(event, this.zoom, this.shiftX, this.shiftY)
     console.log(getFunctionName(), "state at entry", this.State)
 
@@ -1424,6 +1454,225 @@ if (this.State == StateEnumType.RECTS_DRAGGING) {
         )
       }
     )
+  }
+
+  onRectContextMenu(event: MouseEvent, rect: svg.Rect): void {
+    if (event.altKey) {
+      event.preventDefault();
+      return;
+    }
+    if (!rect?.MenuItems || rect.MenuItems.length === 0) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.openSvgContextMenu(event.clientX, event.clientY, rect.MenuItems);
+  }
+
+  onLinkContextMenu(event: MouseEvent, link: svg.Link): void {
+    if (event.altKey) {
+      event.preventDefault();
+      return;
+    }
+    if (!link?.MenuItems || link.MenuItems.length === 0) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.openSvgContextMenu(event.clientX, event.clientY, link.MenuItems);
+  }
+
+  private openSvgContextMenu(x: number, y: number, items: svg.MenuItem[]): void {
+    this.svgContextMenuPosition.x = x;
+    this.svgContextMenuPosition.y = y;
+    this.activeContextMenuItems = items;
+    if (this.svgContextMenuTrigger) {
+      if (this.svgContextMenuTrigger.menuOpen) {
+        this.svgContextMenuTrigger.closeMenu();
+      }
+      this.changeDetectorRef.detectChanges();
+      this.svgContextMenuTrigger.openMenu();
+    }
+  }
+
+  onSvgMenuItemClick(event: MouseEvent, item: svg.MenuItem): void {
+    event.stopPropagation();
+    if (item.IsDisabled) {
+      return;
+    }
+    this.menuItemService.updateFront(item, this.Name).subscribe(() => {
+      this.changeDetectorRef.detectChanges();
+    });
+  }
+
+  clearNavigationHighlights(): void {
+    if (!this.gongsvgFrontRepo) {
+      return;
+    }
+    for (const layer of this.gongsvgFrontRepo.getFrontArray<svg.Layer>(svg.Layer.GONGSTRUCT_NAME)) {
+      if (layer.Rects) {
+        for (const r of layer.Rects) {
+          r.IsHighlighted = false;
+          r.IsFocused = false;
+        }
+      }
+      if (layer.Links) {
+        for (const l of layer.Links) {
+          l.IsHighlighted = false;
+          l.IsFocused = false;
+        }
+      }
+    }
+  }
+
+  getLinkMidpoint(link: svg.Link): { x: number; y: number } {
+    const segments = this.map_Link_Segment.get(link);
+    if (segments && segments.length > 0) {
+      const midIdx = Math.floor(segments.length / 2);
+      const seg = segments[midIdx];
+      return {
+        x: (seg.StartPoint.X + seg.EndPoint.X) / 2,
+        y: (seg.StartPoint.Y + seg.EndPoint.Y) / 2,
+      };
+    }
+    if (link.Start && link.End) {
+      return {
+        x: (link.Start.X + link.Start.Width / 2 + link.End.X + link.End.Width / 2) / 2,
+        y: (link.Start.Y + link.Start.Height / 2 + link.End.Y + link.End.Height / 2) / 2,
+      };
+    }
+    return { x: 0, y: 0 };
+  }
+
+  private findSvgScrollContainer(): HTMLElement | null {
+    let current: HTMLElement | null = this.svgContainer?.nativeElement?.parentElement || null;
+    while (current) {
+      const style = window.getComputedStyle(current);
+      const oy = style.overflowY;
+      const ox = style.overflowX;
+      if (oy === 'auto' || oy === 'scroll' || ox === 'auto' || ox === 'scroll') {
+        return current;
+      }
+      current = current.parentElement;
+    }
+    return this.svgContainer?.nativeElement?.parentElement || null;
+  }
+
+  private panToFocusedElementIfNeeded(): void {
+    if (!this.svg?.Layers || !this.svgContainer?.nativeElement) {
+      return;
+    }
+    let focusedRect: svg.Rect | undefined;
+    let focusedLink: svg.Link | undefined;
+
+    for (const layer of this.svg.Layers) {
+      if (layer.Rects) {
+        for (const r of layer.Rects) {
+          if (r.IsFocused) {
+            focusedRect = r;
+            break;
+          }
+        }
+      }
+      if (!focusedRect && layer.Links) {
+        for (const l of layer.Links) {
+          if (l.IsFocused) {
+            focusedLink = l;
+            break;
+          }
+        }
+      }
+      if (focusedRect || focusedLink) {
+        break;
+      }
+    }
+
+    if (!focusedRect && !focusedLink) {
+      return;
+    }
+
+    let shiftAdjusted = false;
+    if (focusedRect) {
+      if (focusedRect.X * this.zoom - this.shiftX < 20 && this.shiftX > 0) {
+        this.shiftX = Math.max(0, Math.floor(focusedRect.X * this.zoom - 40));
+        shiftAdjusted = true;
+      }
+      if (focusedRect.Y * this.zoom - this.shiftY < 20 && this.shiftY > 0) {
+        this.shiftY = Math.max(0, Math.floor(focusedRect.Y * this.zoom - 40));
+        shiftAdjusted = true;
+      }
+    } else if (focusedLink) {
+      const mid = this.getLinkMidpoint(focusedLink);
+      if (mid.x * this.zoom - this.shiftX < 20 && this.shiftX > 0) {
+        this.shiftX = Math.max(0, Math.floor(mid.x * this.zoom - 40));
+        shiftAdjusted = true;
+      }
+      if (mid.y * this.zoom - this.shiftY < 20 && this.shiftY > 0) {
+        this.shiftY = Math.max(0, Math.floor(mid.y * this.zoom - 40));
+        shiftAdjusted = true;
+      }
+    }
+    if (shiftAdjusted) {
+      this.changeDetectorRef.detectChanges();
+    }
+
+    setTimeout(() => {
+      const scrollContainer = this.findSvgScrollContainer();
+      if (!scrollContainer || !this.svgContainer?.nativeElement) {
+        return;
+      }
+      const selector = focusedRect
+        ? `[data-rect-id="${focusedRect.ID}"]`
+        : `[data-focused-link-id="${focusedLink!.ID}"]`;
+      const targetEl = this.svgContainer.nativeElement.querySelector(selector) as Element | null;
+      if (!targetEl) {
+        return;
+      }
+
+      const elRect = targetEl.getBoundingClientRect();
+      const containerRect = scrollContainer.getBoundingClientRect();
+      const bannerHeight =
+        !this.svg.IsControlBannerHidden && this.controlsContainerRef?.nativeElement
+          ? this.controlsContainerRef.nativeElement.offsetHeight + 16
+          : 0;
+
+      const margin = 36;
+      const visibleLeft = containerRect.left + margin;
+      const visibleRight = containerRect.right - margin;
+      const visibleTop = containerRect.top + bannerHeight + margin;
+      const visibleBottom = containerRect.bottom - margin;
+      const visibleWidth = Math.max(80, visibleRight - visibleLeft);
+      const visibleHeight = Math.max(80, visibleBottom - visibleTop);
+
+      const fitsHorizontally =
+        elRect.width <= visibleWidth
+          ? elRect.left >= visibleLeft && elRect.right <= visibleRight
+          : elRect.left <= visibleLeft + 60 && elRect.right >= visibleLeft + 160;
+      const fitsVertically =
+        elRect.height <= visibleHeight
+          ? elRect.top >= visibleTop && elRect.bottom <= visibleBottom
+          : elRect.top <= visibleTop + 60 && elRect.bottom >= visibleTop + 120;
+
+      if (fitsHorizontally && fitsVertically) {
+        return;
+      }
+
+      const safeCenterX = (visibleLeft + visibleRight) / 2;
+      const safeCenterY = (visibleTop + visibleBottom) / 2;
+      const targetVisualX =
+        elRect.width > visibleWidth ? elRect.left + 140 : elRect.left + elRect.width / 2;
+      const targetVisualY =
+        elRect.height > visibleHeight ? elRect.top + 80 : elRect.top + elRect.height / 2;
+
+      const newScrollLeft = Math.max(0, scrollContainer.scrollLeft + (targetVisualX - safeCenterX));
+      const newScrollTop = Math.max(0, scrollContainer.scrollTop + (targetVisualY - safeCenterY));
+
+      scrollContainer.scrollTo({
+        left: newScrollLeft,
+        top: newScrollTop,
+        behavior: 'smooth',
+      });
+    }, 20);
   }
 
   onRectHover(rect: svg.Rect, isHovered: boolean) {

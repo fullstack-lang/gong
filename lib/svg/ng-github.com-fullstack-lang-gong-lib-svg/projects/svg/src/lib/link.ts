@@ -8,6 +8,7 @@ import { Rect } from './rect'
 import { LinkAnchoredText } from './linkanchoredtext'
 import { LinkAnchoredPath } from './linkanchoredpath'
 import { ControlPoint } from './controlpoint'
+import { MenuItem } from './menuitem'
 
 // usefull for managing pointer ID values that can be nullable
 import { NullInt64 } from './null-int64'
@@ -44,6 +45,8 @@ export class Link {
 	StrokeDashArray: string = ""
 	StrokeDashArrayWhenSelected: string = ""
 	Transform: string = ""
+	IsHighlighted: boolean = false
+	IsFocused: boolean = false
 	MouseX: number = 0
 	MouseY: number = 0
 	MouseEventKey: string = ""
@@ -60,6 +63,7 @@ export class Link {
 	PathAtArrowEnd: Array<LinkAnchoredPath> = []
 	PathAtCorner: Array<LinkAnchoredPath> = []
 	ControlPoints: Array<ControlPoint> = []
+	MenuItems: Array<MenuItem> = []
 
 	CreatedAt?: string
 	DeletedAt?: string
@@ -97,6 +101,8 @@ export function CopyLinkToLinkAPI(link: Link, linkAPI: LinkAPI) {
 	linkAPI.StrokeDashArray = link.StrokeDashArray
 	linkAPI.StrokeDashArrayWhenSelected = link.StrokeDashArrayWhenSelected
 	linkAPI.Transform = link.Transform
+	linkAPI.IsHighlighted = link.IsHighlighted
+	linkAPI.IsFocused = link.IsFocused
 	linkAPI.MouseX = link.MouseX
 	linkAPI.MouseY = link.MouseY
 	linkAPI.MouseEventKey = link.MouseEventKey
@@ -153,6 +159,11 @@ export function CopyLinkToLinkAPI(link: Link, linkAPI: LinkAPI) {
 		linkAPI.LinkPointersEncoding.ControlPoints.push(_controlpoint.ID)
 	}
 
+	linkAPI.LinkPointersEncoding.MenuItems = []
+	for (let _menuitem of link.MenuItems) {
+		linkAPI.LinkPointersEncoding.MenuItems.push(_menuitem.ID)
+	}
+
 }
 
 // CopyLinkAPIToLink update basic, pointers and slice of pointers fields of link
@@ -191,6 +202,8 @@ export function CopyLinkAPIToLink(linkAPI: LinkAPI, link: Link, frontRepo: Front
 	link.StrokeDashArray = linkAPI.StrokeDashArray
 	link.StrokeDashArrayWhenSelected = linkAPI.StrokeDashArrayWhenSelected
 	link.Transform = linkAPI.Transform
+	link.IsHighlighted = linkAPI.IsHighlighted
+	link.IsFocused = linkAPI.IsFocused
 	link.MouseX = linkAPI.MouseX
 	link.MouseY = linkAPI.MouseY
 	link.MouseEventKey = linkAPI.MouseEventKey
@@ -282,6 +295,18 @@ export function CopyLinkAPIToLink(linkAPI: LinkAPI, link: Link, frontRepo: Front
 		let _controlpoint = frontRepo.map_ID_ControlPoint.get(_id)
 		if (_controlpoint != undefined) {
 			link.ControlPoints.push(_controlpoint!)
+		}
+	}
+	if (!Array.isArray(linkAPI.LinkPointersEncoding.MenuItems)) {
+		console.error('Rects is not an array:', linkAPI.LinkPointersEncoding.MenuItems);
+		return;
+	}
+
+	link.MenuItems = new Array<MenuItem>()
+	for (let _id of linkAPI.LinkPointersEncoding.MenuItems) {
+		let _menuitem = frontRepo.map_ID_MenuItem.get(_id)
+		if (_menuitem != undefined) {
+			link.MenuItems.push(_menuitem!)
 		}
 	}
 }

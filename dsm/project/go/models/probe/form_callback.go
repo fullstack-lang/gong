@@ -1209,6 +1209,8 @@ func saveTaskFields(
 			FormDivBasicFieldToField(&(_instance.DependencyDurationDays), formDiv)
 		case "DependencyDurationHours":
 			FormDivBasicFieldToField(&(_instance.DependencyDurationHours), formDiv)
+		case "IsEndDateComputedFromDuration":
+			FormDivBasicFieldToField(&(_instance.IsEndDateComputedFromDuration), formDiv)
 		case "DurationYears":
 			FormDivBasicFieldToField(&(_instance.DurationYears), formDiv)
 		case "DurationMonths":
@@ -1219,8 +1221,6 @@ func saveTaskFields(
 			FormDivBasicFieldToField(&(_instance.DurationDays), formDiv)
 		case "DurationHours":
 			FormDivBasicFieldToField(&(_instance.DurationHours), formDiv)
-		case "IsEndDateComputedFromDuration":
-			FormDivBasicFieldToField(&(_instance.IsEndDateComputedFromDuration), formDiv)
 		case "Inputs":
 			FormDivSliceOfPointersToField(_instance, "Inputs", &(_instance.Inputs), formDiv, probe)
 		case "Outputs":

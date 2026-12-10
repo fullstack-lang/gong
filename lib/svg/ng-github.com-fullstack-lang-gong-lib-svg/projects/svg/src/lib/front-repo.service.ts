@@ -39,6 +39,9 @@ import { LinkAnchoredPath, CopyLinkAnchoredPathAPIToLinkAnchoredPath } from './l
 import { LinkAnchoredTextAPI } from './linkanchoredtext-api'
 import { LinkAnchoredText, CopyLinkAnchoredTextAPIToLinkAnchoredText } from './linkanchoredtext'
 
+import { MenuItemAPI } from './menuitem-api'
+import { MenuItem, CopyMenuItemAPIToMenuItem } from './menuitem'
+
 import { PathAPI } from './path-api'
 import { Path, CopyPathAPIToPath } from './path'
 
@@ -118,6 +121,9 @@ export class FrontRepo { // insertion point sub template
 	array_LinkAnchoredTexts = new Array<LinkAnchoredText>() // array of front instances
 	map_ID_LinkAnchoredText = new Map<number, LinkAnchoredText>() // map of front instances
 
+	array_MenuItems = new Array<MenuItem>() // array of front instances
+	map_ID_MenuItem = new Map<number, MenuItem>() // map of front instances
+
 	array_Paths = new Array<Path>() // array of front instances
 	map_ID_Path = new Map<number, Path>() // map of front instances
 
@@ -188,6 +194,8 @@ export class FrontRepo { // insertion point sub template
 				return this.array_LinkAnchoredPaths as unknown as Array<Type>
 			case 'LinkAnchoredText':
 				return this.array_LinkAnchoredTexts as unknown as Array<Type>
+			case 'MenuItem':
+				return this.array_MenuItems as unknown as Array<Type>
 			case 'Path':
 				return this.array_Paths as unknown as Array<Type>
 			case 'Point':
@@ -244,6 +252,8 @@ export class FrontRepo { // insertion point sub template
 				return this.map_ID_LinkAnchoredPath as unknown as Map<number, Type>
 			case 'LinkAnchoredText':
 				return this.map_ID_LinkAnchoredText as unknown as Map<number, Type>
+			case 'MenuItem':
+				return this.map_ID_MenuItem as unknown as Map<number, Type>
 			case 'Path':
 				return this.map_ID_Path as unknown as Map<number, Type>
 			case 'Point':
@@ -528,6 +538,18 @@ export class FrontRepoService {
 				)
 
 				// init the arrays
+				frontRepo.array_MenuItems = []
+				frontRepo.map_ID_MenuItem.clear()
+
+				backRepoData.MenuItemAPIs.forEach(
+					menuitemAPI => {
+						let menuitem = new MenuItem
+						frontRepo.array_MenuItems.push(menuitem)
+						frontRepo.map_ID_MenuItem.set(menuitemAPI.ID, menuitem)
+					}
+				)
+
+				// init the arrays
 				frontRepo.array_Paths = []
 				frontRepo.map_ID_Path.clear()
 
@@ -776,6 +798,14 @@ export class FrontRepoService {
 				)
 
 				// fill up front objects
+				backRepoData.MenuItemAPIs.forEach(
+					menuitemAPI => {
+						let menuitem = frontRepo.map_ID_MenuItem.get(menuitemAPI.ID)
+						CopyMenuItemAPIToMenuItem(menuitemAPI, menuitem!, frontRepo)
+					}
+				)
+
+				// fill up front objects
 				backRepoData.PathAPIs.forEach(
 					pathAPI => {
 						let path = frontRepo.map_ID_Path.get(pathAPI.ID)
@@ -986,42 +1016,45 @@ export function getLinkAnchoredPathUniqueID(id: number): number {
 export function getLinkAnchoredTextUniqueID(id: number): number {
 	return 73 * id
 }
-export function getPathUniqueID(id: number): number {
+export function getMenuItemUniqueID(id: number): number {
 	return 79 * id
 }
-export function getPointUniqueID(id: number): number {
+export function getPathUniqueID(id: number): number {
 	return 83 * id
 }
-export function getPolygoneUniqueID(id: number): number {
+export function getPointUniqueID(id: number): number {
 	return 89 * id
 }
-export function getPolylineUniqueID(id: number): number {
+export function getPolygoneUniqueID(id: number): number {
 	return 97 * id
 }
-export function getRectUniqueID(id: number): number {
+export function getPolylineUniqueID(id: number): number {
 	return 101 * id
 }
-export function getRectAnchoredPathUniqueID(id: number): number {
+export function getRectUniqueID(id: number): number {
 	return 103 * id
 }
-export function getRectAnchoredPngImageUniqueID(id: number): number {
+export function getRectAnchoredPathUniqueID(id: number): number {
 	return 107 * id
 }
-export function getRectAnchoredRectUniqueID(id: number): number {
+export function getRectAnchoredPngImageUniqueID(id: number): number {
 	return 109 * id
 }
-export function getRectAnchoredTextUniqueID(id: number): number {
+export function getRectAnchoredRectUniqueID(id: number): number {
 	return 113 * id
 }
-export function getRectLinkLinkUniqueID(id: number): number {
+export function getRectAnchoredTextUniqueID(id: number): number {
 	return 127 * id
 }
-export function getSVGUniqueID(id: number): number {
+export function getRectLinkLinkUniqueID(id: number): number {
 	return 131 * id
 }
-export function getSvgTextUniqueID(id: number): number {
+export function getSVGUniqueID(id: number): number {
 	return 137 * id
 }
-export function getTextUniqueID(id: number): number {
+export function getSvgTextUniqueID(id: number): number {
 	return 139 * id
+}
+export function getTextUniqueID(id: number): number {
+	return 149 * id
 }

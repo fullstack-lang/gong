@@ -763,6 +763,7 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000000_.NbStepP1P2 = 10
 	__models__TubeVaseAbstract__00000000_.ChosenStep = 0
 	__models__TubeVaseAbstract__00000000_.RelativeHorizontalRingsHeight = 0.000000
+	__models__TubeVaseAbstract__00000000_.IsTopBottomRingsVoidFilled = true
 	__models__TubeVaseAbstract__00000000_.OffsetKeyX = 0.000000
 	__models__TubeVaseAbstract__00000000_.OffsetKeyY = 0.000000
 	__models__TubeVaseAbstract__00000000_.HeightKey = 50.000000
@@ -815,6 +816,7 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000001_.NbStepP1P2 = 10
 	__models__TubeVaseAbstract__00000001_.ChosenStep = 0
 	__models__TubeVaseAbstract__00000001_.RelativeHorizontalRingsHeight = 0.000000
+	__models__TubeVaseAbstract__00000001_.IsTopBottomRingsVoidFilled = true
 	__models__TubeVaseAbstract__00000001_.OffsetKeyX = 0.000000
 	__models__TubeVaseAbstract__00000001_.OffsetKeyY = 0.000000
 	__models__TubeVaseAbstract__00000001_.HeightKey = 50.000000
@@ -867,6 +869,7 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000002_.NbStepP1P2 = 10
 	__models__TubeVaseAbstract__00000002_.ChosenStep = 0
 	__models__TubeVaseAbstract__00000002_.RelativeHorizontalRingsHeight = 0.000000
+	__models__TubeVaseAbstract__00000002_.IsTopBottomRingsVoidFilled = true
 	__models__TubeVaseAbstract__00000002_.OffsetKeyX = 0.000000
 	__models__TubeVaseAbstract__00000002_.OffsetKeyY = 0.000000
 	__models__TubeVaseAbstract__00000002_.HeightKey = 50.000000

@@ -416,6 +416,11 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("Transform", instanceWithInferedType.Transform, instanceWithInferedType, probe.formStage, formGroup,
 			true, true, 600, true, 400, false)
+		BasicFieldtoForm("IsHighlighted", instanceWithInferedType.IsHighlighted, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsFocused", instanceWithInferedType.IsFocused, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationSliceToForm("MenuItems", instanceWithInferedType, &instanceWithInferedType.MenuItems, formGroup, probe)
 		BasicFieldtoForm("MouseX", instanceWithInferedType.MouseX, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("MouseY", instanceWithInferedType.MouseY, instanceWithInferedType, probe.formStage, formGroup,
@@ -571,6 +576,48 @@ func FillUpForm(
 			probe,
 			func(owner *models.Link) []*models.LinkAnchoredText {
 				return owner.TextAtCorner
+			})
+
+	case *models.MenuItem:
+		// insertion point
+		BasicFieldtoForm("Name", instanceWithInferedType.Name, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("Icon", instanceWithInferedType.Icon, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsDisabled", instanceWithInferedType.IsDisabled, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationSliceToForm("SubItems", instanceWithInferedType, &instanceWithInferedType.SubItems, formGroup, probe)
+		formDivDivider := (&form.FormDiv{
+			Name:       "",
+			IsADivider: true,
+		}).Stage(probe.formStage)
+		formGroup.FormDivs = append(formGroup.FormDivs, formDivDivider)
+		AssociationReverseSliceToForm(
+			"Link",
+			"MenuItems",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Link) []*models.MenuItem {
+				return owner.MenuItems
+			})
+		AssociationReverseSliceToForm(
+			"MenuItem",
+			"SubItems",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.MenuItem) []*models.MenuItem {
+				return owner.SubItems
+			})
+		AssociationReverseSliceToForm(
+			"Rect",
+			"MenuItems",
+			instanceWithInferedType,
+			formGroup,
+			probe,
+			func(owner *models.Rect) []*models.MenuItem {
+				return owner.MenuItems
 			})
 
 	case *models.Path:
@@ -742,6 +789,11 @@ func FillUpForm(
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("IsSelected", instanceWithInferedType.IsSelected, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsHighlighted", instanceWithInferedType.IsHighlighted, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		BasicFieldtoForm("IsFocused", instanceWithInferedType.IsFocused, instanceWithInferedType, probe.formStage, formGroup,
+			false, false, 0, false, 0, false)
+		AssociationSliceToForm("MenuItems", instanceWithInferedType, &instanceWithInferedType.MenuItems, formGroup, probe)
 		BasicFieldtoForm("CanHaveLeftHandle", instanceWithInferedType.CanHaveLeftHandle, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("HasLeftHandle", instanceWithInferedType.HasLeftHandle, instanceWithInferedType, probe.formStage, formGroup,

@@ -33,6 +33,10 @@ type Node struct {
 	// will have this color
 	BackgroundColor string
 
+	// IsFocused requests the frontend tree to scroll this node into vertical center
+	// and display a focus accent indicator.
+	IsFocused bool
+
 	IsExpanded bool
 
 	// fields related to the selection of the node by a check box

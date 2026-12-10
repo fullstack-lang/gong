@@ -833,7 +833,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "DisplaySelection", displayselection.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlsx.DisplaySelection{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlsx.DisplaySelection{Name: %s}", expIdent, __gong__toRawStringLiteral(displayselection.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", displayselectionIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlsx.DisplaySelection{Name: %s}).Stage(stage)", displayselectionIdent, __gong__toRawStringLiteral(displayselection.Name)))
@@ -875,7 +875,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "XLCell", xlcell.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlsx.XLCell{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlsx.XLCell{Name: %s}", expIdent, __gong__toRawStringLiteral(xlcell.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", xlcellIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlsx.XLCell{Name: %s}).Stage(stage)", xlcellIdent, __gong__toRawStringLiteral(xlcell.Name)))
@@ -897,7 +897,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "XLFile", xlfile.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlsx.XLFile{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlsx.XLFile{Name: %s}", expIdent, __gong__toRawStringLiteral(xlfile.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", xlfileIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlsx.XLFile{Name: %s}).Stage(stage)", xlfileIdent, __gong__toRawStringLiteral(xlfile.Name)))
@@ -932,7 +932,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "XLRow", xlrow.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlsx.XLRow{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlsx.XLRow{Name: %s}", expIdent, __gong__toRawStringLiteral(xlrow.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", xlrowIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlsx.XLRow{Name: %s}).Stage(stage)", xlrowIdent, __gong__toRawStringLiteral(xlrow.Name)))
@@ -967,7 +967,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "XLSheet", xlsheet.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlsx.XLSheet{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &xlsx.XLSheet{Name: %s}", expIdent, __gong__toRawStringLiteral(xlsheet.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", xlsheetIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&xlsx.XLSheet{Name: %s}).Stage(stage)", xlsheetIdent, __gong__toRawStringLiteral(xlsheet.Name)))

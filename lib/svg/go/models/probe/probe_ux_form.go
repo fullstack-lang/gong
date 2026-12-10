@@ -185,6 +185,19 @@ func FillUpFormFromGongstructName(
 		linkanchoredtext := new(models.LinkAnchoredText)
 		formGroup.HasSuppressButton = !isNewInstance
 		FillUpForm(linkanchoredtext, formGroup, probe)
+	case "MenuItem":
+		formGroup := (&form.FormGroup{
+			Name:  FormName,
+			Label: prefix + "MenuItem Form",
+		}).Stage(formStage)
+		formGroup.OnSave = __gong__New__MenuItemFormCallback(
+			nil,
+			probe,
+			formGroup,
+		)
+		menuitem := new(models.MenuItem)
+		formGroup.HasSuppressButton = !isNewInstance
+		FillUpForm(menuitem, formGroup, probe)
 	case "Path":
 		formGroup := (&form.FormGroup{
 			Name:  FormName,

@@ -7,12 +7,14 @@ func (stager *Stager) enforcePlantHasTubeVaseAbstract() (needCommit bool) {
 		if plant.PlantType.UsesTubeVaseAbstract() {
 			if plant.TubeVaseAbstract == nil {
 				va := (&TubeVaseAbstract{
-					Name:                  plant.Name + "-TubeVaseAbstract",
-					RibbonVerticalScale:   1.0,
-					IsAutomaticStruts:     true,
-					RelativeStrutDiameter: DefaultTelescopicStoolRelativeStrutDiameter,
-					StrutHoleClearance:    DefaultTelescopicStoolStrutHoleClearance,
-					StrutSnapInterference: DefaultTelescopicStoolStrutSnapInterference,
+					Name:                       plant.Name + "-TubeVaseAbstract",
+					RibbonVerticalScale:        1.0,
+					QuickLinkPreset:            QuickLinkAuto,
+					IsAutomaticStruts:          true,
+					IsTopBottomRingsVoidFilled: true,
+					RelativeStrutDiameter:      DefaultTelescopicStoolRelativeStrutDiameter,
+					StrutHoleClearance:         DefaultTelescopicStoolStrutHoleClearance,
+					StrutSnapInterference:      DefaultTelescopicStoolStrutSnapInterference,
 				}).Stage(stager.stage)
 				plant.TubeVaseAbstract = va
 				needCommit = true

@@ -23,6 +23,9 @@ type Button struct {
 	// ClientOnX and ClientOnY are populated by the frontend when the button is clicked
 	ClientOnX float64
 	ClientOnY float64
+
+	// SubButtons, when non-empty, renders this button as a cascading submenu in a Menu.
+	SubButtons []*Button
 }
 
 type ToolTipPositionEnum string

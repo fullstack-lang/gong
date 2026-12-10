@@ -19,6 +19,7 @@ export class NodeAPI {
 	Prefix: string = ""
 	FontStyle: string = ""
 	BackgroundColor: string = ""
+	IsFocused: boolean = false
 	IsExpanded: boolean = false
 	HasCheckboxButton: boolean = false
 	IsChecked: boolean = false

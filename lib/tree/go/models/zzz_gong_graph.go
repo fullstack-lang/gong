@@ -63,6 +63,9 @@ func (button *Button) GongStageBranch(stage *Stage) {
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _button := range button.SubButtons {
+		stage.StageBranch(_button)
+	}
 
 }
 
@@ -199,6 +202,9 @@ func GongCopyBranchButton(mapOrigCopy map[any]any, buttonFrom *Button) (buttonTo
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _button := range buttonFrom.SubButtons {
+		buttonTo.SubButtons = append(buttonTo.SubButtons, GongCopyBranchButton(mapOrigCopy, _button))
+	}
 
 	return
 }
@@ -314,6 +320,9 @@ func (button *Button) GongUnstageBranch(stage *Stage) {
 	}
 
 	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _button := range button.SubButtons {
+		stage.UnstageBranch(_button)
+	}
 
 }
 
@@ -403,6 +412,7 @@ func (reference *Button) GongReconstructPointersFromReferences(stage *Stage, ins
 	// insertion point for pointers field
 	__gong__reconstructPointer(&reference.SVGIcon, stage.SVGIcons_reference, instance.SVGIcon)
 	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.SubButtons, stage.Buttons_reference, instance.SubButtons)
 }
 
 func (reference *Menu) GongReconstructPointersFromReferences(stage *Stage, instance *Menu) {
@@ -437,6 +447,7 @@ func (reference *Button) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	__gong__reconstructPointerFromInstance(&reference.SVGIcon, stage.SVGIcons_instance)
 	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.SubButtons, stage.Buttons_instance)
 }
 
 func (reference *Menu) GongReconstructPointersFromInstances(stage *Stage) {
@@ -498,6 +509,9 @@ func (button *Button) GongDiff(stage *Stage, buttonOther *Button) (diffs []strin
 	if button.ClientOnY != buttonOther.ClientOnY {
 		diffs = append(diffs, button.GongMarshallField(stage, "ClientOnY"))
 	}
+	if ops := __gong__diffSliceOfPointers(stage, button, "SubButtons", buttonOther.SubButtons, button.SubButtons); ops != "" {
+		diffs = append(diffs, ops)
+	}
 
 	return
 }
@@ -537,6 +551,9 @@ func (node *Node) GongDiff(stage *Stage, nodeOther *Node) (diffs []string) {
 	}
 	if node.BackgroundColor != nodeOther.BackgroundColor {
 		diffs = append(diffs, node.GongMarshallField(stage, "BackgroundColor"))
+	}
+	if node.IsFocused != nodeOther.IsFocused {
+		diffs = append(diffs, node.GongMarshallField(stage, "IsFocused"))
 	}
 	if node.IsExpanded != nodeOther.IsExpanded {
 		diffs = append(diffs, node.GongMarshallField(stage, "IsExpanded"))

@@ -93,6 +93,10 @@ type NodeDB struct {
 	// Declation for basic field nodeDB.BackgroundColor
 	BackgroundColor_Data sql.NullString
 
+	// Declation for basic field nodeDB.IsFocused
+	// provide the sql storage for the boolan
+	IsFocused_Data sql.NullBool
+
 	// Declation for basic field nodeDB.IsExpanded
 	// provide the sql storage for the boolan
 	IsExpanded_Data sql.NullBool
@@ -204,49 +208,51 @@ type NodeWOP struct {
 
 	BackgroundColor string `xlsx:"5"`
 
-	IsExpanded bool `xlsx:"6"`
+	IsFocused bool `xlsx:"6"`
 
-	HasCheckboxButton bool `xlsx:"7"`
+	IsExpanded bool `xlsx:"7"`
 
-	IsChecked bool `xlsx:"8"`
+	HasCheckboxButton bool `xlsx:"8"`
 
-	IsCheckboxDisabled bool `xlsx:"9"`
+	IsChecked bool `xlsx:"9"`
 
-	CheckboxHasToolTip bool `xlsx:"10"`
+	IsCheckboxDisabled bool `xlsx:"10"`
 
-	CheckboxToolTipText string `xlsx:"11"`
+	CheckboxHasToolTip bool `xlsx:"11"`
 
-	CheckboxToolTipPosition models.ToolTipPositionEnum `xlsx:"12"`
+	CheckboxToolTipText string `xlsx:"12"`
 
-	HasSecondCheckboxButton bool `xlsx:"13"`
+	CheckboxToolTipPosition models.ToolTipPositionEnum `xlsx:"13"`
 
-	IsSecondCheckboxChecked bool `xlsx:"14"`
+	HasSecondCheckboxButton bool `xlsx:"14"`
 
-	IsSecondCheckboxDisabled bool `xlsx:"15"`
+	IsSecondCheckboxChecked bool `xlsx:"15"`
 
-	SecondCheckboxHasToolTip bool `xlsx:"16"`
+	IsSecondCheckboxDisabled bool `xlsx:"16"`
 
-	SecondCheckboxToolTipText string `xlsx:"17"`
+	SecondCheckboxHasToolTip bool `xlsx:"17"`
 
-	SecondCheckboxToolTipPosition models.ToolTipPositionEnum `xlsx:"18"`
+	SecondCheckboxToolTipText string `xlsx:"18"`
 
-	TextAfterSecondCheckbox string `xlsx:"19"`
+	SecondCheckboxToolTipPosition models.ToolTipPositionEnum `xlsx:"19"`
 
-	HasToolTip bool `xlsx:"20"`
+	TextAfterSecondCheckbox string `xlsx:"20"`
 
-	ToolTipText string `xlsx:"21"`
+	HasToolTip bool `xlsx:"21"`
 
-	ToolTipPosition models.ToolTipPositionEnum `xlsx:"22"`
+	ToolTipText string `xlsx:"22"`
 
-	ClientOnY float64 `xlsx:"23"`
+	ToolTipPosition models.ToolTipPositionEnum `xlsx:"23"`
 
-	IsInEditMode bool `xlsx:"24"`
+	ClientOnY float64 `xlsx:"24"`
 
-	IsNodeClickable bool `xlsx:"25"`
+	IsInEditMode bool `xlsx:"25"`
 
-	IsWithPreceedingIcon bool `xlsx:"26"`
+	IsNodeClickable bool `xlsx:"26"`
 
-	PreceedingIcon string `xlsx:"27"`
+	IsWithPreceedingIcon bool `xlsx:"27"`
+
+	PreceedingIcon string `xlsx:"28"`
 	// insertion for WOP pointer fields
 }
 
@@ -258,6 +264,7 @@ var Node_Fields = []string{
 	"Prefix",
 	"FontStyle",
 	"BackgroundColor",
+	"IsFocused",
 	"IsExpanded",
 	"HasCheckboxButton",
 	"IsChecked",
@@ -690,6 +697,9 @@ func (nodeDB *NodeDB) CopyBasicFieldsFromNode(node *models.Node) {
 	nodeDB.BackgroundColor_Data.String = node.BackgroundColor
 	nodeDB.BackgroundColor_Data.Valid = true
 
+	nodeDB.IsFocused_Data.Bool = node.IsFocused
+	nodeDB.IsFocused_Data.Valid = true
+
 	nodeDB.IsExpanded_Data.Bool = node.IsExpanded
 	nodeDB.IsExpanded_Data.Valid = true
 
@@ -775,6 +785,9 @@ func (nodeDB *NodeDB) CopyBasicFieldsFromNode_WOP(node *models.Node_WOP) {
 
 	nodeDB.BackgroundColor_Data.String = node.BackgroundColor
 	nodeDB.BackgroundColor_Data.Valid = true
+
+	nodeDB.IsFocused_Data.Bool = node.IsFocused
+	nodeDB.IsFocused_Data.Valid = true
 
 	nodeDB.IsExpanded_Data.Bool = node.IsExpanded
 	nodeDB.IsExpanded_Data.Valid = true
@@ -862,6 +875,9 @@ func (nodeDB *NodeDB) CopyBasicFieldsFromNodeWOP(node *NodeWOP) {
 	nodeDB.BackgroundColor_Data.String = node.BackgroundColor
 	nodeDB.BackgroundColor_Data.Valid = true
 
+	nodeDB.IsFocused_Data.Bool = node.IsFocused
+	nodeDB.IsFocused_Data.Valid = true
+
 	nodeDB.IsExpanded_Data.Bool = node.IsExpanded
 	nodeDB.IsExpanded_Data.Valid = true
 
@@ -937,6 +953,7 @@ func (nodeDB *NodeDB) CopyBasicFieldsToNode(node *models.Node) {
 	node.Prefix = nodeDB.Prefix_Data.String
 	node.FontStyle.FromString(nodeDB.FontStyle_Data.String)
 	node.BackgroundColor = nodeDB.BackgroundColor_Data.String
+	node.IsFocused = nodeDB.IsFocused_Data.Bool
 	node.IsExpanded = nodeDB.IsExpanded_Data.Bool
 	node.HasCheckboxButton = nodeDB.HasCheckboxButton_Data.Bool
 	node.IsChecked = nodeDB.IsChecked_Data.Bool
@@ -969,6 +986,7 @@ func (nodeDB *NodeDB) CopyBasicFieldsToNode_WOP(node *models.Node_WOP) {
 	node.Prefix = nodeDB.Prefix_Data.String
 	node.FontStyle.FromString(nodeDB.FontStyle_Data.String)
 	node.BackgroundColor = nodeDB.BackgroundColor_Data.String
+	node.IsFocused = nodeDB.IsFocused_Data.Bool
 	node.IsExpanded = nodeDB.IsExpanded_Data.Bool
 	node.HasCheckboxButton = nodeDB.HasCheckboxButton_Data.Bool
 	node.IsChecked = nodeDB.IsChecked_Data.Bool
@@ -1002,6 +1020,7 @@ func (nodeDB *NodeDB) CopyBasicFieldsToNodeWOP(node *NodeWOP) {
 	node.Prefix = nodeDB.Prefix_Data.String
 	node.FontStyle.FromString(nodeDB.FontStyle_Data.String)
 	node.BackgroundColor = nodeDB.BackgroundColor_Data.String
+	node.IsFocused = nodeDB.IsFocused_Data.Bool
 	node.IsExpanded = nodeDB.IsExpanded_Data.Bool
 	node.HasCheckboxButton = nodeDB.HasCheckboxButton_Data.Bool
 	node.IsChecked = nodeDB.IsChecked_Data.Bool

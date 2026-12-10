@@ -867,6 +867,8 @@ type Task_WOP struct {
 
 	DependencyDurationHours float64
 
+	IsEndDateComputedFromDuration bool
+
 	DurationYears float64
 
 	DurationMonths float64
@@ -876,8 +878,6 @@ type Task_WOP struct {
 	DurationDays float64
 
 	DurationHours float64
-
-	IsEndDateComputedFromDuration bool
 
 	IsWithCompletion bool
 
@@ -918,12 +918,12 @@ func (from *Task) GongCopyBasicFields(to *Task) {
 	to.DependencyDurationWeeks = from.DependencyDurationWeeks
 	to.DependencyDurationDays = from.DependencyDurationDays
 	to.DependencyDurationHours = from.DependencyDurationHours
+	to.IsEndDateComputedFromDuration = from.IsEndDateComputedFromDuration
 	to.DurationYears = from.DurationYears
 	to.DurationMonths = from.DurationMonths
 	to.DurationWeeks = from.DurationWeeks
 	to.DurationDays = from.DurationDays
 	to.DurationHours = from.DurationHours
-	to.IsEndDateComputedFromDuration = from.IsEndDateComputedFromDuration
 	to.IsWithCompletion = from.IsWithCompletion
 	to.Completion = from.Completion
 	to.TextPosition = from.TextPosition

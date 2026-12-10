@@ -18,6 +18,9 @@ func FillUpFormFromGongstruct(instance any, probe *Probe) {
 func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.Stage, formName string) {
 	switch inst := instance.(type) {
 	case *models.ALTERNATIVE_ID:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -47,6 +50,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_BOOLEAN:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -76,6 +82,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_DATE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -105,6 +114,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_ENUMERATION:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -134,6 +146,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_INTEGER:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -163,6 +178,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_REAL:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -192,6 +210,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_STRING:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -221,6 +242,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_DEFINITION_XHTML:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -250,6 +274,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_BOOLEAN:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -279,6 +306,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_DATE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -308,6 +338,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_ENUMERATION:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -337,6 +370,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_INTEGER:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -366,6 +402,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_REAL:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -395,6 +434,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_STRING:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -424,6 +466,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ATTRIBUTE_VALUE_XHTML:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -453,6 +498,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ALTERNATIVE_ID:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -482,6 +530,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_DEFINITION_BOOLEAN_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -511,6 +562,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_DEFINITION_DATE_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -540,6 +594,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_DEFINITION_ENUMERATION_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -569,6 +626,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_DEFINITION_INTEGER_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -598,6 +658,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_DEFINITION_REAL_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -627,6 +690,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_DEFINITION_STRING_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -656,6 +722,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_DEFINITION_XHTML_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -685,6 +754,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_VALUE_BOOLEAN:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -714,6 +786,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_VALUE_DATE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -743,6 +818,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_VALUE_ENUMERATION:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -772,6 +850,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_VALUE_INTEGER:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -801,6 +882,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_VALUE_REAL:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -830,6 +914,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_VALUE_STRING:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -859,6 +946,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_VALUE_XHTML:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -888,6 +978,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ATTRIBUTE_VALUE_XHTML_1:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -917,6 +1010,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_CHILDREN:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -946,6 +1042,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_CORE_CONTENT:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -975,6 +1074,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_DATATYPES:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1004,6 +1106,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_DATATYPE_DEFINITION_BOOLEAN_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1033,6 +1138,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_DATATYPE_DEFINITION_DATE_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1062,6 +1170,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_DATATYPE_DEFINITION_ENUMERATION_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1091,6 +1202,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_DATATYPE_DEFINITION_INTEGER_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1120,6 +1234,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_DATATYPE_DEFINITION_REAL_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1149,6 +1266,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_DATATYPE_DEFINITION_STRING_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1178,6 +1298,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_DATATYPE_DEFINITION_XHTML_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1207,6 +1330,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_EDITABLE_ATTS:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1236,6 +1362,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_ENUM_VALUE_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1265,6 +1394,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_OBJECT:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1294,6 +1426,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_PROPERTIES:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1323,6 +1458,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_RELATION_GROUP_TYPE_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1352,6 +1490,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SOURCE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1381,6 +1522,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SOURCE_SPECIFICATION:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1410,6 +1554,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPECIFICATIONS:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1439,6 +1586,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPECIFICATION_TYPE_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1468,6 +1618,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPECIFIED_VALUES:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1497,6 +1650,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPEC_ATTRIBUTES:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1526,6 +1682,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPEC_OBJECTS:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1555,6 +1714,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPEC_OBJECT_TYPE_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1584,6 +1746,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPEC_RELATIONS:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1613,6 +1778,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPEC_RELATION_GROUPS:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1642,6 +1810,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPEC_RELATION_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1671,6 +1842,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPEC_RELATION_TYPE_REF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1700,6 +1874,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_SPEC_TYPES:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1729,6 +1906,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_THE_HEADER:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1758,6 +1938,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.A_TOOL_EXTENSIONS:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1787,6 +1970,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_BOOLEAN:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1816,6 +2002,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_DATE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1845,6 +2034,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_ENUMERATION:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1874,6 +2066,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_INTEGER:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1903,6 +2098,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_REAL:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1932,6 +2130,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_STRING:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1961,6 +2162,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.DATATYPE_DEFINITION_XHTML:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1990,6 +2194,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.EMBEDDED_VALUE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2019,6 +2226,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.ENUM_VALUE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2048,6 +2258,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.RELATION_GROUP:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2077,6 +2290,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.RELATION_GROUP_TYPE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2106,6 +2322,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.REQ_IF:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2135,6 +2354,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.REQ_IF_CONTENT:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2164,6 +2386,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.REQ_IF_HEADER:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2193,6 +2418,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.REQ_IF_TOOL_EXTENSION:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2222,6 +2450,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.SPECIFICATION:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2251,6 +2482,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.SPECIFICATION_TYPE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2280,6 +2514,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.SPEC_HIERARCHY:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2309,6 +2546,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.SPEC_OBJECT:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2338,6 +2578,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.SPEC_OBJECT_TYPE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2367,6 +2610,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.SPEC_RELATION:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2396,6 +2642,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.SPEC_RELATION_TYPE:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2425,6 +2674,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.XHTML_CONTENT:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2454,6 +2706,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *xmlxsd.Xmlxsd_SchemaElement:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),

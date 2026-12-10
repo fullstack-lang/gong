@@ -87,6 +87,9 @@ func registerControllers(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH " + base + "/linkanchoredtexts/{id}", GetController().UpdateLinkAnchoredText)
 	mux.HandleFunc("PUT " + base + "/linkanchoredtexts/{id}", GetController().UpdateLinkAnchoredText)
 
+	mux.HandleFunc("PATCH " + base + "/menuitems/{id}", GetController().UpdateMenuItem)
+	mux.HandleFunc("PUT " + base + "/menuitems/{id}", GetController().UpdateMenuItem)
+
 	mux.HandleFunc("PATCH " + base + "/paths/{id}", GetController().UpdatePath)
 	mux.HandleFunc("PUT " + base + "/paths/{id}", GetController().UpdatePath)
 

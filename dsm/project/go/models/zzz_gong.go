@@ -6504,6 +6504,10 @@ func (task *Task) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
+			Name:               "IsEndDateComputedFromDuration",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "DurationYears",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
@@ -6522,10 +6526,6 @@ func (task *Task) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "DurationHours",
 			GongFieldValueType: GongFieldValueTypeFloat,
-		},
-		{
-			Name:               "IsEndDateComputedFromDuration",
-			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
 			Name:                 "Inputs",
@@ -8646,6 +8646,10 @@ func (task *Task) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 		res.valueString = fmt.Sprintf("%f", task.DependencyDurationHours)
 		res.valueFloat = task.DependencyDurationHours
 		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsEndDateComputedFromDuration":
+		res.valueString = fmt.Sprintf("%t", task.IsEndDateComputedFromDuration)
+		res.valueBool = task.IsEndDateComputedFromDuration
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "DurationYears":
 		res.valueString = fmt.Sprintf("%f", task.DurationYears)
 		res.valueFloat = task.DurationYears
@@ -8666,10 +8670,6 @@ func (task *Task) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 		res.valueString = fmt.Sprintf("%f", task.DurationHours)
 		res.valueFloat = task.DurationHours
 		res.GongFieldValueType = GongFieldValueTypeFloat
-	case "IsEndDateComputedFromDuration":
-		res.valueString = fmt.Sprintf("%t", task.IsEndDateComputedFromDuration)
-		res.valueBool = task.IsEndDateComputedFromDuration
-		res.GongFieldValueType = GongFieldValueTypeBool
 	case "Inputs":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range task.Inputs {

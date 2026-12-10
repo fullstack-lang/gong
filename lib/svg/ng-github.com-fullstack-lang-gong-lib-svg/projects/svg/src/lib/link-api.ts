@@ -4,6 +4,7 @@ import { RectAPI } from './rect-api'
 import { LinkAnchoredTextAPI } from './linkanchoredtext-api'
 import { LinkAnchoredPathAPI } from './linkanchoredpath-api'
 import { ControlPointAPI } from './controlpoint-api'
+import { MenuItemAPI } from './menuitem-api'
 
 // usefull for managing pointer ID values that can be nullable
 import { NullInt64 } from './null-int64'
@@ -40,6 +41,8 @@ export class LinkAPI {
 	StrokeDashArray: string = ""
 	StrokeDashArrayWhenSelected: string = ""
 	Transform: string = ""
+	IsHighlighted: boolean = false
+	IsFocused: boolean = false
 	MouseX: number = 0
 	MouseY: number = 0
 	MouseEventKey: string = ""
@@ -65,4 +68,5 @@ export class LinkPointersEncoding {
 	PathAtArrowEnd: number[] = []
 	PathAtCorner: number[] = []
 	ControlPoints: number[] = []
+	MenuItems: number[] = []
 }

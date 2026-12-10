@@ -74,6 +74,9 @@ type RectPointersEncoding struct {
 	// field Animations is a slice of pointers to another Struct (optional or 0..1)
 	Animations IntSlice `gorm:"type:TEXT"`
 
+	// field MenuItems is a slice of pointers to another Struct (optional or 0..1)
+	MenuItems IntSlice `gorm:"type:TEXT"`
+
 	// field RectAnchoredTexts is a slice of pointers to another Struct (optional or 0..1)
 	RectAnchoredTexts IntSlice `gorm:"type:TEXT"`
 
@@ -147,6 +150,14 @@ type RectDB struct {
 	// Declation for basic field rectDB.IsSelected
 	// provide the sql storage for the boolan
 	IsSelected_Data sql.NullBool
+
+	// Declation for basic field rectDB.IsHighlighted
+	// provide the sql storage for the boolan
+	IsHighlighted_Data sql.NullBool
+
+	// Declation for basic field rectDB.IsFocused
+	// provide the sql storage for the boolan
+	IsFocused_Data sql.NullBool
 
 	// Declation for basic field rectDB.CanHaveLeftHandle
 	// provide the sql storage for the boolan
@@ -287,53 +298,57 @@ type RectWOP struct {
 
 	IsSelected bool `xlsx:"16"`
 
-	CanHaveLeftHandle bool `xlsx:"17"`
+	IsHighlighted bool `xlsx:"17"`
 
-	HasLeftHandle bool `xlsx:"18"`
+	IsFocused bool `xlsx:"18"`
 
-	CanHaveRightHandle bool `xlsx:"19"`
+	CanHaveLeftHandle bool `xlsx:"19"`
 
-	HasRightHandle bool `xlsx:"20"`
+	HasLeftHandle bool `xlsx:"20"`
 
-	CanHaveTopHandle bool `xlsx:"21"`
+	CanHaveRightHandle bool `xlsx:"21"`
 
-	HasTopHandle bool `xlsx:"22"`
+	HasRightHandle bool `xlsx:"22"`
 
-	IsScalingProportionally bool `xlsx:"23"`
+	CanHaveTopHandle bool `xlsx:"23"`
 
-	CanHaveBottomHandle bool `xlsx:"24"`
+	HasTopHandle bool `xlsx:"24"`
 
-	HasBottomHandle bool `xlsx:"25"`
+	IsScalingProportionally bool `xlsx:"25"`
 
-	CanMoveHorizontaly bool `xlsx:"26"`
+	CanHaveBottomHandle bool `xlsx:"26"`
 
-	CanMoveVerticaly bool `xlsx:"27"`
+	HasBottomHandle bool `xlsx:"27"`
 
-	ChangeColorWhenHovered bool `xlsx:"28"`
+	CanMoveHorizontaly bool `xlsx:"28"`
 
-	ColorWhenHovered string `xlsx:"29"`
+	CanMoveVerticaly bool `xlsx:"29"`
 
-	OriginalColor string `xlsx:"30"`
+	ChangeColorWhenHovered bool `xlsx:"30"`
 
-	FillOpacityWhenHovered float64 `xlsx:"31"`
+	ColorWhenHovered string `xlsx:"31"`
 
-	OriginalFillOpacity float64 `xlsx:"32"`
+	OriginalColor string `xlsx:"32"`
 
-	HasToolTip bool `xlsx:"33"`
+	FillOpacityWhenHovered float64 `xlsx:"33"`
 
-	ToolTipText string `xlsx:"34"`
+	OriginalFillOpacity float64 `xlsx:"34"`
 
-	ToolTipPosition models.ToolTipPositionEnum `xlsx:"35"`
+	HasToolTip bool `xlsx:"35"`
 
-	MouseX float64 `xlsx:"36"`
+	ToolTipText string `xlsx:"36"`
 
-	MouseY float64 `xlsx:"37"`
+	ToolTipPosition models.ToolTipPositionEnum `xlsx:"37"`
 
-	MouseEventKey models.MouseEventKey `xlsx:"38"`
+	MouseX float64 `xlsx:"38"`
 
-	URLPath string `xlsx:"39"`
+	MouseY float64 `xlsx:"39"`
 
-	URLTarget models.LinkTargetType `xlsx:"40"`
+	MouseEventKey models.MouseEventKey `xlsx:"40"`
+
+	URLPath string `xlsx:"41"`
+
+	URLTarget models.LinkTargetType `xlsx:"42"`
 	// insertion for WOP pointer fields
 }
 
@@ -356,6 +371,8 @@ var Rect_Fields = []string{
 	"Transform",
 	"IsSelectable",
 	"IsSelected",
+	"IsHighlighted",
+	"IsFocused",
 	"CanHaveLeftHandle",
 	"HasLeftHandle",
 	"CanHaveRightHandle",
@@ -622,6 +639,24 @@ func (backRepoRect *BackRepoRectStruct) CommitPhaseTwoInstance(backRepo *BackRep
 
 			rectDB.RectPointersEncoding.Animations =
 				append(rectDB.RectPointersEncoding.Animations, int(animateAssocEnd_DB.ID))
+		}
+
+		// 1. reset
+		rectDB.RectPointersEncoding.MenuItems = make([]int, 0)
+		// 2. encode
+		for _, menuitemAssocEnd := range rect.MenuItems {
+			menuitemAssocEnd_DB :=
+				backRepo.BackRepoMenuItem.GetMenuItemDBFromMenuItemPtr(menuitemAssocEnd)
+
+			// the stage might be inconsistant, meaning that the menuitemAssocEnd_DB might
+			// be missing from the stage. In this case, the commit operation is robust
+			// An alternative would be to crash here to reveal the missing element.
+			if menuitemAssocEnd_DB == nil {
+				continue
+			}
+
+			rectDB.RectPointersEncoding.MenuItems =
+				append(rectDB.RectPointersEncoding.MenuItems, int(menuitemAssocEnd_DB.ID))
 		}
 
 		// 1. reset
@@ -895,6 +930,15 @@ func (rectDB *RectDB) DecodePointers(backRepo *BackRepoStruct, rect *models.Rect
 		rect.Animations = append(rect.Animations, backRepo.BackRepoAnimate.Map_AnimateDBID_AnimatePtr[uint(_Animateid)])
 	}
 
+	// This loop redeem rect.MenuItems in the stage from the encode in the back repo
+	// It parses all MenuItemDB in the back repo and if the reverse pointer encoding matches the back repo ID
+	// it appends the stage instance
+	// 1. reset the slice
+	rect.MenuItems = rect.MenuItems[:0]
+	for _, _MenuItemid := range rectDB.RectPointersEncoding.MenuItems {
+		rect.MenuItems = append(rect.MenuItems, backRepo.BackRepoMenuItem.Map_MenuItemDBID_MenuItemPtr[uint(_MenuItemid)])
+	}
+
 	// This loop redeem rect.RectAnchoredTexts in the stage from the encode in the back repo
 	// It parses all RectAnchoredTextDB in the back repo and if the reverse pointer encoding matches the back repo ID
 	// it appends the stage instance
@@ -1011,6 +1055,12 @@ func (rectDB *RectDB) CopyBasicFieldsFromRect(rect *models.Rect) {
 
 	rectDB.IsSelected_Data.Bool = rect.IsSelected
 	rectDB.IsSelected_Data.Valid = true
+
+	rectDB.IsHighlighted_Data.Bool = rect.IsHighlighted
+	rectDB.IsHighlighted_Data.Valid = true
+
+	rectDB.IsFocused_Data.Bool = rect.IsFocused
+	rectDB.IsFocused_Data.Valid = true
 
 	rectDB.CanHaveLeftHandle_Data.Bool = rect.CanHaveLeftHandle
 	rectDB.CanHaveLeftHandle_Data.Valid = true
@@ -1137,6 +1187,12 @@ func (rectDB *RectDB) CopyBasicFieldsFromRect_WOP(rect *models.Rect_WOP) {
 	rectDB.IsSelected_Data.Bool = rect.IsSelected
 	rectDB.IsSelected_Data.Valid = true
 
+	rectDB.IsHighlighted_Data.Bool = rect.IsHighlighted
+	rectDB.IsHighlighted_Data.Valid = true
+
+	rectDB.IsFocused_Data.Bool = rect.IsFocused
+	rectDB.IsFocused_Data.Valid = true
+
 	rectDB.CanHaveLeftHandle_Data.Bool = rect.CanHaveLeftHandle
 	rectDB.CanHaveLeftHandle_Data.Valid = true
 
@@ -1262,6 +1318,12 @@ func (rectDB *RectDB) CopyBasicFieldsFromRectWOP(rect *RectWOP) {
 	rectDB.IsSelected_Data.Bool = rect.IsSelected
 	rectDB.IsSelected_Data.Valid = true
 
+	rectDB.IsHighlighted_Data.Bool = rect.IsHighlighted
+	rectDB.IsHighlighted_Data.Valid = true
+
+	rectDB.IsFocused_Data.Bool = rect.IsFocused
+	rectDB.IsFocused_Data.Valid = true
+
 	rectDB.CanHaveLeftHandle_Data.Bool = rect.CanHaveLeftHandle
 	rectDB.CanHaveLeftHandle_Data.Valid = true
 
@@ -1354,6 +1416,8 @@ func (rectDB *RectDB) CopyBasicFieldsToRect(rect *models.Rect) {
 	rect.Transform = rectDB.Transform_Data.String
 	rect.IsSelectable = rectDB.IsSelectable_Data.Bool
 	rect.IsSelected = rectDB.IsSelected_Data.Bool
+	rect.IsHighlighted = rectDB.IsHighlighted_Data.Bool
+	rect.IsFocused = rectDB.IsFocused_Data.Bool
 	rect.CanHaveLeftHandle = rectDB.CanHaveLeftHandle_Data.Bool
 	rect.HasLeftHandle = rectDB.HasLeftHandle_Data.Bool
 	rect.CanHaveRightHandle = rectDB.CanHaveRightHandle_Data.Bool
@@ -1399,6 +1463,8 @@ func (rectDB *RectDB) CopyBasicFieldsToRect_WOP(rect *models.Rect_WOP) {
 	rect.Transform = rectDB.Transform_Data.String
 	rect.IsSelectable = rectDB.IsSelectable_Data.Bool
 	rect.IsSelected = rectDB.IsSelected_Data.Bool
+	rect.IsHighlighted = rectDB.IsHighlighted_Data.Bool
+	rect.IsFocused = rectDB.IsFocused_Data.Bool
 	rect.CanHaveLeftHandle = rectDB.CanHaveLeftHandle_Data.Bool
 	rect.HasLeftHandle = rectDB.HasLeftHandle_Data.Bool
 	rect.CanHaveRightHandle = rectDB.CanHaveRightHandle_Data.Bool
@@ -1445,6 +1511,8 @@ func (rectDB *RectDB) CopyBasicFieldsToRectWOP(rect *RectWOP) {
 	rect.Transform = rectDB.Transform_Data.String
 	rect.IsSelectable = rectDB.IsSelectable_Data.Bool
 	rect.IsSelected = rectDB.IsSelected_Data.Bool
+	rect.IsHighlighted = rectDB.IsHighlighted_Data.Bool
+	rect.IsFocused = rectDB.IsFocused_Data.Bool
 	rect.CanHaveLeftHandle = rectDB.CanHaveLeftHandle_Data.Bool
 	rect.HasLeftHandle = rectDB.HasLeftHandle_Data.Bool
 	rect.CanHaveRightHandle = rectDB.CanHaveRightHandle_Data.Bool

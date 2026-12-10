@@ -993,6 +993,8 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.ChosenStep, formDiv)
 		case "RelativeHorizontalRingsHeight":
 			FormDivBasicFieldToField(&inst.RelativeHorizontalRingsHeight, formDiv)
+		case "IsTopBottomRingsVoidFilled":
+			FormDivBasicFieldToField(&inst.IsTopBottomRingsVoidFilled, formDiv)
 		case "OffsetKeyX":
 			FormDivBasicFieldToField(&inst.OffsetKeyX, formDiv)
 		case "OffsetKeyY":
@@ -1005,6 +1007,8 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.RelativeKeySize, formDiv)
 		case "MovieNbFrames":
 			FormDivBasicFieldToField(&inst.MovieNbFrames, formDiv)
+		case "QuickLinkPreset":
+			StageSetFormDivEnumStringFieldToField(&inst.QuickLinkPreset, formDiv)
 		case "IsAutomaticStruts":
 			FormDivBasicFieldToField(&inst.IsAutomaticStruts, formDiv)
 		case "StrutBottomJointPos":

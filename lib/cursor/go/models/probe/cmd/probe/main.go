@@ -55,6 +55,10 @@ func executeServer() {
 	// Create root split stage for the probe
 	rootSplitStage := split_stack.NewStack(r, "", "", "", "", false, false).Stage
 
+	(&split.Title{
+		Name: "cursor Probe",
+	}).Stage(rootSplitStage)
+
 	rootSplitStage.StageBranch(&split.View{
 		Name: "Data Probe & Data Model",
 		RootAsSplitAreas: []*split.AsSplitArea{

@@ -3456,6 +3456,9 @@ func (task *Task) GongDiff(stage *Stage, taskOther *Task) (diffs []string) {
 	if task.DependencyDurationHours != taskOther.DependencyDurationHours {
 		diffs = append(diffs, task.GongMarshallField(stage, "DependencyDurationHours"))
 	}
+	if task.IsEndDateComputedFromDuration != taskOther.IsEndDateComputedFromDuration {
+		diffs = append(diffs, task.GongMarshallField(stage, "IsEndDateComputedFromDuration"))
+	}
 	if task.DurationYears != taskOther.DurationYears {
 		diffs = append(diffs, task.GongMarshallField(stage, "DurationYears"))
 	}
@@ -3470,9 +3473,6 @@ func (task *Task) GongDiff(stage *Stage, taskOther *Task) (diffs []string) {
 	}
 	if task.DurationHours != taskOther.DurationHours {
 		diffs = append(diffs, task.GongMarshallField(stage, "DurationHours"))
-	}
-	if task.IsEndDateComputedFromDuration != taskOther.IsEndDateComputedFromDuration {
-		diffs = append(diffs, task.GongMarshallField(stage, "IsEndDateComputedFromDuration"))
 	}
 	if ops := __gong__diffSliceOfPointers(stage, task, "Inputs", taskOther.Inputs, task.Inputs); ops != "" {
 		diffs = append(diffs, ops)

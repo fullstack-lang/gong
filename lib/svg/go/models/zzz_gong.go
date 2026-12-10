@@ -279,6 +279,8 @@ type Stage struct {
 
 	Link_ControlPoints_reverseMap map[*ControlPoint]*Link
 
+	Link_MenuItems_reverseMap map[*MenuItem]*Link
+
 	OnAfterLinkCreateCallback GongOnAfterCreateInterface[Link]
 	OnAfterLinkUpdateCallback GongOnAfterUpdateInterface[Link]
 	OnAfterLinkDeleteCallback GongOnAfterDeleteInterface[Link]
@@ -312,6 +314,22 @@ type Stage struct {
 	OnAfterLinkAnchoredTextCreateCallback GongOnAfterCreateInterface[LinkAnchoredText]
 	OnAfterLinkAnchoredTextUpdateCallback GongOnAfterUpdateInterface[LinkAnchoredText]
 	OnAfterLinkAnchoredTextDeleteCallback GongOnAfterDeleteInterface[LinkAnchoredText]
+
+	MenuItems                map[*MenuItem]struct{}
+	MenuItems_instance       map[*MenuItem]*MenuItem
+	MenuItems_mapString      map[string]*MenuItem
+	MenuItemOrder            uint
+	MenuItem_stagedOrder     map[*MenuItem]uint
+	MenuItem_orderStaged     map[uint]*MenuItem
+	MenuItems_reference      map[*MenuItem]*MenuItem
+	MenuItems_referenceOrder map[*MenuItem]uint
+
+	// insertion point for slice of pointers maps
+	MenuItem_SubItems_reverseMap map[*MenuItem]*MenuItem
+
+	OnAfterMenuItemCreateCallback GongOnAfterCreateInterface[MenuItem]
+	OnAfterMenuItemUpdateCallback GongOnAfterUpdateInterface[MenuItem]
+	OnAfterMenuItemDeleteCallback GongOnAfterDeleteInterface[MenuItem]
 
 	Paths                map[*Path]struct{}
 	Paths_instance       map[*Path]*Path
@@ -394,6 +412,8 @@ type Stage struct {
 	Rect_DisplayConditions_reverseMap map[*Condition]*Rect
 
 	Rect_Animations_reverseMap map[*Animate]*Rect
+
+	Rect_MenuItems_reverseMap map[*MenuItem]*Rect
 
 	Rect_RectAnchoredTexts_reverseMap map[*RectAnchoredText]*Rect
 
@@ -630,6 +650,8 @@ func (stage *Stage) Squash() {
 
 	__gong__clearReferences(&stage.LinkAnchoredTexts_reference, &stage.LinkAnchoredTexts_instance, &stage.LinkAnchoredTexts_referenceOrder)
 
+	__gong__clearReferences(&stage.MenuItems_reference, &stage.MenuItems_instance, &stage.MenuItems_referenceOrder)
+
 	__gong__clearReferences(&stage.Paths_reference, &stage.Paths_instance, &stage.Paths_referenceOrder)
 
 	__gong__clearReferences(&stage.Points_reference, &stage.Points_instance, &stage.Points_referenceOrder)
@@ -711,6 +733,8 @@ func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
 
 	__gong__clearReferences(&stage.LinkAnchoredTexts_reference, &stage.LinkAnchoredTexts_instance, &stage.LinkAnchoredTexts_referenceOrder)
 
+	__gong__clearReferences(&stage.MenuItems_reference, &stage.MenuItems_instance, &stage.MenuItems_referenceOrder)
+
 	__gong__clearReferences(&stage.Paths_reference, &stage.Paths_instance, &stage.Paths_referenceOrder)
 
 	__gong__clearReferences(&stage.Points_reference, &stage.Points_instance, &stage.Points_referenceOrder)
@@ -771,6 +795,8 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 	__gong__compactStructOrders(stage, stage.LinkAnchoredPaths, stage.LinkAnchoredPath_stagedOrder, stage.LinkAnchoredPath_orderStaged, &stage.LinkAnchoredPathOrder, "svg", "LinkAnchoredPath", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.LinkAnchoredTexts, stage.LinkAnchoredText_stagedOrder, stage.LinkAnchoredText_orderStaged, &stage.LinkAnchoredTextOrder, "svg", "LinkAnchoredText", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MenuItems, stage.MenuItem_stagedOrder, stage.MenuItem_orderStaged, &stage.MenuItemOrder, "svg", "MenuItem", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.Paths, stage.Path_stagedOrder, stage.Path_orderStaged, &stage.PathOrder, "svg", "Path", keepExportIdents)
 
@@ -843,6 +869,8 @@ func (stage *Stage) recomputeOrders() {
 	stage.LinkAnchoredPathOrder = __gong__recomputeOrder(stage, stage.LinkAnchoredPath_stagedOrder)
 
 	stage.LinkAnchoredTextOrder = __gong__recomputeOrder(stage, stage.LinkAnchoredText_stagedOrder)
+
+	stage.MenuItemOrder = __gong__recomputeOrder(stage, stage.MenuItem_stagedOrder)
 
 	stage.PathOrder = __gong__recomputeOrder(stage, stage.Path_stagedOrder)
 
@@ -1104,6 +1132,26 @@ func (*LinkAnchoredText) GongGetInstancesSet(stage *Stage) any {
 
 func (*LinkAnchoredText) GongNewInstance() any {
 	return new(LinkAnchoredText)
+}
+
+func (*MenuItem) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.MenuItems, stage.MenuItem_stagedOrder)
+}
+
+func (*MenuItem) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.MenuItem_orderStaged[order]
+}
+
+func (*MenuItem) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.MenuItems_mapString
+}
+
+func (*MenuItem) GongGetInstancesSet(stage *Stage) any {
+	return &stage.MenuItems
+}
+
+func (*MenuItem) GongNewInstance() any {
+	return new(MenuItem)
 }
 
 func (*Path) GongGetInstancesByOrder(stage *Stage) any {
@@ -1681,6 +1729,9 @@ func NewStage(name string) (stage *Stage) {
 		LinkAnchoredTexts:           make(map[*LinkAnchoredText]struct{}),
 		LinkAnchoredTexts_mapString: make(map[string]*LinkAnchoredText),
 
+		MenuItems:           make(map[*MenuItem]struct{}),
+		MenuItems_mapString: make(map[string]*MenuItem),
+
 		Paths:           make(map[*Path]struct{}),
 		Paths_mapString: make(map[string]*Path),
 
@@ -1772,6 +1823,10 @@ func NewStage(name string) (stage *Stage) {
 		LinkAnchoredText_orderStaged: make(map[uint]*LinkAnchoredText),
 		LinkAnchoredTexts_reference:  make(map[*LinkAnchoredText]*LinkAnchoredText),
 
+		MenuItem_stagedOrder: make(map[*MenuItem]uint),
+		MenuItem_orderStaged: make(map[uint]*MenuItem),
+		MenuItems_reference:  make(map[*MenuItem]*MenuItem),
+
 		Path_stagedOrder: make(map[*Path]uint),
 		Path_orderStaged: make(map[uint]*Path),
 		Paths_reference:  make(map[*Path]*Path),
@@ -1847,6 +1902,8 @@ func NewStage(name string) (stage *Stage) {
 			"LinkAnchoredPath": &LinkAnchoredPathUnmarshaller{},
 
 			"LinkAnchoredText": &LinkAnchoredTextUnmarshaller{},
+
+			"MenuItem": &MenuItemUnmarshaller{},
 
 			"Path": &PathUnmarshaller{},
 
@@ -1984,6 +2041,7 @@ func (stage *Stage) ComputeInstancesNb() {
 	stage.Map_GongStructName_InstancesNb["Link"] = len(stage.Links)
 	stage.Map_GongStructName_InstancesNb["LinkAnchoredPath"] = len(stage.LinkAnchoredPaths)
 	stage.Map_GongStructName_InstancesNb["LinkAnchoredText"] = len(stage.LinkAnchoredTexts)
+	stage.Map_GongStructName_InstancesNb["MenuItem"] = len(stage.MenuItems)
 	stage.Map_GongStructName_InstancesNb["Path"] = len(stage.Paths)
 	stage.Map_GongStructName_InstancesNb["Point"] = len(stage.Points)
 	stage.Map_GongStructName_InstancesNb["Polygone"] = len(stage.Polygones)
@@ -2516,6 +2574,49 @@ func (linkanchoredtext *LinkAnchoredText) GetName() (res string) {
 // for satisfaction of GongStruct interface
 func (linkanchoredtext *LinkAnchoredText) SetName(name string) {
 	linkanchoredtext.Name = name
+}
+
+// Stage puts menuitem to the model stage
+func (menuitem *MenuItem) Stage(stage *Stage) *MenuItem {
+	__gong__stage(stage.MenuItems, stage.MenuItem_stagedOrder, stage.MenuItem_orderStaged, &stage.MenuItemOrder, stage.MenuItems_mapString, menuitem, menuitem.Name)
+	return menuitem
+}
+
+// StagePreserveOrder puts menuitem to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.MenuItemOrder
+// - update stage.MenuItemOrder accordingly
+func (menuitem *MenuItem) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.MenuItems, stage.MenuItem_stagedOrder, stage.MenuItem_orderStaged, &stage.MenuItemOrder, stage.MenuItems_mapString, menuitem, order, menuitem.Name)
+}
+
+// Unstage removes menuitem off the model stage
+func (menuitem *MenuItem) Unstage(stage *Stage) *MenuItem {
+	__gong__unstage(stage.MenuItems, stage.MenuItems_mapString, menuitem, menuitem.Name)
+	return menuitem
+}
+
+// UnstageVoid removes menuitem off the model stage
+func (menuitem *MenuItem) UnstageVoid(stage *Stage) {
+	menuitem.Unstage(stage)
+}
+
+func (menuitem *MenuItem) StageVoid(stage *Stage) {
+	menuitem.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (menuitem *MenuItem) GetName() (res string) {
+	if menuitem == nil {
+		return ""
+	}
+	return menuitem.Name
+}
+
+// for satisfaction of GongStruct interface
+func (menuitem *MenuItem) SetName(name string) {
+	menuitem.Name = name
 }
 
 // Stage puts path to the model stage
@@ -3104,6 +3205,8 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 
 	__gong__resetStageType(&stage.LinkAnchoredTexts, &stage.LinkAnchoredTexts_mapString, &stage.LinkAnchoredText_stagedOrder, &stage.LinkAnchoredTextOrder)
 
+	__gong__resetStageType(&stage.MenuItems, &stage.MenuItems_mapString, &stage.MenuItem_stagedOrder, &stage.MenuItemOrder)
+
 	__gong__resetStageType(&stage.Paths, &stage.Paths_mapString, &stage.Path_stagedOrder, &stage.PathOrder)
 
 	__gong__resetStageType(&stage.Points, &stage.Points_mapString, &stage.Point_stagedOrder, &stage.PointOrder)
@@ -3254,6 +3357,11 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 		}
 		return inst, true
 	case *LinkAnchoredText:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MenuItem:
 		if inst == nil {
 			return nil, false
 		}
@@ -3451,6 +3559,7 @@ func (Link) GongGetAssociationName() any {
 			PathAtArrowEnd: []*LinkAnchoredPath{{Name: "PathAtArrowEnd"}},
 			PathAtCorner: []*LinkAnchoredPath{{Name: "PathAtCorner"}},
 			ControlPoints: []*ControlPoint{{Name: "ControlPoints"}},
+			MenuItems: []*MenuItem{{Name: "MenuItems"}},
 	}
 }
 
@@ -3462,6 +3571,12 @@ func (LinkAnchoredPath) GongGetAssociationName() any {
 func (LinkAnchoredText) GongGetAssociationName() any {
 	return &LinkAnchoredText{
 			Animates: []*Animate{{Name: "Animates"}},
+	}
+}
+
+func (MenuItem) GongGetAssociationName() any {
+	return &MenuItem{
+			SubItems: []*MenuItem{{Name: "SubItems"}},
 	}
 }
 
@@ -3497,6 +3612,7 @@ func (Rect) GongGetAssociationName() any {
 			HoveringTrigger: []*Condition{{Name: "HoveringTrigger"}},
 			DisplayConditions: []*Condition{{Name: "DisplayConditions"}},
 			Animations: []*Animate{{Name: "Animations"}},
+			MenuItems: []*MenuItem{{Name: "MenuItems"}},
 			RectAnchoredTexts: []*RectAnchoredText{{Name: "RectAnchoredTexts"}},
 			RectAnchoredRects: []*RectAnchoredRect{{Name: "RectAnchoredRects"}},
 			RectAnchoredPaths: []*RectAnchoredPath{{Name: "RectAnchoredPaths"}},
@@ -3677,6 +3793,11 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 		}
 	// reverse maps of direct associations of LinkAnchoredText
 	case LinkAnchoredText:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of MenuItem
+	case MenuItem:
 		switch fieldname {
 		// insertion point for per direct association field
 		}
@@ -4061,6 +4182,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "MenuItems":
+			res := make(map[*MenuItem][]*Link)
+			for link := range stage.Links {
+				for _, menuitem_ := range link.MenuItems {
+					res[menuitem_] = append(res[menuitem_], link)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of LinkAnchoredPath
 	case LinkAnchoredPath:
@@ -4076,6 +4205,19 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 			for linkanchoredtext := range stage.LinkAnchoredTexts {
 				for _, animate_ := range linkanchoredtext.Animates {
 					res[animate_] = append(res[animate_], linkanchoredtext)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		}
+	// reverse maps of direct associations of MenuItem
+	case MenuItem:
+		switch fieldname {
+		// insertion point for per direct association field
+		case "SubItems":
+			res := make(map[*MenuItem][]*MenuItem)
+			for menuitem := range stage.MenuItems {
+				for _, menuitem_ := range menuitem.SubItems {
+					res[menuitem_] = append(res[menuitem_], menuitem)
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -4165,6 +4307,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 			for rect := range stage.Rects {
 				for _, animate_ := range rect.Animations {
 					res[animate_] = append(res[animate_], rect)
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "MenuItems":
+			res := make(map[*MenuItem][]*Rect)
+			for rect := range stage.Rects {
+				for _, menuitem_ := range rect.MenuItems {
+					res[menuitem_] = append(res[menuitem_], rect)
 				}
 			}
 			return any(res).(map[*End][]*Start)
@@ -4461,6 +4611,23 @@ func (*LinkAnchoredText) GongGetReverseFields() []GongReverseField {
 		{
 			GongstructName: "Link",
 			Fieldname: "TextAtCorner",
+		},
+	}
+}
+
+func (*MenuItem) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+		{
+			GongstructName: "Link",
+			Fieldname: "MenuItems",
+		},
+		{
+			GongstructName: "MenuItem",
+			Fieldname: "SubItems",
+		},
+		{
+			GongstructName: "Rect",
+			Fieldname: "MenuItems",
 		},
 	}
 }
@@ -5088,6 +5255,19 @@ func (link *Link) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeString,
 		},
 		{
+			Name:               "IsHighlighted",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsFocused",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "MenuItems",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "MenuItem",
+		},
+		{
 			Name:               "MouseX",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
@@ -5256,6 +5436,30 @@ func (linkanchoredtext *LinkAnchoredText) GongGetFieldHeaders() (res []GongField
 			Name:                 "Animates",
 			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
 			TargetGongstructName: "Animate",
+		},
+	}
+	return
+}
+
+func (menuitem *MenuItem) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "Icon",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsDisabled",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "SubItems",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "MenuItem",
 		},
 	}
 	return
@@ -5537,6 +5741,19 @@ func (rect *Rect) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "IsSelected",
 			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsHighlighted",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "IsFocused",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "MenuItems",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "MenuItem",
 		},
 		{
 			Name:               "CanHaveLeftHandle",
@@ -6794,6 +7011,24 @@ func (link *Link) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 		res.valueString = link.StrokeDashArrayWhenSelected
 	case "Transform":
 		res.valueString = link.Transform
+	case "IsHighlighted":
+		res.valueString = fmt.Sprintf("%t", link.IsHighlighted)
+		res.valueBool = link.IsHighlighted
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsFocused":
+		res.valueString = fmt.Sprintf("%t", link.IsFocused)
+		res.valueBool = link.IsFocused
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "MenuItems":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range link.MenuItems {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "MouseX":
 		res.valueString = fmt.Sprintf("%f", link.MouseX)
 		res.valueFloat = link.MouseX
@@ -6918,6 +7153,31 @@ func (linkanchoredtext *LinkAnchoredText) GongGetFieldValue(fieldName string, st
 	case "Animates":
 		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
 		for idx, __instance__ := range linkanchoredtext.Animates {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
+	}
+	return
+}
+
+func (menuitem *MenuItem) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = menuitem.Name
+	case "Icon":
+		res.valueString = menuitem.Icon
+	case "IsDisabled":
+		res.valueString = fmt.Sprintf("%t", menuitem.IsDisabled)
+		res.valueBool = menuitem.IsDisabled
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "SubItems":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range menuitem.SubItems {
 			if idx > 0 {
 				res.valueString += "\n"
 				res.ids += ";"
@@ -7192,6 +7452,24 @@ func (rect *Rect) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 		res.valueString = fmt.Sprintf("%t", rect.IsSelected)
 		res.valueBool = rect.IsSelected
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsHighlighted":
+		res.valueString = fmt.Sprintf("%t", rect.IsHighlighted)
+		res.valueBool = rect.IsHighlighted
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsFocused":
+		res.valueString = fmt.Sprintf("%t", rect.IsFocused)
+		res.valueBool = rect.IsFocused
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "MenuItems":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range rect.MenuItems {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	case "CanHaveLeftHandle":
 		res.valueString = fmt.Sprintf("%t", rect.CanHaveLeftHandle)
 		res.valueBool = rect.CanHaveLeftHandle
@@ -7828,6 +8106,10 @@ func (linkanchoredtext *LinkAnchoredText) GongGetGongstructName() string {
 	return "LinkAnchoredText"
 }
 
+func (menuitem *MenuItem) GongGetGongstructName() string {
+	return "MenuItem"
+}
+
 func (path *Path) GongGetGongstructName() string {
 	return "Path"
 }
@@ -7912,6 +8194,8 @@ func (stage *Stage) ResetMapStrings() {
 	__gong__rebuildMapString(stage.LinkAnchoredPaths, &stage.LinkAnchoredPaths_mapString)
 
 	__gong__rebuildMapString(stage.LinkAnchoredTexts, &stage.LinkAnchoredTexts_mapString)
+
+	__gong__rebuildMapString(stage.MenuItems, &stage.MenuItems_mapString)
 
 	__gong__rebuildMapString(stage.Paths, &stage.Paths_mapString)
 

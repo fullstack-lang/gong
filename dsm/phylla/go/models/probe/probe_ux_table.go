@@ -6308,6 +6308,11 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsTopBottomRingsVoidFilled"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "OffsetKeyX"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -6334,6 +6339,11 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	{
 		col := new(table_models.DisplayedColumn)
 		col.Name = "MovieNbFrames"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "QuickLinkPreset"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -6655,6 +6665,12 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		}
 
 		{
+			cell := &table_models.Cell{Name: "IsTopBottomRingsVoidFilled"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsTopBottomRingsVoidFilled}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
 			cell := &table_models.Cell{Name: "OffsetKeyX"}
 			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.OffsetKeyX)}
 			row.Cells = append(row.Cells, cell)
@@ -6687,6 +6703,12 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "MovieNbFrames"}
 			cell.CellInt = &table_models.CellInt{Value: int(structInstance.MovieNbFrames)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "QuickLinkPreset"}
+			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.QuickLinkPreset)}
 			row.Cells = append(row.Cells, cell)
 		}
 

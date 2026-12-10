@@ -15599,6 +15599,9 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	if tubevaseabstract.RelativeHorizontalRingsHeight != tubevaseabstractOther.RelativeHorizontalRingsHeight {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "RelativeHorizontalRingsHeight"))
 	}
+	if tubevaseabstract.IsTopBottomRingsVoidFilled != tubevaseabstractOther.IsTopBottomRingsVoidFilled {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "IsTopBottomRingsVoidFilled"))
+	}
 	if tubevaseabstract.OffsetKeyX != tubevaseabstractOther.OffsetKeyX {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "OffsetKeyX"))
 	}
@@ -15616,6 +15619,9 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	}
 	if tubevaseabstract.MovieNbFrames != tubevaseabstractOther.MovieNbFrames {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "MovieNbFrames"))
+	}
+	if tubevaseabstract.QuickLinkPreset != tubevaseabstractOther.QuickLinkPreset {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "QuickLinkPreset"))
 	}
 	if tubevaseabstract.IsAutomaticStruts != tubevaseabstractOther.IsAutomaticStruts {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "IsAutomaticStruts"))

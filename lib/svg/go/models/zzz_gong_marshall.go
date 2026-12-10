@@ -734,6 +734,8 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", linkIdent, __gong__toRawStringLiteral(link.StrokeDashArray)))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArrayWhenSelected = %s", linkIdent, __gong__toRawStringLiteral(link.StrokeDashArrayWhenSelected)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Transform = %s", linkIdent, __gong__toRawStringLiteral(link.Transform)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHighlighted = %t", linkIdent, link.IsHighlighted))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsFocused = %t", linkIdent, link.IsFocused))
 			values.WriteString(fmt.Sprintf("\n\t%s.MouseX = %f", linkIdent, link.MouseX))
 			values.WriteString(fmt.Sprintf("\n\t%s.MouseY = %f", linkIdent, link.MouseY))
 			if link.MouseEventKey.ToCodeString() != "" {
@@ -831,6 +833,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ControlPoints = append(%s.ControlPoints, %s)", linkIdent, linkIdent, targetIdent))
 			}
+			for _, elem := range link.MenuItems {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.MenuItems = append(%s.MenuItems, %s)", linkIdent, linkIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -918,6 +930,37 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Animates = append(%s.Animates, %s)", linkanchoredtextIdent, linkanchoredtextIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, menuitem := range __gong__sortStageSetInstances(stage.MenuItems, stage.MenuItem_stagedOrder) {
+			if lastStageDecl != "Stage" {
+				if declarations.Len() > 0 {
+					declarations.WriteString("\n")
+				}
+				lastStageDecl = "Stage"
+			}
+			menuitemIdent := menuitem.GongGetIdentifier(stage)
+			declarations.WriteString(fmt.Sprintf("\n\t%s := (&models.MenuItem{Name: %s}).Stage(stage)", menuitemIdent, __gong__toRawStringLiteral(menuitem.Name)))
+			if lastStageVal != "Stage" {
+				if values.Len() > 0 {
+					values.WriteString("\n")
+				}
+				lastStageVal = "Stage"
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", menuitemIdent, __gong__toRawStringLiteral(menuitem.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.Icon = %s", menuitemIdent, __gong__toRawStringLiteral(menuitem.Icon)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsDisabled = %t", menuitemIdent, menuitem.IsDisabled))
+			for _, elem := range menuitem.SubItems {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SubItems = append(%s.SubItems, %s)", menuitemIdent, menuitemIdent, targetIdent))
 			}
 		}
 	}
@@ -1088,6 +1131,8 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Transform = %s", rectIdent, __gong__toRawStringLiteral(rect.Transform)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSelectable = %t", rectIdent, rect.IsSelectable))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSelected = %t", rectIdent, rect.IsSelected))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHighlighted = %t", rectIdent, rect.IsHighlighted))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsFocused = %t", rectIdent, rect.IsFocused))
 			values.WriteString(fmt.Sprintf("\n\t%s.CanHaveLeftHandle = %t", rectIdent, rect.CanHaveLeftHandle))
 			values.WriteString(fmt.Sprintf("\n\t%s.HasLeftHandle = %t", rectIdent, rect.HasLeftHandle))
 			values.WriteString(fmt.Sprintf("\n\t%s.CanHaveRightHandle = %t", rectIdent, rect.CanHaveRightHandle))
@@ -1193,6 +1238,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				}
 				targetIdent := elem.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Animations = append(%s.Animations, %s)", rectIdent, rectIdent, targetIdent))
+			}
+			for _, elem := range rect.MenuItems {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.MenuItems = append(%s.MenuItems, %s)", rectIdent, rectIdent, targetIdent))
 			}
 			for _, elem := range rect.RectAnchoredTexts {
 				if lastStagePtr != "Stage" {
@@ -2393,6 +2448,8 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArray = %s", linkIdent, __gong__toRawStringLiteral(link.StrokeDashArray)))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrokeDashArrayWhenSelected = %s", linkIdent, __gong__toRawStringLiteral(link.StrokeDashArrayWhenSelected)))
 			values.WriteString(fmt.Sprintf("\n\t%s.Transform = %s", linkIdent, __gong__toRawStringLiteral(link.Transform)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHighlighted = %t", linkIdent, link.IsHighlighted))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsFocused = %t", linkIdent, link.IsFocused))
 			values.WriteString(fmt.Sprintf("\n\t%s.MouseX = %f", linkIdent, link.MouseX))
 			values.WriteString(fmt.Sprintf("\n\t%s.MouseY = %f", linkIdent, link.MouseY))
 			if link.MouseEventKey.ToCodeString() != "" {
@@ -2520,6 +2577,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.ControlPoints = append(%s.ControlPoints, %s)", linkIdent, linkIdent, targetIdent))
 			}
+			for _, elem := range link.MenuItems {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__svg__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.MenuItems = append(%s.MenuItems, %s)", linkIdent, linkIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -2613,6 +2684,42 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__svg__", 1)
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Animates = append(%s.Animates, %s)", linkanchoredtextIdent, linkanchoredtextIdent, targetIdent))
+			}
+		}
+	}
+	if stage != nil {
+		for _, menuitem := range __gong__sortStageSetInstances(stage.MenuItems, stage.MenuItem_stagedOrder) {
+			if stage.IsExternalInstance(menuitem) {
+				continue
+			}
+			menuitemIdent := strings.Replace(menuitem.GongGetIdentifier(stage), "__models__", "__svg__", 1)
+			isInstExported := stage.IsForcedExportInstance(menuitem)
+			if isInstExported {
+				expIdent := stage.GongGetExportIdentifier(menuitem)
+				stage.RecordKnownExport(expIdent, "MenuItem", menuitem.GongGetOrder(stage))
+				activeExportIdents[expIdent] = true
+				hasExportedStaged = true
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &svg.MenuItem{Name: %s}", expIdent, __gong__toRawStringLiteral(menuitem.Name)))
+				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", menuitemIdent, expIdent))
+			} else {
+				declarations.WriteString(fmt.Sprintf("\n\t%s := (&svg.MenuItem{Name: %s}).Stage(stage)", menuitemIdent, __gong__toRawStringLiteral(menuitem.Name)))
+			}
+			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", menuitemIdent, __gong__toRawStringLiteral(menuitem.Name)))
+			values.WriteString(fmt.Sprintf("\n\t%s.Icon = %s", menuitemIdent, __gong__toRawStringLiteral(menuitem.Icon)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsDisabled = %t", menuitemIdent, menuitem.IsDisabled))
+			for _, elem := range menuitem.SubItems {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__svg__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SubItems = append(%s.SubItems, %s)", menuitemIdent, menuitemIdent, targetIdent))
 			}
 		}
 	}
@@ -2800,6 +2907,8 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Transform = %s", rectIdent, __gong__toRawStringLiteral(rect.Transform)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSelectable = %t", rectIdent, rect.IsSelectable))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsSelected = %t", rectIdent, rect.IsSelected))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHighlighted = %t", rectIdent, rect.IsHighlighted))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsFocused = %t", rectIdent, rect.IsFocused))
 			values.WriteString(fmt.Sprintf("\n\t%s.CanHaveLeftHandle = %t", rectIdent, rect.CanHaveLeftHandle))
 			values.WriteString(fmt.Sprintf("\n\t%s.HasLeftHandle = %t", rectIdent, rect.HasLeftHandle))
 			values.WriteString(fmt.Sprintf("\n\t%s.CanHaveRightHandle = %t", rectIdent, rect.CanHaveRightHandle))
@@ -2927,6 +3036,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__svg__", 1)
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.Animations = append(%s.Animations, %s)", rectIdent, rectIdent, targetIdent))
+			}
+			for _, elem := range rect.MenuItems {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__svg__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.MenuItems = append(%s.MenuItems, %s)", rectIdent, rectIdent, targetIdent))
 			}
 			for _, elem := range rect.RectAnchoredTexts {
 				if elem == nil {
@@ -3382,7 +3505,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			}
 		}
 	}
-	validLocalStructs := map[string]bool{"Animate": true, "Circle": true, "Condition": true, "ControlPoint": true, "Ellipse": true, "FileToDownload": true, "Layer": true, "Line": true, "Link": true, "LinkAnchoredPath": true, "LinkAnchoredText": true, "Path": true, "Point": true, "Polygone": true, "Polyline": true, "Rect": true, "RectAnchoredPath": true, "RectAnchoredPngImage": true, "RectAnchoredRect": true, "RectAnchoredText": true, "RectLinkLink": true, "SVG": true, "SvgText": true, "Text": true}
+	validLocalStructs := map[string]bool{"Animate": true, "Circle": true, "Condition": true, "ControlPoint": true, "Ellipse": true, "FileToDownload": true, "Layer": true, "Line": true, "Link": true, "LinkAnchoredPath": true, "LinkAnchoredText": true, "MenuItem": true, "Path": true, "Point": true, "Polygone": true, "Polyline": true, "Rect": true, "RectAnchoredPath": true, "RectAnchoredPngImage": true, "RectAnchoredRect": true, "RectAnchoredText": true, "RectLinkLink": true, "SVG": true, "SvgText": true, "Text": true}
 	if stage != nil {
 		var tombstones []gong_runtime.KnownExportInfo
 		for _, ke := range stage.GetKnownExportsMap() {
@@ -3817,6 +3940,10 @@ func (link *Link) GongMarshallField(stage *Stage, fieldName string) (res string)
 		res = __gong__marshallString(ident, "StrokeDashArrayWhenSelected", link.StrokeDashArrayWhenSelected)
 	case "Transform":
 		res = __gong__marshallString(ident, "Transform", link.Transform)
+	case "IsHighlighted":
+		res = __gong__marshallBool(ident, "IsHighlighted", link.IsHighlighted)
+	case "IsFocused":
+		res = __gong__marshallBool(ident, "IsFocused", link.IsFocused)
 	case "MouseX":
 		res = __gong__marshallFloat(ident, "MouseX", link.MouseX)
 	case "MouseY":
@@ -3876,6 +4003,12 @@ func (link *Link) GongMarshallField(stage *Stage, fieldName string) (res string)
 		var sb strings.Builder
 		for _, _controlpoint := range link.ControlPoints {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "ControlPoints", _controlpoint.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "MenuItems":
+		var sb strings.Builder
+		for _, _menuitem := range link.MenuItems {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "MenuItems", _menuitem.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	default:
@@ -3976,6 +4109,29 @@ func (linkanchoredtext *LinkAnchoredText) GongMarshallField(stage *Stage, fieldN
 		res = sb.String()
 	default:
 		log.Panicf("Unknown field %s for Gongstruct LinkAnchoredText", fieldName)
+	}
+	return
+}
+
+func (menuitem *MenuItem) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := menuitem.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", menuitem.Name)
+	case "Icon":
+		res = __gong__marshallString(ident, "Icon", menuitem.Icon)
+	case "IsDisabled":
+		res = __gong__marshallBool(ident, "IsDisabled", menuitem.IsDisabled)
+
+	case "SubItems":
+		var sb strings.Builder
+		for _, _menuitem := range menuitem.SubItems {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "SubItems", _menuitem.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	default:
+		log.Panicf("Unknown field %s for Gongstruct MenuItem", fieldName)
 	}
 	return
 }
@@ -4144,6 +4300,10 @@ func (rect *Rect) GongMarshallField(stage *Stage, fieldName string) (res string)
 		res = __gong__marshallBool(ident, "IsSelectable", rect.IsSelectable)
 	case "IsSelected":
 		res = __gong__marshallBool(ident, "IsSelected", rect.IsSelected)
+	case "IsHighlighted":
+		res = __gong__marshallBool(ident, "IsHighlighted", rect.IsHighlighted)
+	case "IsFocused":
+		res = __gong__marshallBool(ident, "IsFocused", rect.IsFocused)
 	case "CanHaveLeftHandle":
 		res = __gong__marshallBool(ident, "CanHaveLeftHandle", rect.CanHaveLeftHandle)
 	case "HasLeftHandle":
@@ -4233,6 +4393,12 @@ func (rect *Rect) GongMarshallField(stage *Stage, fieldName string) (res string)
 		var sb strings.Builder
 		for _, _animate := range rect.Animations {
 			sb.WriteString(__gong__marshallSliceOfPointers(ident, "Animations", _animate.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
+	case "MenuItems":
+		var sb strings.Builder
+		for _, _menuitem := range rect.MenuItems {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "MenuItems", _menuitem.GongGetIdentifier(stage)))
 		}
 		res = sb.String()
 	case "RectAnchoredTexts":
@@ -4811,6 +4977,9 @@ func (link *Link) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes st
 		initializerStatements.WriteString(link.GongMarshallField(stage, "StrokeDashArray"))
 		initializerStatements.WriteString(link.GongMarshallField(stage, "StrokeDashArrayWhenSelected"))
 		initializerStatements.WriteString(link.GongMarshallField(stage, "Transform"))
+		initializerStatements.WriteString(link.GongMarshallField(stage, "IsHighlighted"))
+		initializerStatements.WriteString(link.GongMarshallField(stage, "IsFocused"))
+		pointersInitializesStatements.WriteString(link.GongMarshallField(stage, "MenuItems"))
 		initializerStatements.WriteString(link.GongMarshallField(stage, "MouseX"))
 		initializerStatements.WriteString(link.GongMarshallField(stage, "MouseY"))
 		initializerStatements.WriteString(link.GongMarshallField(stage, "MouseEventKey"))
@@ -4869,6 +5038,20 @@ func (linkanchoredtext *LinkAnchoredText) GongMarshallAllFields(stage *Stage) (i
 		initializerStatements.WriteString(linkanchoredtext.GongMarshallField(stage, "StrokeDashArrayWhenSelected"))
 		initializerStatements.WriteString(linkanchoredtext.GongMarshallField(stage, "Transform"))
 		pointersInitializesStatements.WriteString(linkanchoredtext.GongMarshallField(stage, "Animates"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (menuitem *MenuItem) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(menuitem.GongMarshallField(stage, "Name"))
+		initializerStatements.WriteString(menuitem.GongMarshallField(stage, "Icon"))
+		initializerStatements.WriteString(menuitem.GongMarshallField(stage, "IsDisabled"))
+		pointersInitializesStatements.WriteString(menuitem.GongMarshallField(stage, "SubItems"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -4978,6 +5161,9 @@ func (rect *Rect) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes st
 		pointersInitializesStatements.WriteString(rect.GongMarshallField(stage, "Animations"))
 		initializerStatements.WriteString(rect.GongMarshallField(stage, "IsSelectable"))
 		initializerStatements.WriteString(rect.GongMarshallField(stage, "IsSelected"))
+		initializerStatements.WriteString(rect.GongMarshallField(stage, "IsHighlighted"))
+		initializerStatements.WriteString(rect.GongMarshallField(stage, "IsFocused"))
+		pointersInitializesStatements.WriteString(rect.GongMarshallField(stage, "MenuItems"))
 		initializerStatements.WriteString(rect.GongMarshallField(stage, "CanHaveLeftHandle"))
 		initializerStatements.WriteString(rect.GongMarshallField(stage, "HasLeftHandle"))
 		initializerStatements.WriteString(rect.GongMarshallField(stage, "CanHaveRightHandle"))

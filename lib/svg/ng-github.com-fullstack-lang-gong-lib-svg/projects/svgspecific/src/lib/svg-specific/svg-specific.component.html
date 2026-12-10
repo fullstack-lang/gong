@@ -1,5 +1,49 @@
 <lib-text-width-calculator #textWidthCalculator></lib-text-width-calculator>
 
+<div style="visibility: hidden; position: fixed; width: 0; height: 0;"
+     [style.left.px]="svgContextMenuPosition.x"
+     [style.top.px]="svgContextMenuPosition.y"
+     #svgContextMenuTrigger="matMenuTrigger"
+     [matMenuTriggerFor]="svgContextMenu">
+</div>
+<mat-menu #svgContextMenu="matMenu">
+  <ng-template matMenuContent>
+    @for (item of activeContextMenuItems; track $index) {
+      @if (item.SubItems && item.SubItems.length > 0) {
+        <button mat-menu-item
+                [matMenuTriggerFor]="svgSubMenu"
+                [disabled]="item.IsDisabled">
+          @if (item.Icon) {
+            <mat-icon [ngStyle]="{'color': item.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.60)'}">{{item.Icon}}</mat-icon>
+          }
+          <span>{{item.Name}}</span>
+        </button>
+        <mat-menu #svgSubMenu="matMenu">
+          @for (subItem of item.SubItems; track $index) {
+            <button mat-menu-item
+                    (click)="onSvgMenuItemClick($event, subItem)"
+                    [disabled]="subItem.IsDisabled">
+              @if (subItem.Icon) {
+                <mat-icon [ngStyle]="{'color': subItem.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.60)'}">{{subItem.Icon}}</mat-icon>
+              }
+              <span>{{subItem.Name}}</span>
+            </button>
+          }
+        </mat-menu>
+      } @else {
+        <button mat-menu-item
+                (click)="onSvgMenuItemClick($event, item)"
+                [disabled]="item.IsDisabled">
+          @if (item.Icon) {
+            <mat-icon [ngStyle]="{'color': item.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.60)'}">{{item.Icon}}</mat-icon>
+          }
+          <span>{{item.Name}}</span>
+        </button>
+      }
+    }
+  </ng-template>
+</mat-menu>
+
 @if (svg.IsControlBannerHidden == false) {
   <div style="position: sticky; top: 0; background-color: white; z-index: 100; margin-top: -15px; padding-top: 15px; padding-bottom: 5px;">
     
@@ -251,6 +295,7 @@
               (mousedown)="rectMouseDown($event, rect)"
               (mousemove)="onmousemove($event)"
               (mouseup)="rectMouseUp($event, rect)"
+              (contextmenu)="onRectContextMenu($event, rect)"
               (mouseenter)="onRectHover(rect, true)"
               (mouseleave)="onRectHover(rect, false)"
               
@@ -297,7 +342,8 @@
         @for(link of layer.Links; track link.ID) {
           @if(link.Type == LinkType.LINK_TYPE_FLOATING_ORTHOGONAL) {
             @if(link.IsBezierCurve) {
-              <path class="click-through"
+              <path [class.click-through]="!link.MenuItems || link.MenuItems.length === 0"
+                (contextmenu)="onLinkContextMenu($event, link)"
                 [attr.d]="getBezierPath(link)" 
                 [attr.fill]="link.Color"
                 [attr.fill-opacity]="link.FillOpacity" 
@@ -334,7 +380,8 @@
                       [attr.segment-orientation]="getOrientation(segment)"
                       (mousedown)="linkMouseDown($event, i, link)" 
                       (mousemove)="onmousemove($event)" 
-                      (mouseup)="linkMouseUp($event, link)" />
+                      (mouseup)="linkMouseUp($event, link)"
+                      (contextmenu)="onLinkContextMenu($event, link)" />
                   }
                 </g>
               }
@@ -563,7 +610,8 @@
                     [attr.segment-orientation]="getOrientation(segment)"
                     (mousedown)="linkMouseDown($event, i, link)" 
                     (mousemove)="onmousemove($event)" 
-                    (mouseup)="linkMouseUp($event, link)" />
+                    (mouseup)="linkMouseUp($event, link)"
+                    (contextmenu)="onLinkContextMenu($event, link)" />
                 }
               </g>
 
@@ -744,6 +792,81 @@
           }
         }
       </ng-container>
+    }
+
+    <!-- Navigation Sonar Ping & Persistent Accent Halo (stripped on SVG/PPTX export via .overlay) -->
+    @for(layer of svg.Layers; track layer.ID) {
+      @for(rect of layer.Rects; track rect.ID) {
+        @if ((rect.IsHighlighted || rect.IsFocused) && shouldDisplayRect(rect)) {
+          <g class="overlay click-through">
+            <rect class="overlay click-through"
+              [attr.x]="rect.X - 5"
+              [attr.y]="rect.Y - 5"
+              [attr.width]="rect.Width + 10"
+              [attr.height]="rect.Height + 10"
+              [attr.rx]="(rect.RX || 4) + 4"
+              fill="none"
+              stroke="#1976D2"
+              stroke-width="3"
+              stroke-opacity="1"
+              [attr.transform]="rect.Transform" />
+            @if (rect.IsFocused) {
+              <rect class="overlay click-through"
+                [attr.x]="rect.X - 5"
+                [attr.y]="rect.Y - 5"
+                [attr.width]="rect.Width + 10"
+                [attr.height]="rect.Height + 10"
+                [attr.rx]="(rect.RX || 4) + 8"
+                fill="none"
+                stroke="#2196F3"
+                stroke-width="3.5"
+                stroke-opacity="0"
+                [attr.transform]="rect.Transform">
+                <animate attributeName="x" [attr.from]="rect.X - 4" [attr.to]="rect.X - 22" dur="0.65s" repeatCount="2" fill="freeze" />
+                <animate attributeName="y" [attr.from]="rect.Y - 4" [attr.to]="rect.Y - 22" dur="0.65s" repeatCount="2" fill="freeze" />
+                <animate attributeName="width" [attr.from]="rect.Width + 8" [attr.to]="rect.Width + 44" dur="0.65s" repeatCount="2" fill="freeze" />
+                <animate attributeName="height" [attr.from]="rect.Height + 8" [attr.to]="rect.Height + 44" dur="0.65s" repeatCount="2" fill="freeze" />
+                <animate attributeName="stroke-opacity" from="0.95" to="0" dur="0.65s" repeatCount="2" fill="freeze" />
+              </rect>
+            }
+          </g>
+        }
+      }
+      @for(link of layer.Links; track link.ID) {
+        @if (link.IsHighlighted || link.IsFocused) {
+          @let hlSegments = link | linkSegments: map_Link_Segment;
+          <g class="overlay click-through">
+            @if (hlSegments) {
+              @for (seg of hlSegments; track seg.Number) {
+                <line class="overlay click-through"
+                  [attr.x1]="seg.StartPoint.X"
+                  [attr.y1]="seg.StartPoint.Y"
+                  [attr.x2]="seg.EndPoint.X"
+                  [attr.y2]="seg.EndPoint.Y"
+                  stroke="#1976D2"
+                  [attr.stroke-width]="link.StrokeWidth + 6"
+                  stroke-opacity="0.45"
+                  stroke-linecap="round" />
+              }
+            }
+            @if (link.IsFocused) {
+              @let mid = getLinkMidpoint(link);
+              <circle class="overlay click-through"
+                [attr.data-focused-link-id]="link.ID"
+                [attr.cx]="mid.x"
+                [attr.cy]="mid.y"
+                r="8"
+                fill="none"
+                stroke="#1976D2"
+                stroke-width="3.5"
+                stroke-opacity="0">
+                <animate attributeName="r" from="6" to="30" dur="0.65s" repeatCount="2" fill="freeze" />
+                <animate attributeName="stroke-opacity" from="0.95" to="0" dur="0.65s" repeatCount="2" fill="freeze" />
+              </circle>
+            }
+          </g>
+        }
+      }
     }
 
     <!-- Draw handles and control points on top of all layers -->

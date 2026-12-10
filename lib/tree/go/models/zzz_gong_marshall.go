@@ -373,6 +373,16 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				targetIdent := button.SVGIcon.GongGetIdentifier(stage)
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SVGIcon = %s", buttonIdent, targetIdent))
 			}
+			for _, elem := range button.SubButtons {
+				if lastStagePtr != "Stage" {
+					if pointers.Len() > 0 {
+						pointers.WriteString("\n")
+					}
+					lastStagePtr = "Stage"
+				}
+				targetIdent := elem.GongGetIdentifier(stage)
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SubButtons = append(%s.SubButtons, %s)", buttonIdent, buttonIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -429,6 +439,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 				values.WriteString(fmt.Sprintf("\n\t%s.FontStyle = \"\"", nodeIdent))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.BackgroundColor = %s", nodeIdent, __gong__toRawStringLiteral(node.BackgroundColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsFocused = %t", nodeIdent, node.IsFocused))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", nodeIdent, node.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.HasCheckboxButton = %t", nodeIdent, node.HasCheckboxButton))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", nodeIdent, node.IsChecked))
@@ -929,6 +940,20 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				}
 				pointers.WriteString(fmt.Sprintf("\n\t%s.SVGIcon = %s", buttonIdent, targetIdent))
 			}
+			for _, elem := range button.SubButtons {
+				if elem == nil {
+					continue
+				}
+				var targetIdent string
+				if extRef, isExt := stage.GetExternalExport(elem); isExt {
+					extDataImports[extRef.ImportPath] = extRef.Alias
+					extDataImportDirs[extRef.ImportPath] = extRef.SourceDir
+					targetIdent = stage.GongGetExportIdentifier(elem)
+				} else {
+					targetIdent = strings.Replace(elem.GongGetIdentifier(stage), "__models__", "__tree__", 1)
+				}
+				pointers.WriteString(fmt.Sprintf("\n\t%s.SubButtons = append(%s.SubButtons, %s)", buttonIdent, buttonIdent, targetIdent))
+			}
 		}
 	}
 	if stage != nil {
@@ -991,6 +1016,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				values.WriteString(fmt.Sprintf("\n\t%s.FontStyle = \"\"", nodeIdent))
 			}
 			values.WriteString(fmt.Sprintf("\n\t%s.BackgroundColor = %s", nodeIdent, __gong__toRawStringLiteral(node.BackgroundColor)))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsFocused = %t", nodeIdent, node.IsFocused))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsExpanded = %t", nodeIdent, node.IsExpanded))
 			values.WriteString(fmt.Sprintf("\n\t%s.HasCheckboxButton = %t", nodeIdent, node.HasCheckboxButton))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", nodeIdent, node.IsChecked))
@@ -1272,6 +1298,12 @@ func (button *Button) GongMarshallField(stage *Stage, fieldName string) (res str
 		} else {
 			res = __gong__marshallPointer(ident, "SVGIcon", "nil")
 		}
+	case "SubButtons":
+		var sb strings.Builder
+		for _, _button := range button.SubButtons {
+			sb.WriteString(__gong__marshallSliceOfPointers(ident, "SubButtons", _button.GongGetIdentifier(stage)))
+		}
+		res = sb.String()
 	default:
 		log.Panicf("Unknown field %s for Gongstruct Button", fieldName)
 	}
@@ -1311,6 +1343,8 @@ func (node *Node) GongMarshallField(stage *Stage, fieldName string) (res string)
 		res = __gong__marshallEnumString(ident, "FontStyle", node.FontStyle.ToCodeString())
 	case "BackgroundColor":
 		res = __gong__marshallString(ident, "BackgroundColor", node.BackgroundColor)
+	case "IsFocused":
+		res = __gong__marshallBool(ident, "IsFocused", node.IsFocused)
 	case "IsExpanded":
 		res = __gong__marshallBool(ident, "IsExpanded", node.IsExpanded)
 	case "HasCheckboxButton":
@@ -1443,6 +1477,7 @@ func (button *Button) GongMarshallAllFields(stage *Stage) (initRes string, ptrRe
 		initializerStatements.WriteString(button.GongMarshallField(stage, "ToolTipPosition"))
 		initializerStatements.WriteString(button.GongMarshallField(stage, "ClientOnX"))
 		initializerStatements.WriteString(button.GongMarshallField(stage, "ClientOnY"))
+		pointersInitializesStatements.WriteString(button.GongMarshallField(stage, "SubButtons"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -1471,6 +1506,7 @@ func (node *Node) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes st
 		initializerStatements.WriteString(node.GongMarshallField(stage, "FontStyle"))
 		pointersInitializesStatements.WriteString(node.GongMarshallField(stage, "Impl"))
 		initializerStatements.WriteString(node.GongMarshallField(stage, "BackgroundColor"))
+		initializerStatements.WriteString(node.GongMarshallField(stage, "IsFocused"))
 		initializerStatements.WriteString(node.GongMarshallField(stage, "IsExpanded"))
 		initializerStatements.WriteString(node.GongMarshallField(stage, "HasCheckboxButton"))
 		initializerStatements.WriteString(node.GongMarshallField(stage, "IsChecked"))

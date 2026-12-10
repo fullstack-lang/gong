@@ -1741,6 +1741,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.DependencyDurationDays = GongExtractFloat(rhs)
 					case "DependencyDurationHours":
 						inst.DependencyDurationHours = GongExtractFloat(rhs)
+					case "IsEndDateComputedFromDuration":
+						inst.IsEndDateComputedFromDuration = GongExtractBool(rhs)
 					case "DurationYears":
 						inst.DurationYears = GongExtractFloat(rhs)
 					case "DurationMonths":
@@ -1751,8 +1753,6 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.DurationDays = GongExtractFloat(rhs)
 					case "DurationHours":
 						inst.DurationHours = GongExtractFloat(rhs)
-					case "IsEndDateComputedFromDuration":
-						inst.IsEndDateComputedFromDuration = GongExtractBool(rhs)
 					case "Inputs":
 						__gong__assignSliceOfPointers(&inst.Inputs, rhs, identifierMap)
 					case "Outputs":
@@ -3066,6 +3066,8 @@ func (u *TaskUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		instance.DependencyDurationDays = GongExtractFloat(valueExpr)
 	case "DependencyDurationHours":
 		instance.DependencyDurationHours = GongExtractFloat(valueExpr)
+	case "IsEndDateComputedFromDuration":
+		instance.IsEndDateComputedFromDuration = GongExtractBool(valueExpr)
 	case "DurationYears":
 		instance.DurationYears = GongExtractFloat(valueExpr)
 	case "DurationMonths":
@@ -3076,8 +3078,6 @@ func (u *TaskUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		instance.DurationDays = GongExtractFloat(valueExpr)
 	case "DurationHours":
 		instance.DurationHours = GongExtractFloat(valueExpr)
-	case "IsEndDateComputedFromDuration":
-		instance.IsEndDateComputedFromDuration = GongExtractBool(valueExpr)
 	case "Inputs":
 		GongUnmarshallSliceOfPointers(&instance.Inputs, valueExpr, identifierMap)
 	case "Outputs":

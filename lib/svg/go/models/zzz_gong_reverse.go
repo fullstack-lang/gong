@@ -250,6 +250,36 @@ func (inst *LinkAnchoredText) GongGetReverseFieldOwnerName(stage *Stage, reverse
 	return
 }
 
+func (inst *MenuItem) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+
+	res = ""
+	switch reverseField.GongstructName {
+	// insertion point
+	case "Link":
+		switch reverseField.Fieldname {
+		case "MenuItems":
+			if _link, ok := stage.Link_MenuItems_reverseMap[inst]; ok {
+				res = _link.Name
+			}
+		}
+	case "MenuItem":
+		switch reverseField.Fieldname {
+		case "SubItems":
+			if _menuitem, ok := stage.MenuItem_SubItems_reverseMap[inst]; ok {
+				res = _menuitem.Name
+			}
+		}
+	case "Rect":
+		switch reverseField.Fieldname {
+		case "MenuItems":
+			if _rect, ok := stage.Rect_MenuItems_reverseMap[inst]; ok {
+				res = _rect.Name
+			}
+		}
+	}
+	return
+}
+
 func (inst *Path) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 
 	res = ""

@@ -279,6 +279,10 @@ type Link_WOP struct {
 
 	Transform string
 
+	IsHighlighted bool
+
+	IsFocused bool
+
 	MouseX float64
 
 	MouseY float64
@@ -313,6 +317,8 @@ func (from *Link) GongCopyBasicFields(to *Link) {
 	to.StrokeDashArray = from.StrokeDashArray
 	to.StrokeDashArrayWhenSelected = from.StrokeDashArrayWhenSelected
 	to.Transform = from.Transform
+	to.IsHighlighted = from.IsHighlighted
+	to.IsFocused = from.IsFocused
 	to.MouseX = from.MouseX
 	to.MouseY = from.MouseY
 	to.MouseEventKey = from.MouseEventKey
@@ -421,6 +427,23 @@ func (from *LinkAnchoredText) GongCopyBasicFields(to *LinkAnchoredText) {
 	to.StrokeDashArray = from.StrokeDashArray
 	to.StrokeDashArrayWhenSelected = from.StrokeDashArrayWhenSelected
 	to.Transform = from.Transform
+}
+
+type MenuItem_WOP struct {
+	// insertion point
+
+	Name string
+
+	Icon string
+
+	IsDisabled bool
+}
+
+func (from *MenuItem) GongCopyBasicFields(to *MenuItem) {
+	// insertion point
+	to.Name = from.Name
+	to.Icon = from.Icon
+	to.IsDisabled = from.IsDisabled
 }
 
 type Path_WOP struct {
@@ -587,6 +610,10 @@ type Rect_WOP struct {
 
 	IsSelected bool
 
+	IsHighlighted bool
+
+	IsFocused bool
+
 	CanHaveLeftHandle bool
 
 	HasLeftHandle bool
@@ -654,6 +681,8 @@ func (from *Rect) GongCopyBasicFields(to *Rect) {
 	to.Transform = from.Transform
 	to.IsSelectable = from.IsSelectable
 	to.IsSelected = from.IsSelected
+	to.IsHighlighted = from.IsHighlighted
+	to.IsFocused = from.IsFocused
 	to.CanHaveLeftHandle = from.CanHaveLeftHandle
 	to.HasLeftHandle = from.HasLeftHandle
 	to.CanHaveRightHandle = from.CanHaveRightHandle

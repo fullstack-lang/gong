@@ -170,6 +170,7 @@ func (stager *Stager) generateTimeDiagram(diagram *Diagram, svgObject *svg.SVG) 
 		}
 
 		onSelectTaskGroup := func() {
+			clearStagerNavigationHighlight(stager)
 			if stager.stage != nil {
 				stager.stage.CommitWithSuspendedCallbacks()
 			}
@@ -202,6 +203,7 @@ func (stager *Stager) generateTimeDiagram(diagram *Diagram, svgObject *svg.SVG) 
 		laneHeaderRect.StrokeOpacity = 0.0
 		laneHeaderRect.IsSelectable = true
 		laneHeaderRect.OnSelect = onSelectTaskGroup
+		attachTimeDiagramTaskGroupLaneNavigation(stager, diagram, taskGroup, taskGroupShape, laneHeaderRect, laneSVG)
 		layer.Rects = append(layer.Rects, laneHeaderRect)
 
 		content := taskGroup.Name
@@ -364,6 +366,7 @@ func (stager *Stager) displayTask(diagram *Diagram, task *Task, taskShape *TaskS
 	}
 
 	rect4Bar.OnSelect = func() {
+		clearStagerNavigationHighlight(stager)
 		stager.stage.CommitWithSuspendedCallbacks()
 		stager.probeForm.FillUpFormFromGongstruct(task, "Task")
 		if taskShape != nil {
@@ -373,6 +376,7 @@ func (stager *Stager) displayTask(diagram *Diagram, task *Task, taskShape *TaskS
 		}
 		stager.ux_tree()
 	}
+	attachRectNavigationAndContextMenu(stager, diagram, task, taskShape, rect4Bar)
 
 	if !task.IsMilestone {
 		rect4Bar.CanHaveRightHandle = true
@@ -670,6 +674,7 @@ func (stager *Stager) displayMilestone(diagram *Diagram, task *Task, taskShape *
 		diamond.CanMoveHorizontaly = true
 
 		diamond.OnSelect = func() {
+			clearStagerNavigationHighlight(stager)
 			stager.stage.CommitWithSuspendedCallbacks()
 			stager.probeForm.FillUpFormFromGongstruct(task, "Task")
 			if taskShape != nil {
@@ -795,6 +800,7 @@ func (stager *Stager) displayMilestone(diagram *Diagram, task *Task, taskShape *
 			}
 		}
 		diamond.Transform = fmt.Sprintf("rotate(%d %d %d)", 45, int64(diamond.X+diamondWidth/2.0), int64(diamond.Y+diamondWidth/2.0))
+		attachRectNavigationAndContextMenu(stager, diagram, task, taskShape, diamond)
 
 		if taskGroupToDisplay == taskGroup || diagram.map_Task_Rect[task] == nil {
 			diagram.map_Task_Rect[task] = diamond

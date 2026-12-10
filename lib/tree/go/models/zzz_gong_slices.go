@@ -20,6 +20,16 @@ var (
 // Its complexity is in O(n)O(p) where p is the number of pointers
 func (stage *Stage) ComputeReverseMaps() {
 	// insertion point per named struct
+	// Compute reverse map for named struct Button
+	// insertion point per field
+	stage.Button_SubButtons_reverseMap = make(map[*Button]*Button)
+	for button := range stage.Buttons {
+		_ = button
+		for _, _button := range button.SubButtons {
+			stage.Button_SubButtons_reverseMap[_button] = button
+		}
+	}
+
 	// Compute reverse map for named struct Menu
 	// insertion point per field
 	stage.Menu_Buttons_reverseMap = make(map[*Button]*Menu)

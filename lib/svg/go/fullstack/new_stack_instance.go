@@ -53,6 +53,7 @@ func NewStackInstance(
 	stage.SetOrchestratorOnAfterUpdate[models.Line]()
 	stage.SetOrchestratorOnAfterUpdate[models.Link]()
 	stage.SetOrchestratorOnAfterUpdate[models.LinkAnchoredText]()
+	stage.SetOrchestratorOnAfterUpdate[models.MenuItem]()
 	stage.SetOrchestratorOnAfterUpdate[models.Point]()
 	stage.SetOrchestratorOnAfterUpdate[models.Rect]()
 	stage.SetOrchestratorOnAfterUpdate[models.SVG]()

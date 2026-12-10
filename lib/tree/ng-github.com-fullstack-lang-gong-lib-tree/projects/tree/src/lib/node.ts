@@ -23,6 +23,7 @@ export class Node {
 	Prefix: string = ""
 	FontStyle: string = ""
 	BackgroundColor: string = ""
+	IsFocused: boolean = false
 	IsExpanded: boolean = false
 	HasCheckboxButton: boolean = false
 	IsChecked: boolean = false
@@ -70,6 +71,7 @@ export function CopyNodeToNodeAPI(node: Node, nodeAPI: NodeAPI) {
 	nodeAPI.Prefix = node.Prefix
 	nodeAPI.FontStyle = node.FontStyle
 	nodeAPI.BackgroundColor = node.BackgroundColor
+	nodeAPI.IsFocused = node.IsFocused
 	nodeAPI.IsExpanded = node.IsExpanded
 	nodeAPI.HasCheckboxButton = node.HasCheckboxButton
 	nodeAPI.IsChecked = node.IsChecked
@@ -138,6 +140,7 @@ export function CopyNodeAPIToNode(nodeAPI: NodeAPI, node: Node, frontRepo: Front
 	node.Prefix = nodeAPI.Prefix
 	node.FontStyle = nodeAPI.FontStyle
 	node.BackgroundColor = nodeAPI.BackgroundColor
+	node.IsFocused = nodeAPI.IsFocused
 	node.IsExpanded = nodeAPI.IsExpanded
 	node.HasCheckboxButton = nodeAPI.HasCheckboxButton
 	node.IsChecked = nodeAPI.IsChecked

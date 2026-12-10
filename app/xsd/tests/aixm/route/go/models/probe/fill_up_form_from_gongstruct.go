@@ -22,6 +22,9 @@ func FillUpFormFromGongstruct(instance any, probe *Probe) {
 func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.Stage, formName string) {
 	switch inst := instance.(type) {
 	case *models.AIXMBasicMessage:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -51,6 +54,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.AIXMBasicMessageType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -80,6 +86,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.BasicMessageMemberAIXMPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -109,6 +118,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -138,6 +150,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_1:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -167,6 +182,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_10:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -196,6 +214,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_11:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -225,6 +246,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_12:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -254,6 +278,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_13:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -283,6 +310,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_14:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -312,6 +342,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_15:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -341,6 +374,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_16:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -370,6 +406,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_17:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -399,6 +438,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_18:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -428,6 +470,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_19:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -457,6 +502,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_2:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -486,6 +534,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_20:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -515,6 +566,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_21:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -544,6 +598,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_22:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -573,6 +630,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_23:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -602,6 +662,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_24:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -631,6 +694,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_25:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -660,6 +726,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_26:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -689,6 +758,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_27:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -718,6 +790,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_28:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -747,6 +822,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_29:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -776,6 +854,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_3:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -805,6 +886,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_30:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -834,6 +918,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_31:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -863,6 +950,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_32:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -892,6 +982,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_33:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -921,6 +1014,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_34:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -950,6 +1046,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_35:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -979,6 +1078,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_36:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1008,6 +1110,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_37:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1037,6 +1142,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_38:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1066,6 +1174,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_39:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1095,6 +1206,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_4:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1124,6 +1238,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_40:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1153,6 +1270,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_41:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1182,6 +1302,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_42:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1211,6 +1334,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_5:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1240,6 +1366,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_6:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1269,6 +1398,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_7:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1298,6 +1430,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_8:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1327,6 +1462,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.A_extension_9:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1356,6 +1494,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AbstractDirectFlightType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1385,6 +1526,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AbstractPropertiesWithScheduleType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1414,6 +1558,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AbstractSegmentPointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1443,6 +1590,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AerialRefuellingAnchorPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1472,6 +1622,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AerialRefuellingAnchorType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1501,6 +1654,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AerialRefuellingPointPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1530,6 +1686,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AerialRefuellingPointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1559,6 +1718,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AerialRefuellingPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1588,6 +1750,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AerialRefuellingTimeSlicePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1617,6 +1782,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AerialRefuellingTimeSliceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1646,6 +1814,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AerialRefuellingTrackPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1675,6 +1846,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AerialRefuellingTrackType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1704,6 +1878,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AerialRefuellingType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1733,6 +1910,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AircraftCharacteristicPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1762,6 +1942,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AircraftCharacteristicType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1791,6 +1974,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AirportHeliportPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1820,6 +2006,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AirspaceBorderCrossingPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1849,6 +2038,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AirspaceBorderCrossingTimeSlicePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1878,6 +2070,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AirspaceBorderCrossingTimeSliceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1907,6 +2102,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AirspaceBorderCrossingType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1936,6 +2134,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AirspaceLayerPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1965,6 +2166,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AirspaceLayerType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -1994,6 +2198,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AirspacePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2023,6 +2230,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AltitudeAdjustmentPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2052,6 +2262,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AltitudeAdjustmentType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2081,6 +2294,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AngleIndicationPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2110,6 +2326,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AngleUsePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2139,6 +2358,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AngleUseType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2168,6 +2390,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AuthorityForAerialRefuellingPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2197,6 +2422,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.AuthorityForAerialRefuellingType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2226,6 +2454,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ChangeOverPointTimeSlicePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2255,6 +2486,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ChangeOverPointTimeSliceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2284,6 +2518,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ChangeOverPointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2313,6 +2550,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ContactInformationPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2342,6 +2582,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ContactInformationType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2371,6 +2614,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.CurvePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2400,6 +2646,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.CurveType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2429,6 +2678,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.DMEPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2458,6 +2710,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.DesignatedPointPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2487,6 +2742,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.DirectFlightClassType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2516,6 +2774,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.DirectFlightPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2545,6 +2806,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.DirectFlightSegmentPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2574,6 +2838,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.DirectFlightSegmentType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2603,6 +2870,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.DistanceIndicationPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2632,6 +2902,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ElevatedCurveType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2661,6 +2934,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ElevatedPointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2690,6 +2966,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ElevatedSurfaceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2719,6 +2998,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.EnRouteSegmentPointPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2748,6 +3030,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.EnRouteSegmentPointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2777,6 +3062,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightCharacteristicPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2806,6 +3094,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightCharacteristicType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2835,6 +3126,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightConditionCircumstancePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2864,6 +3158,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightConditionCircumstanceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2893,6 +3190,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightConditionCombinationPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2922,6 +3222,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightConditionCombinationType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2951,6 +3254,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightConditionElementPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -2980,6 +3286,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightConditionElementType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3009,6 +3318,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightRestrictionLevelPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3038,6 +3350,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightRestrictionLevelType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3067,6 +3382,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightRestrictionRoutePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3096,6 +3414,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightRestrictionRouteType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3125,6 +3446,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightRestrictionTimeSlicePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3154,6 +3478,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightRestrictionTimeSliceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3183,6 +3510,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightRestrictionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3212,6 +3542,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightRoutingElementPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3241,6 +3574,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.FlightRoutingElementType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3270,6 +3606,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.LinguisticNotePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3299,6 +3638,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.LinguisticNoteType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3328,6 +3670,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.MeteorologyPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3357,6 +3702,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.MeteorologyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3386,6 +3734,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.NavaidPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3415,6 +3766,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.NotePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3444,6 +3798,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.NoteType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3473,6 +3830,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ObstacleAssessmentAreaPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3502,6 +3862,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ObstacleAssessmentAreaType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3531,6 +3894,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ObstaclePlacementPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3560,6 +3926,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ObstaclePlacementType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3589,6 +3958,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ObstructionPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3618,6 +3990,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.ObstructionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3647,6 +4022,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.OnlineContactPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3676,6 +4054,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.OnlineContactType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3705,6 +4086,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.OrganisationAuthorityPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3734,6 +4118,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.PointPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3763,6 +4150,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.PointReferencePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3792,6 +4182,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.PointReferenceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3821,6 +4214,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.PointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3850,6 +4246,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.PostalAddressPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3879,6 +4278,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.PostalAddressType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3908,6 +4310,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RadioFrequencyAreaPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3937,6 +4342,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteAvailabilityPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3966,6 +4374,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteAvailabilityType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -3995,6 +4406,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteDMETimeSlicePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4024,6 +4438,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteDMETimeSliceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4053,6 +4470,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteDMEType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4082,6 +4502,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RoutePortionPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4111,6 +4534,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RoutePortionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4140,6 +4566,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RoutePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4169,6 +4598,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteSegmentTimeSlicePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4198,6 +4630,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteSegmentTimeSliceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4227,6 +4662,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteSegmentType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4256,6 +4694,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteTimeSlicePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4285,6 +4726,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteTimeSliceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4314,6 +4758,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RouteType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4343,6 +4790,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RulesProceduresTimeSlicePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4372,6 +4822,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RulesProceduresTimeSliceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4401,6 +4854,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RulesProceduresType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4430,6 +4886,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.RunwayCentrelinePointPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4459,6 +4918,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.StandardInstrumentArrivalPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4488,6 +4950,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.StandardInstrumentDeparturePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4517,6 +4982,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.StandardLevelColumnPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4546,6 +5014,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.SurfacePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4575,6 +5046,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.SurfaceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4604,6 +5078,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.TelephoneContactPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4633,6 +5110,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.TelephoneContactType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4662,6 +5142,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.TimesheetPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4691,6 +5174,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.TimesheetType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4720,6 +5206,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.TouchDownLiftOffPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4749,6 +5238,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmfeatures.VerticalStructurePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4778,6 +5270,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeATCReportingType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4807,6 +5302,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAerialRefuellingPointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4836,6 +5334,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAerialRefuellingPrefixType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4865,6 +5366,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAerialRefuellingType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4894,6 +5398,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAircraftCategoryType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4923,6 +5430,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAircraftEngineNumberType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4952,6 +5462,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAircraftEngineType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -4981,6 +5494,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAircraftICAOType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5010,6 +5526,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAircraftType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5039,6 +5558,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAircraftWingspanClassType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5068,6 +5590,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAltitudeAdjustmentType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5097,6 +5622,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAltitudeUseType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5126,6 +5654,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeAuthorityType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5155,6 +5686,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeCardinalDirectionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5184,6 +5718,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeCommunicationModeType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5213,6 +5750,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeComparisonType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5242,6 +5782,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeCourseType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5271,6 +5814,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeDayType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5300,6 +5846,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeDirectionTurnType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5329,6 +5878,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeDirectionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5358,6 +5910,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeEquipmentAntiCollisionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5387,6 +5942,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeFlightOriginType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5416,6 +5974,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeFlightPurposeType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5445,6 +6006,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeFlightRestrictionDesignatorType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5474,6 +6038,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeFlightRestrictionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5503,6 +6070,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeFlightRuleType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5532,6 +6102,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeFlightStatusType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5561,6 +6134,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeFlightType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5590,6 +6166,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeFlowConditionOperationType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5619,6 +6198,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeFreeFlightType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5648,6 +6230,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeLevelType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5677,6 +6262,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeLocationQualifierType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5706,6 +6294,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeMeteoConditionsType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5735,6 +6326,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeMilitaryRoutePointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5764,6 +6358,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeMilitaryStatusType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5793,6 +6390,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeMilitaryTrainingType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5822,6 +6422,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeNavigationEquipmentType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5851,6 +6454,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeNavigationSpecificationType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5880,6 +6486,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeNotePurposeType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5909,6 +6518,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeObstacleAssessmentSurfaceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5938,6 +6550,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeObstructionIdSurfaceZoneType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5967,6 +6582,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRNPType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -5996,6 +6614,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRVSMPointRoleType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6025,6 +6646,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRVSMType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6054,6 +6678,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeReferenceRoleType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6083,6 +6710,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRouteAvailabilityType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6112,6 +6742,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRouteDesignatorLetterType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6141,6 +6774,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRouteDesignatorPrefixType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6170,6 +6806,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRouteDesignatorSuffixType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6199,6 +6838,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRouteNavigationType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6228,6 +6870,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRouteOriginType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6257,6 +6902,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRouteSegmentPathType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6286,6 +6934,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRouteType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6315,6 +6966,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRuleProcedureTitleType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6344,6 +6998,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeRuleProcedureType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6373,6 +7030,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeSideType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6402,6 +7062,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeSpeedReferenceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6431,6 +7094,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeTACANChannelType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6460,6 +7126,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeTelecomNetworkType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6489,6 +7158,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeTimeEventCombinationType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6518,6 +7190,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeTimeEventType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6547,6 +7222,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeTimeReferenceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6576,6 +7254,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeTransponderType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6605,6 +7286,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeUpperAlphaType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6634,6 +7318,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeValueInterpretationType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6663,6 +7350,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeVerticalDatumType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6692,6 +7382,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeVerticalReferenceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6721,6 +7414,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeWakeTurbulenceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6750,6 +7446,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.CodeYesNoType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6779,6 +7478,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.DateMonthDayType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6808,6 +7510,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.NoNumberType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6837,6 +7542,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.NoSequenceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6866,6 +7574,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.TextAddressType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6895,6 +7606,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.TextDesignatorType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6924,6 +7638,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.TextInstructionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6953,6 +7670,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.TextNameType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -6982,6 +7702,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.TextNoteType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7011,6 +7734,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.TextPhoneType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7040,6 +7766,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.TextPropertyNameType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7069,6 +7798,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.TimeType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7098,6 +7830,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.ValAngleType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7127,6 +7862,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.ValBearingType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7156,6 +7894,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.ValDistanceSignedType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7185,6 +7926,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.ValDistanceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7214,6 +7958,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.ValDistanceVerticalType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7243,6 +7990,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.ValDurationType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7272,6 +8022,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.ValSlopeType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7301,6 +8054,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.ValSpeedType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7330,6 +8086,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.ValWeightType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7359,6 +8118,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmdatatypes.XHTMLType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7388,6 +8150,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.AbstractAIXMFeatureBaseType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7417,6 +8182,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.AbstractAIXMFeatureType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7446,6 +8214,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.AbstractAIXMMessageBaseType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7475,6 +8246,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.AbstractAIXMMessageType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7504,6 +8278,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.AbstractAIXMObjectType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7533,6 +8310,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.AbstractAIXMPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7562,6 +8342,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceBaseType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7591,6 +8374,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.AbstractAIXMTimeSliceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7620,6 +8406,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.AbstractExtensionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7649,6 +8438,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.FeatureMetadataPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7678,6 +8470,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.FeatureTimeSliceMetadataPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7707,6 +8502,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *aixmabstractgmlobjecttypes.MessageMetadataPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7736,6 +8534,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractCurveSegmentType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7765,6 +8566,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractCurveType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7794,6 +8598,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractFeatureMemberType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7823,6 +8630,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractFeatureType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7852,6 +8662,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractGMLType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7881,6 +8694,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractGeometricPrimitiveType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7910,6 +8726,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractGeometryType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7939,6 +8758,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractMetadataPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7968,6 +8790,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractRingPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -7997,6 +8822,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractRingType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8026,6 +8854,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractSurfacePatchType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8055,6 +8886,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractSurfaceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8084,6 +8918,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractTimeGeometricPrimitiveType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8113,6 +8950,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractTimeObjectType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8142,6 +8982,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractTimePrimitiveType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8171,6 +9014,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AbstractTimeSliceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8200,6 +9046,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.AngleType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8229,6 +9078,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.ArcByCenterPointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8258,6 +9110,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.ArcStringType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8287,6 +9142,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.ArcType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8316,6 +9174,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.BoundingShapeType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8345,6 +9206,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.CircleByCenterPointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8374,6 +9238,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.CircleType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8403,6 +9270,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.CodeType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8432,6 +9302,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.CodeWithAuthorityType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8461,6 +9334,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.CompositeCurveType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8490,6 +9366,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.CurvePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8519,6 +9398,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.CurveSegmentArrayPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8548,6 +9430,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.CurveType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8577,6 +9462,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.DirectPositionListType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8606,6 +9494,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.DirectPositionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8635,6 +9526,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.DynamicFeatureType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8664,6 +9558,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.EnvelopeType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8693,6 +9590,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.GeodesicStringType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8722,6 +9622,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.GeodesicType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8751,6 +9654,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.LengthType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8780,6 +9686,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.LineStringSegmentType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8809,6 +9718,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.MeasureType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8838,6 +9750,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.OrientableCurveType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8867,6 +9782,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.PointPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8896,6 +9814,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.PointType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8925,6 +9846,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.PolygonPatchType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8954,6 +9878,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.RingType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -8983,6 +9910,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.SurfacePatchArrayPropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -9012,6 +9942,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.SurfaceType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -9041,6 +9974,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.TimeInstantType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -9070,6 +10006,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.TimePeriodType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -9099,6 +10038,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.TimePositionType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -9128,6 +10070,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *gml.TimePrimitivePropertyType:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -9157,6 +10102,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *xlink.Xlink_SchemaElement:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),

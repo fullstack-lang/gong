@@ -131,6 +131,10 @@ func saveButtonFields(
 			FormDivBasicFieldToField(&(_instance.ClientOnX), formDiv)
 		case "ClientOnY":
 			FormDivBasicFieldToField(&(_instance.ClientOnY), formDiv)
+		case "SubButtons":
+			FormDivSliceOfPointersToField(_instance, "SubButtons", &(_instance.SubButtons), formDiv, probe)
+		case "Button:SubButtons":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "SubButtons", func(owner *models.Button) *[]*models.Button { return &owner.SubButtons })
 		case "Menu:Buttons":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "Buttons", func(owner *models.Menu) *[]*models.Button { return &owner.Buttons })
 		case "Node:Buttons":
@@ -205,6 +209,8 @@ func saveNodeFields(
 			FormDivInterfaceFieldToField(&(_instance.Impl), probe.stageOfInterest, __gong__getCandidates_NodeImplInterface, formDiv)
 		case "BackgroundColor":
 			FormDivBasicFieldToField(&(_instance.BackgroundColor), formDiv)
+		case "IsFocused":
+			FormDivBasicFieldToField(&(_instance.IsFocused), formDiv)
 		case "IsExpanded":
 			FormDivBasicFieldToField(&(_instance.IsExpanded), formDiv)
 		case "HasCheckboxButton":

@@ -64,6 +64,10 @@ type DBLite struct {
 
 	nextIDLinkAnchoredTextDB uint
 
+	menuitemDBs map[uint]*MenuItemDB
+
+	nextIDMenuItemDB uint
+
 	pathDBs map[uint]*PathDB
 
 	nextIDPathDB uint
@@ -143,6 +147,8 @@ func NewDBLite() *DBLite {
 		linkanchoredpathDBs: make(map[uint]*LinkAnchoredPathDB),
 
 		linkanchoredtextDBs: make(map[uint]*LinkAnchoredTextDB),
+
+		menuitemDBs: make(map[uint]*MenuItemDB),
 
 		pathDBs: make(map[uint]*PathDB),
 
@@ -227,6 +233,10 @@ func (db *DBLite) Create(instanceDB any) (db.DBInterface, error) {
 		db.nextIDLinkAnchoredTextDB++
 		v.ID = db.nextIDLinkAnchoredTextDB
 		db.linkanchoredtextDBs[v.ID] = v
+	case *MenuItemDB:
+		db.nextIDMenuItemDB++
+		v.ID = db.nextIDMenuItemDB
+		db.menuitemDBs[v.ID] = v
 	case *PathDB:
 		db.nextIDPathDB++
 		v.ID = db.nextIDPathDB
@@ -329,6 +339,8 @@ func (db *DBLite) Delete(instanceDB any) (db.DBInterface, error) {
 		delete(db.linkanchoredpathDBs, v.ID)
 	case *LinkAnchoredTextDB:
 		delete(db.linkanchoredtextDBs, v.ID)
+	case *MenuItemDB:
+		delete(db.menuitemDBs, v.ID)
 	case *PathDB:
 		delete(db.pathDBs, v.ID)
 	case *PointDB:
@@ -405,6 +417,9 @@ func (db *DBLite) Save(instanceDB any) (db.DBInterface, error) {
 		return db, nil
 	case *LinkAnchoredTextDB:
 		db.linkanchoredtextDBs[v.ID] = v
+		return db, nil
+	case *MenuItemDB:
+		db.menuitemDBs[v.ID] = v
 		return db, nil
 	case *PathDB:
 		db.pathDBs[v.ID] = v
@@ -526,6 +541,12 @@ func (db *DBLite) Updates(instanceDB any) (db.DBInterface, error) {
 			*existing = *v
 		} else {
 			return nil, errors.New("db LinkAnchoredText github.com/fullstack-lang/gong/lib/svg/go, record not found")
+		}
+	case *MenuItemDB:
+		if existing, ok := db.menuitemDBs[v.ID]; ok {
+			*existing = *v
+		} else {
+			return nil, errors.New("db MenuItem github.com/fullstack-lang/gong/lib/svg/go, record not found")
 		}
 	case *PathDB:
 		if existing, ok := db.pathDBs[v.ID]; ok {
@@ -682,6 +703,12 @@ func (db *DBLite) Find(instanceDBs any) (db.DBInterface, error) {
 	case *[]LinkAnchoredTextDB:
 		*ptr = make([]LinkAnchoredTextDB, 0, len(db.linkanchoredtextDBs))
 		for _, v := range db.linkanchoredtextDBs {
+			*ptr = append(*ptr, *v)
+		}
+		return db, nil
+	case *[]MenuItemDB:
+		*ptr = make([]MenuItemDB, 0, len(db.menuitemDBs))
+		for _, v := range db.menuitemDBs {
 			*ptr = append(*ptr, *v)
 		}
 		return db, nil
@@ -905,6 +932,16 @@ func (db *DBLite) First(instanceDB any, conds ...any) (db.DBInterface, error) {
 
 		linkanchoredtextDB, _ := instanceDB.(*LinkAnchoredTextDB)
 		*linkanchoredtextDB = *tmp
+
+	case *MenuItemDB:
+		tmp, ok := db.menuitemDBs[uint(i)]
+
+		if !ok {
+			return nil, errors.New(fmt.Sprintf("db.First MenuItem Unkown entry %d", i))
+		}
+
+		menuitemDB, _ := instanceDB.(*MenuItemDB)
+		*menuitemDB = *tmp
 
 	case *PathDB:
 		tmp, ok := db.pathDBs[uint(i)]

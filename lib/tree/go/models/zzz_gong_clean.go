@@ -78,6 +78,7 @@ type GongCleaner interface {
 // Clean garbage collect unstaged instances that are referenced by Button
 func (button *Button) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
+	modified = stage.CleanSlice(&button.SubButtons) || modified
 	// insertion point per field
 	modified = stage.CleanPointer(&button.SVGIcon) || modified
 	return

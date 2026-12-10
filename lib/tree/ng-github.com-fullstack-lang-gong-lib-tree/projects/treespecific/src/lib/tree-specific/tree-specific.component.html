@@ -1,4 +1,83 @@
 <div class="vertical-paper">
+    <div style="visibility: hidden; position: fixed; width: 0; height: 0;"
+         [style.left.px]="contextMenuPosition.x"
+         [style.top.px]="contextMenuPosition.y"
+         #rowContextMenuTrigger="matMenuTrigger"
+         [matMenuTriggerFor]="rowContextMenu">
+    </div>
+    <mat-menu #rowContextMenu="matMenu">
+        <ng-template matMenuContent let-node="node">
+            <ng-container *ngTemplateOutlet="menuButtonsList; context: { node: node }"></ng-container>
+        </ng-template>
+    </mat-menu>
+
+    <ng-template #menuButtonsList let-node="node">
+        @if (node?.gongNode?.Menu?.Buttons) {
+            @for (button of node.gongNode.Menu.Buttons; track $index) {
+                @if (button.SubButtons && button.SubButtons.length > 0) {
+                    <button mat-menu-item
+                            [matMenuTriggerFor]="subMenu"
+                            [disabled]="button.IsDisabled"
+                            [matTooltip]="button.ToolTipText"
+                            [matTooltipPosition]="button.ToolTipPosition"
+                            [matTooltipDisabled]="!button.HasToolTip">
+                        @if (!button.SVGIcon) {
+                            <mat-icon [ngStyle]="{'color': button.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.50)'}">
+                                {{button.Icon}}
+                            </mat-icon>
+                        } @else {
+                            <mat-icon [ngStyle]="{'color': button.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.50)'}"
+                                      [svgIcon]="button.SVGIcon.Name">
+                            </mat-icon>
+                        }
+                        <span>{{button.Name}}</span>
+                    </button>
+                    <mat-menu #subMenu="matMenu">
+                        @for (subButton of button.SubButtons; track $index) {
+                            <button mat-menu-item
+                                    (click)="onButtonClick($event, node, subButton)"
+                                    [disabled]="subButton.IsDisabled"
+                                    [matTooltip]="subButton.ToolTipText"
+                                    [matTooltipPosition]="subButton.ToolTipPosition"
+                                    [matTooltipDisabled]="!subButton.HasToolTip">
+                                @if (!subButton.SVGIcon) {
+                                    @if (subButton.Icon) {
+                                        <mat-icon [ngStyle]="{'color': subButton.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.50)'}">
+                                            {{subButton.Icon}}
+                                        </mat-icon>
+                                    }
+                                } @else {
+                                    <mat-icon [ngStyle]="{'color': subButton.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.50)'}"
+                                              [svgIcon]="subButton.SVGIcon.Name">
+                                    </mat-icon>
+                                }
+                                <span>{{subButton.Name}}</span>
+                            </button>
+                        }
+                    </mat-menu>
+                } @else {
+                    <button mat-menu-item
+                            (click)="onButtonClick($event, node, button)"
+                            [disabled]="button.IsDisabled"
+                            [matTooltip]="button.ToolTipText"
+                            [matTooltipPosition]="button.ToolTipPosition"
+                            [matTooltipDisabled]="!button.HasToolTip">
+                        @if (!button.SVGIcon) {
+                            <mat-icon [ngStyle]="{'color': button.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.50)'}">
+                                {{button.Icon}}
+                            </mat-icon>
+                        } @else {
+                            <mat-icon [ngStyle]="{'color': button.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.50)'}"
+                                      [svgIcon]="button.SVGIcon.Name">
+                            </mat-icon>
+                        }
+                        <span>{{button.Name}}</span>
+                    </button>
+                }
+            }
+        }
+    </ng-template>
+
     @if (treeSingloton?.HaveSearch) {
         <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 10px;">
             <mat-icon matPrefix>search</mat-icon>
@@ -129,35 +208,20 @@
                 </button>
                 <mat-menu #menu="matMenu">
                     <ng-template matMenuContent let-node="node">
-                        @for (button of node.gongNode.Menu.Buttons; track $index) {
-                            <button mat-menu-item 
-                                    (click)="onButtonClick($event, node, button)" 
-                                    [disabled]="button.IsDisabled"
-                                    [matTooltip]="button.ToolTipText"
-                                    [matTooltipPosition]="button.ToolTipPosition"
-                                    [matTooltipDisabled]="!button.HasToolTip">
-                                @if (!button.SVGIcon) {
-                                    <mat-icon [ngStyle]="{'color': button.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.50)'}">
-                                        {{button.Icon}}
-                                    </mat-icon>
-                                } @else {
-                                    <mat-icon [ngStyle]="{'color': button.IsDisabled ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.50)'}"
-                                              [svgIcon]="button.SVGIcon.Name">
-                                    </mat-icon>
-                                }
-                                <span>{{button.Name}}</span>
-                            </button>
-                        }
+                        <ng-container *ngTemplateOutlet="menuButtonsList; context: { node: node }"></ng-container>
                     </ng-template>
                 </mat-menu>
             }
         </ng-template>
         
         <mat-tree-node class="custom-tree-node" 
+                       [class.focused-tree-node]="node.gongNode.IsFocused"
+                       [attr.data-gong-node-id]="node.gongNode.ID"
                        [ngStyle]="{'background-color': getNodeBackgroundColor(node)}" 
                        *matTreeNodeDef="let node" 
                        matTreeNodePadding 
-                       (click)="onNodeClick(node)">
+                       (click)="onNodeClick(node)"
+                       (contextmenu)="onNodeContextMenu($event, node)">
             <button mat-icon-button disabled></button>
             
             <ng-container *ngTemplateOutlet="nodeContent; context: {$implicit: node}"></ng-container>
@@ -166,10 +230,13 @@
         </mat-tree-node>
         
         <mat-tree-node class="custom-tree-node" 
+                      [class.focused-tree-node]="node.gongNode.IsFocused"
+                      [attr.data-gong-node-id]="node.gongNode.ID"
                       [ngStyle]="{'background-color': getNodeBackgroundColor(node)}" 
                       *matTreeNodeDef="let node; when: hasChild" 
                       matTreeNodePadding 
-                      (click)="onNodeClick(node)">
+                      (click)="onNodeClick(node)"
+                      (contextmenu)="onNodeContextMenu($event, node)">
             <button mat-icon-button 
                    matTreeNodeToggle 
                    [attr.aria-label]="'Toggle ' + node.name" 

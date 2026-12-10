@@ -1540,12 +1540,12 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.DependencyDurationWeeks = %f", taskIdent, task.DependencyDurationWeeks))
 			values.WriteString(fmt.Sprintf("\n\t%s.DependencyDurationDays = %f", taskIdent, task.DependencyDurationDays))
 			values.WriteString(fmt.Sprintf("\n\t%s.DependencyDurationHours = %f", taskIdent, task.DependencyDurationHours))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsEndDateComputedFromDuration = %t", taskIdent, task.IsEndDateComputedFromDuration))
 			values.WriteString(fmt.Sprintf("\n\t%s.DurationYears = %f", taskIdent, task.DurationYears))
 			values.WriteString(fmt.Sprintf("\n\t%s.DurationMonths = %f", taskIdent, task.DurationMonths))
 			values.WriteString(fmt.Sprintf("\n\t%s.DurationWeeks = %f", taskIdent, task.DurationWeeks))
 			values.WriteString(fmt.Sprintf("\n\t%s.DurationDays = %f", taskIdent, task.DurationDays))
 			values.WriteString(fmt.Sprintf("\n\t%s.DurationHours = %f", taskIdent, task.DurationHours))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsEndDateComputedFromDuration = %t", taskIdent, task.IsEndDateComputedFromDuration))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsWithCompletion = %t", taskIdent, task.IsWithCompletion))
 			if task.Completion.ToCodeString() != "" {
 				values.WriteString(fmt.Sprintf("\n\t%s.Completion = models.%s", taskIdent, task.Completion.ToCodeString()))
@@ -3721,12 +3721,12 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.DependencyDurationWeeks = %f", taskIdent, task.DependencyDurationWeeks))
 			values.WriteString(fmt.Sprintf("\n\t%s.DependencyDurationDays = %f", taskIdent, task.DependencyDurationDays))
 			values.WriteString(fmt.Sprintf("\n\t%s.DependencyDurationHours = %f", taskIdent, task.DependencyDurationHours))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsEndDateComputedFromDuration = %t", taskIdent, task.IsEndDateComputedFromDuration))
 			values.WriteString(fmt.Sprintf("\n\t%s.DurationYears = %f", taskIdent, task.DurationYears))
 			values.WriteString(fmt.Sprintf("\n\t%s.DurationMonths = %f", taskIdent, task.DurationMonths))
 			values.WriteString(fmt.Sprintf("\n\t%s.DurationWeeks = %f", taskIdent, task.DurationWeeks))
 			values.WriteString(fmt.Sprintf("\n\t%s.DurationDays = %f", taskIdent, task.DurationDays))
 			values.WriteString(fmt.Sprintf("\n\t%s.DurationHours = %f", taskIdent, task.DurationHours))
-			values.WriteString(fmt.Sprintf("\n\t%s.IsEndDateComputedFromDuration = %t", taskIdent, task.IsEndDateComputedFromDuration))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsWithCompletion = %t", taskIdent, task.IsWithCompletion))
 			if task.Completion.ToCodeString() != "" {
 				values.WriteString(fmt.Sprintf("\n\t%s.Completion = project.%s", taskIdent, task.Completion.ToCodeString()))
@@ -5344,6 +5344,8 @@ func (task *Task) GongMarshallField(stage *Stage, fieldName string) (res string)
 		res = __gong__marshallFloat(ident, "DependencyDurationDays", task.DependencyDurationDays)
 	case "DependencyDurationHours":
 		res = __gong__marshallFloat(ident, "DependencyDurationHours", task.DependencyDurationHours)
+	case "IsEndDateComputedFromDuration":
+		res = __gong__marshallBool(ident, "IsEndDateComputedFromDuration", task.IsEndDateComputedFromDuration)
 	case "DurationYears":
 		res = __gong__marshallFloat(ident, "DurationYears", task.DurationYears)
 	case "DurationMonths":
@@ -5354,8 +5356,6 @@ func (task *Task) GongMarshallField(stage *Stage, fieldName string) (res string)
 		res = __gong__marshallFloat(ident, "DurationDays", task.DurationDays)
 	case "DurationHours":
 		res = __gong__marshallFloat(ident, "DurationHours", task.DurationHours)
-	case "IsEndDateComputedFromDuration":
-		res = __gong__marshallBool(ident, "IsEndDateComputedFromDuration", task.IsEndDateComputedFromDuration)
 	case "IsWithCompletion":
 		res = __gong__marshallBool(ident, "IsWithCompletion", task.IsWithCompletion)
 	case "Completion":
@@ -6240,12 +6240,12 @@ func (task *Task) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes st
 		initializerStatements.WriteString(task.GongMarshallField(stage, "DependencyDurationWeeks"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "DependencyDurationDays"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "DependencyDurationHours"))
+		initializerStatements.WriteString(task.GongMarshallField(stage, "IsEndDateComputedFromDuration"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "DurationYears"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "DurationMonths"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "DurationWeeks"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "DurationDays"))
 		initializerStatements.WriteString(task.GongMarshallField(stage, "DurationHours"))
-		initializerStatements.WriteString(task.GongMarshallField(stage, "IsEndDateComputedFromDuration"))
 		pointersInitializesStatements.WriteString(task.GongMarshallField(stage, "Inputs"))
 		pointersInitializesStatements.WriteString(task.GongMarshallField(stage, "Outputs"))
 		pointersInitializesStatements.WriteString(task.GongMarshallField(stage, "SubTasks"))

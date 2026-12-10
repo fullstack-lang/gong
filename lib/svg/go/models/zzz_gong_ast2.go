@@ -170,6 +170,13 @@ func (stage *Stage) LoadExternalDataDirectory(dirPath string, importPath string,
 				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
 			}
 		}
+		for _, inst := range tmpStage.GetInstancesByOrder[*MenuItem]() {
+			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
+				ord := tmpStage.GetOrder(inst)
+				inst.StagePreserveOrder(stage, 1000000+ord)
+				stage.RegisterExternalExport(inst, alias, importPath, exp, dirPath)
+			}
+		}
 		for _, inst := range tmpStage.GetInstancesByOrder[*Path]() {
 			if exp := tmpStage.GetInstanceExportIdent(inst); exp != "" && !tmpStage.IsExternalInstance(inst) {
 				ord := tmpStage.GetOrder(inst)
@@ -599,6 +606,25 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
 					}
 				}
+			case "MenuItem":
+				if ev.IsTombstone {
+					if stage != nil {
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+						if ev.HasOrder && ev.Order >= stage.MenuItemOrder {
+							stage.MenuItemOrder = ev.Order + 1
+						}
+					}
+				} else {
+					ptr := new(MenuItem)
+					if ev.InstanceName != "" {
+						ptr.SetName(ev.InstanceName)
+					}
+					identifierMap[ev.Ident] = ptr
+					if stage != nil {
+						stage.SetInstanceExportIdent(ptr, ev.Ident)
+						stage.RecordKnownExport(ev.Ident, ev.StructName, ev.Order)
+					}
+				}
 			case "Path":
 				if ev.IsTombstone {
 					if stage != nil {
@@ -900,6 +926,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
 			}
+		case *MenuItem:
+			if stage != nil {
+				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
+			}
 		case *Path:
 			if stage != nil {
 				__gong__stageExportedInit(preInst, stage, localIdent, expIdent, preserveOrder)
@@ -1039,6 +1069,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 					identifierMap[ident.Name] = __gong__stageSetInit(new(LinkAnchoredPath), stage, ident.Name, instanceName, preserveOrder)
 				case "LinkAnchoredText":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(LinkAnchoredText), stage, ident.Name, instanceName, preserveOrder)
+				case "MenuItem":
+					identifierMap[ident.Name] = __gong__stageSetInit(new(MenuItem), stage, ident.Name, instanceName, preserveOrder)
 				case "Path":
 					identifierMap[ident.Name] = __gong__stageSetInit(new(Path), stage, ident.Name, instanceName, preserveOrder)
 				case "Point":
@@ -1309,6 +1341,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.StrokeDashArrayWhenSelected = GongExtractString(rhs)
 					case "Transform":
 						inst.Transform = GongExtractString(rhs)
+					case "IsHighlighted":
+						inst.IsHighlighted = GongExtractBool(rhs)
+					case "IsFocused":
+						inst.IsFocused = GongExtractBool(rhs)
+					case "MenuItems":
+						__gong__assignSliceOfPointers(&inst.MenuItems, rhs, identifierMap)
 					case "MouseX":
 						inst.MouseX = GongExtractFloat(rhs)
 					case "MouseY":
@@ -1391,6 +1429,17 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Transform = GongExtractString(rhs)
 					case "Animates":
 						__gong__assignSliceOfPointers(&inst.Animates, rhs, identifierMap)
+					}
+				case *MenuItem:
+					switch fieldName {
+					case "Name":
+						inst.Name = GongExtractString(rhs)
+					case "Icon":
+						inst.Icon = GongExtractString(rhs)
+					case "IsDisabled":
+						inst.IsDisabled = GongExtractBool(rhs)
+					case "SubItems":
+						__gong__assignSliceOfPointers(&inst.SubItems, rhs, identifierMap)
 					}
 				case *Path:
 					switch fieldName {
@@ -1524,6 +1573,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsSelectable = GongExtractBool(rhs)
 					case "IsSelected":
 						inst.IsSelected = GongExtractBool(rhs)
+					case "IsHighlighted":
+						inst.IsHighlighted = GongExtractBool(rhs)
+					case "IsFocused":
+						inst.IsFocused = GongExtractBool(rhs)
+					case "MenuItems":
+						__gong__assignSliceOfPointers(&inst.MenuItems, rhs, identifierMap)
 					case "CanHaveLeftHandle":
 						inst.CanHaveLeftHandle = GongExtractBool(rhs)
 					case "HasLeftHandle":
@@ -2354,6 +2409,12 @@ func (u *LinkUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		instance.StrokeDashArrayWhenSelected = GongExtractString(valueExpr)
 	case "Transform":
 		instance.Transform = GongExtractString(valueExpr)
+	case "IsHighlighted":
+		instance.IsHighlighted = GongExtractBool(valueExpr)
+	case "IsFocused":
+		instance.IsFocused = GongExtractBool(valueExpr)
+	case "MenuItems":
+		GongUnmarshallSliceOfPointers(&instance.MenuItems, valueExpr, identifierMap)
 	case "MouseX":
 		instance.MouseX = GongExtractFloat(valueExpr)
 	case "MouseY":
@@ -2460,6 +2521,29 @@ func (u *LinkAnchoredTextUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.Transform = GongExtractString(valueExpr)
 	case "Animates":
 		GongUnmarshallSliceOfPointers(&instance.Animates, valueExpr, identifierMap)
+	}
+	return nil
+}
+
+type MenuItemUnmarshaller struct{}
+
+func (u *MenuItemUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(MenuItem), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *MenuItemUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*MenuItem)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	case "Icon":
+		instance.Icon = GongExtractString(valueExpr)
+	case "IsDisabled":
+		instance.IsDisabled = GongExtractBool(valueExpr)
+	case "SubItems":
+		GongUnmarshallSliceOfPointers(&instance.SubItems, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -2653,6 +2737,12 @@ func (u *RectUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		instance.IsSelectable = GongExtractBool(valueExpr)
 	case "IsSelected":
 		instance.IsSelected = GongExtractBool(valueExpr)
+	case "IsHighlighted":
+		instance.IsHighlighted = GongExtractBool(valueExpr)
+	case "IsFocused":
+		instance.IsFocused = GongExtractBool(valueExpr)
+	case "MenuItems":
+		GongUnmarshallSliceOfPointers(&instance.MenuItems, valueExpr, identifierMap)
 	case "CanHaveLeftHandle":
 		instance.CanHaveLeftHandle = GongExtractBool(valueExpr)
 	case "HasLeftHandle":

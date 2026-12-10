@@ -657,6 +657,9 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 	if !vase.IsAutomaticStruts {
 		t.Fatalf("expected IsAutomaticStruts=true by default")
 	}
+	if !vase.IsTopBottomRingsVoidFilled {
+		t.Fatalf("expected IsTopBottomRingsVoidFilled=true by default")
+	}
 
 	// Verify 2D SVG renders strut bar, J0/J1 joint housings, J1 constraint arc, and readout with non-zero opacities
 	svgStage := stager.GetSvgVaseStage()
@@ -691,71 +694,113 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 			foundReadout = true
 		}
 	}
-	if !foundBar || !foundArc || !foundJ0 || !foundJ1 || !foundReadout {
-		t.Fatalf("missing 2D SVG strut visuals: bar=%v arc=%v j0=%v j1=%v readout=%v",
-			foundBar, foundArc, foundJ0, foundJ1, foundReadout)
+	var foundQuickLinkLoop, foundHexSleeve bool
+	for pl := range *svgStage.GetInstancesSet[*svg.Polyline]() {
+		if strings.HasSuffix(pl.Name, "-StrutShape-Primary-QuickLinkLoop") {
+			foundQuickLinkLoop = true
+			if pl.Presentation.StrokeOpacity <= 0 {
+				t.Fatalf("expected StrokeOpacity > 0 on %q", pl.Name)
+			}
+		}
+	}
+	for pg := range *svgStage.GetInstancesSet[*svg.Polygone]() {
+		if strings.HasSuffix(pg.Name, "-StrutShape-Primary-HexSleeve") {
+			foundHexSleeve = true
+			if pg.Presentation.StrokeOpacity <= 0 || pg.Presentation.FillOpacity <= 0 {
+				t.Fatalf("expected StrokeOpacity and FillOpacity > 0 on %q", pg.Name)
+			}
+		}
+	}
+	if !foundBar || !foundArc || !foundJ0 || !foundJ1 || !foundReadout || !foundQuickLinkLoop || !foundHexSleeve {
+		t.Fatalf("missing 2D SVG quick-link visuals: bar=%v arc=%v j0=%v j1=%v readout=%v loop=%v hex=%v",
+			foundBar, foundArc, foundJ0, foundJ1, foundReadout, foundQuickLinkLoop, foundHexSleeve)
 	}
 
-	// Verify "Struts & Joints" tree node exists in 2D view
+	// Verify "Quick Links & Eyelets" tree node exists in 2D view
 	var found2DTreeNode bool
 	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
-		if n.Name == "Struts & Joints" {
+		if n.Name == "Quick Links & Eyelets" {
 			found2DTreeNode = true
 		}
 	}
 	if !found2DTreeNode {
-		t.Fatalf("expected 'Struts & Joints' node in Vase2DDiagram tree for TelescopicStool")
+		t.Fatalf("expected 'Quick Links & Eyelets' node in Vase2DDiagram tree for TelescopicStool")
 	}
 
-	// Verify "Struts & Joints" slider accordion in automatic mode hides manual joint sliders
-	findStrutControls := func() (hasAccordion bool, autoCB *form.CheckBox, botSlider, topSlider, diamSlider *form.FormFieldFloat64) {
+	// Verify "Quick Links & Eyelets" slider accordion in automatic mode hides manual eyelet sliders
+	findQuickLinkControls := func() (hasAccordion bool, presetSelect *form.FormFieldSelect, autoCB *form.CheckBox, botSlider, topSlider, clearSlider *form.FormFieldFloat64) {
 		fg := stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0]
 		for _, div := range fg.FormDivs {
-			if div.IsAStartAccordionGroup && div.AccordionGroupName == "Struts & Joints" {
+			if div.IsAStartAccordionGroup && div.AccordionGroupName == "Quick Links & Eyelets" {
 				hasAccordion = true
 			}
 			for _, cb := range div.CheckBoxs {
-				if cb.Name == "Automatic Strut Joints" {
+				if cb.Name == "Automatic Eyelet Positions" {
 					autoCB = cb
 				}
 			}
 			for _, ff := range div.FormFields {
+				if ff.Name == "Quick Link Preset" && ff.FormFieldSelect != nil {
+					presetSelect = ff.FormFieldSelect
+				}
 				if ff.FormFieldFloat64 == nil {
 					continue
 				}
 				switch ff.Name {
-				case "Bottom Joint Pos":
+				case "Bottom Eyelet Pos":
 					botSlider = ff.FormFieldFloat64
-				case "Top Joint Pos":
+				case "Top Eyelet Pos":
 					topSlider = ff.FormFieldFloat64
-				case "Strut Rel Diameter":
-					diamSlider = ff.FormFieldFloat64
+				case "Eyelet Hole Clearance":
+					clearSlider = ff.FormFieldFloat64
 				}
 			}
 		}
 		return
 	}
 
-	hasAcc, autoCB, botSl, topSl, diamSl := findStrutControls()
-	if !hasAcc || autoCB == nil || !autoCB.Value || diamSl == nil {
-		t.Fatalf("expected Struts & Joints accordion (%v), Automatic checkbox (%v), and Strut Rel Diameter slider (%v)",
-			hasAcc, autoCB != nil, diamSl != nil)
+	hasAcc, presetSel, autoCB, botSl, topSl, clearSl := findQuickLinkControls()
+	if !hasAcc || presetSel == nil || autoCB == nil || !autoCB.Value || clearSl == nil {
+		t.Fatalf("expected Quick Links & Eyelets accordion (%v), Quick Link Preset select (%v), Automatic checkbox (%v), and Eyelet Hole Clearance slider (%v)",
+			hasAcc, presetSel != nil, autoCB != nil, clearSl != nil)
 	}
 	if botSl != nil || topSl != nil {
-		t.Fatalf("did not expect manual Bottom/Top Joint Pos sliders while IsAutomaticStruts=true")
+		t.Fatalf("did not expect manual Bottom/Top Eyelet Pos sliders while IsAutomaticStruts=true")
 	}
 
-	// Toggle Automatic Strut Joints off -> manual sliders appear and update joint positions
+	// Select a standard catalog Quick Link preset from frontend dropdown
+	if presetSel.Value != nil {
+		frontPreset := *presetSel
+		var chosenOpt *form.Option
+		for _, opt := range presetSel.Options {
+			if opt.Name == string(models.QuickLinkGO4_0) {
+				chosenOpt = opt
+				break
+			}
+		}
+		if chosenOpt == nil {
+			t.Fatalf("expected QuickLinkGO4_0 option in Quick Link Preset dropdown")
+		}
+		frontPreset.Value = chosenOpt
+		stager.GetSliderStage().OnAfterUpdateFromFront(presetSel, &frontPreset)
+		if vase.QuickLinkPreset != models.QuickLinkGO4_0 {
+			t.Fatalf("expected vase.QuickLinkPreset=%q after select update, got %q", models.QuickLinkGO4_0, vase.QuickLinkPreset)
+		}
+	}
+
+	// Toggle Automatic Eyelet Positions off -> manual sliders appear and update eyelet positions
+	stager.UxSlider()
+	_, _, autoCB, _, _, _ = findQuickLinkControls()
 	frontAuto := *autoCB
 	frontAuto.Value = false
 	stager.GetSliderStage().OnAfterUpdateFromFront(autoCB, &frontAuto)
 	if vase.IsAutomaticStruts {
-		t.Fatalf("expected vase.IsAutomaticStruts=false after unchecking Automatic Strut Joints")
+		t.Fatalf("expected vase.IsAutomaticStruts=false after unchecking Automatic Eyelet Positions")
 	}
 	stager.UxSlider()
-	_, _, botSl, topSl, _ = findStrutControls()
+	_, _, _, botSl, topSl, _ = findQuickLinkControls()
 	if botSl == nil || topSl == nil {
-		t.Fatalf("expected Bottom Joint Pos and Top Joint Pos sliders when IsAutomaticStruts=false")
+		t.Fatalf("expected Bottom Eyelet Pos and Top Eyelet Pos sliders when IsAutomaticStruts=false")
 	}
 
 	frontBot := *botSl
@@ -765,11 +810,11 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 	frontTop.Value = 0.64
 	stager.GetSliderStage().OnAfterUpdateFromFront(topSl, &frontTop)
 	if vase.StrutBottomJointPos != 0.22 || vase.StrutTopJointPos != 0.64 {
-		t.Fatalf("expected manual joint positions (0.22, 0.64), got (%.4f, %.4f)",
+		t.Fatalf("expected manual eyelet positions (0.22, 0.64), got (%.4f, %.4f)",
 			vase.StrutBottomJointPos, vase.StrutTopJointPos)
 	}
 
-	// Switch to 3D view and verify "3D Struts and Joints" tree node
+	// Switch to 3D view and verify "3D Quick Links & Eyelets" tree node and absence of obsolete "export strut STL"
 	telePlant.CurrentView = models.VIEW_TELESCOPIC_STOOL_3D
 	if len(telePlant.TubeVase3DDiagrams) > 0 {
 		telePlant.TubeVase3DDiagrams[0].IsChecked = true
@@ -779,7 +824,7 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 
 	var found3DTreeNode, foundExportStrutBtn bool
 	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
-		if n.Name == "3D Struts and Joints" {
+		if n.Name == "3D Quick Links & Eyelets" {
 			found3DTreeNode = true
 		}
 		if n.Menu != nil {
@@ -791,43 +836,51 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 		}
 	}
 	if !found3DTreeNode {
-		t.Fatalf("expected '3D Struts and Joints' node in TubeVase3DDiagram tree for TelescopicStool")
+		t.Fatalf("expected '3D Quick Links & Eyelets' node in TubeVase3DDiagram tree for TelescopicStool")
 	}
-	if !foundExportStrutBtn {
-		t.Fatalf("expected 'export strut STL' menu button on TelescopicStool plant node")
+	if foundExportStrutBtn {
+		t.Fatalf("did not expect obsolete 'export strut STL' menu button with off-the-shelf quick links")
 	}
 
-	// Verify Socket Clearance and Socket Snap Lip sliders and roundtrip
+	// Verify Eyelet Hole Clearance slider, Fill Top & Bottom Rings Void checkbox, and roundtrip
 	stager.UxSlider()
-	var clearanceSl, snapLipSl *form.FormFieldFloat64
+	var clearanceSl *form.FormFieldFloat64
+	var fillVoidCB *form.CheckBox
 	for _, div := range stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0].FormDivs {
-		for _, ff := range div.FormFields {
-			if ff.FormFieldFloat64 == nil {
-				continue
+		for _, cb := range div.CheckBoxs {
+			if cb.Name == "Fill Top & Bottom Rings Void" {
+				fillVoidCB = cb
 			}
-			switch ff.Name {
-			case "Socket Clearance":
+		}
+		for _, ff := range div.FormFields {
+			if ff.FormFieldFloat64 != nil && ff.Name == "Eyelet Hole Clearance" {
 				clearanceSl = ff.FormFieldFloat64
-			case "Socket Snap Lip":
-				snapLipSl = ff.FormFieldFloat64
 			}
 		}
 	}
-	if clearanceSl == nil || snapLipSl == nil {
-		t.Fatalf("expected Socket Clearance (%v) and Socket Snap Lip (%v) sliders", clearanceSl != nil, snapLipSl != nil)
+	if clearanceSl == nil {
+		t.Fatalf("expected Eyelet Hole Clearance slider")
+	}
+	if fillVoidCB == nil || !fillVoidCB.Value {
+		t.Fatalf("expected 'Fill Top & Bottom Rings Void' checkbox checked by default, got %+v", fillVoidCB)
+	}
+	frontFill := *fillVoidCB
+	frontFill.Value = false
+	stager.GetSliderStage().OnAfterUpdateFromFront(fillVoidCB, &frontFill)
+	if vase.IsTopBottomRingsVoidFilled {
+		t.Fatalf("expected vase.IsTopBottomRingsVoidFilled=false after unchecking Fill Top & Bottom Rings Void")
 	}
 
-	// Verify AST Marshall / Parse roundtrip of new strut fields
+	// Verify AST Marshall / Parse roundtrip of quick-link, eyelet, and void-fill fields
 	vase2DDiag.IsHiddenStrutShape = true
 	telePlant.TubeVase3DDiagrams[0].IsHiddenStruts3DShape = true
-	vase.RelativeStrutDiameter = 0.032
-	vase.StrutHoleClearance = 0.26
-	vase.StrutSnapInterference = 0.22
+	vase.QuickLinkPreset = models.QuickLinkGO4_0
+	vase.StrutHoleClearance = 0.65
 
-	tmpPath := filepath.Join(t.TempDir(), "stage_telescopic_struts.go")
+	tmpPath := filepath.Join(t.TempDir(), "stage_telescopic_quicklinks.go")
 	stage.MarshallFile(tmpPath, "main")
 
-	stage2 := models.NewStage("phylla-telescopic-struts-roundtrip")
+	stage2 := models.NewStage("phylla-telescopic-quicklinks-roundtrip")
 	if err := stage2.ParseAstFile(tmpPath, true); err != nil {
 		t.Fatalf("failed to parse marshalled stage: %v", err)
 	}
@@ -835,11 +888,11 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 	for v := range stage2.TubeVaseAbstracts {
 		gotVase = v
 	}
-	if gotVase == nil || gotVase.IsAutomaticStruts != false ||
+	if gotVase == nil || gotVase.QuickLinkPreset != models.QuickLinkGO4_0 ||
+		gotVase.IsAutomaticStruts != false || gotVase.IsTopBottomRingsVoidFilled != false ||
 		gotVase.StrutBottomJointPos != 0.22 || gotVase.StrutTopJointPos != 0.64 ||
-		gotVase.RelativeStrutDiameter != 0.032 ||
-		gotVase.StrutHoleClearance != 0.26 || gotVase.StrutSnapInterference != 0.22 {
-		t.Fatalf("roundtrip mismatch on TubeVaseAbstract strut fields: %+v", gotVase)
+		gotVase.StrutHoleClearance != 0.65 {
+		t.Fatalf("roundtrip mismatch on TubeVaseAbstract quick-link/void-fill fields: %+v", gotVase)
 	}
 	for d2 := range stage2.Vase2DDiagrams {
 		if !d2.IsHiddenStrutShape {

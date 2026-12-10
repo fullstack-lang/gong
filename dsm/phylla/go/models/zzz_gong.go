@@ -31008,6 +31008,10 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
+			Name:               "IsTopBottomRingsVoidFilled",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "OffsetKeyX",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
@@ -31030,6 +31034,11 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 		{
 			Name:               "MovieNbFrames",
 			GongFieldValueType: GongFieldValueTypeInt,
+		},
+		{
+			Name:                 "QuickLinkPreset",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "QuickLinkPreset",
 		},
 		{
 			Name:               "IsAutomaticStruts",
@@ -37068,6 +37077,10 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 		res.valueString = fmt.Sprintf("%f", tubevaseabstract.RelativeHorizontalRingsHeight)
 		res.valueFloat = tubevaseabstract.RelativeHorizontalRingsHeight
 		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsTopBottomRingsVoidFilled":
+		res.valueString = fmt.Sprintf("%t", tubevaseabstract.IsTopBottomRingsVoidFilled)
+		res.valueBool = tubevaseabstract.IsTopBottomRingsVoidFilled
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "OffsetKeyX":
 		res.valueString = fmt.Sprintf("%f", tubevaseabstract.OffsetKeyX)
 		res.valueFloat = tubevaseabstract.OffsetKeyX
@@ -37092,6 +37105,9 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 		res.valueString = fmt.Sprintf("%d", tubevaseabstract.MovieNbFrames)
 		res.valueInt = tubevaseabstract.MovieNbFrames
 		res.GongFieldValueType = GongFieldValueTypeInt
+	case "QuickLinkPreset":
+		enum := tubevaseabstract.QuickLinkPreset
+		res.valueString = enum.ToCodeString()
 	case "IsAutomaticStruts":
 		res.valueString = fmt.Sprintf("%t", tubevaseabstract.IsAutomaticStruts)
 		res.valueBool = tubevaseabstract.IsAutomaticStruts

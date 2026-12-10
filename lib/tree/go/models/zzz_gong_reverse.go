@@ -7,6 +7,13 @@ func (inst *Button) GongGetReverseFieldOwnerName(stage *Stage, reverseField *Gon
 	res = ""
 	switch reverseField.GongstructName {
 	// insertion point
+	case "Button":
+		switch reverseField.Fieldname {
+		case "SubButtons":
+			if _button, ok := stage.Button_SubButtons_reverseMap[inst]; ok {
+				res = _button.Name
+			}
+		}
 	case "Menu":
 		switch reverseField.Fieldname {
 		case "Buttons":

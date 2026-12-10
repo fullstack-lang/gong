@@ -46,6 +46,8 @@ func (probe *Probe) ux_table() {
 		updateProbeTable[*models.LinkAnchoredPath](probe)
 	case "LinkAnchoredText":
 		updateProbeTable[*models.LinkAnchoredText](probe)
+	case "MenuItem":
+		updateProbeTable[*models.MenuItem](probe)
 	case "Path":
 		updateProbeTable[*models.Path](probe)
 	case "Point":

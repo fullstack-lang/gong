@@ -33,4 +33,5 @@ export class ButtonPointersEncoding {
 	// insertion point for pointers and slices of pointers encoding fields
 	SVGIconID: NullInt64 = new NullInt64 // if pointer is null, SVGIcon.ID = 0
 
+	SubButtons: number[] = []
 }

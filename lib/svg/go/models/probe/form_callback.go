@@ -567,6 +567,12 @@ func saveLinkFields(
 			FormDivBasicFieldToField(&(_instance.StrokeDashArrayWhenSelected), formDiv)
 		case "Transform":
 			FormDivBasicFieldToField(&(_instance.Transform), formDiv)
+		case "IsHighlighted":
+			FormDivBasicFieldToField(&(_instance.IsHighlighted), formDiv)
+		case "IsFocused":
+			FormDivBasicFieldToField(&(_instance.IsFocused), formDiv)
+		case "MenuItems":
+			FormDivSliceOfPointersToField(_instance, "MenuItems", &(_instance.MenuItems), formDiv, probe)
 		case "MouseX":
 			FormDivBasicFieldToField(&(_instance.MouseX), formDiv)
 		case "MouseY":
@@ -711,6 +717,47 @@ func saveLinkAnchoredTextFields(
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "TextAtArrowEnd", func(owner *models.Link) *[]*models.LinkAnchoredText { return &owner.TextAtArrowEnd })
 		case "Link:TextAtCorner":
 			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "TextAtCorner", func(owner *models.Link) *[]*models.LinkAnchoredText { return &owner.TextAtCorner })
+		}
+	}
+}
+
+func __gong__New__MenuItemFormCallback(
+	_instance *models.MenuItem,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) (menuitemFormCallback *FormCallback[*models.MenuItem]) {
+	return NewFormCallback(
+		_instance,
+		probe,
+		formGroup,
+		saveMenuItemFields,
+	)
+}
+
+type MenuItemFormCallback = FormCallback[*models.MenuItem]
+
+func saveMenuItemFields(
+	_instance *models.MenuItem,
+	probe *Probe,
+	formGroup *form.FormGroup,
+) {
+	for _, formDiv := range formGroup.FormDivs {
+		switch formDiv.Name {
+		// insertion point per field
+		case "Name":
+			FormDivBasicFieldToField(&(_instance.Name), formDiv)
+		case "Icon":
+			FormDivBasicFieldToField(&(_instance.Icon), formDiv)
+		case "IsDisabled":
+			FormDivBasicFieldToField(&(_instance.IsDisabled), formDiv)
+		case "SubItems":
+			FormDivSliceOfPointersToField(_instance, "SubItems", &(_instance.SubItems), formDiv, probe)
+		case "Link:MenuItems":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "MenuItems", func(owner *models.Link) *[]*models.MenuItem { return &owner.MenuItems })
+		case "MenuItem:SubItems":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "SubItems", func(owner *models.MenuItem) *[]*models.MenuItem { return &owner.SubItems })
+		case "Rect:MenuItems":
+			FormDivReverseSliceOfPointersToField(_instance, formDiv, probe, "MenuItems", func(owner *models.Rect) *[]*models.MenuItem { return &owner.MenuItems })
 		}
 	}
 }
@@ -970,6 +1017,12 @@ func saveRectFields(
 			FormDivBasicFieldToField(&(_instance.IsSelectable), formDiv)
 		case "IsSelected":
 			FormDivBasicFieldToField(&(_instance.IsSelected), formDiv)
+		case "IsHighlighted":
+			FormDivBasicFieldToField(&(_instance.IsHighlighted), formDiv)
+		case "IsFocused":
+			FormDivBasicFieldToField(&(_instance.IsFocused), formDiv)
+		case "MenuItems":
+			FormDivSliceOfPointersToField(_instance, "MenuItems", &(_instance.MenuItems), formDiv, probe)
 		case "CanHaveLeftHandle":
 			FormDivBasicFieldToField(&(_instance.CanHaveLeftHandle), formDiv)
 		case "HasLeftHandle":

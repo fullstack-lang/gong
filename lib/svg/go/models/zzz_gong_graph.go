@@ -70,6 +70,11 @@ func (linkanchoredtext *LinkAnchoredText) GongIsStaged(stage *Stage) bool {
 	return ok
 }
 
+func (menuitem *MenuItem) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.MenuItems[menuitem]
+	return ok
+}
+
 func (path *Path) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.Paths[path]
 	return ok
@@ -344,6 +349,9 @@ func (link *Link) GongStageBranch(stage *Stage) {
 	for _, _controlpoint := range link.ControlPoints {
 		stage.StageBranch(_controlpoint)
 	}
+	for _, _menuitem := range link.MenuItems {
+		stage.StageBranch(_menuitem)
+	}
 
 }
 
@@ -376,6 +384,24 @@ func (linkanchoredtext *LinkAnchoredText) GongStageBranch(stage *Stage) {
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _animate := range linkanchoredtext.Animates {
 		stage.StageBranch(_animate)
+	}
+
+}
+
+func (menuitem *MenuItem) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(menuitem) {
+		return
+	}
+
+	menuitem.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _menuitem := range menuitem.SubItems {
+		stage.StageBranch(_menuitem)
 	}
 
 }
@@ -481,6 +507,9 @@ func (rect *Rect) GongStageBranch(stage *Stage) {
 	}
 	for _, _animate := range rect.Animations {
 		stage.StageBranch(_animate)
+	}
+	for _, _menuitem := range rect.MenuItems {
+		stage.StageBranch(_menuitem)
 	}
 	for _, _rectanchoredtext := range rect.RectAnchoredTexts {
 		stage.StageBranch(_rectanchoredtext)
@@ -691,6 +720,10 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 
 	case *LinkAnchoredText:
 		toT := GongCopyBranchLinkAnchoredText(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *MenuItem:
+		toT := GongCopyBranchMenuItem(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
 	case *Path:
@@ -952,6 +985,9 @@ func GongCopyBranchLink(mapOrigCopy map[any]any, linkFrom *Link) (linkTo *Link) 
 	for _, _controlpoint := range linkFrom.ControlPoints {
 		linkTo.ControlPoints = append(linkTo.ControlPoints, GongCopyBranchControlPoint(mapOrigCopy, _controlpoint))
 	}
+	for _, _menuitem := range linkFrom.MenuItems {
+		linkTo.MenuItems = append(linkTo.MenuItems, GongCopyBranchMenuItem(mapOrigCopy, _menuitem))
+	}
 
 	return
 }
@@ -984,6 +1020,24 @@ func GongCopyBranchLinkAnchoredText(mapOrigCopy map[any]any, linkanchoredtextFro
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _animate := range linkanchoredtextFrom.Animates {
 		linkanchoredtextTo.Animates = append(linkanchoredtextTo.Animates, GongCopyBranchAnimate(mapOrigCopy, _animate))
+	}
+
+	return
+}
+
+func GongCopyBranchMenuItem(mapOrigCopy map[any]any, menuitemFrom *MenuItem) (menuitemTo *MenuItem) {
+	var alreadyCopied bool
+	menuitemTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, menuitemFrom)
+	if alreadyCopied {
+		return
+	}
+	menuitemFrom.GongCopyBasicFields(menuitemTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _menuitem := range menuitemFrom.SubItems {
+		menuitemTo.SubItems = append(menuitemTo.SubItems, GongCopyBranchMenuItem(mapOrigCopy, _menuitem))
 	}
 
 	return
@@ -1089,6 +1143,9 @@ func GongCopyBranchRect(mapOrigCopy map[any]any, rectFrom *Rect) (rectTo *Rect) 
 	}
 	for _, _animate := range rectFrom.Animations {
 		rectTo.Animations = append(rectTo.Animations, GongCopyBranchAnimate(mapOrigCopy, _animate))
+	}
+	for _, _menuitem := range rectFrom.MenuItems {
+		rectTo.MenuItems = append(rectTo.MenuItems, GongCopyBranchMenuItem(mapOrigCopy, _menuitem))
 	}
 	for _, _rectanchoredtext := range rectFrom.RectAnchoredTexts {
 		rectTo.RectAnchoredTexts = append(rectTo.RectAnchoredTexts, GongCopyBranchRectAnchoredText(mapOrigCopy, _rectanchoredtext))
@@ -1460,6 +1517,9 @@ func (link *Link) GongUnstageBranch(stage *Stage) {
 	for _, _controlpoint := range link.ControlPoints {
 		stage.UnstageBranch(_controlpoint)
 	}
+	for _, _menuitem := range link.MenuItems {
+		stage.UnstageBranch(_menuitem)
+	}
 
 }
 
@@ -1492,6 +1552,24 @@ func (linkanchoredtext *LinkAnchoredText) GongUnstageBranch(stage *Stage) {
 	//insertion point for the staging of instances referenced by slice of pointers
 	for _, _animate := range linkanchoredtext.Animates {
 		stage.UnstageBranch(_animate)
+	}
+
+}
+
+func (menuitem *MenuItem) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(menuitem) {
+		return
+	}
+
+	menuitem.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+	for _, _menuitem := range menuitem.SubItems {
+		stage.UnstageBranch(_menuitem)
 	}
 
 }
@@ -1597,6 +1675,9 @@ func (rect *Rect) GongUnstageBranch(stage *Stage) {
 	}
 	for _, _animate := range rect.Animations {
 		stage.UnstageBranch(_animate)
+	}
+	for _, _menuitem := range rect.MenuItems {
+		stage.UnstageBranch(_menuitem)
 	}
 	for _, _rectanchoredtext := range rect.RectAnchoredTexts {
 		stage.UnstageBranch(_rectanchoredtext)
@@ -1821,6 +1902,7 @@ func (reference *Link) GongReconstructPointersFromReferences(stage *Stage, insta
 	__gong__reconstructSliceOfPointersFromReferences(&reference.PathAtArrowEnd, stage.LinkAnchoredPaths_reference, instance.PathAtArrowEnd)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.PathAtCorner, stage.LinkAnchoredPaths_reference, instance.PathAtCorner)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.ControlPoints, stage.ControlPoints_reference, instance.ControlPoints)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.MenuItems, stage.MenuItems_reference, instance.MenuItems)
 }
 
 func (reference *LinkAnchoredPath) GongReconstructPointersFromReferences(stage *Stage, instance *LinkAnchoredPath) {
@@ -1832,6 +1914,12 @@ func (reference *LinkAnchoredText) GongReconstructPointersFromReferences(stage *
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Animates, stage.Animates_reference, instance.Animates)
+}
+
+func (reference *MenuItem) GongReconstructPointersFromReferences(stage *Stage, instance *MenuItem) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+	__gong__reconstructSliceOfPointersFromReferences(&reference.SubItems, stage.MenuItems_reference, instance.SubItems)
 }
 
 func (reference *Path) GongReconstructPointersFromReferences(stage *Stage, instance *Path) {
@@ -1867,6 +1955,7 @@ func (reference *Rect) GongReconstructPointersFromReferences(stage *Stage, insta
 	__gong__reconstructSliceOfPointersFromReferences(&reference.HoveringTrigger, stage.Conditions_reference, instance.HoveringTrigger)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.DisplayConditions, stage.Conditions_reference, instance.DisplayConditions)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.Animations, stage.Animates_reference, instance.Animations)
+	__gong__reconstructSliceOfPointersFromReferences(&reference.MenuItems, stage.MenuItems_reference, instance.MenuItems)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.RectAnchoredTexts, stage.RectAnchoredTexts_reference, instance.RectAnchoredTexts)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.RectAnchoredRects, stage.RectAnchoredRects_reference, instance.RectAnchoredRects)
 	__gong__reconstructSliceOfPointersFromReferences(&reference.RectAnchoredPaths, stage.RectAnchoredPaths_reference, instance.RectAnchoredPaths)
@@ -1987,6 +2076,7 @@ func (reference *Link) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.PathAtArrowEnd, stage.LinkAnchoredPaths_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.PathAtCorner, stage.LinkAnchoredPaths_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.ControlPoints, stage.ControlPoints_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.MenuItems, stage.MenuItems_instance)
 }
 
 func (reference *LinkAnchoredPath) GongReconstructPointersFromInstances(stage *Stage) {
@@ -1998,6 +2088,12 @@ func (reference *LinkAnchoredText) GongReconstructPointersFromInstances(stage *S
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Animates, stage.Animates_instance)
+}
+
+func (reference *MenuItem) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+	__gong__reconstructSliceOfPointersFromInstances(&reference.SubItems, stage.MenuItems_instance)
 }
 
 func (reference *Path) GongReconstructPointersFromInstances(stage *Stage) {
@@ -2033,6 +2129,7 @@ func (reference *Rect) GongReconstructPointersFromInstances(stage *Stage) {
 	__gong__reconstructSliceOfPointersFromInstances(&reference.HoveringTrigger, stage.Conditions_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.DisplayConditions, stage.Conditions_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.Animations, stage.Animates_instance)
+	__gong__reconstructSliceOfPointersFromInstances(&reference.MenuItems, stage.MenuItems_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.RectAnchoredTexts, stage.RectAnchoredTexts_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.RectAnchoredRects, stage.RectAnchoredRects_instance)
 	__gong__reconstructSliceOfPointersFromInstances(&reference.RectAnchoredPaths, stage.RectAnchoredPaths_instance)
@@ -2461,6 +2558,15 @@ func (link *Link) GongDiff(stage *Stage, linkOther *Link) (diffs []string) {
 	if link.Transform != linkOther.Transform {
 		diffs = append(diffs, link.GongMarshallField(stage, "Transform"))
 	}
+	if link.IsHighlighted != linkOther.IsHighlighted {
+		diffs = append(diffs, link.GongMarshallField(stage, "IsHighlighted"))
+	}
+	if link.IsFocused != linkOther.IsFocused {
+		diffs = append(diffs, link.GongMarshallField(stage, "IsFocused"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, link, "MenuItems", linkOther.MenuItems, link.MenuItems); ops != "" {
+		diffs = append(diffs, ops)
+	}
 	if link.MouseX != linkOther.MouseX {
 		diffs = append(diffs, link.GongMarshallField(stage, "MouseX"))
 	}
@@ -2589,6 +2695,26 @@ func (linkanchoredtext *LinkAnchoredText) GongDiff(stage *Stage, linkanchoredtex
 		diffs = append(diffs, linkanchoredtext.GongMarshallField(stage, "Transform"))
 	}
 	if ops := __gong__diffSliceOfPointers(stage, linkanchoredtext, "Animates", linkanchoredtextOther.Animates, linkanchoredtext.Animates); ops != "" {
+		diffs = append(diffs, ops)
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (menuitem *MenuItem) GongDiff(stage *Stage, menuitemOther *MenuItem) (diffs []string) {
+	// insertion point for field diffs
+	if menuitem.Name != menuitemOther.Name {
+		diffs = append(diffs, menuitem.GongMarshallField(stage, "Name"))
+	}
+	if menuitem.Icon != menuitemOther.Icon {
+		diffs = append(diffs, menuitem.GongMarshallField(stage, "Icon"))
+	}
+	if menuitem.IsDisabled != menuitemOther.IsDisabled {
+		diffs = append(diffs, menuitem.GongMarshallField(stage, "IsDisabled"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, menuitem, "SubItems", menuitemOther.SubItems, menuitem.SubItems); ops != "" {
 		diffs = append(diffs, ops)
 	}
 
@@ -2807,6 +2933,15 @@ func (rect *Rect) GongDiff(stage *Stage, rectOther *Rect) (diffs []string) {
 	}
 	if rect.IsSelected != rectOther.IsSelected {
 		diffs = append(diffs, rect.GongMarshallField(stage, "IsSelected"))
+	}
+	if rect.IsHighlighted != rectOther.IsHighlighted {
+		diffs = append(diffs, rect.GongMarshallField(stage, "IsHighlighted"))
+	}
+	if rect.IsFocused != rectOther.IsFocused {
+		diffs = append(diffs, rect.GongMarshallField(stage, "IsFocused"))
+	}
+	if ops := __gong__diffSliceOfPointers(stage, rect, "MenuItems", rectOther.MenuItems, rect.MenuItems); ops != "" {
+		diffs = append(diffs, ops)
 	}
 	if rect.CanHaveLeftHandle != rectOther.CanHaveLeftHandle {
 		diffs = append(diffs, rect.GongMarshallField(stage, "CanHaveLeftHandle"))
@@ -3517,6 +3652,10 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 		if inst != nil {
 			return stage.LinkAnchoredTexts_reference[inst]
 		}
+	case *MenuItem:
+		if inst != nil {
+			return stage.MenuItems_reference[inst]
+		}
 	case *Path:
 		if inst != nil {
 			return stage.Paths_reference[inst]
@@ -3640,6 +3779,12 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 	case *LinkAnchoredText:
 		if ref != nil {
 			if inst, ok := stage.LinkAnchoredTexts_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MenuItem:
+		if ref != nil {
+			if inst, ok := stage.MenuItems_instance[ref]; ok {
 				return inst
 			}
 		}

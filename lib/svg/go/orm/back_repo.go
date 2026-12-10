@@ -46,6 +46,8 @@ type BackRepoStruct struct {
 
 	BackRepoLinkAnchoredText BackRepoLinkAnchoredTextStruct
 
+	BackRepoMenuItem BackRepoMenuItemStruct
+
 	BackRepoPath BackRepoPathStruct
 
 	BackRepoPoint BackRepoPointStruct
@@ -104,6 +106,7 @@ func NewBackRepo(stage *models.Stage, filename string) (backRepo *BackRepoStruct
 		&LinkDB{},
 		&LinkAnchoredPathDB{},
 		&LinkAnchoredTextDB{},
+		&MenuItemDB{},
 		&PathDB{},
 		&PointDB{},
 		&PolygoneDB{},
@@ -207,6 +210,14 @@ func NewBackRepo(stage *models.Stage, filename string) (backRepo *BackRepoStruct
 		Map_LinkAnchoredTextDBID_LinkAnchoredTextPtr: make(map[uint]*models.LinkAnchoredText, 0),
 		Map_LinkAnchoredTextDBID_LinkAnchoredTextDB:  make(map[uint]*LinkAnchoredTextDB, 0),
 		Map_LinkAnchoredTextPtr_LinkAnchoredTextDBID: make(map[*models.LinkAnchoredText]uint, 0),
+
+		db:    db,
+		stage: stage,
+	}
+	backRepo.BackRepoMenuItem = BackRepoMenuItemStruct{
+		Map_MenuItemDBID_MenuItemPtr: make(map[uint]*models.MenuItem, 0),
+		Map_MenuItemDBID_MenuItemDB:  make(map[uint]*MenuItemDB, 0),
+		Map_MenuItemPtr_MenuItemDBID: make(map[*models.MenuItem]uint, 0),
 
 		db:    db,
 		stage: stage,
@@ -372,6 +383,7 @@ func (backRepo *BackRepoStruct) Commit(stage *models.Stage) {
 	backRepo.BackRepoLink.CommitPhaseOne(stage)
 	backRepo.BackRepoLinkAnchoredPath.CommitPhaseOne(stage)
 	backRepo.BackRepoLinkAnchoredText.CommitPhaseOne(stage)
+	backRepo.BackRepoMenuItem.CommitPhaseOne(stage)
 	backRepo.BackRepoPath.CommitPhaseOne(stage)
 	backRepo.BackRepoPoint.CommitPhaseOne(stage)
 	backRepo.BackRepoPolygone.CommitPhaseOne(stage)
@@ -398,6 +410,7 @@ func (backRepo *BackRepoStruct) Commit(stage *models.Stage) {
 	backRepo.BackRepoLink.CommitPhaseTwo(backRepo)
 	backRepo.BackRepoLinkAnchoredPath.CommitPhaseTwo(backRepo)
 	backRepo.BackRepoLinkAnchoredText.CommitPhaseTwo(backRepo)
+	backRepo.BackRepoMenuItem.CommitPhaseTwo(backRepo)
 	backRepo.BackRepoPath.CommitPhaseTwo(backRepo)
 	backRepo.BackRepoPoint.CommitPhaseTwo(backRepo)
 	backRepo.BackRepoPolygone.CommitPhaseTwo(backRepo)
@@ -436,6 +449,7 @@ func (backRepo *BackRepoStruct) Checkout(stage *models.Stage) {
 	backRepo.BackRepoLink.CheckoutPhaseOne()
 	backRepo.BackRepoLinkAnchoredPath.CheckoutPhaseOne()
 	backRepo.BackRepoLinkAnchoredText.CheckoutPhaseOne()
+	backRepo.BackRepoMenuItem.CheckoutPhaseOne()
 	backRepo.BackRepoPath.CheckoutPhaseOne()
 	backRepo.BackRepoPoint.CheckoutPhaseOne()
 	backRepo.BackRepoPolygone.CheckoutPhaseOne()
@@ -462,6 +476,7 @@ func (backRepo *BackRepoStruct) Checkout(stage *models.Stage) {
 	backRepo.BackRepoLink.CheckoutPhaseTwo(backRepo)
 	backRepo.BackRepoLinkAnchoredPath.CheckoutPhaseTwo(backRepo)
 	backRepo.BackRepoLinkAnchoredText.CheckoutPhaseTwo(backRepo)
+	backRepo.BackRepoMenuItem.CheckoutPhaseTwo(backRepo)
 	backRepo.BackRepoPath.CheckoutPhaseTwo(backRepo)
 	backRepo.BackRepoPoint.CheckoutPhaseTwo(backRepo)
 	backRepo.BackRepoPolygone.CheckoutPhaseTwo(backRepo)
@@ -493,6 +508,7 @@ func (backRepo *BackRepoStruct) Backup(stage *models.Stage, dirPath string) {
 	backRepo.BackRepoLink.Backup(dirPath)
 	backRepo.BackRepoLinkAnchoredPath.Backup(dirPath)
 	backRepo.BackRepoLinkAnchoredText.Backup(dirPath)
+	backRepo.BackRepoMenuItem.Backup(dirPath)
 	backRepo.BackRepoPath.Backup(dirPath)
 	backRepo.BackRepoPoint.Backup(dirPath)
 	backRepo.BackRepoPolygone.Backup(dirPath)
@@ -527,6 +543,7 @@ func (backRepo *BackRepoStruct) BackupXL(stage *models.Stage, dirPath string) {
 	backRepo.BackRepoLink.BackupXL(file)
 	backRepo.BackRepoLinkAnchoredPath.BackupXL(file)
 	backRepo.BackRepoLinkAnchoredText.BackupXL(file)
+	backRepo.BackRepoMenuItem.BackupXL(file)
 	backRepo.BackRepoPath.BackupXL(file)
 	backRepo.BackRepoPoint.BackupXL(file)
 	backRepo.BackRepoPolygone.BackupXL(file)
@@ -575,6 +592,7 @@ func (backRepo *BackRepoStruct) Restore(stage *models.Stage, dirPath string) {
 	backRepo.BackRepoLink.RestorePhaseOne(dirPath)
 	backRepo.BackRepoLinkAnchoredPath.RestorePhaseOne(dirPath)
 	backRepo.BackRepoLinkAnchoredText.RestorePhaseOne(dirPath)
+	backRepo.BackRepoMenuItem.RestorePhaseOne(dirPath)
 	backRepo.BackRepoPath.RestorePhaseOne(dirPath)
 	backRepo.BackRepoPoint.RestorePhaseOne(dirPath)
 	backRepo.BackRepoPolygone.RestorePhaseOne(dirPath)
@@ -605,6 +623,7 @@ func (backRepo *BackRepoStruct) Restore(stage *models.Stage, dirPath string) {
 	backRepo.BackRepoLink.RestorePhaseTwo()
 	backRepo.BackRepoLinkAnchoredPath.RestorePhaseTwo()
 	backRepo.BackRepoLinkAnchoredText.RestorePhaseTwo()
+	backRepo.BackRepoMenuItem.RestorePhaseTwo()
 	backRepo.BackRepoPath.RestorePhaseTwo()
 	backRepo.BackRepoPoint.RestorePhaseTwo()
 	backRepo.BackRepoPolygone.RestorePhaseTwo()
@@ -656,6 +675,7 @@ func (backRepo *BackRepoStruct) RestoreXL(stage *models.Stage, dirPath string) {
 	backRepo.BackRepoLink.RestoreXLPhaseOne(file)
 	backRepo.BackRepoLinkAnchoredPath.RestoreXLPhaseOne(file)
 	backRepo.BackRepoLinkAnchoredText.RestoreXLPhaseOne(file)
+	backRepo.BackRepoMenuItem.RestoreXLPhaseOne(file)
 	backRepo.BackRepoPath.RestoreXLPhaseOne(file)
 	backRepo.BackRepoPoint.RestoreXLPhaseOne(file)
 	backRepo.BackRepoPolygone.RestoreXLPhaseOne(file)

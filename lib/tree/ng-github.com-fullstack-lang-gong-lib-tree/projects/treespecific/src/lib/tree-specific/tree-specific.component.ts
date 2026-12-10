@@ -7,7 +7,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
+import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatTreeModule } from '@angular/material/tree';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -83,6 +83,10 @@ export class TreeSpecificComponent implements OnInit, AfterViewChecked {
 
   // Reference to the input element for node editing
   @ViewChild('nodeNameInput') nodeNameInput?: ElementRef;
+
+  // Trigger for right-click (RMB) context menu anywhere on a tree row
+  @ViewChild('rowContextMenuTrigger') rowContextMenuTrigger?: MatMenuTrigger;
+  contextMenuPosition = { x: 0, y: 0 };
 
   // Track which node is currently being edited
   private currentEditingNode?: FlatNode;
@@ -179,13 +183,28 @@ export class TreeSpecificComponent implements OnInit, AfterViewChecked {
         this.dataSource.data = rootNodes
 
         // if search string is not empty, filter the tree
+        const hasFocusedNode = this.hasFocusedNodeInTree(rootNodes);
         if (this.searchString) {
           this.onSearchChange()
+          if (hasFocusedNode && !this.treeControl.dataNodes?.some(n => n.gongNode?.IsFocused)) {
+            this.searchString = '';
+            this.onSearchChange();
+          }
         } else {
           this.syncTreeExpansion()
         }
 
-        if (scrollContainer && savedScrollTop > 0) {
+        const focusedFlatNode = this.treeControl.dataNodes?.find(n => n.gongNode?.IsFocused);
+        if (focusedFlatNode) {
+          setTimeout(() => {
+            const targetEl = this.elementRef.nativeElement.querySelector(
+              `[data-gong-node-id="${focusedFlatNode.gongNode.ID}"]`
+            ) as HTMLElement | null;
+            if (targetEl) {
+              targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            }
+          }, 20);
+        } else if (scrollContainer && savedScrollTop > 0) {
           setTimeout(() => {
             scrollContainer.scrollTop = savedScrollTop;
           }, 0);
@@ -202,6 +221,38 @@ export class TreeSpecificComponent implements OnInit, AfterViewChecked {
         this.cdr.markForCheck();
       }
     )
+  }
+
+  private hasFocusedNodeInTree(nodes: Node[]): boolean {
+    for (const n of nodes) {
+      if (n.gongNode?.IsFocused) {
+        return true;
+      }
+      if (n.children && this.hasFocusedNodeInTree(n.children)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  onNodeContextMenu(event: MouseEvent, node: FlatNode): void {
+    if (!node?.gongNode?.Menu?.Buttons || node.gongNode.Menu.Buttons.length === 0) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.contextMenuPosition.x = event.clientX;
+    this.contextMenuPosition.y = event.clientY;
+
+    if (this.rowContextMenuTrigger) {
+      if (this.rowContextMenuTrigger.menuOpen) {
+        this.rowContextMenuTrigger.closeMenu();
+      }
+      this.rowContextMenuTrigger.menuData = { node: node };
+      this.cdr.detectChanges();
+      this.rowContextMenuTrigger.openMenu();
+    }
   }
 
   private syncTreeExpansion(): void {

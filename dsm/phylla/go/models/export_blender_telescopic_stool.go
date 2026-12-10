@@ -27,6 +27,10 @@ type telescopicPoseStrut struct {
 	repIndex   int
 	j0         [3]float64
 	j1         [3]float64
+	center     [3]float64
+	eMajor     [3]float64
+	eWidth     [3]float64
+	eNormal    [3]float64
 }
 
 type telescopicBlenderPose struct {
@@ -154,15 +158,31 @@ func writePyTelescopicPoseDict(
 	sb.WriteString("        ],\n")
 	sb.WriteString("        \"struts\": [\n")
 	for _, st := range pose.struts {
-		j0x := st.j0[0] * normScaleMMToM
-		j0y := -st.j0[2] * normScaleMMToM
-		j0z := (st.j0[1] - minFloorY) * normScaleMMToM
-		j1x := st.j1[0] * normScaleMMToM
-		j1y := -st.j1[2] * normScaleMMToM
-		j1z := (st.j1[1] - minFloorY) * normScaleMMToM
+		mapPt := func(p [3]float64) [3]float64 {
+			return [3]float64{
+				p[0] * normScaleMMToM,
+				-p[2] * normScaleMMToM,
+				(p[1] - minFloorY) * normScaleMMToM,
+			}
+		}
+		mapDir := func(d [3]float64) [3]float64 {
+			return [3]float64{d[0], -d[2], d[1]}
+		}
+		bj0 := mapPt(st.j0)
+		bj1 := mapPt(st.j1)
+		bc := mapPt(st.center)
+		beMaj := mapDir(st.eMajor)
+		beWid := mapDir(st.eWidth)
+		beNorm := mapDir(st.eNormal)
 		sb.WriteString(fmt.Sprintf(
-			"            {\"layer\": %d, \"rep\": %d, \"j0\": (%.6f, %.6f, %.6f), \"j1\": (%.6f, %.6f, %.6f)},\n",
-			st.layerIndex, st.repIndex, j0x, j0y, j0z, j1x, j1y, j1z,
+			"            {\"layer\": %d, \"rep\": %d, \"j0\": (%.6f, %.6f, %.6f), \"j1\": (%.6f, %.6f, %.6f), \"center\": (%.6f, %.6f, %.6f), \"e_major\": (%.6f, %.6f, %.6f), \"e_width\": (%.6f, %.6f, %.6f), \"e_normal\": (%.6f, %.6f, %.6f)},\n",
+			st.layerIndex, st.repIndex,
+			bj0[0], bj0[1], bj0[2],
+			bj1[0], bj1[1], bj1[2],
+			bc[0], bc[1], bc[2],
+			beMaj[0], beMaj[1], beMaj[2],
+			beWid[0], beWid[1], beWid[2],
+			beNorm[0], beNorm[1], beNorm[2],
 		))
 	}
 	sb.WriteString("        ],\n")
@@ -296,12 +316,16 @@ func generateTelescopicStoolBlenderPy(plant *PlantAbstract, precision RenderingP
 		if showStruts && nRings > 1 {
 			for h := 0; h < nRings-1; h++ {
 				for rep := range kin.RadialReps {
-					_, j0, _, j1 := kin.Joint3DPositions(dxs[h], dys[h], dxs[h+1], dys[h+1], rep)
+					c, eMaj, eWid, eNorm, j0, j1, _, _ := kin.QuickLink3DPose(dxs[h], dys[h], dxs[h+1], dys[h+1], rep)
 					pose.struts = append(pose.struts, telescopicPoseStrut{
 						layerIndex: h,
 						repIndex:   rep,
 						j0:         j0,
 						j1:         j1,
+						center:     c,
+						eMajor:     eMaj,
+						eWidth:     eWid,
+						eNormal:    eNorm,
 					})
 				}
 			}
@@ -371,7 +395,7 @@ func generateTelescopicStoolBlenderPy(plant *PlantAbstract, precision RenderingP
 	const targetExtendedHeightM = 0.450
 	const maxOuterDiameterM = 0.480
 	rawExtendedHeightMM := math.Max(poseExtended.heightMM, 1.0)
-	rawOuterDiameterMM := math.Max(2.0*(kin.JointR+kin.SocketOuterRadius), 2.0*kin.OuterR)
+	rawOuterDiameterMM := math.Max(2.0*(kin.JointR+kin.EyeletOuterRadius), 2.0*kin.OuterR)
 	normScaleMMToM := targetExtendedHeightM / rawExtendedHeightMM
 	if diamScale := maxOuterDiameterM / math.Max(rawOuterDiameterMM, 1.0); diamScale < normScaleMMToM {
 		normScaleMMToM = diamScale
@@ -383,8 +407,11 @@ func generateTelescopicStoolBlenderPy(plant *PlantAbstract, precision RenderingP
 	outerRadiusM := kin.OuterR * normScaleMMToM
 	innerRadiusM := kin.GlobalR * normScaleMMToM
 	jointRadiusM := kin.JointR * normScaleMMToM
-	strutRodRadiusM := kin.StrutRadius * normScaleMMToM
-	ballRadiusM := kin.BallRadius * normScaleMMToM
+	wireRadiusM := kin.WireRadius * normScaleMMToM
+	bendRadiusM := kin.LinkBendCenterRadius * normScaleMMToM
+	straightHalfM := kin.LinkStraightHalfLen * normScaleMMToM
+	nutOuterRadiusM := kin.NutOuterRadius * normScaleMMToM
+	nutHalfLenM := math.Min(0.5*kin.NutLength, 0.90*kin.LinkStraightHalfLen) * normScaleMMToM
 
 	precision = NormalizeRenderingPrecision(precision)
 	resX := precision.ScaleResolution(1600)
@@ -407,8 +434,8 @@ Plant: %s (N=%d, M=%d, StackHeight=%d, RadialReps=%d, Angle=%.1f°, Side=%.1f mm
 
 Design & Sleek Environment Overview:
   • Single high-impact editorial PNG (<slug>_sleek_telescopic_stool.png) rendered in Blender Cycles (4.x / 5.x LTS).
-  • Showcases the kinetic phyllotactic Telescopic Stool with exterior slotted spherical C-cup sockets,
-    brushed dark-titanium connecting struts, and machined champagne-brass ball joints:
+  • Showcases the kinetic phyllotactic Telescopic Stool with exterior 45°-teardrop pad-eye eyelets
+    and off-the-shelf 316L stainless-steel Grande Ouverture quick links (maillons rapides) with hex screw sleeves:
       - Hero deployed & active telescopic state(s) normalized to ergonomic 450 mm seating scale,
         paired with its compact nested collapsed state so the full telescopic kinematics read at a glance.
       - Rings shaded in each layer's exact Phylla designer palette color (ColorCombination=%d) with crisp
@@ -466,8 +493,12 @@ ACTIVE_HEIGHT_M = %.6f
 INNER_RADIUS_M = %.6f
 OUTER_RADIUS_M = %.6f
 JOINT_RADIUS_M = %.6f
-STRUT_ROD_RADIUS_M = %.6f
-BALL_JOINT_RADIUS_M = %.6f
+QUICK_LINK_LABEL = %q
+QUICK_LINK_WIRE_RADIUS_M = %.6f
+QUICK_LINK_BEND_RADIUS_M = %.6f
+QUICK_LINK_STRAIGHT_HALF_M = %.6f
+QUICK_LINK_NUT_OUTER_RADIUS_M = %.6f
+QUICK_LINK_NUT_HALF_LEN_M = %.6f
 HERO_YAW_RAD = %.6f
 
 `,
@@ -478,7 +509,9 @@ HERO_YAW_RAD = %.6f
 		string(precision), resX, resY, cyclesSamples,
 		stackHeight, kin.RadialReps, vase.ColorCombination, transparency, activeRatio,
 		extendedHeightM, collapsedHeightM, activeHeightM,
-		innerRadiusM, outerRadiusM, jointRadiusM, strutRodRadiusM, ballRadiusM, heroYawRad,
+		innerRadiusM, outerRadiusM, jointRadiusM,
+		kin.QuickLinkLabel, wireRadiusM, bendRadiusM, straightHalfM, nutOuterRadiusM, nutHalfLenM,
+		heroYawRad,
 	))
 
 	if stackHeight == 1 {
@@ -801,8 +834,8 @@ def create_telescopic_ring_material(color_hex, transparency=0.0):
     return mat
 
 
-def create_brushed_titanium_strut_material():
-    mat = bpy.data.materials.new("Phylla_Brushed_Dark_Titanium")
+def create_stainless_quick_link_wire_material():
+    mat = bpy.data.materials.new("Phylla_316L_Stainless_QuickLink")
     nt = ensure_node_tree(mat)
     nodes = nt.nodes
     links = nt.links
@@ -814,18 +847,16 @@ def create_brushed_titanium_strut_material():
     bsdf.location = (140, 0)
     links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
-    # Anodized dark titanium / gunmetal (#2b3a4a)
-    set_socket(bsdf, "Base Color", (0.052, 0.074, 0.102, 1.0))
-    set_socket(bsdf, "Metallic", 0.94)
-    set_socket(bsdf, "Roughness", 0.23)
-    set_socket(bsdf, "Anisotropic", 0.45)
-    set_socket(bsdf, ("Coat Weight", "Clearcoat"), 0.12)
-    set_socket(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.15)
+    # Polished marine 316L stainless steel maillon rapide wire
+    set_socket(bsdf, "Base Color", (0.68, 0.71, 0.75, 1.0))
+    set_socket(bsdf, "Metallic", 0.98)
+    set_socket(bsdf, "Roughness", 0.16)
+    set_socket(bsdf, "Anisotropic", 0.30)
     return mat
 
 
-def create_champagne_brass_ball_material():
-    mat = bpy.data.materials.new("Phylla_Machined_Champagne_Brass")
+def create_stainless_hex_sleeve_material():
+    mat = bpy.data.materials.new("Phylla_Machined_Stainless_HexSleeve")
     nt = ensure_node_tree(mat)
     nodes = nt.nodes
     links = nt.links
@@ -837,11 +868,11 @@ def create_champagne_brass_ball_material():
     bsdf.location = (140, 0)
     links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
-    # Precision CNC-turned warm champagne gold-brass (#d99b26)
-    set_socket(bsdf, "Base Color", (0.76, 0.53, 0.18, 1.0))
+    # Satin CNC-machined stainless hexagonal locking nut sleeve
+    set_socket(bsdf, "Base Color", (0.56, 0.59, 0.63, 1.0))
     set_socket(bsdf, "Metallic", 0.97)
-    set_socket(bsdf, "Roughness", 0.17)
-    set_socket(bsdf, "Anisotropic", 0.28)
+    set_socket(bsdf, "Roughness", 0.24)
+    set_socket(bsdf, "Anisotropic", 0.42)
     return mat
 
 
@@ -1022,10 +1053,84 @@ def create_simple_pbr_material(name, base_rgba, metallic=0.0, roughness=0.4, tra
 
 
 # ==============================================================================
-# TELESCOPIC STOOL ASSEMBLY BUILDER (RINGS + SLOTTED C-CUPS + BALL-STRUTS)
+# TELESCOPIC STOOL ASSEMBLY BUILDER (RINGS + TEARDROP EYELETS + QUICK LINKS)
 # ==============================================================================
 
-def build_telescopic_stool_assembly(prefix, pose_key, base_xy, yaw_rad, col_target, mesh_bank, mat_titanium, mat_brass):
+def build_canonical_quick_link_loop_mesh(mat_wire):
+    r_w = max(QUICK_LINK_WIRE_RADIUS_M, 0.0008)
+    r_b = max(QUICK_LINK_BEND_RADIUS_M, 1.6 * r_w)
+    h_s = max(QUICK_LINK_STRAIGHT_HALF_M, 0.001)
+
+    stations = []
+    arc_steps = 16
+    # Top 180° U-bend: alpha in [0 .. pi]
+    for i in range(arc_steps + 1):
+        a = math.pi * i / arc_steps
+        cx = h_s + r_b * math.sin(a)
+        cy = r_b * math.cos(a)
+        nx = math.sin(a)
+        ny = math.cos(a)
+        stations.append((cx, cy, nx, ny))
+    # Bottom 180° U-bend: alpha in [pi .. 2*pi]
+    for i in range(arc_steps + 1):
+        a = math.pi + math.pi * i / arc_steps
+        cx = -h_s + r_b * math.sin(a)
+        cy = r_b * math.cos(a)
+        nx = math.sin(a)
+        ny = math.cos(a)
+        stations.append((cx, cy, nx, ny))
+
+    n_st = len(stations)
+    n_rad = 16
+    verts = []
+    for cx, cy, nx, ny in stations:
+        for q in range(n_rad):
+            phi = 2.0 * math.pi * q / n_rad
+            cp, sp = math.cos(phi), math.sin(phi)
+            verts.append((cx + r_w * cp * nx, cy + r_w * cp * ny, r_w * sp))
+
+    faces = []
+    for i in range(n_st):
+        ni = (i + 1) % n_st
+        for q in range(n_rad):
+            nq = (q + 1) % n_rad
+            v00 = i * n_rad + q
+            v01 = i * n_rad + nq
+            v11 = ni * n_rad + nq
+            v10 = ni * n_rad + q
+            faces.append((v00, v10, v11, v01))
+
+    mesh = build_clean_cad_mesh("Canonical_QuickLink_Loop", verts, faces, sharp_angle_deg=65.0)
+    if mesh is not None and mat_wire is not None:
+        mesh.materials.append(mat_wire)
+    return mesh
+
+
+def build_canonical_quick_link_hex_mesh(mat_hex):
+    r_b = max(QUICK_LINK_BEND_RADIUS_M, 0.002)
+    r_hex = max(QUICK_LINK_NUT_OUTER_RADIUS_M, 1.45 * max(QUICK_LINK_WIRE_RADIUS_M, 0.0008))
+    h_nut = max(QUICK_LINK_NUT_HALF_LEN_M, 0.002)
+
+    verts = []
+    for x_end in (-h_nut, h_nut):
+        for q in range(6):
+            phi = (q + 0.5) * 2.0 * math.pi / 6.0
+            verts.append((x_end, r_b + r_hex * math.sin(phi), r_hex * math.cos(phi)))
+
+    faces = []
+    for q in range(6):
+        nq = (q + 1) % 6
+        faces.append((q, nq, 6 + nq, 6 + q))
+    faces.append((5, 4, 3, 2, 1, 0))
+    faces.append((6, 7, 8, 9, 10, 11))
+
+    mesh = build_clean_cad_mesh("Canonical_QuickLink_HexSleeve", verts, faces, sharp_angle_deg=25.0)
+    if mesh is not None and mat_hex is not None:
+        mesh.materials.append(mat_hex)
+    return mesh
+
+
+def build_telescopic_stool_assembly(prefix, pose_key, base_xy, yaw_rad, col_target, mesh_bank, mat_wire, mat_hex):
     pose = TELESCOPIC_POSES.get(pose_key)
     if not pose:
         return None
@@ -1035,7 +1140,7 @@ def build_telescopic_stool_assembly(prefix, pose_key, base_xy, yaw_rad, col_targ
     parent_empty.rotation_euler = (0.0, 0.0, yaw_rad)
     col_target.objects.link(parent_empty)
 
-    # 1. Stacked wave rings with exterior slotted spherical C-cup sockets
+    # 1. Stacked wave rings with exterior 45°-teardrop pad-eye eyelets
     for layer in pose["layers"]:
         r_idx = layer["ring_index"]
         m_kind = layer["mesh"]
@@ -1055,60 +1160,50 @@ def build_telescopic_stool_assembly(prefix, pose_key, base_xy, yaw_rad, col_targ
         obj.location = (0.0, 0.0, layer["dz_m"])
         obj.rotation_euler = (0.0, 0.0, layer["rot_z_rad"])
 
-    # 2. Exterior precision titanium connecting rods & champagne-brass spherical ball joints
+    # 2. Off-the-shelf 316L stainless-steel quick links (maillons rapides) + 6-sided hex screw sleeves
     if SHOW_STRUTS and pose["struts"]:
-        ball_mesh = mesh_bank["ball"]
-        r_ball = max(BALL_JOINT_RADIUS_M, 0.001)
-        r_rod = min(max(STRUT_ROD_RADIUS_M, 0.0005), 0.84 * r_ball)
-        neck_offset = math.sqrt(max(0.0, r_ball * r_ball - r_rod * r_rod))
-
+        loop_mesh = mesh_bank.get("ql_loop")
+        hex_mesh = mesh_bank.get("ql_hex")
         for st in pose["struts"]:
             h_idx = st["layer"]
             rep_idx = st["rep"]
-            p0 = Vector(st["j0"])
-            p1 = Vector(st["j1"])
+            c_vec = Vector(st["center"])
+            e_maj = Vector(st["e_major"]).normalized()
+            e_wid = Vector(st["e_width"]).normalized()
+            e_nrm = e_maj.cross(e_wid).normalized()
 
-            for tag, pt in (("J0", p0), ("J1", p1)):
-                b_obj = bpy.data.objects.new(f"{prefix}_Ball_h{h_idx:02d}_r{rep_idx}_{tag}", ball_mesh)
-                col_target.objects.link(b_obj)
-                b_obj.parent = parent_empty
-                b_obj.location = (pt.x, pt.y, pt.z)
+            rot_m3 = Matrix((e_maj, e_wid, e_nrm)).transposed()
+            xf = Matrix.Translation(c_vec) @ rot_m3.to_4x4()
 
-            span = p1 - p0
-            span_len = span.length
-            if span_len > 2.05 * neck_offset:
-                d_unit = span / span_len
-                rod_p0 = p0 + d_unit * (0.94 * neck_offset)
-                rod_p1 = p1 - d_unit * (0.94 * neck_offset)
-            else:
-                rod_p0, rod_p1 = p0, p1
-
-            rod_obj = add_cylinder_rod(
-                f"{prefix}_Strut_h{h_idx:02d}_r{rep_idx}",
-                rod_p0, rod_p1,
-                r_rod, r_rod, 18,
-                col_target, mat_titanium,
-                cap_ends=False,
-            )
-            if rod_obj is not None:
-                rod_obj.parent = parent_empty
+            if loop_mesh is not None:
+                l_obj = bpy.data.objects.new(f"{prefix}_QuickLink_h{h_idx:02d}_r{rep_idx}", loop_mesh)
+                col_target.objects.link(l_obj)
+                l_obj.parent = parent_empty
+                l_obj.matrix_local = xf
+            if hex_mesh is not None:
+                n_obj = bpy.data.objects.new(f"{prefix}_QuickLinkHex_h{h_idx:02d}_r{rep_idx}", hex_mesh)
+                col_target.objects.link(n_obj)
+                n_obj.parent = parent_empty
+                n_obj.matrix_local = xf
 
     return parent_empty
 
 
 def populate_telescopic_stools(col_stools):
+    mat_wire = create_stainless_quick_link_wire_material()
+    mat_hex = create_stainless_hex_sleeve_material()
+
     mesh_bank = {
         "bottom": build_clean_cad_mesh("Canonical_Bottom_Ring", RING_BOTTOM_VERTS, RING_BOTTOM_FACES, sharp_angle_deg=36.0),
         "middle": build_clean_cad_mesh("Canonical_Middle_Ring", RING_MIDDLE_VERTS, RING_MIDDLE_FACES, sharp_angle_deg=36.0),
         "top": build_clean_cad_mesh("Canonical_Top_Ring", RING_TOP_VERTS, RING_TOP_FACES, sharp_angle_deg=36.0),
         "single": build_clean_cad_mesh("Canonical_Single_Ring", RING_SINGLE_VERTS, RING_SINGLE_FACES, sharp_angle_deg=36.0),
-        "ball": build_uv_sphere_mesh("Canonical_Ball_Joint", max(BALL_JOINT_RADIUS_M, 0.0012), n_lon=26, n_lat=18),
+        "ql_loop": build_canonical_quick_link_loop_mesh(mat_wire),
+        "ql_hex": build_canonical_quick_link_hex_mesh(mat_hex),
     }
 
-    mat_titanium = create_brushed_titanium_strut_material()
-    mat_brass = create_champagne_brass_ball_material()
-    if mesh_bank["ball"] is not None:
-        mesh_bank["ball"].materials.append(mat_brass)
+    mat_titanium = mat_wire
+    mat_brass = mat_hex
 
     if not SHOW_COMPANION_STATES or STACK_HEIGHT <= 1:
         hero_pose = "extended" if ACTIVE_ROTATION_RATIO < 0.02 else "active"

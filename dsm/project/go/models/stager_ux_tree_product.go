@@ -115,16 +115,15 @@ func (stager *Stager) treeProduct(diagram *Diagram, product *Product, parentNode
 		refNode.OnNameChange = stager.onNameChange(refProduct)
 		refNode.OnClick = onNodeClicked(stager, refProduct)
 
+		_, okEnd := diagram.map_Product_ProductShape[refProduct]
+		productRefShape, okLink := diagram.map_Product_ProductReferenceShape[productReferenceKey{
+			Product:           product,
+			ReferencedProduct: refProduct,
+		}]
 		// if both product and referenced product have shapes in the diagram
 		if _, okStart := diagram.map_Product_ProductShape[product]; okStart {
-			if _, okEnd := diagram.map_Product_ProductShape[refProduct]; okEnd {
+			if okEnd {
 				refNode.HasCheckboxButton = true
-
-				key := productReferenceKey{
-					Product:           product,
-					ReferencedProduct: refProduct,
-				}
-				productRefShape, okLink := diagram.map_Product_ProductReferenceShape[key]
 				refNode.IsChecked = okLink
 
 				if okLink {
@@ -170,6 +169,8 @@ func (stager *Stager) treeProduct(diagram *Diagram, product *Product, parentNode
 				}
 			}
 		}
+		wireAssociationNodeNavigation(stager, diagram, refNode, productRefShape, productRefShape, okLink, product, refProduct, okEnd, "")
+		EnsureRenameIsFirst(refNode)
 	}
 
 	for _, product := range product.SubProducts {

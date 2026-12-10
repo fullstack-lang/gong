@@ -251,6 +251,7 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000003_.NbStepP1P2 = 10
 	__models__TubeVaseAbstract__00000003_.ChosenStep = 0
 	__models__TubeVaseAbstract__00000003_.RelativeHorizontalRingsHeight = 0.000000
+	__models__TubeVaseAbstract__00000003_.IsTopBottomRingsVoidFilled = true
 	__models__TubeVaseAbstract__00000003_.OffsetKeyX = 0.000000
 	__models__TubeVaseAbstract__00000003_.OffsetKeyY = 0.000000
 	__models__TubeVaseAbstract__00000003_.HeightKey = 50.000000

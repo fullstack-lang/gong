@@ -174,6 +174,13 @@ func (stage *Stage) ComputeReverseMaps() {
 			stage.Link_ControlPoints_reverseMap[_controlpoint] = link
 		}
 	}
+	stage.Link_MenuItems_reverseMap = make(map[*MenuItem]*Link)
+	for link := range stage.Links {
+		_ = link
+		for _, _menuitem := range link.MenuItems {
+			stage.Link_MenuItems_reverseMap[_menuitem] = link
+		}
+	}
 
 	// Compute reverse map for named struct LinkAnchoredText
 	// insertion point per field
@@ -182,6 +189,16 @@ func (stage *Stage) ComputeReverseMaps() {
 		_ = linkanchoredtext
 		for _, _animate := range linkanchoredtext.Animates {
 			stage.LinkAnchoredText_Animates_reverseMap[_animate] = linkanchoredtext
+		}
+	}
+
+	// Compute reverse map for named struct MenuItem
+	// insertion point per field
+	stage.MenuItem_SubItems_reverseMap = make(map[*MenuItem]*MenuItem)
+	for menuitem := range stage.MenuItems {
+		_ = menuitem
+		for _, _menuitem := range menuitem.SubItems {
+			stage.MenuItem_SubItems_reverseMap[_menuitem] = menuitem
 		}
 	}
 
@@ -250,6 +267,13 @@ func (stage *Stage) ComputeReverseMaps() {
 		_ = rect
 		for _, _animate := range rect.Animations {
 			stage.Rect_Animations_reverseMap[_animate] = rect
+		}
+	}
+	stage.Rect_MenuItems_reverseMap = make(map[*MenuItem]*Rect)
+	for rect := range stage.Rects {
+		_ = rect
+		for _, _menuitem := range rect.MenuItems {
+			stage.Rect_MenuItems_reverseMap[_menuitem] = rect
 		}
 	}
 	stage.Rect_RectAnchoredTexts_reverseMap = make(map[*RectAnchoredText]*Rect)
@@ -337,6 +361,8 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 	res = __gong__appendInstances(res, stage.LinkAnchoredPaths)
 
 	res = __gong__appendInstances(res, stage.LinkAnchoredTexts)
+
+	res = __gong__appendInstances(res, stage.MenuItems)
 
 	res = __gong__appendInstances(res, stage.Paths)
 
@@ -431,6 +457,12 @@ func (linkanchoredpath *LinkAnchoredPath) GongCopy() GongstructIF {
 func (linkanchoredtext *LinkAnchoredText) GongCopy() GongstructIF {
 	newInstance := new(LinkAnchoredText)
 	linkanchoredtext.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (menuitem *MenuItem) GongCopy() GongstructIF {
+	newInstance := new(MenuItem)
+	menuitem.GongCopyBasicFields(newInstance)
 	return newInstance
 }
 
@@ -555,6 +587,10 @@ func (linkanchoredpath *LinkAnchoredPath) GongGetUUID(stage *Stage) string {
 
 func (linkanchoredtext *LinkAnchoredText) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, linkanchoredtext)
+}
+
+func (menuitem *MenuItem) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, menuitem)
 }
 
 func (path *Path) GongGetUUID(stage *Stage) string {
@@ -898,6 +934,23 @@ func (stage *Stage) ComputeForwardAndBackwardCommits() {
 	)
 	computeCommitsForType(
 		stage,
+		stage.MenuItems,
+		stage.MenuItem_stagedOrder,
+		stage.MenuItems_reference,
+		&stage.MenuItems_referenceOrder,
+		stage.MenuItems_instance,
+		&newInstancesSlice,
+		&fieldsEditSlice,
+		&deletedInstancesSlice,
+		&newInstancesReverseSlice,
+		&fieldsEditReverseSlice,
+		&deletedInstancesReverseSlice,
+		&lenNewInstances,
+		&lenDeletedInstances,
+		&lenModifiedInstances,
+	)
+	computeCommitsForType(
+		stage,
 		stage.Paths,
 		stage.Path_stagedOrder,
 		stage.Paths_reference,
@@ -1174,6 +1227,8 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass1(stage, stage.LinkAnchoredTexts, &stage.LinkAnchoredTexts_reference, &stage.LinkAnchoredTexts_referenceOrder, &stage.LinkAnchoredTexts_instance)
 
+	__gong__computeReferencePass1(stage, stage.MenuItems, &stage.MenuItems_reference, &stage.MenuItems_referenceOrder, &stage.MenuItems_instance)
+
 	__gong__computeReferencePass1(stage, stage.Paths, &stage.Paths_reference, &stage.Paths_referenceOrder, &stage.Paths_instance)
 
 	__gong__computeReferencePass1(stage, stage.Points, &stage.Points_reference, &stage.Points_referenceOrder, &stage.Points_instance)
@@ -1222,6 +1277,8 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass2(stage.LinkAnchoredPaths, stage.LinkAnchoredPaths_reference, stage)
 
 	__gong__computeReferencePass2(stage.LinkAnchoredTexts, stage.LinkAnchoredTexts_reference, stage)
+
+	__gong__computeReferencePass2(stage.MenuItems, stage.MenuItems_reference, stage)
 
 	__gong__computeReferencePass2(stage.Paths, stage.Paths_reference, stage)
 
@@ -1301,6 +1358,10 @@ func (linkanchoredpath *LinkAnchoredPath) GongGetOrder(stage *Stage) uint {
 
 func (linkanchoredtext *LinkAnchoredText) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.LinkAnchoredText_stagedOrder, stage.LinkAnchoredTexts_referenceOrder, linkanchoredtext, "LinkAnchoredText")
+}
+
+func (menuitem *MenuItem) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.MenuItem_stagedOrder, stage.MenuItems_referenceOrder, menuitem, "MenuItem")
 }
 
 func (path *Path) GongGetOrder(stage *Stage) uint {
@@ -1457,6 +1518,15 @@ func (linkanchoredtext *LinkAnchoredText) GongGetIdentifier(stage *Stage) string
 // GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
 func (linkanchoredtext *LinkAnchoredText) GongGetReferenceIdentifier(stage *Stage) string {
 	return linkanchoredtext.GongGetIdentifier(stage)
+}
+
+func (menuitem *MenuItem) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(menuitem, menuitem.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (menuitem *MenuItem) GongGetReferenceIdentifier(stage *Stage) string {
+	return menuitem.GongGetIdentifier(stage)
 }
 
 func (path *Path) GongGetIdentifier(stage *Stage) string {
@@ -1623,6 +1693,10 @@ func (linkanchoredtext *LinkAnchoredText) GongMarshallIdentifier(stage *Stage) s
 	return __gong__marshallIdentifier(linkanchoredtext.GongGetIdentifier(stage), "LinkAnchoredText", linkanchoredtext.Name)
 }
 
+func (menuitem *MenuItem) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(menuitem.GongGetIdentifier(stage), "MenuItem", menuitem.Name)
+}
+
 func (path *Path) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(path.GongGetIdentifier(stage), "Path", path.Name)
 }
@@ -1718,6 +1792,10 @@ func (linkanchoredpath *LinkAnchoredPath) GongMarshallUnstaging(stage *Stage) st
 
 func (linkanchoredtext *LinkAnchoredText) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(linkanchoredtext.GongGetReferenceIdentifier(stage))
+}
+
+func (menuitem *MenuItem) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(menuitem.GongGetReferenceIdentifier(stage))
 }
 
 func (path *Path) GongMarshallUnstaging(stage *Stage) string {

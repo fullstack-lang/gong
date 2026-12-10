@@ -134,6 +134,7 @@ func (link *Link) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&link.PathAtArrowEnd) || modified
 	modified = stage.CleanSlice(&link.PathAtCorner) || modified
 	modified = stage.CleanSlice(&link.ControlPoints) || modified
+	modified = stage.CleanSlice(&link.MenuItems) || modified
 	// insertion point per field
 	modified = stage.CleanPointer(&link.Start) || modified
 	modified = stage.CleanPointer(&link.End) || modified
@@ -144,6 +145,14 @@ func (link *Link) GongClean(stage *Stage) (modified bool) {
 func (linkanchoredtext *LinkAnchoredText) GongClean(stage *Stage) (modified bool) {
 	// insertion point per field
 	modified = stage.CleanSlice(&linkanchoredtext.Animates) || modified
+	// insertion point per field
+	return
+}
+
+// Clean garbage collect unstaged instances that are referenced by MenuItem
+func (menuitem *MenuItem) GongClean(stage *Stage) (modified bool) {
+	// insertion point per field
+	modified = stage.CleanSlice(&menuitem.SubItems) || modified
 	// insertion point per field
 	return
 }
@@ -180,6 +189,7 @@ func (rect *Rect) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanSlice(&rect.HoveringTrigger) || modified
 	modified = stage.CleanSlice(&rect.DisplayConditions) || modified
 	modified = stage.CleanSlice(&rect.Animations) || modified
+	modified = stage.CleanSlice(&rect.MenuItems) || modified
 	modified = stage.CleanSlice(&rect.RectAnchoredTexts) || modified
 	modified = stage.CleanSlice(&rect.RectAnchoredRects) || modified
 	modified = stage.CleanSlice(&rect.RectAnchoredPaths) || modified

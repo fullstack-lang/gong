@@ -127,6 +127,8 @@ type Stage struct {
 	Buttons_referenceOrder map[*Button]uint
 
 	// insertion point for slice of pointers maps
+	Button_SubButtons_reverseMap map[*Button]*Button
+
 	OnAfterButtonCreateCallback GongOnAfterCreateInterface[Button]
 	OnAfterButtonUpdateCallback GongOnAfterUpdateInterface[Button]
 	OnAfterButtonDeleteCallback GongOnAfterDeleteInterface[Button]
@@ -1387,6 +1389,7 @@ func (stage *Stage) GetInstancesSet[Type GongstructPtr]() *map[Type]struct{} {
 func (Button) GongGetAssociationName() any {
 	return &Button{
 			SVGIcon: &SVGIcon{Name: "SVGIcon"},
+			SubButtons: []*Button{{Name: "SubButtons"}},
 	}
 }
 
@@ -1529,6 +1532,14 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 	case Button:
 		switch fieldname {
 		// insertion point for per direct association field
+		case "SubButtons":
+			res := make(map[*Button][]*Button)
+			for button := range stage.Buttons {
+				for _, button_ := range button.SubButtons {
+					res[button_] = append(res[button_], button)
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		}
 	// reverse maps of direct associations of Menu
 	case Menu:
@@ -1634,6 +1645,10 @@ type ReverseField = GongReverseField
 func (*Button) GongGetReverseFields() []GongReverseField {
 	return []GongReverseField{ 
 		{
+			GongstructName: "Button",
+			Fieldname: "SubButtons",
+		},
+		{
 			GongstructName: "Menu",
 			Fieldname: "Buttons",
 		},
@@ -1727,6 +1742,11 @@ func (button *Button) GongGetFieldHeaders() (res []GongFieldHeader) {
 			Name:               "ClientOnY",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
+		{
+			Name:                 "SubButtons",
+			GongFieldValueType:   GongFieldValueTypeSliceOfPointers,
+			TargetGongstructName: "Button",
+		},
 	}
 	return
 }
@@ -1775,6 +1795,10 @@ func (node *Node) GongGetFieldHeaders() (res []GongFieldHeader) {
 		{
 			Name:               "BackgroundColor",
 			GongFieldValueType: GongFieldValueTypeString,
+		},
+		{
+			Name:               "IsFocused",
+			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
 			Name:               "IsExpanded",
@@ -2019,6 +2043,16 @@ func (button *Button) GongGetFieldValue(fieldName string, stage *Stage) (res Gon
 		res.valueString = fmt.Sprintf("%f", button.ClientOnY)
 		res.valueFloat = button.ClientOnY
 		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "SubButtons":
+		res.GongFieldValueType = GongFieldValueTypeSliceOfPointers
+		for idx, __instance__ := range button.SubButtons {
+			if idx > 0 {
+				res.valueString += "\n"
+				res.ids += ";"
+			}
+			res.valueString += __instance__.Name
+			res.ids += __instance__.GongGetUUID(stage)
+		}
 	}
 	return
 }
@@ -2068,6 +2102,10 @@ func (node *Node) GongGetFieldValue(fieldName string, stage *Stage) (res GongFie
 		}
 	case "BackgroundColor":
 		res.valueString = node.BackgroundColor
+	case "IsFocused":
+		res.valueString = fmt.Sprintf("%t", node.IsFocused)
+		res.valueBool = node.IsFocused
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "IsExpanded":
 		res.valueString = fmt.Sprintf("%t", node.IsExpanded)
 		res.valueBool = node.IsExpanded

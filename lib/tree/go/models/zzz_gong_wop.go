@@ -63,6 +63,8 @@ type Node_WOP struct {
 
 	BackgroundColor string
 
+	IsFocused bool
+
 	IsExpanded bool
 
 	HasCheckboxButton bool
@@ -115,6 +117,7 @@ func (from *Node) GongCopyBasicFields(to *Node) {
 	to.Prefix = from.Prefix
 	to.FontStyle = from.FontStyle
 	to.BackgroundColor = from.BackgroundColor
+	to.IsFocused = from.IsFocused
 	to.IsExpanded = from.IsExpanded
 	to.HasCheckboxButton = from.HasCheckboxButton
 	to.IsChecked = from.IsChecked

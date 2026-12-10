@@ -46,6 +46,17 @@ func (orchestrator *LinkAnchoredTextOrchestrator) OnAfterUpdate(
 	stagedLinkAnchoredText.OnAfterUpdate(gongsvgStage, stagedLinkAnchoredText, backRepoLinkAnchoredText)
 }
 
+// MenuItemOrchestrator
+type MenuItemOrchestrator struct {
+}
+
+func (orchestrator *MenuItemOrchestrator) OnAfterUpdate(
+	gongsvgStage *Stage,
+	stagedMenuItem, backRepoMenuItem *MenuItem) {
+
+	stagedMenuItem.OnAfterUpdate(gongsvgStage, stagedMenuItem, backRepoMenuItem)
+}
+
 // PointOrchestrator
 type PointOrchestrator struct {
 }
@@ -105,6 +116,8 @@ func (stage *Stage) SetOrchestratorOnAfterUpdate[Type Gongstruct]() {
 		stage.OnAfterLinkUpdateCallback = new(LinkOrchestrator)
 	case LinkAnchoredText:
 		stage.OnAfterLinkAnchoredTextUpdateCallback = new(LinkAnchoredTextOrchestrator)
+	case MenuItem:
+		stage.OnAfterMenuItemUpdateCallback = new(MenuItemOrchestrator)
 	case Point:
 		stage.OnAfterPointUpdateCallback = new(PointOrchestrator)
 	case Rect:

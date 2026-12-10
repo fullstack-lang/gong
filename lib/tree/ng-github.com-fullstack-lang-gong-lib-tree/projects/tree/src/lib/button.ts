@@ -28,6 +28,7 @@ export class Button {
 	// insertion point for pointers and slices of pointers declarations
 	SVGIcon?: SVGIcon
 
+	SubButtons: Array<Button> = []
 
 	CreatedAt?: string
 	DeletedAt?: string
@@ -59,6 +60,11 @@ export function CopyButtonToButtonAPI(button: Button, buttonAPI: ButtonAPI) {
 
 
 	// insertion point for slice of pointers fields encoding
+	buttonAPI.ButtonPointersEncoding.SubButtons = []
+	for (let _button of button.SubButtons) {
+		buttonAPI.ButtonPointersEncoding.SubButtons.push(_button.ID)
+	}
+
 }
 
 // CopyButtonAPIToButton update basic, pointers and slice of pointers fields of button
@@ -85,4 +91,16 @@ export function CopyButtonAPIToButton(buttonAPI: ButtonAPI, button: Button, fron
 	button.SVGIcon = frontRepo.map_ID_SVGIcon.get(buttonAPI.ButtonPointersEncoding.SVGIconID.Int64)
 
 	// insertion point for slice of pointers fields encoding
+	if (!Array.isArray(buttonAPI.ButtonPointersEncoding.SubButtons)) {
+		console.error('Rects is not an array:', buttonAPI.ButtonPointersEncoding.SubButtons);
+		return;
+	}
+
+	button.SubButtons = new Array<Button>()
+	for (let _id of buttonAPI.ButtonPointersEncoding.SubButtons) {
+		let _button = frontRepo.map_ID_Button.get(_id)
+		if (_button != undefined) {
+			button.SubButtons.push(_button!)
+		}
+	}
 }

@@ -3392,6 +3392,8 @@ type TubeVaseAbstract_WOP struct {
 
 	RelativeHorizontalRingsHeight float64
 
+	IsTopBottomRingsVoidFilled bool
+
 	OffsetKeyX float64
 
 	OffsetKeyY float64
@@ -3403,6 +3405,8 @@ type TubeVaseAbstract_WOP struct {
 	RelativeKeySize float64
 
 	MovieNbFrames int
+
+	QuickLinkPreset QuickLinkPreset
 
 	IsAutomaticStruts bool
 
@@ -3459,12 +3463,14 @@ func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
 	to.NbStepP1P2 = from.NbStepP1P2
 	to.ChosenStep = from.ChosenStep
 	to.RelativeHorizontalRingsHeight = from.RelativeHorizontalRingsHeight
+	to.IsTopBottomRingsVoidFilled = from.IsTopBottomRingsVoidFilled
 	to.OffsetKeyX = from.OffsetKeyX
 	to.OffsetKeyY = from.OffsetKeyY
 	to.HeightKey = from.HeightKey
 	to.WidthKey = from.WidthKey
 	to.RelativeKeySize = from.RelativeKeySize
 	to.MovieNbFrames = from.MovieNbFrames
+	to.QuickLinkPreset = from.QuickLinkPreset
 	to.IsAutomaticStruts = from.IsAutomaticStruts
 	to.StrutBottomJointPos = from.StrutBottomJointPos
 	to.StrutTopJointPos = from.StrutTopJointPos

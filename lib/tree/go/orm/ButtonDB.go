@@ -54,6 +54,9 @@ type ButtonPointersEncoding struct {
 	// field SVGIcon is a pointer to another Struct (optional or 0..1)
 	// This field is generated into another field to enable AS ONE association
 	SVGIconID sql.NullInt64
+
+	// field SubButtons is a slice of pointers to another Struct (optional or 0..1)
+	SubButtons IntSlice `gorm:"type:TEXT"`
 }
 
 // ButtonDB describes a button in the database
@@ -286,6 +289,24 @@ func (backRepoButton *BackRepoButtonStruct) CommitPhaseTwoInstance(backRepo *Bac
 			buttonDB.SVGIconID.Valid = true
 		}
 
+		// 1. reset
+		buttonDB.ButtonPointersEncoding.SubButtons = make([]int, 0)
+		// 2. encode
+		for _, buttonAssocEnd := range button.SubButtons {
+			buttonAssocEnd_DB :=
+				backRepo.BackRepoButton.GetButtonDBFromButtonPtr(buttonAssocEnd)
+
+			// the stage might be inconsistant, meaning that the buttonAssocEnd_DB might
+			// be missing from the stage. In this case, the commit operation is robust
+			// An alternative would be to crash here to reveal the missing element.
+			if buttonAssocEnd_DB == nil {
+				continue
+			}
+
+			buttonDB.ButtonPointersEncoding.SubButtons =
+				append(buttonDB.ButtonPointersEncoding.SubButtons, int(buttonAssocEnd_DB.ID))
+		}
+
 		_, err := backRepoButton.db.Save(buttonDB)
 		if err != nil {
 			log.Fatal(err)
@@ -417,6 +438,15 @@ func (buttonDB *ButtonDB) DecodePointers(backRepo *BackRepoStruct, button *model
 		} else {
 			button.SVGIcon = nil
 		}
+	}
+
+	// This loop redeem button.SubButtons in the stage from the encode in the back repo
+	// It parses all ButtonDB in the back repo and if the reverse pointer encoding matches the back repo ID
+	// it appends the stage instance
+	// 1. reset the slice
+	button.SubButtons = button.SubButtons[:0]
+	for _, _Buttonid := range buttonDB.ButtonPointersEncoding.SubButtons {
+		button.SubButtons = append(button.SubButtons, backRepo.BackRepoButton.Map_ButtonDBID_ButtonPtr[uint(_Buttonid)])
 	}
 
 }

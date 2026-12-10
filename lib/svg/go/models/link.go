@@ -81,6 +81,10 @@ type Link struct {
 	OnSelect func()
 	OnChange func(updatedLink *Link)
 
+	IsHighlighted bool
+	IsFocused     bool
+	MenuItems     []*MenuItem
+
 	MouseEvent
 }
 

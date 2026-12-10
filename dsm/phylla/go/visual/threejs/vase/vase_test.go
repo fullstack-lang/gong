@@ -2415,7 +2415,7 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 
 	var stoolPlant *models.PlantAbstract
 	for plant := range stage.PlantAbstracts {
-		if plant.Name == "Telescopic stool" {
+		if plant.PlantType == models.TelescopicStool {
 			plant.IsSelected = true
 			stoolPlant = plant
 		} else {
@@ -2442,22 +2442,26 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 	if kin == nil || !kin.Valid {
 		t.Fatalf("expected valid TelescopicStoolStrutKinematics")
 	}
-	t.Logf("Automatic optimal struts: u0=%.6f, u1=%.6f, L3D=%.3f, Gap0=%.4f, Gap1=%.4f, MaxLift=%.3f, MaxTorsion=%.2f deg, JointR=%.2f (OuterR=%.2f)",
-		kin.BottomU, kin.TopU, kin.StrutLength3D, kin.GapAtRot0, kin.GapAtRot1, kin.MaxLift, kin.MaxTorsionDeg, kin.JointR, kin.OuterR)
+	t.Logf("Automatic Quick Link %s: u0=%.6f, u1=%.6f, TautDist=%.3f, Slack0=%.3f, Slack1=%.4f, CrestDrop=%.3f mm, GateMargin=+%.2f mm, UBendMargin=+%.2f mm, Feasible=%v, JointR=%.2f (OuterR=%.2f)",
+		kin.QuickLinkLabel, kin.BottomU, kin.TopU, kin.TautCenterDist, kin.SlackAtRot0, kin.SlackAtRot1, kin.OverCenterDropMM, kin.GateClearanceMargin, kin.UBendClearanceMargin, kin.AssemblyFeasible, kin.JointR, kin.OuterR)
 
 	if math.Abs(vase.StrutBottomJointPos-kin.BottomU) > 1e-5 || math.Abs(vase.StrutTopJointPos-kin.TopU) > 1e-5 {
-		t.Fatalf("expected TubeVaseAbstract joint positions (%.6f, %.6f) to match optimal (%.6f, %.6f)",
+		t.Fatalf("expected TubeVaseAbstract eyelet positions (%.6f, %.6f) to match optimal (%.6f, %.6f)",
 			vase.StrutBottomJointPos, vase.StrutTopJointPos, kin.BottomU, kin.TopU)
 	}
-	if kin.GapAtRot0 > 1e-2 || kin.GapAtRot1 > 1e-2 {
-		t.Fatalf("expected optimal struts to seat flush at r=0 and r=1, got GapAtRot0=%.4f GapAtRot1=%.4f",
-			kin.GapAtRot0, kin.GapAtRot1)
+	if !kin.AssemblyFeasible || kin.GateClearanceMargin <= 0.5 || kin.UBendClearanceMargin <= 0.3 {
+		t.Fatalf("expected feasible quick-link assembly margins (feasible=%v, gateMargin=%.2f, uBendMargin=%.2f)",
+			kin.AssemblyFeasible, kin.GateClearanceMargin, kin.UBendClearanceMargin)
 	}
-	if !(kin.JointR > kin.OuterR+kin.StrutRadius) {
-		t.Fatalf("expected exterior joint radius %.2f > OuterR + StrutRadius (%.2f)", kin.JointR, kin.OuterR+kin.StrutRadius)
+	if math.Abs(kin.SlackAtRot1) > 0.25 || kin.TensionOverrunMax > 0.10 || kin.ForwardLockSlope <= 0.5 || kin.OverCenterDropMM <= 0.2 {
+		t.Fatalf("expected taut over-center lock at r=1 (Slack1=%.4f, MaxOverrun=%.4f, ForwardSlope=%.2f, CrestDrop=%.3f)",
+			kin.SlackAtRot1, kin.TensionOverrunMax, kin.ForwardLockSlope, kin.OverCenterDropMM)
 	}
-	if vase.StrutShape == nil || math.Abs(vase.StrutShape.StrutLength-kin.StrutLength3D) > 1e-3 {
-		t.Fatalf("expected vase.StrutShape populated with StrutLength=%.3f, got %+v", kin.StrutLength3D, vase.StrutShape)
+	if !(kin.JointR > kin.OuterR+kin.EyeletHoleRadius) {
+		t.Fatalf("expected exterior eyelet center radius %.2f > OuterR + EyeletHoleRadius (%.2f)", kin.JointR, kin.OuterR+kin.EyeletHoleRadius)
+	}
+	if vase.StrutShape == nil || math.Abs(vase.StrutShape.StrutLength-kin.TautCenterDist) > 1e-3 {
+		t.Fatalf("expected vase.StrutShape populated with TautCenterDist=%.3f, got %+v", kin.TautCenterDist, vase.StrutShape)
 	}
 
 	dist3D := func(a, b [3]float64) float64 {
@@ -2467,41 +2471,39 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 		return math.Sqrt(dx*dx + dy*dy + dz*dz)
 	}
 
-	// Verify ring positions respect rigid 3D strut length and never interpenetrate across r in [0, 1]
+	// Verify rings ride flush in wave-on-wave contact across [0, 1], never exceed quick-link taut span,
+	// pull taut at r=1.0, and keep every point of the 3D oval quick link strictly outside the ring outer wall.
 	const ratioChecks = 20
 	for step := 0; step <= ratioChecks; step++ {
 		r := float64(step) / float64(ratioChecks)
-		dx, dyStrut, _ := models.ComputePartiallyGrowthCurveDYForRatio(stoolPlant, r)
-		_, dyContact, _ := models.ComputeContactGrowthCurveDYForRatio(stoolPlant, r)
+		dx, dyStep, _ := models.ComputePartiallyGrowthCurveDYForRatio(stoolPlant, r)
+		_, dyContact, _ := models.ComputeContactGrowthCurveDYForRatio(stoolPlant, r*kin.OverCenterRatioScale)
 
-		if dyStrut < dyContact-1e-3 {
-			t.Fatalf("ring interpenetration at r=%.2f: dyStrut=%.4f < dyContact=%.4f", r, dyStrut, dyContact)
-		}
-		if (step == 0 || step == ratioChecks) && math.Abs(dyStrut-dyContact) > 1e-2 {
-			t.Fatalf("expected flush endpoint contact at r=%.2f: dyStrut=%.4f vs dyContact=%.4f", r, dyStrut, dyContact)
+		if math.Abs(dyStep-dyContact) > 1e-3 {
+			t.Fatalf("expected solid wave-on-wave contact at r=%.2f: dyStep=%.4f vs dyContact=%.4f", r, dyStep, dyContact)
 		}
 
 		for rep := range kin.RadialReps {
-			_, j0, _, j1 := kin.Joint3DPositions(0, 0, dx, dyStrut, rep)
+			_, j0, _, j1 := kin.Joint3DPositions(0, 0, dx, dyStep, rep)
 			d := dist3D(j0, j1)
-			if math.Abs(d-kin.StrutLength3D) > 1e-5 {
-				t.Fatalf("expected constant 3D strut length %.5f at r=%.2f rep=%d, got %.5f", kin.StrutLength3D, r, rep, d)
+			if d > kin.TautCenterDist+0.15 {
+				t.Fatalf("joint distance %.4f exceeds quick-link TautCenterDist %.4f at r=%.2f rep=%d", d, kin.TautCenterDist, r, rep)
 			}
-			// Verify exterior strut chord clears outer ring wall
-			for s := 0; s <= 10; s++ {
-				u := float64(s) / 10.0
-				px := (1.0-u)*j0[0] + u*j1[0]
-				pz := (1.0-u)*j0[2] + u*j1[2]
-				rad := math.Hypot(px, pz)
-				if rad < kin.OuterR+kin.StrutRadius-1e-3 {
-					t.Fatalf("strut chord penetrates exterior ring wall at r=%.2f u=%.1f: rad=%.2f < %.2f",
-						r, u, rad, kin.OuterR+kin.StrutRadius)
+			if step == ratioChecks && math.Abs(d-kin.TautCenterDist) > 0.25 {
+				t.Fatalf("expected taut quick link at r=1.0: dist=%.4f vs TautCenterDist=%.4f", d, kin.TautCenterDist)
+			}
+			loopPts, _, _, _, _, _ := kin.QuickLinkStadiumPoints(0, 0, dx, dyStep, rep, 10)
+			for pIdx, pt := range loopPts {
+				rad := math.Hypot(pt[0], pt[2])
+				if rad < kin.OuterR+kin.WireRadius-1e-2 {
+					t.Fatalf("quick link loop point %d penetrates exterior ring wall at r=%.2f: rad=%.2f < %.2f",
+						pIdx, r, rad, kin.OuterR+kin.WireRadius)
 				}
 			}
 		}
 	}
 
-	// Verify 3D rendering of exterior struts, stems, and swivel joints across all stacked rings
+	// Verify 3D rendering of exterior stainless quick links and 6-sided hex screw sleeves across all stacked rings
 	var diag3D *models.TubeVase3DDiagram
 	for _, d := range stoolPlant.TubeVase3DDiagrams {
 		d.IsChecked = true
@@ -2513,69 +2515,67 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 		t.Fatalf("expected TubeVase3DDiagram on Telescopic stool")
 	}
 
-	threejsStage := threejs.NewStage("threejs_telescopic_struts")
+	threejsStage := threejs.NewStage("threejs_telescopic_quicklinks")
 	stager.SetThreejsStage(threejsStage)
 	updater := NewThreeJSStageUpdater()
 	stager.SetThreeJSUpdater(updater)
 	updater.UpdateThreeJSStage(stager)
 
-	expectedStrutCount := (stoolPlant.StackHeight - 1) * vase.RadialRepetitions
-	var rodCount, jointCount int
+	expectedLinkCount := (stoolPlant.StackHeight - 1) * vase.RadialRepetitions
+	var loopCount, hexNutCount int
 	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
 		switch {
-		case strings.Contains(m.Name, "Strut-") && strings.HasSuffix(m.Name, "-Rod Mesh"):
-			rodCount++
-			if m.TubeGeometry == nil || m.TubeGeometry.Path == nil || len(m.TubeGeometry.Path.Points) != 2 {
-				t.Fatalf("expected 2-point TubeGeometry on strut rod %q", m.Name)
+		case strings.Contains(m.Name, "QuickLink-") && strings.HasSuffix(m.Name, "-Loop Mesh"):
+			loopCount++
+			if m.TubeGeometry == nil || !m.TubeGeometry.Closed || m.TubeGeometry.Path == nil || len(m.TubeGeometry.Path.Points) < 16 {
+				t.Fatalf("expected closed stadium TubeGeometry on quick link %q, got %+v", m.Name, m.TubeGeometry)
 			}
-			p0 := m.TubeGeometry.Path.Points[0]
-			p1 := m.TubeGeometry.Path.Points[1]
-			rodLen := dist3D([3]float64{p0.X, p0.Y, p0.Z}, [3]float64{p1.X, p1.Y, p1.Z})
-			if math.Abs(rodLen-kin.StrutLength3D) > 1e-4 {
-				t.Fatalf("expected 3D mesh %q length %.4f == StrutLength3D %.4f", m.Name, rodLen, kin.StrutLength3D)
-			}
-		case strings.Contains(m.Name, "Strut-") && (strings.HasSuffix(m.Name, "-LowerJoint Mesh") || strings.HasSuffix(m.Name, "-UpperJoint Mesh")):
-			jointCount++
-			if m.SphereGeometry == nil || m.SphereGeometry.PhiLength < 6.0 || m.SphereGeometry.ThetaLength < 3.0 {
-				t.Fatalf("expected full SphereGeometry on joint %q, got %+v", m.Name, m.SphereGeometry)
+		case strings.Contains(m.Name, "QuickLink-") && strings.HasSuffix(m.Name, "-HexNut Mesh"):
+			hexNutCount++
+			if m.BufferGeometry == nil || len(m.BufferGeometry.Faces) != 24 {
+				t.Fatalf("expected 24-triangle capped 6-sided hex prism on %q, got %+v", m.Name, m.BufferGeometry)
 			}
 		}
 	}
-	if rodCount != expectedStrutCount || jointCount != 2*expectedStrutCount {
-		t.Fatalf("expected %d rods and %d ball joints; got rods=%d joints=%d",
-			expectedStrutCount, 2*expectedStrutCount, rodCount, jointCount)
+	if loopCount != expectedLinkCount || hexNutCount != expectedLinkCount {
+		t.Fatalf("expected %d quick-link loops and %d hex sleeves; got loops=%d hexSleeves=%d",
+			expectedLinkCount, expectedLinkCount, loopCount, hexNutCount)
 	}
 
-	// Hiding IsHiddenStruts3DShape must remove all 3D strut & joint meshes
+	// Hiding IsHiddenStruts3DShape must remove all 3D quick-link meshes
 	diag3D.IsHiddenStruts3DShape = true
 	updater.UpdateThreeJSStage(stager)
 	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
-		if strings.Contains(m.Name, "Strut-h") {
-			t.Fatalf("expected 3D strut mesh %q to be hidden when IsHiddenStruts3DShape=true", m.Name)
+		if strings.Contains(m.Name, "QuickLink-h") {
+			t.Fatalf("expected 3D quick-link mesh %q to be hidden when IsHiddenStruts3DShape=true", m.Name)
 		}
 	}
 
-	// Switching to manual joint positions must honor user parameters while preserving strut constraint
+	// Switching explicit standard QuickLinkPreset honors fixed DIN 56927 / Péguet catalog dimensions
+	vase.QuickLinkPreset = models.QuickLinkGO4_0
+	stager.EnforceSemanticForTest()
+	kinGO4 := models.ComputeTelescopicStoolStrutKinematics(stoolPlant)
+	if kinGO4 == nil || math.Abs(kinGO4.LinkInnerLength-45.0) > 1e-6 || math.Abs(kinGO4.GateOpening-11.5) > 1e-6 {
+		t.Fatalf("expected 4.0mm GO catalog dimensions (L=45.0, O=11.5), got %+v", kinGO4)
+	}
+
+	// Switching to manual eyelet positions must honor user parameters without ring interpenetration
 	vase.IsAutomaticStruts = false
 	vase.StrutBottomJointPos = 0.15
 	vase.StrutTopJointPos = 0.75
 	stager.EnforceSemanticForTest()
 	if math.Abs(vase.StrutBottomJointPos-0.15) > 1e-6 || math.Abs(vase.StrutTopJointPos-0.75) > 1e-6 {
-		t.Fatalf("expected manual joint positions (0.15, 0.75) to be preserved, got (%.4f, %.4f)",
+		t.Fatalf("expected manual eyelet positions (0.15, 0.75) to be preserved, got (%.4f, %.4f)",
 			vase.StrutBottomJointPos, vase.StrutTopJointPos)
 	}
 	kinManual := models.ComputeTelescopicStoolStrutKinematics(stoolPlant)
 	if kinManual == nil || !kinManual.Valid {
 		t.Fatalf("expected valid kinematics in manual mode")
 	}
-	dxMid, dyMid, _ := models.ComputePartiallyGrowthCurveDYForRatio(stoolPlant, 0.5)
-	_, dyMidContact, _ := models.ComputeContactGrowthCurveDYForRatio(stoolPlant, 0.5)
+	_, dyMid, _ := models.ComputePartiallyGrowthCurveDYForRatio(stoolPlant, 0.5)
+	_, dyMidContact, _ := models.ComputeContactGrowthCurveDYForRatio(stoolPlant, 0.5*kinManual.OverCenterRatioScale)
 	if dyMid < dyMidContact-1e-3 {
-		t.Fatalf("manual mode interpenetration at r=0.5: dyStrut=%.4f < dyContact=%.4f", dyMid, dyMidContact)
-	}
-	_, mj0, _, mj1 := kinManual.Joint3DPositions(0, 0, dxMid, dyMid, 0)
-	if math.Abs(dist3D(mj0, mj1)-kinManual.StrutLength3D) > 1e-5 {
-		t.Fatalf("manual mode 3D strut distance mismatch: %.5f vs %.5f", dist3D(mj0, mj1), kinManual.StrutLength3D)
+		t.Fatalf("manual mode interpenetration at r=0.5: dy=%.4f < dyContact=%.4f", dyMid, dyMidContact)
 	}
 }
 
@@ -2591,7 +2591,7 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 
 	var stoolPlant *models.PlantAbstract
 	for plant := range stage.PlantAbstracts {
-		if plant.Name == "Telescopic stool" {
+		if plant.PlantType == models.TelescopicStool {
 			plant.IsSelected = true
 			stoolPlant = plant
 		} else {
@@ -2608,30 +2608,28 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 
 	kin := models.ComputeTelescopicStoolStrutKinematics(stoolPlant)
 	if kin == nil || !kin.Valid {
-		t.Fatalf("expected valid strut kinematics")
+		t.Fatalf("expected valid quick-link kinematics")
 	}
-	if !(kin.SocketOuterRadius > kin.SocketRadius && kin.SocketRadius > kin.BallRadius && kin.BallRadius > kin.StrutRadius && kin.StrutRadius > 0) {
-		t.Fatalf("expected SocketOuterRadius (%.3f) > SocketRadius (%.3f) > BallRadius (%.3f) > StrutRadius (%.3f) > 0",
-			kin.SocketOuterRadius, kin.SocketRadius, kin.BallRadius, kin.StrutRadius)
+	if !(kin.EyeletOuterRadius > kin.EyeletHoleRadius && kin.EyeletHoleRadius > kin.WireRadius && kin.WireRadius > 0) {
+		t.Fatalf("expected EyeletOuterRadius (%.3f) > EyeletHoleRadius (%.3f) > WireRadius (%.3f) > 0",
+			kin.EyeletOuterRadius, kin.EyeletHoleRadius, kin.WireRadius)
 	}
-	if !(kin.SocketMouthHalfWidth < kin.BallRadius && kin.SocketMouthHalfWidth > 0.50*kin.BallRadius) {
-		t.Fatalf("expected gentle PLA snap mouth half-width in (0.50*BallR, BallR), got mouth=%.3f vs BallR=%.3f",
-			kin.SocketMouthHalfWidth, kin.BallRadius)
+	if !(kin.GateOpening > kin.GatePassCrossSection+0.5) {
+		t.Fatalf("expected quick-link GateOpening (%.2f) > eyelet arch cross-section (%.2f)",
+			kin.GateOpening, kin.GatePassCrossSection)
 	}
 	hHoriz := models.EffectiveHorizontalRingsHeight(stoolPlant)
 	if hHoriz <= 0 {
 		t.Fatalf("expected positive EffectiveHorizontalRingsHeight for TelescopicStool, got %.4f", hHoriz)
 	}
 
-	// 1. Verify strict 2-manifold watertightness & positive signed volume on all 4 STL exports:
-	//    Top ring (with horizontal seat support + J1 exterior slotted C-cup sockets),
-	//    One middle ring (with J0 + J1 exterior slotted C-cup sockets),
-	//    Bottom ring (with horizontal floor reinforcement + J0 exterior slotted C-cup sockets),
-	//    Strut (coplanar flat-bed ball-dumbbell with zero supports and zero torsion).
-	signedVolumeAndBounds := func(label, stl string) (vol, minY, maxY, minZ float64, bedLeft, bedMid, bedRight bool) {
-		minY, maxY, minZ = math.MaxFloat64, -math.MaxFloat64, math.MaxFloat64
+	// 1. Verify strict 2-manifold watertightness & positive signed volume on all ring STL exports:
+	//    Top ring (with horizontal seat support + J1 exterior 45°-teardrop pad-eye eyelets),
+	//    One middle ring (with J0 + J1 exterior 45°-teardrop pad-eye eyelets),
+	//    Bottom ring (with horizontal floor reinforcement + J0 exterior 45°-teardrop pad-eye eyelets).
+	signedVolumeAndBounds := func(label, stl string) (vol, minY, maxY float64) {
+		minY, maxY = math.MaxFloat64, -math.MaxFloat64
 		var verts [][3]float64
-		halfL := 0.5 * kin.StrutLength3D
 		for _, line := range strings.Split(stl, "\n") {
 			fields := strings.Fields(line)
 			if len(fields) == 4 && fields[0] == "vertex" {
@@ -2643,18 +2641,6 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 				}
 				if y > maxY {
 					maxY = y
-				}
-				if z < minZ {
-					minZ = z
-				}
-				if math.Abs(z) < 1e-4 {
-					if x < -0.85*halfL {
-						bedLeft = true
-					} else if math.Abs(x) < 0.25*halfL {
-						bedMid = true
-					} else if x > 0.85*halfL {
-						bedRight = true
-					}
 				}
 				verts = append(verts, [3]float64{x, y, z})
 				if len(verts) == 3 {
@@ -2670,46 +2656,61 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 		return
 	}
 
+	if !stoolPlant.TubeVaseAbstract.IsTopBottomRingsVoidFilled {
+		t.Fatalf("expected IsTopBottomRingsVoidFilled=true by default on TelescopicStool")
+	}
+
 	topSTL := models.GenerateTopRingSTL(stoolPlant)
 	oneSTL := models.GenerateOneRingSTL(stoolPlant)
 	botSTL := models.GenerateBottomRingSTL(stoolPlant)
-	strutSTL := models.GenerateStrutSTL(stoolPlant)
+	allSTL := models.GenerateSTL(stoolPlant)
 
-	assertWatertightASCIISTL(t, "TelescopicStool TopRingSTL", topSTL, true)
+	assertWatertightASCIISTL(t, "TelescopicStool TopRingSTL (filled)", topSTL, true)
 	assertWatertightASCIISTL(t, "TelescopicStool OneRingSTL", oneSTL, true)
-	assertWatertightASCIISTL(t, "TelescopicStool BottomRingSTL", botSTL, true)
-	assertWatertightASCIISTL(t, "TelescopicStool StrutSTL", strutSTL, true)
+	assertWatertightASCIISTL(t, "TelescopicStool BottomRingSTL (filled)", botSTL, true)
+	assertWatertightASCIISTL(t, "TelescopicStool AllRingsSTL", allSTL, true)
 
-	volTop, _, _, _, _, _, _ := signedVolumeAndBounds("TopRingSTL", topSTL)
-	volOne, _, _, _, _, _, _ := signedVolumeAndBounds("OneRingSTL", oneSTL)
-	volBot, _, _, _, _, _, _ := signedVolumeAndBounds("BottomRingSTL", botSTL)
-	volStrut, _, _, minZStrut, bedLeft, bedMid, bedRight := signedVolumeAndBounds("StrutSTL", strutSTL)
-	t.Logf("Architecture A STL Volumes (mm^3): TopRing=%.1f, OneRing=%.1f, BottomRing=%.1f, BallStrut=%.1f (minZ=%.4f, bedContact L=%v M=%v R=%v)",
-		volTop, volOne, volBot, volStrut, minZStrut, bedLeft, bedMid, bedRight)
+	volTop, _, _ := signedVolumeAndBounds("TopRingSTL (filled)", topSTL)
+	volOne, _, _ := signedVolumeAndBounds("OneRingSTL", oneSTL)
+	volBot, _, _ := signedVolumeAndBounds("BottomRingSTL (filled)", botSTL)
 
-	if !(volTop > volOne*1.12 && volBot > volOne*1.12) {
-		t.Fatalf("expected TopRing (%.1f) and BottomRing (%.1f) volumes > 1.12 * OneRing (%.1f)", volTop, volBot, volOne)
+	// Toggle IsTopBottomRingsVoidFilled=false and verify open-void STLs remain watertight with strictly smaller volume
+	stoolPlant.TubeVaseAbstract.IsTopBottomRingsVoidFilled = false
+	topSTLOpen := models.GenerateTopRingSTL(stoolPlant)
+	botSTLOpen := models.GenerateBottomRingSTL(stoolPlant)
+	assertWatertightASCIISTL(t, "TelescopicStool TopRingSTL (open void)", topSTLOpen, true)
+	assertWatertightASCIISTL(t, "TelescopicStool BottomRingSTL (open void)", botSTLOpen, true)
+	volTopOpen, _, _ := signedVolumeAndBounds("TopRingSTL (open void)", topSTLOpen)
+	volBotOpen, _, _ := signedVolumeAndBounds("BottomRingSTL (open void)", botSTLOpen)
+	stoolPlant.TubeVaseAbstract.IsTopBottomRingsVoidFilled = true
+
+	t.Logf("Quick-Link Eyelet STL Volumes (mm^3): TopRing(filled=%.1f, open=%.1f), OneRing=%.1f, BottomRing(filled=%.1f, open=%.1f)",
+		volTop, volTopOpen, volOne, volBot, volBotOpen)
+
+	if !(volTopOpen > volOne*1.05 && volBotOpen > volOne*1.05) {
+		t.Fatalf("expected open-void TopRing (%.1f) and BottomRing (%.1f) volumes > 1.05 * OneRing (%.1f)", volTopOpen, volBotOpen, volOne)
 	}
-	if math.Abs(minZStrut) > 1e-4 || !bedLeft || !bedMid || !bedRight {
-		t.Fatalf("expected BallStrut STL to lie 100%% coplanar on Z=0 across left ball (%v), middle rod (%v), and right ball (%v); minZ=%.5f",
-			bedLeft, bedMid, bedRight, minZStrut)
+	if !(volTop > volTopOpen*1.15 && volBot > volBotOpen*1.15) {
+		t.Fatalf("expected filled TopRing (%.1f) > 1.15 * open TopRing (%.1f) and filled BottomRing (%.1f) > 1.15 * open BottomRing (%.1f)",
+			volTop, volTopOpen, volBot, volBotOpen)
 	}
 
 	// 2. Verify 3D Three.js scene includes horizontal bottom contact support on h0, horizontal top seat support
-	//    on h(StackHeight-1), exterior C-cup Sockets meshes on every ring, and spherical ball joints on every strut.
+	//    on h(StackHeight-1), exterior 45°-teardrop pad-eye meshes on every ring, and stainless quick links + hex sleeves.
 	for _, d := range stoolPlant.TubeVase3DDiagrams {
 		d.IsChecked = true
+		d.IsHiddenTorusStackShape = true
 		d.IsHiddenStackOfPartiallyRotatedTorusShape = false
 		d.IsHiddenStruts3DShape = false
 	}
-	threejsStage := threejs.NewStage("threejs_telescopic_sockets_horiz")
+	threejsStage := threejs.NewStage("threejs_telescopic_eyelets_horiz")
 	stager.SetThreejsStage(threejsStage)
 	updater := NewThreeJSStageUpdater()
 	stager.SetThreeJSUpdater(updater)
 	updater.UpdateThreeJSStage(stager)
 
 	topLayerIdx := stoolPlant.StackHeight - 1
-	var socketMeshCount, ballJointCount int
+	var eyeletMeshCount, quickLinkLoopCount, quickLinkHexCount int
 	var botFaceH0, topFaceLast *threejs.Mesh
 	topMeshName := "Stack Of Partially Rotated Torus h" + strconv.Itoa(topLayerIdx) + " Top Mesh"
 	botMeshName := "Stack Of Partially Rotated Torus h0 Bottom Mesh"
@@ -2717,9 +2718,11 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
 		switch {
 		case strings.HasSuffix(m.Name, " Sockets Mesh"):
-			socketMeshCount++
-		case strings.HasSuffix(m.Name, "-LowerJoint Mesh") || strings.HasSuffix(m.Name, "-UpperJoint Mesh"):
-			ballJointCount++
+			eyeletMeshCount++
+		case strings.HasSuffix(m.Name, "-Loop Mesh"):
+			quickLinkLoopCount++
+		case strings.HasSuffix(m.Name, "-HexNut Mesh"):
+			quickLinkHexCount++
 		}
 		if m.Name == botMeshName {
 			botFaceH0 = m
@@ -2728,22 +2731,27 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 			topFaceLast = m
 		}
 	}
-	if socketMeshCount != stoolPlant.StackHeight {
-		t.Fatalf("expected exterior C-cup Sockets Mesh on all %d rings, got %d", stoolPlant.StackHeight, socketMeshCount)
+	if eyeletMeshCount != stoolPlant.StackHeight {
+		t.Fatalf("expected exterior pad-eye Sockets Mesh on all %d rings, got %d", stoolPlant.StackHeight, eyeletMeshCount)
 	}
-	expectedJointEnds := 2 * (stoolPlant.StackHeight - 1) * stoolPlant.TubeVaseAbstract.RadialRepetitions
-	if ballJointCount != expectedJointEnds {
-		t.Fatalf("expected %d ball joints in 3D scene, got %d", expectedJointEnds, ballJointCount)
+	expectedLinks := (stoolPlant.StackHeight - 1) * stoolPlant.TubeVaseAbstract.RadialRepetitions
+	if quickLinkLoopCount != expectedLinks || quickLinkHexCount != expectedLinks {
+		t.Fatalf("expected %d quick-link loops and hex sleeves in 3D scene, got loops=%d hex=%d",
+			expectedLinks, quickLinkLoopCount, quickLinkHexCount)
 	}
 	if botFaceH0 == nil || botFaceH0.BufferGeometry == nil || topFaceLast == nil || topFaceLast.BufferGeometry == nil {
 		t.Fatalf("missing h0 Bottom Mesh (%v) or top-layer Top Mesh (%v)", botFaceH0 != nil, topFaceLast != nil)
 	}
 
-	// Check that h0 Bottom Mesh has a full 360-degree horizontal ring at minY, and top-layer Top Mesh has a full 360-degree horizontal ring at maxY
-	minBotY := math.MaxFloat64
+	// Check that when IsTopBottomRingsVoidFilled=true (default), ALL vertices of h0 Bottom Mesh lie flat on minBotY
+	// (no inner void ceiling) and ALL vertices of top-layer Top Mesh lie flat on maxTopY (no inner void floor).
+	minBotY, maxBotMeshY := math.MaxFloat64, -math.MaxFloat64
 	for _, v := range botFaceH0.BufferGeometry.Vertices {
 		if v.Y < minBotY {
 			minBotY = v.Y
+		}
+		if v.Y > maxBotMeshY {
+			maxBotMeshY = v.Y
 		}
 	}
 	var floorContactVerts int
@@ -2752,13 +2760,16 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 			floorContactVerts++
 		}
 	}
-	if floorContactVerts < 200 {
-		t.Fatalf("expected full 360-deg horizontal floor contact on bottom ring (>=200 vertices at minY=%.2f), got %d",
-			minBotY, floorContactVerts)
+	if floorContactVerts < 200 || maxBotMeshY-minBotY > 1e-3 {
+		t.Fatalf("expected 100%% flat 360-deg horizontal floor contact on filled bottom ring (>=200 vertices, span<=1e-3), got count=%d span=%.4f",
+			floorContactVerts, maxBotMeshY-minBotY)
 	}
 
-	maxTopY := -math.MaxFloat64
+	minTopMeshY, maxTopY := math.MaxFloat64, -math.MaxFloat64
 	for _, v := range topFaceLast.BufferGeometry.Vertices {
+		if v.Y < minTopMeshY {
+			minTopMeshY = v.Y
+		}
 		if v.Y > maxTopY {
 			maxTopY = v.Y
 		}
@@ -2769,8 +2780,8 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 			seatSupportVerts++
 		}
 	}
-	if seatSupportVerts < 200 {
-		t.Fatalf("expected full 360-deg horizontal seat support on top ring (>=200 vertices at maxY=%.2f), got %d",
-			maxTopY, seatSupportVerts)
+	if seatSupportVerts < 200 || maxTopY-minTopMeshY > 1e-3 {
+		t.Fatalf("expected 100%% flat 360-deg horizontal seat support on filled top ring (>=200 vertices, span<=1e-3), got count=%d span=%.4f",
+			seatSupportVerts, maxTopY-minTopMeshY)
 	}
 }

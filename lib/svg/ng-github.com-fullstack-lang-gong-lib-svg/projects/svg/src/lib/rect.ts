@@ -6,6 +6,7 @@ import { FrontRepo } from './front-repo.service';
 // insertion point for imports
 import { Condition } from './condition'
 import { Animate } from './animate'
+import { MenuItem } from './menuitem'
 import { RectAnchoredText } from './rectanchoredtext'
 import { RectAnchoredRect } from './rectanchoredrect'
 import { RectAnchoredPath } from './rectanchoredpath'
@@ -37,6 +38,8 @@ export class Rect {
 	Transform: string = ""
 	IsSelectable: boolean = false
 	IsSelected: boolean = false
+	IsHighlighted: boolean = false
+	IsFocused: boolean = false
 	CanHaveLeftHandle: boolean = false
 	HasLeftHandle: boolean = false
 	CanHaveRightHandle: boolean = false
@@ -72,6 +75,7 @@ export class Rect {
 	HoveringTrigger: Array<Condition> = []
 	DisplayConditions: Array<Condition> = []
 	Animations: Array<Animate> = []
+	MenuItems: Array<MenuItem> = []
 	RectAnchoredTexts: Array<RectAnchoredText> = []
 	RectAnchoredRects: Array<RectAnchoredRect> = []
 	RectAnchoredPaths: Array<RectAnchoredPath> = []
@@ -104,6 +108,8 @@ export function CopyRectToRectAPI(rect: Rect, rectAPI: RectAPI) {
 	rectAPI.Transform = rect.Transform
 	rectAPI.IsSelectable = rect.IsSelectable
 	rectAPI.IsSelected = rect.IsSelected
+	rectAPI.IsHighlighted = rect.IsHighlighted
+	rectAPI.IsFocused = rect.IsFocused
 	rectAPI.CanHaveLeftHandle = rect.CanHaveLeftHandle
 	rectAPI.HasLeftHandle = rect.HasLeftHandle
 	rectAPI.CanHaveRightHandle = rect.CanHaveRightHandle
@@ -171,6 +177,11 @@ export function CopyRectToRectAPI(rect: Rect, rectAPI: RectAPI) {
 		rectAPI.RectPointersEncoding.Animations.push(_animate.ID)
 	}
 
+	rectAPI.RectPointersEncoding.MenuItems = []
+	for (let _menuitem of rect.MenuItems) {
+		rectAPI.RectPointersEncoding.MenuItems.push(_menuitem.ID)
+	}
+
 	rectAPI.RectPointersEncoding.RectAnchoredTexts = []
 	for (let _rectanchoredtext of rect.RectAnchoredTexts) {
 		rectAPI.RectPointersEncoding.RectAnchoredTexts.push(_rectanchoredtext.ID)
@@ -220,6 +231,8 @@ export function CopyRectAPIToRect(rectAPI: RectAPI, rect: Rect, frontRepo: Front
 	rect.Transform = rectAPI.Transform
 	rect.IsSelectable = rectAPI.IsSelectable
 	rect.IsSelected = rectAPI.IsSelected
+	rect.IsHighlighted = rectAPI.IsHighlighted
+	rect.IsFocused = rectAPI.IsFocused
 	rect.CanHaveLeftHandle = rectAPI.CanHaveLeftHandle
 	rect.HasLeftHandle = rectAPI.HasLeftHandle
 	rect.CanHaveRightHandle = rectAPI.CanHaveRightHandle
@@ -308,6 +321,18 @@ export function CopyRectAPIToRect(rectAPI: RectAPI, rect: Rect, frontRepo: Front
 		let _animate = frontRepo.map_ID_Animate.get(_id)
 		if (_animate != undefined) {
 			rect.Animations.push(_animate!)
+		}
+	}
+	if (!Array.isArray(rectAPI.RectPointersEncoding.MenuItems)) {
+		console.error('Rects is not an array:', rectAPI.RectPointersEncoding.MenuItems);
+		return;
+	}
+
+	rect.MenuItems = new Array<MenuItem>()
+	for (let _id of rectAPI.RectPointersEncoding.MenuItems) {
+		let _menuitem = frontRepo.map_ID_MenuItem.get(_id)
+		if (_menuitem != undefined) {
+			rect.MenuItems.push(_menuitem!)
 		}
 	}
 	if (!Array.isArray(rectAPI.RectPointersEncoding.RectAnchoredTexts)) {

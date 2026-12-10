@@ -491,6 +491,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ClientOnX = GongExtractFloat(rhs)
 					case "ClientOnY":
 						inst.ClientOnY = GongExtractFloat(rhs)
+					case "SubButtons":
+						__gong__assignSliceOfPointers(&inst.SubButtons, rhs, identifierMap)
 					}
 				case *Menu:
 					switch fieldName {
@@ -513,6 +515,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						GongUnmarshallInterface(&inst.Impl, rhs, identifierMap)
 					case "BackgroundColor":
 						inst.BackgroundColor = GongExtractString(rhs)
+					case "IsFocused":
+						inst.IsFocused = GongExtractBool(rhs)
 					case "IsExpanded":
 						inst.IsExpanded = GongExtractBool(rhs)
 					case "HasCheckboxButton":
@@ -783,6 +787,8 @@ func (u *ButtonUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, field
 		instance.ClientOnX = GongExtractFloat(valueExpr)
 	case "ClientOnY":
 		instance.ClientOnY = GongExtractFloat(valueExpr)
+	case "SubButtons":
+		GongUnmarshallSliceOfPointers(&instance.SubButtons, valueExpr, identifierMap)
 	}
 	return nil
 }
@@ -829,6 +835,8 @@ func (u *NodeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldNa
 		GongUnmarshallInterface(&instance.Impl, valueExpr, identifierMap)
 	case "BackgroundColor":
 		instance.BackgroundColor = GongExtractString(valueExpr)
+	case "IsFocused":
+		instance.IsFocused = GongExtractBool(valueExpr)
 	case "IsExpanded":
 		instance.IsExpanded = GongExtractBool(valueExpr)
 	case "HasCheckboxButton":

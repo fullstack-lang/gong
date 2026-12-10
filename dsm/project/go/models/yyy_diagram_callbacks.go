@@ -225,6 +225,7 @@ func setCallbacksElementInDiagram[
 	}
 
 	node.OnClick = func(frontNode *tree.Node) {
+		clearStagerNavigationHighlight(stager)
 		if stager.probeForm != nil {
 			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
 		}
@@ -312,6 +313,7 @@ func setCallbacksElementInDiagramWithoutLink[
 	}
 
 	node.OnClick = func(frontNode *tree.Node) {
+		clearStagerNavigationHighlight(stager)
 		if stager.probeForm != nil {
 			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
 		}
@@ -350,6 +352,7 @@ func setCallbacksExpandableNode[
 	}
 
 	node.OnClick = func(frontNode *tree.Node) {
+		clearStagerNavigationHighlight(stager)
 		if stager.probeForm != nil {
 			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
 		}
@@ -459,6 +462,7 @@ func svgRect[CT interface {
 	}
 
 	syncRectPresentation(shape, rect)
+	attachRectNavigationAndContextMenu(stager, diagram, abstractElement, shape, rect)
 
 	layer.Rects = append(layer.Rects, rect)
 	return rect
@@ -636,6 +640,7 @@ func onSelectRectElement[AT AbstractType](
 	abstractElement AT,
 ) func() {
 	return func() {
+		clearStagerNavigationHighlight(stager)
 		stager.stage.CommitWithSuspendedCallbacks()
 		if unwrapped, ok := GongUnwrapInterface(abstractElement); ok {
 			if stager.probeForm != nil {
@@ -658,6 +663,7 @@ func onSelectRectShape[AT AbstractType, CT interface {
 	shape CT,
 ) func() {
 	return func() {
+		clearStagerNavigationHighlight(stager)
 		stager.stage.CommitWithSuspendedCallbacks()
 		if unwrapped, ok := GongUnwrapInterface(abstractElement); ok {
 			if stager.probeForm != nil {
@@ -766,7 +772,17 @@ func svgAssociationLink[AT AbstractType,
 
 	syncLinkPresentation(shape, link)
 
+	var activeDiagram DiagramIF
+	for _, inst := range stager.stage.GetInstances() {
+		if d, ok := inst.(DiagramIF); ok && d.GetIsChecked() {
+			activeDiagram = d
+			break
+		}
+	}
+	attachLinkNavigationAndContextMenu(stager, activeDiagram, shape, link)
+
 	link.OnSelect = func() {
+		clearStagerNavigationHighlight(stager)
 		stager.stage.CommitWithSuspendedCallbacks()
 		if unwrapped, ok := GongUnwrapInterface(productOfInterest); ok {
 			if stager.probeForm != nil {
@@ -904,7 +920,17 @@ func svgAssociationLinkAsCT[AT AbstractType,
 
 	syncLinkPresentation(shape, link)
 
+	var activeDiagram DiagramIF
+	for _, inst := range stager.stage.GetInstances() {
+		if d, ok := inst.(DiagramIF); ok && d.GetIsChecked() {
+			activeDiagram = d
+			break
+		}
+	}
+	attachLinkNavigationAndContextMenu(stager, activeDiagram, shape, link)
+
 	link.OnSelect = func() {
+		clearStagerNavigationHighlight(stager)
 		stager.stage.CommitWithSuspendedCallbacks()
 		elem := shape.GetAbstractElement()
 		if unwrapped, ok := GongUnwrapInterface(elem); ok {

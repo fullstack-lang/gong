@@ -32,8 +32,11 @@ type Rect struct {
 
 	Animations []*Animate
 
-	IsSelectable bool // alllow selected
-	IsSelected   bool
+	IsSelectable  bool // alllow selected
+	IsSelected    bool
+	IsHighlighted bool
+	IsFocused     bool
+	MenuItems     []*MenuItem
 
 	CanHaveLeftHandle bool
 	HasLeftHandle     bool

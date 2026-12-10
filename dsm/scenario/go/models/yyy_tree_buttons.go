@@ -689,8 +689,11 @@ func createBaseNode[
 	// if the element is not in rename mode, then we can add a button to enter rename mode
 	addRenameButton(element, node, stager)
 
+	applyTreeNodeNavigationHighlight(stager, diagram, element, getCurrentBuildingTreeRole(stager), node)
+
 	// if the element is in the diagram, then we can add a button to remove it from the diagram
-	if shape, ok := shapesMap[element]; ok {
+	shape, isElementInDiagram := shapesMap[element]
+	if isElementInDiagram {
 		node.IsChecked = true
 		visibilityButton := &tree.Button{
 			Name:            "Hide",
@@ -714,6 +717,111 @@ func createBaseNode[
 	// add a button to have the list of other diagrams where the element is present
 	if node.Menu == nil {
 		node.Menu = &tree.Menu{Name: "Menu"}
+	}
+
+	diagrams := stager.map_Element_Diagrams[any(element).(AbstractType)]
+	var otherDiagrams []checkableNamedDiagramIF
+	for _, diag := range diagrams {
+		if any(diag) == any(diagram) {
+			continue
+		}
+		if d, ok := any(diag).(checkableNamedDiagramIF); ok {
+			otherDiagrams = append(otherDiagrams, d)
+		}
+	}
+
+	if len(otherDiagrams) > 0 {
+		locateOtherBtn := &tree.Button{
+			Name:            fmt.Sprintf("Locate in other diagram (%d)", len(otherDiagrams)),
+			Icon:            string(buttons.BUTTON_schema),
+			HasToolTip:      true,
+			ToolTipText:     "Switch to another diagram and highlight \"" + element.GetName() + "\"",
+			ToolTipPosition: tree.Right,
+		}
+		for _, otherDiag := range otherDiagrams {
+			targetDiag := otherDiag
+			locateOtherBtn.SubButtons = append(locateOtherBtn.SubButtons, &tree.Button{
+				Name: targetDiag.GetName(),
+				Icon: string(buttons.BUTTON_schema),
+				OnClick: func() {
+					switchToDiagramAndLocateElement(stager, targetDiag, element, nil)
+				},
+			})
+		}
+		insertMenuButtonNearTop(node, locateOtherBtn)
+	}
+
+	if isElementInDiagram {
+		canLocate := true
+		disabledReason := ""
+		if checker, ok := any(diagram).(interface {
+			CanLocateElementOnDiagram(element AbstractType) (bool, string)
+		}); ok {
+			canLocate, disabledReason = checker.CanLocateElementOnDiagram(element)
+		}
+
+		if diagram.GetIsChecked() && !shape.GetIsHidden() {
+			locateBtn := &tree.Button{
+				Name:            "Locate on diagram",
+				Icon:            string(buttons.BUTTON_center_focus_strong),
+				HasToolTip:      true,
+				ToolTipText:     "Pan to and highlight \"" + element.GetName() + "\" on diagram",
+				ToolTipPosition: tree.Right,
+				IsDisabled:      !canLocate,
+				OnClick: func() {
+					locateElementOnCurrentDiagram(stager, element, shape)
+				},
+			}
+			if !canLocate && disabledReason != "" {
+				locateBtn.ToolTipText = disabledReason
+			}
+			insertMenuButtonNearTop(node, locateBtn)
+		} else if diagram.GetIsChecked() && shape.GetIsHidden() {
+			unhideAndLocateBtn := &tree.Button{
+				Name:            "Unhide & locate on diagram",
+				Icon:            string(buttons.BUTTON_visibility),
+				HasToolTip:      true,
+				ToolTipText:     "Show \"" + element.GetName() + "\" on diagram and highlight it",
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					shape.SetIsHidden(false)
+					setStagerSVGFocusTarget(stager, element, nil)
+					if stager.probeForm != nil {
+						stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[AT]())
+					}
+					fillUpShapeAppearanceForm(stager, shape)
+					stage.Commit()
+				},
+			}
+			insertMenuButtonNearTop(node, unhideAndLocateBtn)
+		} else {
+			switchAndLocateBtn := &tree.Button{
+				Name:            "Locate on diagram \"" + diagram.GetName() + "\"",
+				Icon:            string(buttons.BUTTON_center_focus_strong),
+				HasToolTip:      true,
+				ToolTipText:     "Activate diagram \"" + diagram.GetName() + "\" and highlight \"" + element.GetName() + "\"",
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					switchToDiagramAndLocateElement(stager, diagram, element, shape)
+				},
+			}
+			insertMenuButtonNearTop(node, switchAndLocateBtn)
+		}
+	} else if diagram.GetIsChecked() {
+		addAndLocateBtn := &tree.Button{
+			Name:            "Add & locate on diagram",
+			Icon:            string(buttons.BUTTON_add_location_alt),
+			HasToolTip:      true,
+			ToolTipText:     "Add \"" + element.GetName() + "\" to diagram and highlight it",
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				setStagerSVGFocusTarget(stager, element, nil)
+				if node.OnIsCheckedChanged != nil {
+					node.OnIsCheckedChanged(true)
+				}
+			},
+		}
+		insertMenuButtonNearTop(node, addAndLocateBtn)
 	}
 
 	addAllChildrenButton := &tree.Button{
@@ -794,7 +902,6 @@ func createBaseNode[
 
 	node.Menu.Buttons = append(node.Menu.Buttons, addAllChildrenButton, removeAllChildrenButton)
 
-	diagrams := stager.map_Element_Diagrams[any(element).(AbstractType)]
 	if len(diagrams) > 1 {
 		if diagram.GetDiagramListElement() == any(element).(AbstractType) {
 			node.IsExpanded = true
@@ -818,20 +925,22 @@ func createBaseNode[
 				if any(diag) == any(diagram) {
 					continue
 				}
+				targetDiag := diag
 				diagramNode := &tree.Node{
-					Name:                 diag.GetName(),
-					ToolTipText:          "Go to diagram \"" + diag.GetName() + "\"",
+					Name:                 targetDiag.GetName(),
+					ToolTipText:          "Go to diagram \"" + targetDiag.GetName() + "\"",
 					HasToolTip:           true,
 					ToolTipPosition:      tree.Right,
-					IsNodeClickable:       true,
+					IsNodeClickable:      true,
 					IsWithPreceedingIcon: true,
 					PreceedingIcon:       string(buttons.BUTTON_schema),
 					OnClick: func(frontNode *tree.Node) {
 						for diagram_ := range *stager.stage.GetInstancesSet[DiagramType]() {
 							diagram_.SetIsChecked(false)
 						}
-						diag.SetIsChecked(true)
+						targetDiag.SetIsChecked(true)
 						diagram.SetDiagramListElement(nil)
+						setStagerSVGFocusTarget(stager, element, nil)
 						stage.Commit()
 					},
 				}
@@ -968,6 +1077,18 @@ func addNodeToTree[
 				node.Menu = &tree.Menu{Name: "Menu"}
 			}
 			node.Menu.Buttons = append(node.Menu.Buttons, showHideCompositionButton)
+
+			applyAssociationTreeNodeHighlight(stager, conf.diagram, compositionShape, node)
+			insertMenuButtonNearTop(node, &tree.Button{
+				Name:            "Locate parent link on diagram",
+				Icon:            string(buttons.BUTTON_linear_scale),
+				HasToolTip:      true,
+				ToolTipText:     "Highlight composition link from \"" + conf.parentElement.GetName() + "\" to \"" + conf.element.GetName() + "\"",
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					locateAssociationOnDiagram(stager, conf.diagram, compositionShape, compositionShape, conf.element)
+				},
+			})
 		}
 	}
 
@@ -1576,6 +1697,7 @@ func (stager *Stager) onNameChange(element AbstractType) func(newName string) {
 
 func onNodeClicked[T AbstractType](stager *Stager, element T) func(frontNode *tree.Node) {
 	return func(frontNode *tree.Node) {
+		clearStagerNavigationHighlight(stager)
 		if stager.probeForm != nil {
 			stager.probeForm.FillUpFormFromGongstruct(element, GetPointerToGongstructName[T]())
 		}

@@ -440,9 +440,11 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 				taskGroupNode.IsWithPreceedingIcon = true
 				taskGroupNode.PreceedingIcon = string(buttons.BUTTON_folder_open)
 
+				setCurrentBuildingTreeRole(stager, "taskgroup:"+taskGroup.Name)
 				for _, task := range stager.getTasksOfTaskGroup(taskGroup) {
 					stager.treeTask(diagram, task, taskGroupNode)
 				}
+				setCurrentBuildingTreeRole(stager, "")
 			}
 		}
 
@@ -571,13 +573,14 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 				}
 				nodeProduct.Buttons = append(nodeProduct.Buttons, showHideRelationButton)
 
+				_, targetHasShape := diagram.map_Product_ProductShape[product]
+				noteProductShape, hasLink := diagram.map_Note_NoteProductShape[noteProductKey{Note: note, Product: product}]
 				if _, ok := diagram.map_Product_ProductShape[product]; ok {
 					if _, ok := diagram.map_Note_NoteShape[note]; ok {
 
-						noteProductShape, ok := diagram.map_Note_NoteProductShape[noteProductKey{Note: note, Product: product}]
-						nodeProduct.IsChecked = ok
+						nodeProduct.IsChecked = hasLink
 
-						if ok {
+						if hasLink {
 							showHideRelationButton.Icon = string(buttons.BUTTON_visibility_off)
 							showHideRelationButton.ToolTipText = "Hide link from note \"" + note.Name +
 								"\" to product \"" + product.Name + "\""
@@ -591,6 +594,8 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 						}
 					}
 				}
+				wireAssociationNodeNavigation(stager, diagram, nodeProduct, noteProductShape, noteProductShape, hasLink, note, product, targetHasShape, "")
+				EnsureRenameIsFirst(nodeProduct)
 			}
 
 			for _, task := range note.Tasks {
@@ -611,12 +616,13 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 					ToolTipPosition: tree.Right,
 				}
 				nodeTask.Buttons = append(nodeTask.Buttons, showHideRelationButton)
+				_, targetHasShape := diagram.map_Task_TaskShape[task]
+				noteTaskShape, hasLink := diagram.map_Note_NoteTaskShape[noteTaskKey{Note: note, Task: task}]
 				if _, ok := diagram.map_Task_TaskShape[task]; ok {
 					if _, ok := diagram.map_Note_NoteShape[note]; ok {
-						noteTaskShape, ok := diagram.map_Note_NoteTaskShape[noteTaskKey{Note: note, Task: task}]
-						nodeTask.IsChecked = ok
+						nodeTask.IsChecked = hasLink
 
-						if ok {
+						if hasLink {
 							showHideRelationButton.Icon = string(buttons.BUTTON_visibility_off)
 							showHideRelationButton.ToolTipText = "Hide link from note \"" + note.Name +
 								"\" to task \"" + task.Name + "\""
@@ -630,6 +636,8 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 						}
 					}
 				}
+				wireAssociationNodeNavigation(stager, diagram, nodeTask, noteTaskShape, noteTaskShape, hasLink, note, task, targetHasShape, "")
+				EnsureRenameIsFirst(nodeTask)
 			}
 
 			for _, resource := range note.Resources {
@@ -650,11 +658,12 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 					ToolTipPosition: tree.Right,
 				}
 				nodeResource.Buttons = append(nodeResource.Buttons, showHideRelationButton)
+				_, targetHasShape := diagram.map_Resource_ResourceShape[resource]
+				noteResourceShape, hasLink := diagram.map_Note_NoteResourceShape[noteResourceKey{Note: note, Resource: resource}]
 				if _, ok := diagram.map_Resource_ResourceShape[resource]; ok {
 					if _, ok := diagram.map_Note_NoteShape[note]; ok {
-						noteResourceShape, ok := diagram.map_Note_NoteResourceShape[noteResourceKey{Note: note, Resource: resource}]
-						nodeResource.IsChecked = ok
-						if ok {
+						nodeResource.IsChecked = hasLink
+						if hasLink {
 							showHideRelationButton.Icon = string(buttons.BUTTON_visibility_off)
 							showHideRelationButton.ToolTipText = "Hide link from note \"" + note.Name +
 								"\" to resource \"" + resource.Name + "\""
@@ -668,6 +677,8 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 						}
 					}
 				}
+				wireAssociationNodeNavigation(stager, diagram, nodeResource, noteResourceShape, noteResourceShape, hasLink, note, resource, targetHasShape, "")
+				EnsureRenameIsFirst(nodeResource)
 			}
 		}
 	}

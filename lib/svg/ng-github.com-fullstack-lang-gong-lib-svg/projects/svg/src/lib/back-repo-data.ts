@@ -23,6 +23,8 @@ import { LinkAnchoredPathAPI } from './linkanchoredpath-api'
 
 import { LinkAnchoredTextAPI } from './linkanchoredtext-api'
 
+import { MenuItemAPI } from './menuitem-api'
+
 import { PathAPI } from './path-api'
 
 import { PointAPI } from './point-api'
@@ -73,6 +75,8 @@ export class BackRepoData {
 	LinkAnchoredPathAPIs = new Array<LinkAnchoredPathAPI>()
 
 	LinkAnchoredTextAPIs = new Array<LinkAnchoredTextAPI>()
+
+	MenuItemAPIs = new Array<MenuItemAPI>()
 
 	PathAPIs = new Array<PathAPI>()
 
@@ -127,6 +131,8 @@ export class BackRepoData {
 		this.LinkAnchoredPathAPIs = data?.LinkAnchoredPathAPIs || [];
 
 		this.LinkAnchoredTextAPIs = data?.LinkAnchoredTextAPIs || [];
+
+		this.MenuItemAPIs = data?.MenuItemAPIs || [];
 
 		this.PathAPIs = data?.PathAPIs || [];
 

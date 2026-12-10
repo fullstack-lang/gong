@@ -2877,6 +2877,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.ChosenStep = GongExtractInt(rhs)
 					case "RelativeHorizontalRingsHeight":
 						inst.RelativeHorizontalRingsHeight = GongExtractFloat(rhs)
+					case "IsTopBottomRingsVoidFilled":
+						inst.IsTopBottomRingsVoidFilled = GongExtractBool(rhs)
 					case "OffsetKeyX":
 						inst.OffsetKeyX = GongExtractFloat(rhs)
 					case "OffsetKeyY":
@@ -2889,6 +2891,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.RelativeKeySize = GongExtractFloat(rhs)
 					case "MovieNbFrames":
 						inst.MovieNbFrames = GongExtractInt(rhs)
+					case "QuickLinkPreset":
+						GongUnmarshallEnum(&inst.QuickLinkPreset, rhs)
 					case "IsAutomaticStruts":
 						inst.IsAutomaticStruts = GongExtractBool(rhs)
 					case "StrutBottomJointPos":
@@ -7790,6 +7794,8 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.ChosenStep = GongExtractInt(valueExpr)
 	case "RelativeHorizontalRingsHeight":
 		instance.RelativeHorizontalRingsHeight = GongExtractFloat(valueExpr)
+	case "IsTopBottomRingsVoidFilled":
+		instance.IsTopBottomRingsVoidFilled = GongExtractBool(valueExpr)
 	case "OffsetKeyX":
 		instance.OffsetKeyX = GongExtractFloat(valueExpr)
 	case "OffsetKeyY":
@@ -7802,6 +7808,8 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.RelativeKeySize = GongExtractFloat(valueExpr)
 	case "MovieNbFrames":
 		instance.MovieNbFrames = GongExtractInt(valueExpr)
+	case "QuickLinkPreset":
+		GongUnmarshallEnum(&instance.QuickLinkPreset, valueExpr)
 	case "IsAutomaticStruts":
 		instance.IsAutomaticStruts = GongExtractBool(valueExpr)
 	case "StrutBottomJointPos":

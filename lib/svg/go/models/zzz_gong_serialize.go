@@ -158,6 +158,16 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.MenuItems {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "MenuItem", instances, (*MenuItem)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.Paths {
 				instances = append(instances, instance)
 			}
@@ -373,6 +383,13 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 				instances = append(instances, instance)
 			}
 			stage.SerializeExcelize(f, "LinkAnchoredText", instances, (*LinkAnchoredText)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.MenuItems {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "MenuItem", instances, (*MenuItem)(nil).GongGetFieldHeaders(), addIDs)
 		}
 		{
 			var instances []GongstructIF

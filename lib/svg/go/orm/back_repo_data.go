@@ -26,6 +26,8 @@ type BackRepoData struct {
 
 	LinkAnchoredTextAPIs []*LinkAnchoredTextAPI
 
+	MenuItemAPIs []*MenuItemAPI
+
 	PathAPIs []*PathAPI
 
 	PointAPIs []*PointAPI
@@ -171,6 +173,16 @@ func CopyBackRepoToBackRepoData(backRepo *BackRepoStruct, backRepoData *BackRepo
 		linkanchoredtextDB.CopyBasicFieldsToLinkAnchoredText_WOP(&linkanchoredtextAPI.LinkAnchoredText_WOP)
 
 		backRepoData.LinkAnchoredTextAPIs = append(backRepoData.LinkAnchoredTextAPIs, &linkanchoredtextAPI)
+	}
+
+	for _, menuitemDB := range backRepo.BackRepoMenuItem.Map_MenuItemDBID_MenuItemDB {
+
+		var menuitemAPI MenuItemAPI
+		menuitemAPI.ID = menuitemDB.ID
+		menuitemAPI.MenuItemPointersEncoding = menuitemDB.MenuItemPointersEncoding
+		menuitemDB.CopyBasicFieldsToMenuItem_WOP(&menuitemAPI.MenuItem_WOP)
+
+		backRepoData.MenuItemAPIs = append(backRepoData.MenuItemAPIs, &menuitemAPI)
 	}
 
 	for _, pathDB := range backRepo.BackRepoPath.Map_PathDBID_PathDB {

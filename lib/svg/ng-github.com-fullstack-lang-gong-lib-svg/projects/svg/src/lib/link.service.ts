@@ -21,6 +21,7 @@ import { RectAPI } from './rect-api'
 import { LinkAnchoredTextAPI } from './linkanchoredtext-api'
 import { LinkAnchoredPathAPI } from './linkanchoredpath-api'
 import { ControlPointAPI } from './controlpoint-api'
+import { MenuItemAPI } from './menuitem-api'
 
 @Injectable({
   providedIn: 'root'

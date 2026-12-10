@@ -234,79 +234,138 @@ func (u *ThreeJSStageUpdater) addTelescopicStoolStruts(
 	opacity := math.Max(0.0, math.Min(1.0, 1.0-transparency))
 	isTransparent := transparency > 0
 
-	strutMat := (&threejs.MeshPhysicalMaterial{
-		Name:                 fmt.Sprintf("%s Telescopic Strut Rod Material", plant.Name),
-		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#2b3a4a"},
+	linkSteelMat := (&threejs.MeshPhysicalMaterial{
+		Name:                 fmt.Sprintf("%s QuickLink Stainless Loop Material", plant.Name),
+		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#8c98a6"},
 		Transparent:          isTransparent,
 		Opacity:              opacity,
 	}).Stage(threejsStage)
 
-	ballMat := (&threejs.MeshPhysicalMaterial{
-		Name:                 fmt.Sprintf("%s Telescopic Ball Joint Material", plant.Name),
-		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#d99b26"},
+	hexNutMat := (&threejs.MeshPhysicalMaterial{
+		Name:                 fmt.Sprintf("%s QuickLink Hex Sleeve Material", plant.Name),
+		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#4f5b67"},
 		Transparent:          isTransparent,
 		Opacity:              opacity,
 	}).Stage(threejsStage)
 
-	ballSphereGeom := (&threejs.SphereGeometry{
-		Name:           fmt.Sprintf("%s Telescopic Ball Joint SphereGeometry", plant.Name),
-		Radius:         kin.BallRadius,
-		WidthSegments:  20,
-		HeightSegments: 14,
-		PhiLength:      2.0 * math.Pi,
-		ThetaLength:    math.Pi,
-	}).Stage(threejsStage)
-
-	makeRodTubeMesh := func(name string, p0, p1 [3]float64) *threejs.Mesh {
-		v0 := (&threejs.Vector3{
-			Name: name + " P0",
-			X:    p0[0], Y: p0[1], Z: p0[2],
-		}).Stage(threejsStage)
-		v1 := (&threejs.Vector3{
-			Name: name + " P1",
-			X:    p1[0], Y: p1[1], Z: p1[2],
-		}).Stage(threejsStage)
+	makeQuickLinkLoopMesh := func(name string, loopPts [][3]float64) *threejs.Mesh {
+		crvPts := make([]*threejs.Vector3, 0, len(loopPts))
+		for idx, pt := range loopPts {
+			crvPts = append(crvPts, (&threejs.Vector3{
+				Name: fmt.Sprintf("%s P%d", name, idx),
+				X:    pt[0], Y: pt[1], Z: pt[2],
+			}).Stage(threejsStage))
+		}
 		crv := (&threejs.Curve{
 			Name:   name + " Curve",
-			Points: []*threejs.Vector3{v0, v1},
+			Points: crvPts,
 		}).Stage(threejsStage)
 		tGeom := (&threejs.TubeGeometry{
 			Name:            name + " TubeGeom",
 			Path:            crv,
-			TubularSegments: 4,
-			Radius:          kin.StrutRadius,
+			TubularSegments: 48,
+			Radius:          kin.WireRadius,
 			RadialSegments:  12,
-			Closed:          false,
+			Closed:          true,
 		}).Stage(threejsStage)
 		return (&threejs.Mesh{
 			Name:                 name + " Mesh",
 			TubeGeometry:         tGeom,
-			MeshPhysicalMaterial: strutMat,
+			MeshPhysicalMaterial: linkSteelMat,
 		}).Stage(threejsStage)
 	}
 
-	makeBallMesh := func(name string, pos [3]float64) *threejs.Mesh {
+	makeQuickLinkHexNutMesh := func(name string, nutP0, nutP1, eMajor, eWidth [3]float64) *threejs.Mesh {
+		geom := (&threejs.BufferGeometry{
+			Name: name + " BufferGeometry",
+		}).Stage(threejsStage)
+
+		addV := func(label string, p [3]float64) int {
+			idx := len(geom.Vertices)
+			geom.Vertices = append(geom.Vertices, (&threejs.Vector3{
+				Name: fmt.Sprintf("%s %s", name, label),
+				X:    p[0], Y: p[1], Z: p[2],
+			}).Stage(threejsStage))
+			return idx
+		}
+		addF := func(i1, i2, i3 int) {
+			fIdx := len(geom.Faces)
+			geom.Faces = append(geom.Faces, (&threejs.Triangle{
+				Name: fmt.Sprintf("%s F%d", name, fIdx),
+				V1:   i1, V2: i2, V3: i3,
+			}).Stage(threejsStage))
+		}
+
+		// Right-handed basis (u1, u2, eMajor) with u1 x u2 = +eMajor
+		u1 := eWidth
+		u2 := [3]float64{
+			eMajor[1]*u1[2] - eMajor[2]*u1[1],
+			eMajor[2]*u1[0] - eMajor[0]*u1[2],
+			eMajor[0]*u1[1] - eMajor[1]*u1[0],
+		}
+		rHex := math.Max(kin.NutOuterRadius, kin.WireRadius*1.45)
+
+		var botRing [6][3]float64
+		var topRing [6][3]float64
+		for k := range 6 {
+			phi := float64(k) * math.Pi / 3.0
+			cp, sp := math.Cos(phi), math.Sin(phi)
+			rx := rHex * (cp*u1[0] + sp*u2[0])
+			ry := rHex * (cp*u1[1] + sp*u2[1])
+			rz := rHex * (cp*u1[2] + sp*u2[2])
+			botRing[k] = [3]float64{nutP0[0] + rx, nutP0[1] + ry, nutP0[2] + rz}
+			topRing[k] = [3]float64{nutP1[0] + rx, nutP1[1] + ry, nutP1[2] + rz}
+		}
+
+		// Unshared per-side vertices give razor-sharp 60-degree flat wrench facets in Three.js
+		for k := range 6 {
+			nk := (k + 1) % 6
+			b0 := addV(fmt.Sprintf("S%dB0", k), botRing[k])
+			b1 := addV(fmt.Sprintf("S%dB1", k), botRing[nk])
+			t0 := addV(fmt.Sprintf("S%dT0", k), topRing[k])
+			t1 := addV(fmt.Sprintf("S%dT1", k), topRing[nk])
+			addF(b0, b1, t0)
+			addF(t0, b1, t1)
+		}
+
+		cBot := addV("CBot", nutP0)
+		var bCap [6]int
+		for k := range 6 {
+			bCap[k] = addV(fmt.Sprintf("CapB%d", k), botRing[k])
+		}
+		for k := range 6 {
+			addF(cBot, bCap[(k+1)%6], bCap[k])
+		}
+
+		cTop := addV("CTop", nutP1)
+		var tCap [6]int
+		for k := range 6 {
+			tCap[k] = addV(fmt.Sprintf("CapT%d", k), topRing[k])
+		}
+		for k := range 6 {
+			addF(cTop, tCap[k], tCap[(k+1)%6])
+		}
+
 		return (&threejs.Mesh{
 			Name:                 name + " Mesh",
-			Position:             threejs.Position{X: pos[0], Y: pos[1], Z: pos[2]},
-			SphereGeometry:       ballSphereGeom,
-			MeshPhysicalMaterial: ballMat,
+			BufferGeometry:       geom,
+			MeshPhysicalMaterial: hexNutMat,
 		}).Stage(threejsStage)
 	}
 
 	for h, pair := range pairs {
 		for rep := range kin.RadialReps {
-			_, joint0, _, joint1 := kin.Joint3DPositions(
+			loopPts, nutP0, nutP1, eMajor, eWidth, _ := kin.QuickLinkStadiumPoints(
 				pair[0].dx, pair[0].dy,
 				pair[1].dx, pair[1].dy,
 				rep,
+				10,
 			)
-			prefix := fmt.Sprintf("%s Strut-h%d-r%d", plant.Name, h, rep)
+			prefix := fmt.Sprintf("%s QuickLink-h%d-r%d", plant.Name, h, rep)
 
 			canvas.Meshs = append(canvas.Meshs,
-				makeRodTubeMesh(prefix+"-Rod", joint0, joint1),
-				makeBallMesh(prefix+"-LowerJoint", joint0),
-				makeBallMesh(prefix+"-UpperJoint", joint1),
+				makeQuickLinkLoopMesh(prefix+"-Loop", loopPts),
+				makeQuickLinkHexNutMesh(prefix+"-HexNut", nutP0, nutP1, eMajor, eWidth),
 			)
 		}
 	}

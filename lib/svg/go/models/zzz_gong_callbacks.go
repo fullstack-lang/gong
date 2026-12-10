@@ -313,6 +313,32 @@ func (linkanchoredtext *LinkAnchoredText) GongAfterDeleteFromFront(stage *Stage,
 	}
 }
 
+func (menuitem *MenuItem) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterMenuItemCreateCallback != nil {
+		stage.OnAfterMenuItemCreateCallback.OnAfterCreate(stage, menuitem)
+	}
+}
+
+func (menuitem *MenuItem) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterMenuItemUpdateCallback != nil {
+		var frontMenuItem *MenuItem
+		if front != nil {
+			frontMenuItem, _ = front.(*MenuItem)
+		}
+		stage.OnAfterMenuItemUpdateCallback.OnAfterUpdate(stage, menuitem, frontMenuItem)
+	}
+}
+
+func (menuitem *MenuItem) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterMenuItemDeleteCallback != nil {
+		var frontMenuItem *MenuItem
+		if front != nil {
+			frontMenuItem, _ = front.(*MenuItem)
+		}
+		stage.OnAfterMenuItemDeleteCallback.OnAfterDelete(stage, menuitem, frontMenuItem)
+	}
+}
+
 func (path *Path) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterPathCreateCallback != nil {
 		stage.OnAfterPathCreateCallback.OnAfterCreate(stage, path)

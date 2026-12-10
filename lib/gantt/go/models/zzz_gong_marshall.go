@@ -941,7 +941,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Arrow", arrow.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Arrow{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Arrow{Name: %s}", expIdent, __gong__toRawStringLiteral(arrow.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", arrowIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gantt.Arrow{Name: %s}).Stage(stage)", arrowIdent, __gong__toRawStringLiteral(arrow.Name)))
@@ -985,7 +985,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Bar", bar.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Bar{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Bar{Name: %s}", expIdent, __gong__toRawStringLiteral(bar.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", barIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gantt.Bar{Name: %s}).Stage(stage)", barIdent, __gong__toRawStringLiteral(bar.Name)))
@@ -1013,7 +1013,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Gantt", gantt.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Gantt{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Gantt{Name: %s}", expIdent, __gong__toRawStringLiteral(gantt.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", ganttIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gantt.Gantt{Name: %s}).Stage(stage)", ganttIdent, __gong__toRawStringLiteral(gantt.Name)))
@@ -1113,7 +1113,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Group", group.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Group{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Group{Name: %s}", expIdent, __gong__toRawStringLiteral(group.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", groupIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gantt.Group{Name: %s}).Stage(stage)", groupIdent, __gong__toRawStringLiteral(group.Name)))
@@ -1147,7 +1147,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Lane", lane.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Lane{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Lane{Name: %s}", expIdent, __gong__toRawStringLiteral(lane.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", laneIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gantt.Lane{Name: %s}).Stage(stage)", laneIdent, __gong__toRawStringLiteral(lane.Name)))
@@ -1182,7 +1182,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "LaneUse", laneuse.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.LaneUse{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.LaneUse{Name: %s}", expIdent, __gong__toRawStringLiteral(laneuse.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", laneuseIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gantt.LaneUse{Name: %s}).Stage(stage)", laneuseIdent, __gong__toRawStringLiteral(laneuse.Name)))
@@ -1213,7 +1213,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "Milestone", milestone.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Milestone{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &gantt.Milestone{Name: %s}", expIdent, __gong__toRawStringLiteral(milestone.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", milestoneIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&gantt.Milestone{Name: %s}).Stage(stage)", milestoneIdent, __gong__toRawStringLiteral(milestone.Name)))
