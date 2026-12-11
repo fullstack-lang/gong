@@ -161,6 +161,45 @@
   cursor: pointer;
 }
 
+.recent-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 3px;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  background: rgba(25, 118, 210, 0.08);
+}
+
+.recent-trigger:hover {
+  background: rgba(25, 118, 210, 0.18);
+}
+
+.recent-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: #1976d2;
+}
+
+.recent-name {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-forget {
+  margin-left: 12px;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.4);
+}
+
+.recent-forget:hover {
+  color: #c62828;
+}
+
 .file-input {
   display: none;
 }

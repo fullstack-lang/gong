@@ -35,7 +35,7 @@
   } @else if (this.fileToUpload != undefined || this.directoryToUpload != undefined) {
     <div class="drop-zone" [class.drag-over]="isDragOver()" [class.uploading]="isUploading()"
       (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
-      (click)="this.directoryToUpload === undefined ? fileInput.click() : null">
+      (click)="this.directoryToUpload === undefined ? browseFile($event, fileInput) : null">
 
       <div class="drop-zone-content compact">
         @if (isUploading()) {
@@ -56,6 +56,7 @@
                   📁 {{ connectedDirName() }}/
                 </span>
               }
+              <ng-container *ngTemplateOutlet="recentTrigger"></ng-container>
             </div>
           </div>
         } @else if (this.directoryToUpload != undefined) {
@@ -64,6 +65,7 @@
             <span>Drop folder or</span>
             <span class="click-text">&nbsp;browse folder</span>
           </p>
+          <ng-container *ngTemplateOutlet="recentTrigger"></ng-container>
         } @else {
           <mat-icon class="upload-icon">cloud_upload</mat-icon>
           <p class="upload-text">
@@ -74,6 +76,7 @@
             }
             <span class="click-text">&nbsp;browse</span>
           </p>
+          <ng-container *ngTemplateOutlet="recentTrigger"></ng-container>
         }
       </div>
 
@@ -87,4 +90,27 @@
       </div>
     }
   }
+
+  <ng-template #recentTrigger>
+    @if (visibleRecentEntries().length > 0) {
+      <span class="recent-trigger" [matMenuTriggerFor]="recentMenu" (click)="$event.stopPropagation()"
+        title="Recently accessed files / folders">
+        <mat-icon class="recent-icon">history</mat-icon>
+      </span>
+    }
+  </ng-template>
+
+  <mat-menu #recentMenu="matMenu" class="recent-menu">
+    @for (entry of visibleRecentEntries(); track $index) {
+      <button mat-menu-item (click)="openRecentEntry(entry)" [title]="recentEntryTooltip(entry)">
+        <mat-icon>{{ entry.kind === 'directory' ? 'folder' : 'description' }}</mat-icon>
+        <span class="recent-name">{{ entry.name }}{{ entry.kind === 'directory' ? '/' : '' }}</span>
+        <span class="recent-forget" (click)="forgetRecentEntry(entry, $event)" title="Remove from recent list">✕</span>
+      </button>
+    }
+    <button mat-menu-item (click)="clearRecentEntries()">
+      <mat-icon>delete_sweep</mat-icon>
+      <span>Clear recent list</span>
+    </button>
+  </mat-menu>
 </div>

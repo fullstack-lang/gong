@@ -1,14 +1,41 @@
-import { Component, Input, OnInit, OnDestroy, EventEmitter, Output, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, EventEmitter, Output, signal, computed, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import * as load from '../../../../load/src/public-api';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { NgTemplateOutlet } from '@angular/common';
 
 const DB_NAME = 'gong_fs_store';
 const STORE_NAME = 'handles';
 const KEY_LAST_SAVE = 'last_save_handle';
 const KEY_LAST_DIR = 'last_dir_handle';
+const KEY_RECENT = 'recent_entries';
+const MAX_RECENT_ENTRIES = 5;
+
+// RecentEntry is a recently accessed file or directory, persisted in IndexedDB
+// (FileSystemHandle objects are structured-cloneable)
+export interface RecentEntry {
+  kind: 'file' | 'directory';
+  name: string;
+  handle: any;
+  accessedAt: number;
+}
+
+async function isSameHandle(a: any, b: any): Promise<boolean> {
+  if (!a || !b) {
+    return false;
+  }
+  if (typeof a.isSameEntry === 'function') {
+    try {
+      return await a.isSameEntry(b);
+    } catch {
+      // fall through to name comparison
+    }
+  }
+  return a.kind === b.kind && a.name === b.name;
+}
 
 function getStoredHandle(key: string): Promise<any> {
   return new Promise((resolve) => {
@@ -111,7 +138,7 @@ function deleteStoredHandle(key: string): Promise<void> {
 
 @Component({
   selector: 'lib-load-specific',
-  imports: [MatIconModule],
+  imports: [MatIconModule, MatMenuModule, NgTemplateOutlet],
   templateUrl: './load-specific.component.html',
   styleUrl: './load-specific.component.css'
 })
@@ -147,6 +174,127 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
     return `${KEY_LAST_DIR}_${this.Name || 'default'}`;
   }
 
+  private getRecentStorageKey(): string {
+    return `${KEY_RECENT}_${this.Name || 'default'}`;
+  }
+
+  // recentEntries is the list of the last MAX_RECENT_ENTRIES accessed files / directories (most recent first)
+  public recentEntries = signal<RecentEntry[]>([]);
+  // filtered according to what the backend accepts (file upload and/or directory upload)
+  public visibleRecentEntries = computed(() => {
+    this.uploadKindsTick();
+    return this.recentEntries().filter((e) =>
+      (e.kind === 'file' && this.fileToUpload !== undefined) ||
+      (e.kind === 'directory' && this.directoryToUpload !== undefined));
+  });
+  // bumped when fileToUpload / directoryToUpload availability changes so that the computed is re-evaluated
+  private uploadKindsTick = signal(0);
+
+  private async loadRecentEntries(): Promise<RecentEntry[]> {
+    const list = await getStoredHandle(this.getRecentStorageKey());
+    if (!Array.isArray(list)) {
+      return [];
+    }
+    return list.filter((e: any) => e && e.handle && (e.kind === 'file' || e.kind === 'directory'));
+  }
+
+  private async saveRecentEntries(list: RecentEntry[]): Promise<void> {
+    this.recentEntries.set(list);
+    this.cdr.markForCheck();
+    await storeHandle(this.getRecentStorageKey(), list);
+  }
+
+  // addRecentEntry pushes the handle at the top of the recent list (deduplicated, capped)
+  private async addRecentEntry(kind: 'file' | 'directory', handle: any): Promise<void> {
+    if (!handle) {
+      return;
+    }
+    try {
+      const current = await this.loadRecentEntries();
+      const kept: RecentEntry[] = [];
+      for (const entry of current) {
+        if (entry.kind === kind && await isSameHandle(entry.handle, handle)) {
+          continue;
+        }
+        kept.push(entry);
+      }
+      kept.unshift({ kind, name: handle.name || (kind === 'directory' ? 'folder' : 'file'), handle, accessedAt: Date.now() });
+      await this.saveRecentEntries(kept.slice(0, MAX_RECENT_ENTRIES));
+    } catch (err) {
+      console.warn("Cannot record recent entry:", err);
+    }
+  }
+
+  private async removeRecentEntry(target: RecentEntry): Promise<void> {
+    const current = await this.loadRecentEntries();
+    const kept: RecentEntry[] = [];
+    for (const entry of current) {
+      if (entry.kind === target.kind && await isSameHandle(entry.handle, target.handle)) {
+        continue;
+      }
+      kept.push(entry);
+    }
+    await this.saveRecentEntries(kept);
+  }
+
+  async clearRecentEntries(event?: Event): Promise<void> {
+    event?.stopPropagation();
+    await this.saveRecentEntries([]);
+  }
+
+  async forgetRecentEntry(entry: RecentEntry, event: Event): Promise<void> {
+    event.preventDefault();
+    event.stopPropagation();
+    await this.removeRecentEntry(entry);
+  }
+
+  recentEntryTooltip(entry: RecentEntry): string {
+    const when = new Date(entry.accessedAt).toLocaleString();
+    return `${entry.kind === 'directory' ? 'Folder' : 'File'} ${entry.name}${entry.kind === 'directory' ? '/' : ''} — last accessed ${when}`;
+  }
+
+  // openRecentEntry re-opens a recently accessed file / directory.
+  // It is called from a user click, which is required for requestPermission.
+  async openRecentEntry(entry: RecentEntry): Promise<void> {
+    const handle = entry.handle;
+    const mode = entry.kind === 'directory' ? 'readwrite' : 'read';
+    try {
+      if (typeof handle.requestPermission === 'function') {
+        const perm = await handle.requestPermission({ mode });
+        if (perm !== 'granted') {
+          this.uploadStatus.set(`Access to ${entry.name} was not granted.`);
+          this.cdr.markForCheck();
+          return;
+        }
+      }
+      if (entry.kind === 'directory') {
+        await this.activateAndUploadDirectoryHandle(handle);
+      } else {
+        await this.openFileHandle(handle);
+      }
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        return;
+      }
+      console.error("Cannot open recent entry:", err);
+      if (err?.name === 'NotFoundError') {
+        await this.removeRecentEntry(entry);
+        this.uploadStatus.set(`${entry.name} no longer exists, removed from recent list.`);
+      } else {
+        this.uploadStatus.set(`Cannot open ${entry.name}: ${err?.message || 'Unknown error'}`);
+      }
+      this.cdr.markForCheck();
+    }
+  }
+
+  // openFileHandle reads a file from a FileSystemFileHandle, uploads it and records it in the recent list
+  private async openFileHandle(handle: any): Promise<void> {
+    const file: File = await handle.getFile();
+    // the opened file becomes the starting point of the next "Save As"
+    this.handleFile(file, handle);
+    this.addRecentEntry('file', handle);
+  }
+
   constructor(
     private frontRepoService: load.FrontRepoService,
     private fileToUploadService: load.FileToUploadService,
@@ -155,6 +303,19 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    this.loadRecentEntries().then(async (list) => {
+      if (list.length === 0) {
+        // seed the recent list with the last directory, if any (handles stored before the recent list existed)
+        const lastDir = await getStoredHandle(this.getDirStorageKey());
+        if (lastDir) {
+          list = [{ kind: 'directory', name: lastDir.name || 'folder', handle: lastDir, accessedAt: Date.now() }];
+          storeHandle(this.getRecentStorageKey(), list).catch(() => {});
+        }
+      }
+      this.recentEntries.set(list);
+      this.cdr.markForCheck();
+    });
+
     if (!this.cachedSaveHandle) {
       getStoredHandle(this.getStorageKey()).then((h) => {
         if (h && !this.cachedSaveHandle) {
@@ -214,6 +375,8 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
           for (let sync_ of this.frontRepo.getFrontArray<load.DirectoryToSync>(load.DirectoryToSync.GONGSTRUCT_NAME)) {
             this.directoryToSync = sync_;
           }
+
+          this.uploadKindsTick.update((n) => n + 1);
 
           if (this.directoryToSync && this.directoryToSync.SyncToken && this.directoryToSync.SyncToken !== this.lastProcessedSyncToken) {
             this.lastProcessedSyncToken = this.directoryToSync.SyncToken;
@@ -335,7 +498,38 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
   async browseFile(event: Event, fileInput: HTMLInputElement): Promise<void> {
     event.preventDefault();
     event.stopPropagation();
-    fileInput.click();
+
+    // without the File System Access API, the file cannot be remembered: use the plain input
+    if (!(window as any).showOpenFilePicker) {
+      fileInput.click();
+      return;
+    }
+
+    const pickerOptions: any = { id: 'gong-open-file-picker' };
+    const lastFile = this.recentEntries().find((e) => e.kind === 'file');
+    if (lastFile) {
+      pickerOptions.startIn = lastFile.handle;
+    }
+    try {
+      let handles: any[];
+      try {
+        handles = await (window as any).showOpenFilePicker(pickerOptions);
+      } catch (pickerErr: any) {
+        if (pickerErr?.name === 'AbortError' || !pickerOptions.startIn) {
+          throw pickerErr;
+        }
+        delete pickerOptions.startIn;
+        handles = await (window as any).showOpenFilePicker(pickerOptions);
+      }
+      if (handles && handles.length > 0) {
+        await this.openFileHandle(handles[0]);
+      }
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        console.error("File picker error:", err);
+        this.uploadStatus.set(`File open failed: ${err?.message || 'Unknown error'}`);
+      }
+    }
   }
 
   async browseDirectory(event: Event, dirInput: HTMLInputElement): Promise<void> {
@@ -392,6 +586,7 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
     this.activeDirHandle = dirHandle;
     this.cachedDirHandle = dirHandle;
     storeHandle(this.getDirStorageKey(), dirHandle).catch(() => {});
+    this.addRecentEntry('directory', dirHandle);
 
     let perm = 'prompt';
     if (typeof dirHandle.queryPermission === 'function') {
@@ -567,6 +762,7 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
       this.dirHasWritePerm.set(true);
       this.connectedDirName.set(targetHandle.name || syncPayload.Name || 'folder');
       storeHandle(this.getDirStorageKey(), targetHandle).catch(() => {});
+      this.addRecentEntry('directory', targetHandle);
 
       await this.writeSyncPayloadToHandle(targetHandle, syncPayload);
       this.pendingDirSync = null;
@@ -726,6 +922,7 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
 
       this.cachedSaveHandle = handle;
       storeHandle(this.getStorageKey(), handle).catch(() => {});
+      this.addRecentEntry('file', handle);
 
       const writable = await handle.createWritable();
       await writable.write(this.saveAsBlob);
@@ -791,8 +988,7 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
           await this.activateAndUploadDirectoryHandle(handle);
           return;
         } else if (handle && handle.kind === 'file') {
-          const file = await handle.getFile();
-          this.handleFile(file);
+          await this.openFileHandle(handle);
           return;
         }
       } catch (err) {
@@ -814,7 +1010,9 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
     element.value = '';
   }
 
-  private handleFile(file: File): void {
+  // handleFile uploads the file. fileHandle, if known (File System Access API), becomes the
+  // starting point of the next "Save As", otherwise the previous save handle is forgotten
+  private handleFile(file: File, fileHandle: any = null): void {
     if (!file) {
       this.uploadStatus.set("No file selected.");
       return;
@@ -824,8 +1022,12 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
     this.activeDirHandle = null;
     this.dirHasWritePerm.set(false);
     this.connectedDirName.set('');
-    this.cachedSaveHandle = null;
-    deleteStoredHandle(this.getStorageKey()).catch(() => {});
+    this.cachedSaveHandle = fileHandle;
+    if (fileHandle) {
+      storeHandle(this.getStorageKey(), fileHandle).catch(() => {});
+    } else {
+      deleteStoredHandle(this.getStorageKey()).catch(() => {});
+    }
     deleteStoredHandle(KEY_LAST_SAVE).catch(() => {});
 
     this.isUploading.set(true);
