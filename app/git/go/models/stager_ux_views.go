@@ -184,7 +184,9 @@ func (stager *Stager) uxButtons() {
 
 	groups := []*button.Group{dirGroup}
 
-	if repo != nil && repo.RepoState == RepoStateUninitialized {
+	// In browser (WASM) mode, Chromium forbids creating the `.git` entry, so `git init`
+	// cannot work there: only offer it in native server mode.
+	if repo != nil && repo.RepoState == RepoStateUninitialized && !supportsPicker {
 		initGroup := &button.Group{
 			Name:       "Initialize",
 			Percentage: 100,

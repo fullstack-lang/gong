@@ -1,6 +1,7 @@
 package models
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -383,22 +384,55 @@ func (stager *Stager) applyEngineDeltaAndRefresh(delta gitengine.DiskDelta, succ
 	}
 
 	stager.provider.ApplyDelta(delta, func(err error) {
+		if err != nil {
+			// The in-memory repository is now ahead of the disk. Re-read the directory so
+			// the UI reflects what is really on disk instead of a phantom state.
+			stager.resyncFromDiskAfterError(friendlySyncError(err))
+			return
+		}
+
 		stager.mu.Lock()
 		defer stager.mu.Unlock()
 
 		repo := stager.ensureRepositoryObjectLocked()
-		if err != nil {
-			stager.syncDomainFromEngineLocked(fmt.Sprintf("⚠️ Disk sync error: %v", err))
-			stager.stage.Commit()
-			return
-		}
-
 		stager.engine.MarkDeltaSynced(delta)
 		if onBeforeSync != nil {
 			onBeforeSync(repo)
 		}
 		stager.syncDomainFromEngineLocked(successBanner)
 		stager.stage.Commit()
+	})
+}
+
+func friendlySyncError(err error) string {
+	if errors.Is(err, fsbridge.ErrBrowserGitWriteBlocked) {
+		return fmt.Sprintf("⚠️ Disk sync refused by the browser: %v. "+
+			"Chrome does not allow web pages to create a `.git` folder or to write `.git/config` / `.git/hooks`.", err)
+	}
+	return fmt.Sprintf("⚠️ Disk sync error: %v", err)
+}
+
+// resyncFromDiskAfterError reloads the directory from disk (discarding unsynced in-memory
+// changes) and shows the given banner. Must be called WITHOUT holding stager.mu.
+func (stager *Stager) resyncFromDiskAfterError(banner string) {
+	showBanner := func() {
+		stager.mu.Lock()
+		defer stager.mu.Unlock()
+		stager.syncDomainFromEngineLocked(banner)
+		stager.ensureRepositoryObjectLocked().StatusBanner = banner
+		stager.stage.Commit()
+	}
+	if stager.provider == nil {
+		showBanner()
+		return
+	}
+	stager.provider.RefreshDirectory(func(res fsbridge.DirectoryReadResult) {
+		if res.Err == nil && !res.Aborted {
+			stager.mu.Lock()
+			_ = stager.engine.LoadDirectory(res.DirName, res.Files)
+			stager.mu.Unlock()
+		}
+		showBanner()
 	})
 }
 

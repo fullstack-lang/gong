@@ -51,6 +51,31 @@ func ensureJsHelpersInstalled() {
     }
   }
 
+  // Chromium treats { create: true } on a sensitive name such as '.git' as an attempt
+  // to create that entry and rejects it with a SecurityError, even when the entry already
+  // exists. Open existing entries with { create: false } and only create when missing.
+  async function openOrCreateDir(parent, name) {
+    try {
+      return await parent.getDirectoryHandle(name, { create: false });
+    } catch (e) {
+      if (e && e.name === 'NotFoundError') {
+        return await parent.getDirectoryHandle(name, { create: true });
+      }
+      throw e;
+    }
+  }
+
+  async function openOrCreateFile(parent, name) {
+    try {
+      return await parent.getFileHandle(name, { create: false });
+    } catch (e) {
+      if (e && e.name === 'NotFoundError') {
+        return await parent.getFileHandle(name, { create: true });
+      }
+      throw e;
+    }
+  }
+
   window.__gongGitFS = {
     isSupported: function() {
       return typeof window.showDirectoryPicker === 'function';
@@ -93,14 +118,20 @@ func ensureJsHelpersInstalled() {
         const item = writes[i];
         const parts = item.path.split('/').filter(Boolean);
         if (parts.length === 0) continue;
-        let curr = dirHandle;
-        for (let j = 0; j < parts.length - 1; j++) {
-          curr = await curr.getDirectoryHandle(parts[j], { create: true });
+        try {
+          let curr = dirHandle;
+          for (let j = 0; j < parts.length - 1; j++) {
+            curr = await openOrCreateDir(curr, parts[j]);
+          }
+          const fileHandle = await openOrCreateFile(curr, parts[parts.length - 1]);
+          const writable = await fileHandle.createWritable();
+          await writable.write(item.bytes);
+          await writable.close();
+        } catch (e) {
+          const wrapped = new Error('writing "' + item.path + '" failed: ' + ((e && e.message) || String(e)));
+          wrapped.name = (e && e.name) || 'Error';
+          throw wrapped;
         }
-        const fileHandle = await curr.getFileHandle(parts[parts.length - 1], { create: true });
-        const writable = await fileHandle.createWritable();
-        await writable.write(item.bytes);
-        await writable.close();
       }
 
       for (let i = 0; i < deletes.length; i++) {
@@ -126,8 +157,8 @@ func ensureJsHelpersInstalled() {
 }
 
 type promiseOutcome struct {
-	val js.Value
-	err error
+	val     js.Value
+	err     error
 	errName string
 }
 
@@ -349,6 +380,10 @@ func (p *wasmProvider) ApplyDelta(delta gitengine.DiskDelta, onComplete func(err
 	applyPromise := helper.Call("applyDeltaToHandle", handle, writesJS, deletesJS)
 	go func() {
 		out := awaitPromise(applyPromise)
+		if out.err != nil && (out.errName == "SecurityError" || strings.Contains(out.err.Error(), "security policy")) {
+			onComplete(fmt.Errorf("%w: %v", ErrBrowserGitWriteBlocked, out.err))
+			return
+		}
 		onComplete(out.err)
 	}()
 }

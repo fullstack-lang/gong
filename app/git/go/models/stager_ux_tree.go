@@ -38,6 +38,7 @@ func (stager *Stager) uxTree() {
 		treeInstance.RootNodes = append(treeInstance.RootNodes, emptyNode)
 
 	case RepoStateUninitialized:
+		supportsPicker := stager.provider != nil && stager.provider.SupportsInteractivePicker()
 		uninitNode := &tree.Node{
 			Name:                 fmt.Sprintf("%s/ (not a Git repo — %d files)", repo.Name, repo.TotalFilesCount),
 			IsExpanded:           true,
@@ -64,6 +65,10 @@ func (stager *Stager) uxTree() {
 					},
 				},
 			},
+		}
+		if supportsPicker {
+			// git init is impossible from the browser (Chromium blocks creating `.git`)
+			uninitNode.Buttons = nil
 		}
 		treeInstance.RootNodes = append(treeInstance.RootNodes, uninitNode)
 

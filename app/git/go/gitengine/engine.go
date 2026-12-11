@@ -506,14 +506,10 @@ func (e *Engine) Commit(authorName, authorEmail, message string, autoStageAll bo
 		return plumbing.ZeroHash, DiskDelta{}, errors.New("nothing staged to commit (stage files or enable 'Stage all changes before commit')")
 	}
 
-	// Persist author in .git/config if missing so subsequent sessions remember it
-	if cfg, errCfg := e.repo.Config(); errCfg == nil && cfg != nil {
-		if cfg.User.Name != authorName || cfg.User.Email != authorEmail {
-			cfg.User.Name = authorName
-			cfg.User.Email = authorEmail
-			_ = e.repo.SetConfig(cfg)
-		}
-	}
+	// NOTE: the author is intentionally NOT persisted into .git/config.
+	// Chromium's File System Access policy blocks writes to `.git/config`, which would
+	// make every browser commit fail. Author preferences are kept by the fsbridge
+	// provider instead (localStorage in WASM).
 
 	now := time.Now()
 	sig := &object.Signature{

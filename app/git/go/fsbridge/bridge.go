@@ -1,6 +1,17 @@
 package fsbridge
 
-import "github.com/fullstack-lang/gong/app/git/go/gitengine"
+import (
+	"errors"
+
+	"github.com/fullstack-lang/gong/app/git/go/gitengine"
+)
+
+// ErrBrowserGitWriteBlocked is returned when the browser (Chromium File System Access
+// security policy) refuses a write. Chromium forbids web pages from creating the
+// `.git` entry itself and from writing sensitive files such as `.git/config` or
+// `.git/hooks/*`. Only data paths (objects/, refs/, index, HEAD, ...) of an
+// already existing `.git` directory are writable.
+var ErrBrowserGitWriteBlocked = errors.New("blocked by the browser security policy")
 
 // DirectoryReadResult carries the outcome of opening or refreshing a directory.
 type DirectoryReadResult struct {

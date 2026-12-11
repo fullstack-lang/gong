@@ -715,12 +715,12 @@ func _(stage *models.Stage) {
 	__models__Task__00000000_.DependencyDurationWeeks = 0.000000
 	__models__Task__00000000_.DependencyDurationDays = 0.000000
 	__models__Task__00000000_.DependencyDurationHours = 0.000000
+	__models__Task__00000000_.IsEndDateComputedFromDuration = false
 	__models__Task__00000000_.DurationYears = 0.000000
 	__models__Task__00000000_.DurationMonths = 0.000000
 	__models__Task__00000000_.DurationWeeks = 0.000000
 	__models__Task__00000000_.DurationDays = 0.000000
 	__models__Task__00000000_.DurationHours = 0.000000
-	__models__Task__00000000_.IsEndDateComputedFromDuration = false
 	__models__Task__00000000_.IsWithCompletion = true
 	__models__Task__00000000_.Completion = models.PERCENT_050
 	__models__Task__00000000_.TextPosition = ""
@@ -745,12 +745,12 @@ func _(stage *models.Stage) {
 	__models__Task__00000001_.DependencyDurationWeeks = 0.000000
 	__models__Task__00000001_.DependencyDurationDays = 0.000000
 	__models__Task__00000001_.DependencyDurationHours = 0.000000
+	__models__Task__00000001_.IsEndDateComputedFromDuration = false
 	__models__Task__00000001_.DurationYears = 0.000000
 	__models__Task__00000001_.DurationMonths = 0.000000
 	__models__Task__00000001_.DurationWeeks = 0.000000
 	__models__Task__00000001_.DurationDays = 0.000000
 	__models__Task__00000001_.DurationHours = 0.000000
-	__models__Task__00000001_.IsEndDateComputedFromDuration = false
 	__models__Task__00000001_.IsWithCompletion = false
 	__models__Task__00000001_.Completion = ""
 	__models__Task__00000001_.TextPosition = ""

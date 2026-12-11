@@ -51,6 +51,13 @@ func (stager *Stager) buildMarkdownForRepo(repo *Repository) string {
 	case RepoStateUninitialized:
 		sb.WriteString(fmt.Sprintf("# 📁 `%s/` — Not a Git Repository\n\n", repo.Name))
 		sb.WriteString(fmt.Sprintf("Scanned **%d** file(s) in `%s/`, and no `.git` repository was found.\n\n", repo.TotalFilesCount, repo.Name))
+		if stager.provider != nil && stager.provider.SupportsInteractivePicker() {
+			sb.WriteString("### How to initialize\n")
+			sb.WriteString("Browsers (Chrome/Edge) do not allow a web page to create the `.git` folder (File System Access security policy).\n\n")
+			sb.WriteString("1. Open a terminal in this folder and run `git init`.\n")
+			sb.WriteString("2. Click **Refresh**: staging, committing and history then work from the browser.\n")
+			return sb.String()
+		}
 		sb.WriteString("### Propose Initialization\n")
 		sb.WriteString("- Click **Initialize Git Repository (`git init`)** in the left toolbar (or submit the **Initialize Git Repository** form on the right) to create `.git/` in-place on branch `main`.\n")
 		return sb.String()

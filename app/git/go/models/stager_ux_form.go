@@ -143,6 +143,26 @@ func (stager *Stager) uxForm() {
 		}
 
 	case RepoStateUninitialized:
+		if supportsPicker {
+			fg := (&form.FormGroup{
+				Name:             "not-a-repo-info",
+				Label:            "Not a Git Repository",
+				TypeLabel:        fmt.Sprintf("%s/ (%d files)", repo.Name, repo.TotalFilesCount),
+				HideSubmitButton: true,
+			}).Stage(stager.formStage)
+			_ = appendStringFormField(
+				stager.formStage,
+				fg,
+				"init-hint",
+				"How to initialize",
+				"",
+				"Run `git init` in a terminal inside this folder, then click Refresh.",
+				true,
+				80,
+				true,
+			)
+			break
+		}
 		fg := (&form.FormGroup{
 			Name:      "init-repo-form",
 			Label:     "Initialize Git Repo",
