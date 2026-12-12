@@ -2891,8 +2891,6 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.RelativeKeySize = GongExtractFloat(rhs)
 					case "MovieNbFrames":
 						inst.MovieNbFrames = GongExtractInt(rhs)
-					case "QuickLinkPreset":
-						GongUnmarshallEnum(&inst.QuickLinkPreset, rhs)
 					case "IsAutomaticStruts":
 						inst.IsAutomaticStruts = GongExtractBool(rhs)
 					case "StrutBottomJointPos":
@@ -7808,8 +7806,6 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.RelativeKeySize = GongExtractFloat(valueExpr)
 	case "MovieNbFrames":
 		instance.MovieNbFrames = GongExtractInt(valueExpr)
-	case "QuickLinkPreset":
-		GongUnmarshallEnum(&instance.QuickLinkPreset, valueExpr)
 	case "IsAutomaticStruts":
 		instance.IsAutomaticStruts = GongExtractBool(valueExpr)
 	case "StrutBottomJointPos":

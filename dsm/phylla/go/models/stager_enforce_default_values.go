@@ -161,11 +161,6 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				vase.FootRimWidth = DefaultVaseTrapezeFootRimWidthRatio
 				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default FootRimWidth set to %.3f", plant.Name, DefaultVaseTrapezeFootRimWidthRatio))
 			}
-			if normalizedQL := NormalizeQuickLinkPreset(vase.QuickLinkPreset); vase.QuickLinkPreset != normalizedQL {
-				needCommit = true
-				vase.QuickLinkPreset = normalizedQL
-				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default QuickLinkPreset set to %s", plant.Name, normalizedQL))
-			}
 			if vase.RelativeStrutDiameter <= 0.0 {
 				needCommit = true
 				if !vase.IsAutomaticStruts && vase.StrutBottomJointPos == 0.0 && vase.StrutTopJointPos == 0.0 {

@@ -245,31 +245,15 @@ func (stager *Stager) ux_slider() {
 		}
 
 		if plant.PlantType == TelescopicStool {
-			form.StartAccordion(stager.sliderStage, formGroup, "Quick Links & Eyelets", true)
-			preset := NormalizeQuickLinkPreset(plant.TubeVaseAbstract.QuickLinkPreset)
-			form.AppendSelect(
-				stager.sliderStage,
-				formGroup,
-				"Quick Link Preset",
-				"Quick Link Preset",
-				preset.CodeValues(),
-				preset.ToString(),
-				func(selected string) {
-					var nextPreset QuickLinkPreset
-					if err := (&nextPreset).FromString(selected); err == nil {
-						if plant.TubeVaseAbstract.QuickLinkPreset != nextPreset {
-							plant.TubeVaseAbstract.QuickLinkPreset = nextPreset
-							onUpdate()
-						}
-					}
-				},
-			)
-			form.AppendCheckBox(stager.sliderStage, formGroup, "Automatic Eyelet Positions", &plant.TubeVaseAbstract.IsAutomaticStruts, onUpdate)
+			form.StartAccordion(stager.sliderStage, formGroup, "Struts & Joints", true)
+			form.AppendCheckBox(stager.sliderStage, formGroup, "Automatic Strut Joints", &plant.TubeVaseAbstract.IsAutomaticStruts, onUpdate)
 			if !plant.TubeVaseAbstract.IsAutomaticStruts {
-				form.AppendSlider(stager.sliderStage, formGroup, "Bottom Eyelet Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutBottomJointPos, onUpdate)
-				form.AppendSlider(stager.sliderStage, formGroup, "Top Eyelet Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutTopJointPos, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Bottom Joint Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutBottomJointPos, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Top Joint Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutTopJointPos, onUpdate)
 			}
-			form.AppendSlider(stager.sliderStage, formGroup, "Eyelet Hole Clearance", 0.10, 2.00, 0.05, &plant.TubeVaseAbstract.StrutHoleClearance, onUpdate)
+			form.AppendSlider(stager.sliderStage, formGroup, "Strut Rel Diameter", 0.005, 0.08, 0.002, &plant.TubeVaseAbstract.RelativeStrutDiameter, onUpdate)
+			form.AppendSlider(stager.sliderStage, formGroup, "Socket Clearance", 0.05, 1.50, 0.02, &plant.TubeVaseAbstract.StrutHoleClearance, onUpdate)
+			form.AppendSlider(stager.sliderStage, formGroup, "Socket Snap Lip", 0.00, 1.20, 0.02, &plant.TubeVaseAbstract.StrutSnapInterference, onUpdate)
 		}
 
 		if plant.PlantType.IsCylindricalRingStack() {

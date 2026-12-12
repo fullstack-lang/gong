@@ -1007,8 +1007,6 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.RelativeKeySize, formDiv)
 		case "MovieNbFrames":
 			FormDivBasicFieldToField(&inst.MovieNbFrames, formDiv)
-		case "QuickLinkPreset":
-			StageSetFormDivEnumStringFieldToField(&inst.QuickLinkPreset, formDiv)
 		case "IsAutomaticStruts":
 			FormDivBasicFieldToField(&inst.IsAutomaticStruts, formDiv)
 		case "StrutBottomJointPos":

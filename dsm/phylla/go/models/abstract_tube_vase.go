@@ -1,44 +1,12 @@
 package models
 
 const (
-	DefaultTubeVaseVoidLampIntensity             = 1.0
-	DefaultTubeVaseVoidLampDiameter              = 1.22
-	DefaultTelescopicStoolRelativeStrutDiameter  = 0.024
-	DefaultTelescopicStoolStrutHoleClearance     = 0.50
-	DefaultTelescopicStoolStrutSnapInterference  = 0.18
+	DefaultTubeVaseVoidLampIntensity            = 1.0
+	DefaultTubeVaseVoidLampDiameter             = 1.22
+	DefaultTelescopicStoolRelativeStrutDiameter = 0.024
+	DefaultTelescopicStoolStrutHoleClearance    = 0.20
+	DefaultTelescopicStoolStrutSnapInterference = 0.18
 )
-
-// QuickLinkPreset selects an off-the-shelf DIN 56927 Form B / Péguet Maillon Rapide Grande Ouverture
-// (wide-opening) quick link size in millimeters, or QuickLinkAuto to pick the best-fitting catalog size.
-type QuickLinkPreset string
-
-const (
-	QuickLinkAuto   QuickLinkPreset = "Auto (Nearest GO)"
-	QuickLinkGO3_0  QuickLinkPreset = "3.0 mm GO (L=33.5, O=8.5)"
-	QuickLinkGO3_5  QuickLinkPreset = "3.5 mm GO (L=39.0, O=10.0)"
-	QuickLinkGO4_0  QuickLinkPreset = "4.0 mm GO (L=45.0, O=11.5)"
-	QuickLinkGO5_0  QuickLinkPreset = "5.0 mm GO (L=52.0, O=13.0)"
-	QuickLinkGO6_0  QuickLinkPreset = "6.0 mm GO (L=64.0, O=14.5)"
-	QuickLinkGO8_0  QuickLinkPreset = "8.0 mm GO (L=86.0, O=17.5)"
-	QuickLinkGO10_0 QuickLinkPreset = "10.0 mm GO (L=105.0, O=20.5)"
-)
-
-// NormalizeQuickLinkPreset normalizes empty or unrecognized preset strings to QuickLinkAuto.
-func NormalizeQuickLinkPreset(p QuickLinkPreset) QuickLinkPreset {
-	switch p {
-	case QuickLinkAuto,
-		QuickLinkGO3_0,
-		QuickLinkGO3_5,
-		QuickLinkGO4_0,
-		QuickLinkGO5_0,
-		QuickLinkGO6_0,
-		QuickLinkGO8_0,
-		QuickLinkGO10_0:
-		return p
-	default:
-		return QuickLinkAuto
-	}
-}
 
 type TubeVaseAbstract struct {
 	Name string
@@ -204,12 +172,8 @@ type TubeVaseAbstract struct {
 	// The rotation increment per frame is 1.0 / MovieNbFrames.
 	MovieNbFrames int
 
-	// QuickLinkPreset selects an off-the-shelf DIN 56927 Form B / Péguet Grande Ouverture quick link
-	// (or QuickLinkAuto to automatically select the nearest standard Grande Ouverture size).
-	QuickLinkPreset QuickLinkPreset
-
 	// IsAutomaticStruts when true automatically computes optimal StrutBottomJointPos and StrutTopJointPos
-	// for TelescopicStool eyelets to match the chosen off-the-shelf quick link with over-center locking.
+	// for TelescopicStool so rings rest flush at both rotation 0 and rotation 1 with minimal lift.
 	IsAutomaticStruts bool
 
 	// StrutBottomJointPos in [0.0, 1.0] is the normalized circumferential position of the lower strut joint

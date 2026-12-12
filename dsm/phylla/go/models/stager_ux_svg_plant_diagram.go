@@ -3044,7 +3044,7 @@ func (plant2DDiagram *Plant2DDiagram) drawTelescopicStoolStrutShape(stager *Stag
 
 	j0X, j0Y, j1ConnX, j1PrimX, j1Y := kin.Eval2DJointPositionsForRatio(plant, vase.RotationRatio)
 
-	drawEyelet := func(name, label string, x, y, opacity float64) {
+	drawJoint := func(name, label string, x, y, opacity float64) {
 		sx := plant2DDiagram.OriginX + x
 		sy := plant2DDiagram.OriginY - y
 
@@ -3053,24 +3053,24 @@ func (plant2DDiagram *Plant2DDiagram) drawTelescopicStoolStrutShape(stager *Stag
 		outer.Name = name + "-Housing"
 		outer.CX = sx
 		outer.CY = sy
-		outer.Radius = math.Max(5.5, kin.EyeletOuterRadius)
-		outer.Presentation.Color = "#e9e4da"
-		outer.Presentation.FillOpacity = 0.92 * opacity
+		outer.Radius = 6.5
+		outer.Presentation.Color = "#d99b26"
+		outer.Presentation.FillOpacity = opacity
 		outer.Presentation.Stroke = "#2b3a4a"
-		outer.Presentation.StrokeWidth = 1.6
+		outer.Presentation.StrokeWidth = 1.8
 		outer.Presentation.StrokeOpacity = opacity
 
-		bore := new(svg.Circle)
-		layer.Circles = append(layer.Circles, bore)
-		bore.Name = name + "-Bore"
-		bore.CX = sx
-		bore.CY = sy
-		bore.Radius = math.Max(2.5, kin.EyeletHoleRadius)
-		bore.Presentation.Color = "white"
-		bore.Presentation.FillOpacity = opacity
-		bore.Presentation.Stroke = "#52606d"
-		bore.Presentation.StrokeWidth = 1.1
-		bore.Presentation.StrokeOpacity = opacity
+		pin := new(svg.Circle)
+		layer.Circles = append(layer.Circles, pin)
+		pin.Name = name + "-Pin"
+		pin.CX = sx
+		pin.CY = sy
+		pin.Radius = 2.4
+		pin.Presentation.Color = "#2b3a4a"
+		pin.Presentation.FillOpacity = opacity
+		pin.Presentation.Stroke = "white"
+		pin.Presentation.StrokeWidth = 0.8
+		pin.Presentation.StrokeOpacity = opacity
 
 		if label != "" {
 			txt := new(svg.Text)
@@ -3084,31 +3084,12 @@ func (plant2DDiagram *Plant2DDiagram) drawTelescopicStoolStrutShape(stager *Stag
 		}
 	}
 
-	drawQuickLinkAssembly := func(suffix string, x0, y0, x1, y1, opacity float64, withLabels bool, dashed bool) {
-		// Draw eyelets first so the stainless quick link hooks cleanly over them
-		lbl0, lbl1 := "", ""
-		if withLabels {
-			lbl0 = "J0"
-			lbl1 = "J1"
-		}
-		drawEyelet(prefix+suffix+"-J0", lbl0, x0, y0, opacity)
-		drawEyelet(prefix+suffix+"-J1", lbl1, x1, y1, opacity)
-
+	drawStrutAssembly := func(suffix string, x0, y0, x1, y1, opacity float64, withLabels bool, dashed bool) {
 		sx0 := plant2DDiagram.OriginX + x0
 		sy0 := plant2DDiagram.OriginY - y0
 		sx1 := plant2DDiagram.OriginX + x1
 		sy1 := plant2DDiagram.OriginY - y1
 
-		dx := sx1 - sx0
-		dy := sy1 - sy0
-		span := math.Hypot(dx, dy)
-		ux, uy := 0.0, -1.0
-		if span > 1e-4 {
-			ux, uy = dx/span, dy/span
-		}
-		nx, ny := -uy, ux
-
-		// Centerline axis line (kept under -Bar suffix for kinematic reference)
 		bar := new(svg.Line)
 		layer.Lines = append(layer.Lines, bar)
 		bar.Name = prefix + suffix + "-Bar"
@@ -3116,91 +3097,56 @@ func (plant2DDiagram *Plant2DDiagram) drawTelescopicStoolStrutShape(stager *Stag
 		bar.Y1 = sy0
 		bar.X2 = sx1
 		bar.Y2 = sy1
-		bar.Presentation.Stroke = "#829ab1"
-		bar.Presentation.StrokeWidth = 1.2
-		bar.Presentation.StrokeOpacity = 0.55 * opacity
-		bar.Presentation.StrokeDashArray = "3, 3"
-
-		// 2D oblong oval quick-link loop + hexagonal screw sleeve
-		rB := math.Max(4.2, kin.LinkBendCenterRadius)
-		hHalf := math.Max(4.0, kin.LinkStraightHalfLen)
-		slack2D := math.Max(0.0, kin.TautCenterDist-span)
-		upShift := 0.45 * slack2D
-		cx := 0.5*(sx0+sx1) + upShift*ux
-		cy := 0.5*(sy0+sy1) + upShift*uy
-
-		const arcSegs = 8
-		var pts []string
-		for k := 0; k <= arcSegs; k++ {
-			a := float64(k) * math.Pi / float64(arcSegs)
-			xi := hHalf + rB*math.Sin(a)
-			eta := rB * math.Cos(a)
-			pts = append(pts, fmt.Sprintf("%f,%f", cx+xi*ux+eta*nx, cy+xi*uy+eta*ny))
-		}
-		for k := 0; k <= arcSegs; k++ {
-			a := math.Pi + float64(k)*math.Pi/float64(arcSegs)
-			xi := -hHalf + rB*math.Sin(a)
-			eta := rB * math.Cos(a)
-			pts = append(pts, fmt.Sprintf("%f,%f", cx+xi*ux+eta*nx, cy+xi*uy+eta*ny))
-		}
-		pts = append(pts, pts[0])
-
-		loopPoly := new(svg.Polyline)
-		layer.Polylines = append(layer.Polylines, loopPoly)
-		loopPoly.Name = prefix + suffix + "-QuickLinkLoop"
-		loopPoly.Points = strings.Join(pts, " ")
-		loopPoly.Presentation.Stroke = "#485665"
-		loopPoly.Presentation.StrokeWidth = math.Max(2.4, kin.WireDiam*0.82)
-		loopPoly.Presentation.StrokeOpacity = 0.96 * opacity
-		loopPoly.Presentation.FillOpacity = 0.0
+		bar.Presentation.Stroke = "#2b3a4a"
+		bar.Presentation.StrokeWidth = 4.2
+		bar.Presentation.StrokeOpacity = 0.95 * opacity
 		if dashed {
-			loopPoly.Presentation.StrokeDashArray = "6, 4"
+			bar.Presentation.StrokeDashArray = "6, 4"
+		} else {
+			core := new(svg.Line)
+			layer.Lines = append(layer.Lines, core)
+			core.Name = prefix + suffix + "-Core"
+			core.X1 = sx0
+			core.Y1 = sy0
+			core.X2 = sx1
+			core.Y2 = sy1
+			core.Presentation.Stroke = "#9fb3c8"
+			core.Presentation.StrokeWidth = 1.2
+			core.Presentation.StrokeOpacity = 0.85 * opacity
 		}
 
-		// Hexagonal screw sleeve on the +n straight leg
-		halfNut := math.Min(0.5*kin.NutLength, 0.88*hHalf)
-		nutHalfW := math.Max(2.4, 0.5*kin.NutFlats)
-		ncx := cx + rB*nx
-		ncy := cy + rB*ny
-		pA := fmt.Sprintf("%f,%f", ncx-halfNut*ux-nutHalfW*nx, ncy-halfNut*uy-nutHalfW*ny)
-		pB := fmt.Sprintf("%f,%f", ncx+halfNut*ux-nutHalfW*nx, ncy+halfNut*uy-nutHalfW*ny)
-		pC := fmt.Sprintf("%f,%f", ncx+halfNut*ux+nutHalfW*nx, ncy+halfNut*uy+nutHalfW*ny)
-		pD := fmt.Sprintf("%f,%f", ncx-halfNut*ux+nutHalfW*nx, ncy-halfNut*uy+nutHalfW*ny)
-
-		nutPoly := new(svg.Polygone)
-		layer.Polygones = append(layer.Polygones, nutPoly)
-		nutPoly.Name = prefix + suffix + "-HexSleeve"
-		nutPoly.Points = strings.Join([]string{pA, pB, pC, pD}, " ")
-		nutPoly.Presentation.Color = "#bcc6d0"
-		nutPoly.Presentation.FillOpacity = 0.95 * opacity
-		nutPoly.Presentation.Stroke = "#2b3a4a"
-		nutPoly.Presentation.StrokeWidth = 1.4
-		nutPoly.Presentation.StrokeOpacity = opacity
+		lbl0, lbl1 := "", ""
+		if withLabels {
+			lbl0 = "J0"
+			lbl1 = "J1"
+		}
+		drawJoint(prefix+suffix+"-J0", lbl0, x0, y0, opacity)
+		drawJoint(prefix+suffix+"-J1", lbl1, x1, y1, opacity)
 	}
 
-	drawQuickLinkAssembly("-Primary", j0X, j0Y, j1ConnX, j1Y, 1.0, true, false)
+	drawStrutAssembly("-Primary", j0X, j0Y, j1ConnX, j1Y, 1.0, true, false)
 
 	// If periodic wrapping placed j1ConnX outside the primary upper ribbon copy, also show the wrapped copy landing on j1PrimX.
 	if math.Abs(j1PrimX-j1ConnX) > 1e-2 {
 		shift := j1PrimX - j1ConnX
-		drawQuickLinkAssembly("-WrappedUpper", j0X+shift, j0Y, j1PrimX, j1Y, 0.55, true, true)
+		drawStrutAssembly("-WrappedUpper", j0X+shift, j0Y, j1PrimX, j1Y, 0.55, true, true)
 	}
 
 	circLen := kin.CircLen
 	if !vase2DDiagram.IsHiddenShiftedLeftGrowthCurve2DRibbon && circLen > 0 {
-		drawQuickLinkAssembly("-ShiftedLeft", j0X-circLen, j0Y, j1ConnX-circLen, j1Y, 0.7, false, false)
+		drawStrutAssembly("-ShiftedLeft", j0X-circLen, j0Y, j1ConnX-circLen, j1Y, 0.7, false, false)
 	}
 	if !vase2DDiagram.IsHiddenShiftedRightGrowthCurve2DRibbon && circLen > 0 {
-		drawQuickLinkAssembly("-ShiftedRight", j0X+circLen, j0Y, j1ConnX+circLen, j1Y, 0.7, false, false)
+		drawStrutAssembly("-ShiftedRight", j0X+circLen, j0Y, j1ConnX+circLen, j1Y, 0.7, false, false)
 	}
 
 	info := new(svg.Text)
 	layer.Texts = append(layer.Texts, info)
 	info.Name = prefix + "-Readout"
 	info.X = plant2DDiagram.OriginX + j0X - 20
-	info.Y = plant2DDiagram.OriginY - j0Y + 24
-	info.Content = fmt.Sprintf("Quick Link %s (L=%.1f, O=%.1fmm)  Slack(0): %.1f  Slack(1): %.2f  Crest lock: %.1fmm  Gate margin: +%.1fmm",
-		kin.QuickLinkLabel, kin.LinkInnerLength, kin.GateOpening, kin.SlackAtRot0, kin.SlackAtRot1, kin.OverCenterDropMM, kin.GateClearanceMargin)
+	info.Y = plant2DDiagram.OriginY - j0Y + 22
+	info.Content = fmt.Sprintf("Strut L: %.1f  Gap(0): %.2f  Gap(1): %.2f  Max lift: %.1f",
+		kin.StrutLength3D, kin.GapAtRot0, kin.GapAtRot1, kin.MaxLift)
 	info.Presentation.Color = "#2b3a4a"
 	info.Presentation.FillOpacity = 1.0
 }

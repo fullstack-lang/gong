@@ -1930,11 +1930,6 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.WidthKey = %f", tubevaseabstractIdent, tubevaseabstract.WidthKey))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeKeySize = %f", tubevaseabstractIdent, tubevaseabstract.RelativeKeySize))
 			values.WriteString(fmt.Sprintf("\n\t%s.MovieNbFrames = %d", tubevaseabstractIdent, tubevaseabstract.MovieNbFrames))
-			if tubevaseabstract.QuickLinkPreset.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.QuickLinkPreset = models.%s", tubevaseabstractIdent, tubevaseabstract.QuickLinkPreset.ToCodeString()))
-			} else {
-				values.WriteString(fmt.Sprintf("\n\t%s.QuickLinkPreset = \"\"", tubevaseabstractIdent))
-			}
 			values.WriteString(fmt.Sprintf("\n\t%s.IsAutomaticStruts = %t", tubevaseabstractIdent, tubevaseabstract.IsAutomaticStruts))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutBottomJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutBottomJointPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutTopJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutTopJointPos))
@@ -4288,11 +4283,6 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.WidthKey = %f", tubevaseabstractIdent, tubevaseabstract.WidthKey))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeKeySize = %f", tubevaseabstractIdent, tubevaseabstract.RelativeKeySize))
 			values.WriteString(fmt.Sprintf("\n\t%s.MovieNbFrames = %d", tubevaseabstractIdent, tubevaseabstract.MovieNbFrames))
-			if tubevaseabstract.QuickLinkPreset.ToCodeString() != "" {
-				values.WriteString(fmt.Sprintf("\n\t%s.QuickLinkPreset = phylla.%s", tubevaseabstractIdent, tubevaseabstract.QuickLinkPreset.ToCodeString()))
-			} else {
-				values.WriteString(fmt.Sprintf("\n\t%s.QuickLinkPreset = \"\"", tubevaseabstractIdent))
-			}
 			values.WriteString(fmt.Sprintf("\n\t%s.IsAutomaticStruts = %t", tubevaseabstractIdent, tubevaseabstract.IsAutomaticStruts))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutBottomJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutBottomJointPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutTopJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutTopJointPos))
@@ -8379,8 +8369,6 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallField(stage *Stage, fieldN
 		res = __gong__marshallFloat(ident, "RelativeKeySize", tubevaseabstract.RelativeKeySize)
 	case "MovieNbFrames":
 		res = __gong__marshallInt(ident, "MovieNbFrames", tubevaseabstract.MovieNbFrames)
-	case "QuickLinkPreset":
-		res = __gong__marshallEnumString(ident, "QuickLinkPreset", tubevaseabstract.QuickLinkPreset.ToCodeString())
 	case "IsAutomaticStruts":
 		res = __gong__marshallBool(ident, "IsAutomaticStruts", tubevaseabstract.IsAutomaticStruts)
 	case "StrutBottomJointPos":
@@ -11142,7 +11130,6 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallAllFields(stage *Stage) (i
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "WidthKey"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeKeySize"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "MovieNbFrames"))
-		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "QuickLinkPreset"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "IsAutomaticStruts"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutBottomJointPos"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutTopJointPos"))

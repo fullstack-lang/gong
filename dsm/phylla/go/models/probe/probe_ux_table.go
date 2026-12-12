@@ -6343,11 +6343,6 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "QuickLinkPreset"
-		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
-	}
-	{
-		col := new(table_models.DisplayedColumn)
 		col.Name = "IsAutomaticStruts"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -6703,12 +6698,6 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "MovieNbFrames"}
 			cell.CellInt = &table_models.CellInt{Value: int(structInstance.MovieNbFrames)}
-			row.Cells = append(row.Cells, cell)
-		}
-
-		{
-			cell := &table_models.Cell{Name: "QuickLinkPreset"}
-			cell.CellString = &table_models.CellString{Value: fmt.Sprintf("%v", structInstance.QuickLinkPreset)}
 			row.Cells = append(row.Cells, cell)
 		}
 

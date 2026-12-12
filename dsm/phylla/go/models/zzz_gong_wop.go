@@ -3406,8 +3406,6 @@ type TubeVaseAbstract_WOP struct {
 
 	MovieNbFrames int
 
-	QuickLinkPreset QuickLinkPreset
-
 	IsAutomaticStruts bool
 
 	StrutBottomJointPos float64
@@ -3470,7 +3468,6 @@ func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
 	to.WidthKey = from.WidthKey
 	to.RelativeKeySize = from.RelativeKeySize
 	to.MovieNbFrames = from.MovieNbFrames
-	to.QuickLinkPreset = from.QuickLinkPreset
 	to.IsAutomaticStruts = from.IsAutomaticStruts
 	to.StrutBottomJointPos = from.StrutBottomJointPos
 	to.StrutTopJointPos = from.StrutTopJointPos

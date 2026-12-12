@@ -15620,9 +15620,6 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	if tubevaseabstract.MovieNbFrames != tubevaseabstractOther.MovieNbFrames {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "MovieNbFrames"))
 	}
-	if tubevaseabstract.QuickLinkPreset != tubevaseabstractOther.QuickLinkPreset {
-		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "QuickLinkPreset"))
-	}
 	if tubevaseabstract.IsAutomaticStruts != tubevaseabstractOther.IsAutomaticStruts {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "IsAutomaticStruts"))
 	}

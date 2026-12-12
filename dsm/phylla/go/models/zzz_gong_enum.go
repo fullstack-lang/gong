@@ -428,151 +428,6 @@ func (planttype PlantType) CodeValues() (res []string) {
 	return
 }
 
-// Utility function for QuickLinkPreset
-// if enum values are string, it is stored with the value
-// if enum values are int, they are stored with the code of the value
-func (quicklinkpreset QuickLinkPreset) ToString() (res string) {
-
-	// migration of former implementation of enum
-	switch quicklinkpreset {
-	// insertion code per enum code
-	case QuickLinkAuto:
-		res = "Auto (Nearest GO)"
-	case QuickLinkGO3_0:
-		res = "3.0 mm GO (L=33.5, O=8.5)"
-	case QuickLinkGO3_5:
-		res = "3.5 mm GO (L=39.0, O=10.0)"
-	case QuickLinkGO4_0:
-		res = "4.0 mm GO (L=45.0, O=11.5)"
-	case QuickLinkGO5_0:
-		res = "5.0 mm GO (L=52.0, O=13.0)"
-	case QuickLinkGO6_0:
-		res = "6.0 mm GO (L=64.0, O=14.5)"
-	case QuickLinkGO8_0:
-		res = "8.0 mm GO (L=86.0, O=17.5)"
-	case QuickLinkGO10_0:
-		res = "10.0 mm GO (L=105.0, O=20.5)"
-	}
-	return
-}
-
-func (quicklinkpreset *QuickLinkPreset) FromString(input string) (err error) {
-
-	switch input {
-	// insertion code per enum code
-	case "Auto (Nearest GO)":
-		*quicklinkpreset = QuickLinkAuto
-		return
-	case "3.0 mm GO (L=33.5, O=8.5)":
-		*quicklinkpreset = QuickLinkGO3_0
-		return
-	case "3.5 mm GO (L=39.0, O=10.0)":
-		*quicklinkpreset = QuickLinkGO3_5
-		return
-	case "4.0 mm GO (L=45.0, O=11.5)":
-		*quicklinkpreset = QuickLinkGO4_0
-		return
-	case "5.0 mm GO (L=52.0, O=13.0)":
-		*quicklinkpreset = QuickLinkGO5_0
-		return
-	case "6.0 mm GO (L=64.0, O=14.5)":
-		*quicklinkpreset = QuickLinkGO6_0
-		return
-	case "8.0 mm GO (L=86.0, O=17.5)":
-		*quicklinkpreset = QuickLinkGO8_0
-		return
-	case "10.0 mm GO (L=105.0, O=20.5)":
-		*quicklinkpreset = QuickLinkGO10_0
-		return
-	default:
-		return errUnkownEnum
-	}
-}
-
-func (quicklinkpreset *QuickLinkPreset) FromCodeString(input string) (err error) {
-
-	switch input {
-	// insertion code per enum code
-	case "QuickLinkAuto":
-		*quicklinkpreset = QuickLinkAuto
-	case "QuickLinkGO3_0":
-		*quicklinkpreset = QuickLinkGO3_0
-	case "QuickLinkGO3_5":
-		*quicklinkpreset = QuickLinkGO3_5
-	case "QuickLinkGO4_0":
-		*quicklinkpreset = QuickLinkGO4_0
-	case "QuickLinkGO5_0":
-		*quicklinkpreset = QuickLinkGO5_0
-	case "QuickLinkGO6_0":
-		*quicklinkpreset = QuickLinkGO6_0
-	case "QuickLinkGO8_0":
-		*quicklinkpreset = QuickLinkGO8_0
-	case "QuickLinkGO10_0":
-		*quicklinkpreset = QuickLinkGO10_0
-	default:
-		err = errUnkownEnum
-	}
-	return
-}
-
-func (quicklinkpreset *QuickLinkPreset) ToCodeString() (res string) {
-
-	switch *quicklinkpreset {
-	// insertion code per enum code
-	case QuickLinkAuto:
-		res = "QuickLinkAuto"
-	case QuickLinkGO3_0:
-		res = "QuickLinkGO3_0"
-	case QuickLinkGO3_5:
-		res = "QuickLinkGO3_5"
-	case QuickLinkGO4_0:
-		res = "QuickLinkGO4_0"
-	case QuickLinkGO5_0:
-		res = "QuickLinkGO5_0"
-	case QuickLinkGO6_0:
-		res = "QuickLinkGO6_0"
-	case QuickLinkGO8_0:
-		res = "QuickLinkGO8_0"
-	case QuickLinkGO10_0:
-		res = "QuickLinkGO10_0"
-	}
-	return
-}
-
-func (quicklinkpreset QuickLinkPreset) Codes() (res []string) {
-
-	res = make([]string, 0)
-
-	// insertion code per enum code
-	res = append(res, "QuickLinkAuto")
-	res = append(res, "QuickLinkGO3_0")
-	res = append(res, "QuickLinkGO3_5")
-	res = append(res, "QuickLinkGO4_0")
-	res = append(res, "QuickLinkGO5_0")
-	res = append(res, "QuickLinkGO6_0")
-	res = append(res, "QuickLinkGO8_0")
-	res = append(res, "QuickLinkGO10_0")
-
-	return
-}
-
-func (quicklinkpreset QuickLinkPreset) CodeValues() (res []string) {
-
-	res = make([]string, 0)
-
-	// insertion code per enum code
-	res = append(res, "Auto (Nearest GO)")
-	res = append(res, "3.0 mm GO (L=33.5, O=8.5)")
-	res = append(res, "3.5 mm GO (L=39.0, O=10.0)")
-	res = append(res, "4.0 mm GO (L=45.0, O=11.5)")
-	res = append(res, "5.0 mm GO (L=52.0, O=13.0)")
-	res = append(res, "6.0 mm GO (L=64.0, O=14.5)")
-	res = append(res, "8.0 mm GO (L=86.0, O=17.5)")
-	res = append(res, "10.0 mm GO (L=105.0, O=20.5)")
-
-	return
-}
-
 // Utility function for RaytraceSceneKind
 // if enum values are string, it is stored with the value
 // if enum values are int, they are stored with the code of the value
@@ -870,6 +725,8 @@ func (stlexportpart STLExportPart) ToInt() (res int) {
 		res = 3
 	case STLExportVaseTrapezeBaseAndFirstRing:
 		res = 4
+	case STLExportStrut:
+		res = 5
 	}
 	return
 }
@@ -893,6 +750,9 @@ func (stlexportpart *STLExportPart) FromInt(input int) (err error) {
 	case 4:
 		*stlexportpart = STLExportVaseTrapezeBaseAndFirstRing
 		return
+	case 5:
+		*stlexportpart = STLExportStrut
+		return
 	default:
 		return errUnkownEnum
 	}
@@ -912,6 +772,8 @@ func (stlexportpart *STLExportPart) FromCodeString(input string) (err error) {
 		*stlexportpart = STLExportBottomRing
 	case "STLExportVaseTrapezeBaseAndFirstRing":
 		*stlexportpart = STLExportVaseTrapezeBaseAndFirstRing
+	case "STLExportStrut":
+		*stlexportpart = STLExportStrut
 	default:
 		err = errUnkownEnum
 	}
@@ -932,6 +794,8 @@ func (stlexportpart *STLExportPart) ToCodeString() (res string) {
 		res = "STLExportBottomRing"
 	case STLExportVaseTrapezeBaseAndFirstRing:
 		res = "STLExportVaseTrapezeBaseAndFirstRing"
+	case STLExportStrut:
+		res = "STLExportStrut"
 	}
 	return
 }
@@ -946,6 +810,7 @@ func (stlexportpart STLExportPart) Codes() (res []string) {
 	res = append(res, "STLExportOneRing")
 	res = append(res, "STLExportBottomRing")
 	res = append(res, "STLExportVaseTrapezeBaseAndFirstRing")
+	res = append(res, "STLExportStrut")
 
 	return
 }
@@ -960,6 +825,7 @@ func (stlexportpart STLExportPart) CodeValues() (res []int) {
 	res = append(res, 2)
 	res = append(res, 3)
 	res = append(res, 4)
+	res = append(res, 5)
 
 	return
 }

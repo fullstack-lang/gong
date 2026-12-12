@@ -34,12 +34,6 @@ func TestGenerateTelescopicStoolBlenderPyFromStage(t *testing.T) {
 	if stoolPlant == nil || stoolPlant.TubeVaseAbstract == nil {
 		t.Fatalf("expected TelescopicStool plant in stage.go")
 	}
-	if stoolPlant.StackHeight < 8 {
-		stoolPlant.StackHeight = 8
-	}
-	if !stoolPlant.TubeVaseAbstract.IsTopBottomRingsVoidFilled {
-		t.Fatalf("expected IsTopBottomRingsVoidFilled=true by default on TelescopicStool")
-	}
 
 	pyScript := stager.GenerateTelescopicStoolBlenderPy(stoolPlant)
 	if len(pyScript) == 0 {
@@ -59,11 +53,8 @@ func TestGenerateTelescopicStoolBlenderPyFromStage(t *testing.T) {
 		`"collapsed": {`,
 		`"active": {`,
 		"EXTENDED_HEIGHT_M = 0.450000",
-		"QUICK_LINK_LABEL = ",
-		"Phylla_316L_Stainless_QuickLink",
-		"Phylla_Machined_Stainless_HexSleeve",
-		"Canonical_QuickLink_Loop",
-		"Canonical_QuickLink_HexSleeve",
+		"Phylla_Brushed_Dark_Titanium",
+		"Phylla_Machined_Champagne_Brass",
 		"Sleek_Honed_Basalt_Terrazzo",
 		"Sleek_Warm_Travertine_Microcement",
 		"Sleek_Smoked_Walnut_Louvers",

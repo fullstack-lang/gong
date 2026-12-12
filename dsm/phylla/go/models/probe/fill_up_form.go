@@ -688,7 +688,6 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("WidthKey", inst.WidthKey, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RelativeKeySize", inst.RelativeKeySize, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("MovieNbFrames", inst.MovieNbFrames, probe.formStage, formGroup)
-		StageSetEnumStringFieldToForm("QuickLinkPreset", inst.QuickLinkPreset, formGroup, probe.formStage)
 		StageSetBasicFieldtoForm("IsAutomaticStruts", inst.IsAutomaticStruts, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("StrutBottomJointPos", inst.StrutBottomJointPos, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("StrutTopJointPos", inst.StrutTopJointPos, probe.formStage, formGroup)

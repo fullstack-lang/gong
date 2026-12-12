@@ -31036,11 +31036,6 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 			GongFieldValueType: GongFieldValueTypeInt,
 		},
 		{
-			Name:                 "QuickLinkPreset",
-			GongFieldValueType:   GongFieldValueTypeString,
-			TargetGongstructName: "QuickLinkPreset",
-		},
-		{
 			Name:               "IsAutomaticStruts",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
@@ -37105,9 +37100,6 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 		res.valueString = fmt.Sprintf("%d", tubevaseabstract.MovieNbFrames)
 		res.valueInt = tubevaseabstract.MovieNbFrames
 		res.GongFieldValueType = GongFieldValueTypeInt
-	case "QuickLinkPreset":
-		enum := tubevaseabstract.QuickLinkPreset
-		res.valueString = enum.ToCodeString()
 	case "IsAutomaticStruts":
 		res.valueString = fmt.Sprintf("%t", tubevaseabstract.IsAutomaticStruts)
 		res.valueBool = tubevaseabstract.IsAutomaticStruts

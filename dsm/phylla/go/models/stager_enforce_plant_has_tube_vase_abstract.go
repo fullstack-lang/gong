@@ -9,7 +9,6 @@ func (stager *Stager) enforcePlantHasTubeVaseAbstract() (needCommit bool) {
 				va := (&TubeVaseAbstract{
 					Name:                       plant.Name + "-TubeVaseAbstract",
 					RibbonVerticalScale:        1.0,
-					QuickLinkPreset:            QuickLinkAuto,
 					IsAutomaticStruts:          true,
 					IsTopBottomRingsVoidFilled: true,
 					RelativeStrutDiameter:      DefaultTelescopicStoolRelativeStrutDiameter,
