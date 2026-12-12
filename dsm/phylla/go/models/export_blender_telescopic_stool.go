@@ -25,8 +25,9 @@ type telescopicPoseLayer struct {
 type telescopicPoseStrut struct {
 	layerIndex int
 	repIndex   int
-	j0         [3]float64
-	j1         [3]float64
+	j0         [3]float64 // lower hole center (Three.js coordinates, mm)
+	j1         [3]float64 // upper hole center (Three.js coordinates, mm)
+	w          [3]float64 // link plane outward horizontal unit vector (Three.js coordinates)
 }
 
 type telescopicBlenderPose struct {
@@ -161,8 +162,8 @@ func writePyTelescopicPoseDict(
 		j1y := -st.j1[2] * normScaleMMToM
 		j1z := (st.j1[1] - minFloorY) * normScaleMMToM
 		sb.WriteString(fmt.Sprintf(
-			"            {\"layer\": %d, \"rep\": %d, \"j0\": (%.6f, %.6f, %.6f), \"j1\": (%.6f, %.6f, %.6f)},\n",
-			st.layerIndex, st.repIndex, j0x, j0y, j0z, j1x, j1y, j1z,
+			"            {\"layer\": %d, \"rep\": %d, \"j0\": (%.6f, %.6f, %.6f), \"j1\": (%.6f, %.6f, %.6f), \"w\": (%.6f, %.6f, %.6f)},\n",
+			st.layerIndex, st.repIndex, j0x, j0y, j0z, j1x, j1y, j1z, st.w[0], -st.w[2], st.w[1],
 		))
 	}
 	sb.WriteString("        ],\n")
@@ -297,11 +298,16 @@ func generateTelescopicStoolBlenderPy(plant *PlantAbstract, precision RenderingP
 			for h := 0; h < nRings-1; h++ {
 				for rep := range kin.RadialReps {
 					_, j0, _, j1 := kin.Joint3DPositions(dxs[h], dys[h], dxs[h+1], dys[h+1], rep)
+					_, _, w, _, okFrame := LinkFrame3D(j0, j1)
+					if !okFrame {
+						continue
+					}
 					pose.struts = append(pose.struts, telescopicPoseStrut{
 						layerIndex: h,
 						repIndex:   rep,
 						j0:         j0,
 						j1:         j1,
+						w:          w,
 					})
 				}
 			}
@@ -371,7 +377,8 @@ func generateTelescopicStoolBlenderPy(plant *PlantAbstract, precision RenderingP
 	const targetExtendedHeightM = 0.450
 	const maxOuterDiameterM = 0.480
 	rawExtendedHeightMM := math.Max(poseExtended.heightMM, 1.0)
-	rawOuterDiameterMM := math.Max(2.0*(kin.JointR+kin.SocketOuterRadius), 2.0*kin.OuterR)
+	linkGeom := kin.ResolveSplitLinkGeometry()
+	rawOuterDiameterMM := math.Max(2.0*(kin.JointR+kin.LinkOuterOffset+linkGeom.LatchRadius), 2.0*kin.OuterR)
 	normScaleMMToM := targetExtendedHeightM / rawExtendedHeightMM
 	if diamScale := maxOuterDiameterM / math.Max(rawOuterDiameterMM, 1.0); diamScale < normScaleMMToM {
 		normScaleMMToM = diamScale
@@ -383,8 +390,8 @@ func generateTelescopicStoolBlenderPy(plant *PlantAbstract, precision RenderingP
 	outerRadiusM := kin.OuterR * normScaleMMToM
 	innerRadiusM := kin.GlobalR * normScaleMMToM
 	jointRadiusM := kin.JointR * normScaleMMToM
-	strutRodRadiusM := kin.StrutRadius * normScaleMMToM
-	ballRadiusM := kin.BallRadius * normScaleMMToM
+	linkWireRadiusM := kin.LinkWireRadius * normScaleMMToM
+	holeThroatRadiusM := kin.HoleThroatRadius * normScaleMMToM
 
 	precision = NormalizeRenderingPrecision(precision)
 	resX := precision.ScaleResolution(1600)
@@ -407,8 +414,8 @@ Plant: %s (N=%d, M=%d, StackHeight=%d, RadialReps=%d, Angle=%.1f°, Side=%.1f mm
 
 Design & Sleek Environment Overview:
   • Single high-impact editorial PNG (<slug>_sleek_telescopic_stool.png) rendered in Blender Cycles (4.x / 5.x LTS).
-  • Showcases the kinetic phyllotactic Telescopic Stool with exterior slotted spherical C-cup sockets,
-    brushed dark-titanium connecting struts, and machined champagne-brass ball joints:
+  • Showcases the kinetic phyllotactic Telescopic Stool with chamfered radial through-holes and
+    brushed dark-titanium snap-fit split links connecting consecutive rings:
       - Hero deployed & active telescopic state(s) normalized to ergonomic 450 mm seating scale,
         paired with its compact nested collapsed state so the full telescopic kinematics read at a glance.
       - Rings shaded in each layer's exact Phylla designer palette color (ColorCombination=%d) with crisp
@@ -466,8 +473,8 @@ ACTIVE_HEIGHT_M = %.6f
 INNER_RADIUS_M = %.6f
 OUTER_RADIUS_M = %.6f
 JOINT_RADIUS_M = %.6f
-STRUT_ROD_RADIUS_M = %.6f
-BALL_JOINT_RADIUS_M = %.6f
+LINK_WIRE_RADIUS_M = %.6f
+HOLE_THROAT_RADIUS_M = %.6f
 HERO_YAW_RAD = %.6f
 
 `,
@@ -478,7 +485,7 @@ HERO_YAW_RAD = %.6f
 		string(precision), resX, resY, cyclesSamples,
 		stackHeight, kin.RadialReps, vase.ColorCombination, transparency, activeRatio,
 		extendedHeightM, collapsedHeightM, activeHeightM,
-		innerRadiusM, outerRadiusM, jointRadiusM, strutRodRadiusM, ballRadiusM, heroYawRad,
+		innerRadiusM, outerRadiusM, jointRadiusM, linkWireRadiusM, holeThroatRadiusM, heroYawRad,
 	))
 
 	if stackHeight == 1 {
@@ -492,6 +499,35 @@ HERO_YAW_RAD = %.6f
 		writePyTelescopicCanonicalMesh(&sb, "RING_TOP", topMesh, minFloorY, normScaleMMToM)
 		sb.WriteString("RING_SINGLE_VERTS, RING_SINGLE_FACES = RING_BOTTOM_VERTS, RING_BOTTOM_FACES\n\n")
 	}
+
+	// Canonical snap-fit split link mesh in link-local (a, b, z) coordinates [m]; posed in Python
+	// with the frame (u = J0->J1, w = outward bisector, n = u x w) at J0.
+	sb.WriteString("LINK_VERTS = [\n")
+	var linkFaces [][3]int
+	linkVIdx := map[[3]int64]int{}
+	nLinkVerts := 0
+	EmitSplitLinkFacets(linkGeom, false, func(v1, v2, v3 [3]float64) {
+		var ids [3]int
+		for q, v := range [3][3]float64{v1, v2, v3} {
+			key := [3]int64{int64(math.Round(v[0] * 1e4)), int64(math.Round(v[1] * 1e4)), int64(math.Round(v[2] * 1e4))}
+			idx, ok := linkVIdx[key]
+			if !ok {
+				idx = nLinkVerts
+				linkVIdx[key] = idx
+				nLinkVerts++
+				sb.WriteString(fmt.Sprintf("    (%.6f, %.6f, %.6f),\n", v[0]*normScaleMMToM, v[1]*normScaleMMToM, v[2]*normScaleMMToM))
+			}
+			ids[q] = idx
+		}
+		if ids[0] != ids[1] && ids[1] != ids[2] && ids[2] != ids[0] {
+			linkFaces = append(linkFaces, ids)
+		}
+	})
+	sb.WriteString("]\n\nLINK_FACES = [\n")
+	for _, f := range linkFaces {
+		sb.WriteString(fmt.Sprintf("    (%d, %d, %d),\n", f[0], f[1], f[2]))
+	}
+	sb.WriteString("]\n\n")
 
 	sb.WriteString("TELESCOPIC_POSES = {\n")
 	writePyTelescopicPoseDict(&sb, "active", poseActive, minFloorY, normScaleMMToM)
@@ -1022,7 +1058,7 @@ def create_simple_pbr_material(name, base_rgba, metallic=0.0, roughness=0.4, tra
 
 
 # ==============================================================================
-# TELESCOPIC STOOL ASSEMBLY BUILDER (RINGS + SLOTTED C-CUPS + BALL-STRUTS)
+# TELESCOPIC STOOL ASSEMBLY BUILDER (RINGS WITH RADIAL HOLES + SNAP-FIT SPLIT LINKS)
 # ==============================================================================
 
 def build_telescopic_stool_assembly(prefix, pose_key, base_xy, yaw_rad, col_target, mesh_bank, mat_titanium, mat_brass):
@@ -1035,7 +1071,7 @@ def build_telescopic_stool_assembly(prefix, pose_key, base_xy, yaw_rad, col_targ
     parent_empty.rotation_euler = (0.0, 0.0, yaw_rad)
     col_target.objects.link(parent_empty)
 
-    # 1. Stacked wave rings with exterior slotted spherical C-cup sockets
+    # 1. Stacked wave rings with chamfered radial link holes
     for layer in pose["layers"]:
         r_idx = layer["ring_index"]
         m_kind = layer["mesh"]
@@ -1055,43 +1091,33 @@ def build_telescopic_stool_assembly(prefix, pose_key, base_xy, yaw_rad, col_targ
         obj.location = (0.0, 0.0, layer["dz_m"])
         obj.rotation_euler = (0.0, 0.0, layer["rot_z_rad"])
 
-    # 2. Exterior precision titanium connecting rods & champagne-brass spherical ball joints
-    if SHOW_STRUTS and pose["struts"]:
-        ball_mesh = mesh_bank["ball"]
-        r_ball = max(BALL_JOINT_RADIUS_M, 0.001)
-        r_rod = min(max(STRUT_ROD_RADIUS_M, 0.0005), 0.84 * r_ball)
-        neck_offset = math.sqrt(max(0.0, r_ball * r_ball - r_rod * r_rod))
-
+    # 2. Snap-fit split links threaded through the radial ring holes
+    if SHOW_STRUTS and pose["struts"] and mesh_bank.get("link") is not None:
+        link_mesh = mesh_bank["link"]
         for st in pose["struts"]:
             h_idx = st["layer"]
             rep_idx = st["rep"]
             p0 = Vector(st["j0"])
             p1 = Vector(st["j1"])
-
-            for tag, pt in (("J0", p0), ("J1", p1)):
-                b_obj = bpy.data.objects.new(f"{prefix}_Ball_h{h_idx:02d}_r{rep_idx}_{tag}", ball_mesh)
-                col_target.objects.link(b_obj)
-                b_obj.parent = parent_empty
-                b_obj.location = (pt.x, pt.y, pt.z)
-
-            span = p1 - p0
-            span_len = span.length
-            if span_len > 2.05 * neck_offset:
-                d_unit = span / span_len
-                rod_p0 = p0 + d_unit * (0.94 * neck_offset)
-                rod_p1 = p1 - d_unit * (0.94 * neck_offset)
-            else:
-                rod_p0, rod_p1 = p0, p1
-
-            rod_obj = add_cylinder_rod(
-                f"{prefix}_Strut_h{h_idx:02d}_r{rep_idx}",
-                rod_p0, rod_p1,
-                r_rod, r_rod, 18,
-                col_target, mat_titanium,
-                cap_ends=False,
-            )
-            if rod_obj is not None:
-                rod_obj.parent = parent_empty
+            u = p1 - p0
+            if u.length < 1e-9:
+                continue
+            u.normalize()
+            w = Vector(st["w"])
+            w = w - u * w.dot(u)
+            if w.length < 1e-9:
+                continue
+            w.normalize()
+            n = u.cross(w)
+            l_obj = bpy.data.objects.new(f"{prefix}_SplitLink_h{h_idx:02d}_r{rep_idx}", link_mesh)
+            col_target.objects.link(l_obj)
+            l_obj.parent = parent_empty
+            l_obj.matrix_basis = Matrix((
+                (u.x, w.x, n.x, p0.x),
+                (u.y, w.y, n.y, p0.y),
+                (u.z, w.z, n.z, p0.z),
+                (0.0, 0.0, 0.0, 1.0),
+            ))
 
     return parent_empty
 
@@ -1102,13 +1128,13 @@ def populate_telescopic_stools(col_stools):
         "middle": build_clean_cad_mesh("Canonical_Middle_Ring", RING_MIDDLE_VERTS, RING_MIDDLE_FACES, sharp_angle_deg=36.0),
         "top": build_clean_cad_mesh("Canonical_Top_Ring", RING_TOP_VERTS, RING_TOP_FACES, sharp_angle_deg=36.0),
         "single": build_clean_cad_mesh("Canonical_Single_Ring", RING_SINGLE_VERTS, RING_SINGLE_FACES, sharp_angle_deg=36.0),
-        "ball": build_uv_sphere_mesh("Canonical_Ball_Joint", max(BALL_JOINT_RADIUS_M, 0.0012), n_lon=26, n_lat=18),
+        "link": build_clean_cad_mesh("Canonical_Split_Link", LINK_VERTS, LINK_FACES, sharp_angle_deg=60.0),
     }
 
     mat_titanium = create_brushed_titanium_strut_material()
     mat_brass = create_champagne_brass_ball_material()
-    if mesh_bank["ball"] is not None:
-        mesh_bank["ball"].materials.append(mat_brass)
+    if mesh_bank["link"] is not None:
+        mesh_bank["link"].materials.append(mat_titanium)
 
     if not SHOW_COMPANION_STATES or STACK_HEIGHT <= 1:
         hero_pose = "extended" if ACTIVE_ROTATION_RATIO < 0.02 else "active"

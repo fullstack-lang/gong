@@ -245,15 +245,17 @@ func (stager *Stager) ux_slider() {
 		}
 
 		if plant.PlantType == TelescopicStool {
-			form.StartAccordion(stager.sliderStage, formGroup, "Struts & Joints", true)
-			form.AppendCheckBox(stager.sliderStage, formGroup, "Automatic Strut Joints", &plant.TubeVaseAbstract.IsAutomaticStruts, onUpdate)
+			form.StartAccordion(stager.sliderStage, formGroup, "Holes & Split Links", true)
+			form.AppendCheckBox(stager.sliderStage, formGroup, "Automatic Hole Positions", &plant.TubeVaseAbstract.IsAutomaticStruts, onUpdate)
 			if !plant.TubeVaseAbstract.IsAutomaticStruts {
-				form.AppendSlider(stager.sliderStage, formGroup, "Bottom Joint Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutBottomJointPos, onUpdate)
-				form.AppendSlider(stager.sliderStage, formGroup, "Top Joint Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutTopJointPos, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Bottom Hole Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutBottomJointPos, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Top Hole Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutTopJointPos, onUpdate)
 			}
-			form.AppendSlider(stager.sliderStage, formGroup, "Strut Rel Diameter", 0.005, 0.08, 0.002, &plant.TubeVaseAbstract.RelativeStrutDiameter, onUpdate)
-			form.AppendSlider(stager.sliderStage, formGroup, "Socket Clearance", 0.05, 1.50, 0.02, &plant.TubeVaseAbstract.StrutHoleClearance, onUpdate)
-			form.AppendSlider(stager.sliderStage, formGroup, "Socket Snap Lip", 0.00, 1.20, 0.02, &plant.TubeVaseAbstract.StrutSnapInterference, onUpdate)
+			form.AppendSlider(stager.sliderStage, formGroup, "Link Diameter (mm)", 2.0, 20.0, 0.1, &plant.TubeVaseAbstract.LinkCrossSectionDiameter, onUpdate)
+			form.AppendSlider(stager.sliderStage, formGroup, "Hole Clearance (mm)", 0.2, 4.0, 0.05, &plant.TubeVaseAbstract.LinkHoleClearance, onUpdate)
+			form.AppendSlider(stager.sliderStage, formGroup, "Snap Tolerance (mm)", 0.05, 1.2, 0.01, &plant.TubeVaseAbstract.LinkSnapTolerance, onUpdate)
+			form.AppendSlider(stager.sliderStage, formGroup, "Hole Chamfer (mm)", 0.5, 1.6, 0.05, &plant.TubeVaseAbstract.LinkHoleChamfer, onUpdate)
+			form.AppendCheckBox(stager.sliderStage, formGroup, "Export Link Laid Flat", &plant.TubeVaseAbstract.IsLinkExportLaidFlat, onUpdate)
 		}
 
 		if plant.PlantType.IsCylindricalRingStack() {

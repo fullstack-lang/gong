@@ -2897,12 +2897,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.StrutBottomJointPos = GongExtractFloat(rhs)
 					case "StrutTopJointPos":
 						inst.StrutTopJointPos = GongExtractFloat(rhs)
-					case "RelativeStrutDiameter":
-						inst.RelativeStrutDiameter = GongExtractFloat(rhs)
-					case "StrutHoleClearance":
-						inst.StrutHoleClearance = GongExtractFloat(rhs)
-					case "StrutSnapInterference":
-						inst.StrutSnapInterference = GongExtractFloat(rhs)
+					case "LinkCrossSectionDiameter":
+						inst.LinkCrossSectionDiameter = GongExtractFloat(rhs)
+					case "LinkHoleClearance":
+						inst.LinkHoleClearance = GongExtractFloat(rhs)
+					case "LinkSnapTolerance":
+						inst.LinkSnapTolerance = GongExtractFloat(rhs)
+					case "LinkHoleChamfer":
+						inst.LinkHoleChamfer = GongExtractFloat(rhs)
+					case "IsLinkExportLaidFlat":
+						inst.IsLinkExportLaidFlat = GongExtractBool(rhs)
 					}
 				case *Vase2DDiagram:
 					switch fieldName {
@@ -7812,12 +7816,16 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.StrutBottomJointPos = GongExtractFloat(valueExpr)
 	case "StrutTopJointPos":
 		instance.StrutTopJointPos = GongExtractFloat(valueExpr)
-	case "RelativeStrutDiameter":
-		instance.RelativeStrutDiameter = GongExtractFloat(valueExpr)
-	case "StrutHoleClearance":
-		instance.StrutHoleClearance = GongExtractFloat(valueExpr)
-	case "StrutSnapInterference":
-		instance.StrutSnapInterference = GongExtractFloat(valueExpr)
+	case "LinkCrossSectionDiameter":
+		instance.LinkCrossSectionDiameter = GongExtractFloat(valueExpr)
+	case "LinkHoleClearance":
+		instance.LinkHoleClearance = GongExtractFloat(valueExpr)
+	case "LinkSnapTolerance":
+		instance.LinkSnapTolerance = GongExtractFloat(valueExpr)
+	case "LinkHoleChamfer":
+		instance.LinkHoleChamfer = GongExtractFloat(valueExpr)
+	case "IsLinkExportLaidFlat":
+		instance.IsLinkExportLaidFlat = GongExtractBool(valueExpr)
 	case "PerpendicularVectorGridHalfway":
 		GongUnmarshallPointer(&instance.PerpendicularVectorGridHalfway, valueExpr, identifierMap)
 	case "TopStartArcShapeGrid":

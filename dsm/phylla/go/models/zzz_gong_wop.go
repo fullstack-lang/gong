@@ -3412,11 +3412,15 @@ type TubeVaseAbstract_WOP struct {
 
 	StrutTopJointPos float64
 
-	RelativeStrutDiameter float64
+	LinkCrossSectionDiameter float64
 
-	StrutHoleClearance float64
+	LinkHoleClearance float64
 
-	StrutSnapInterference float64
+	LinkSnapTolerance float64
+
+	LinkHoleChamfer float64
+
+	IsLinkExportLaidFlat bool
 }
 
 func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
@@ -3471,9 +3475,11 @@ func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
 	to.IsAutomaticStruts = from.IsAutomaticStruts
 	to.StrutBottomJointPos = from.StrutBottomJointPos
 	to.StrutTopJointPos = from.StrutTopJointPos
-	to.RelativeStrutDiameter = from.RelativeStrutDiameter
-	to.StrutHoleClearance = from.StrutHoleClearance
-	to.StrutSnapInterference = from.StrutSnapInterference
+	to.LinkCrossSectionDiameter = from.LinkCrossSectionDiameter
+	to.LinkHoleClearance = from.LinkHoleClearance
+	to.LinkSnapTolerance = from.LinkSnapTolerance
+	to.LinkHoleChamfer = from.LinkHoleChamfer
+	to.IsLinkExportLaidFlat = from.IsLinkExportLaidFlat
 }
 
 type Vase2DDiagram_WOP struct {

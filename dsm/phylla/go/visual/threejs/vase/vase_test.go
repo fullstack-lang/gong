@@ -2415,7 +2415,7 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 
 	var stoolPlant *models.PlantAbstract
 	for plant := range stage.PlantAbstracts {
-		if plant.Name == "Telescopic stool" {
+		if plant.PlantType == models.TelescopicStool && stoolPlantCandidate(plant) {
 			plant.IsSelected = true
 			stoolPlant = plant
 		} else {
@@ -2434,8 +2434,8 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 	if !vase.IsAutomaticStruts {
 		t.Fatalf("expected IsAutomaticStruts=true by default for Telescopic stool")
 	}
-	if vase.RelativeStrutDiameter <= 0 {
-		t.Fatalf("expected positive RelativeStrutDiameter, got %.4f", vase.RelativeStrutDiameter)
+	if vase.LinkCrossSectionDiameter <= 0 {
+		t.Fatalf("expected positive LinkCrossSectionDiameter, got %.4f", vase.LinkCrossSectionDiameter)
 	}
 
 	kin := models.ComputeTelescopicStoolStrutKinematics(stoolPlant)
@@ -2453,8 +2453,8 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 		t.Fatalf("expected optimal struts to seat flush at r=0 and r=1, got GapAtRot0=%.4f GapAtRot1=%.4f",
 			kin.GapAtRot0, kin.GapAtRot1)
 	}
-	if !(kin.JointR > kin.OuterR+kin.StrutRadius) {
-		t.Fatalf("expected exterior joint radius %.2f > OuterR + StrutRadius (%.2f)", kin.JointR, kin.OuterR+kin.StrutRadius)
+	if !(kin.JointR > kin.GlobalR && kin.JointR < kin.OuterR) {
+		t.Fatalf("expected hole center radius %.2f inside the wall (%.2f, %.2f)", kin.JointR, kin.GlobalR, kin.OuterR)
 	}
 	if vase.StrutShape == nil || math.Abs(vase.StrutShape.StrutLength-kin.StrutLength3D) > 1e-3 {
 		t.Fatalf("expected vase.StrutShape populated with StrutLength=%.3f, got %+v", kin.StrutLength3D, vase.StrutShape)
@@ -2487,15 +2487,22 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 			if math.Abs(d-kin.StrutLength3D) > 1e-5 {
 				t.Fatalf("expected constant 3D strut length %.5f at r=%.2f rep=%d, got %.5f", kin.StrutLength3D, r, rep, d)
 			}
-			// Verify exterior strut chord clears outer ring wall
+			// Verify the split link outer side stays outside and the inner side stays inside the ring walls
+			origin, uAx, wAx, nAx, okF := models.LinkFrame3D(j0, j1)
+			if !okF {
+				t.Fatalf("invalid link frame at r=%.2f rep=%d", r, rep)
+			}
 			for s := 0; s <= 10; s++ {
-				u := float64(s) / 10.0
-				px := (1.0-u)*j0[0] + u*j1[0]
-				pz := (1.0-u)*j0[2] + u*j1[2]
-				rad := math.Hypot(px, pz)
-				if rad < kin.OuterR+kin.StrutRadius-1e-3 {
-					t.Fatalf("strut chord penetrates exterior ring wall at r=%.2f u=%.1f: rad=%.2f < %.2f",
-						r, u, rad, kin.OuterR+kin.StrutRadius)
+				a := kin.StrutLength3D * float64(s) / 10.0
+				po := models.LinkLocalToWorld([3]float64{a, kin.LinkOuterOffset, 0}, origin, uAx, wAx, nAx)
+				if rad := math.Hypot(po[0], po[2]); rad < kin.OuterR+kin.LinkWireRadius-1e-3 {
+					t.Fatalf("link outer side penetrates exterior ring wall at r=%.2f a=%.1f: rad=%.2f < %.2f",
+						r, a, rad, kin.OuterR+kin.LinkWireRadius)
+				}
+				pi := models.LinkLocalToWorld([3]float64{a, -kin.LinkInnerOffset, 0}, origin, uAx, wAx, nAx)
+				if rad := math.Hypot(pi[0], pi[2]); rad > kin.GlobalR-kin.LinkWireRadius+1e-3 {
+					t.Fatalf("link inner side penetrates interior ring wall at r=%.2f a=%.1f: rad=%.2f > %.2f",
+						r, a, rad, kin.GlobalR-kin.LinkWireRadius)
 				}
 			}
 		}
@@ -2503,11 +2510,13 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 
 	// Verify 3D rendering of exterior struts, stems, and swivel joints across all stacked rings
 	var diag3D *models.TubeVase3DDiagram
-	for _, d := range stoolPlant.TubeVase3DDiagrams {
-		d.IsChecked = true
+	for i, d := range stoolPlant.TubeVase3DDiagrams {
+		d.IsChecked = i == 0
 		d.IsHiddenStackOfPartiallyRotatedTorusShape = false
 		d.IsHiddenStruts3DShape = false
-		diag3D = d
+		if i == 0 {
+			diag3D = d
+		}
 	}
 	if diag3D == nil {
 		t.Fatalf("expected TubeVase3DDiagram on Telescopic stool")
@@ -2520,38 +2529,28 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 	updater.UpdateThreeJSStage(stager)
 
 	expectedStrutCount := (stoolPlant.StackHeight - 1) * vase.RadialRepetitions
-	var rodCount, jointCount int
+	var linkCount int
 	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
-		switch {
-		case strings.Contains(m.Name, "Strut-") && strings.HasSuffix(m.Name, "-Rod Mesh"):
-			rodCount++
-			if m.TubeGeometry == nil || m.TubeGeometry.Path == nil || len(m.TubeGeometry.Path.Points) != 2 {
-				t.Fatalf("expected 2-point TubeGeometry on strut rod %q", m.Name)
+		if strings.Contains(m.Name, "SplitLink-h") && strings.HasSuffix(m.Name, " Mesh") {
+			linkCount++
+			if m.TubeGeometry == nil || m.TubeGeometry.Path == nil || len(m.TubeGeometry.Path.Points) < 10 {
+				t.Fatalf("expected multi-point centerline TubeGeometry on split link %q", m.Name)
 			}
-			p0 := m.TubeGeometry.Path.Points[0]
-			p1 := m.TubeGeometry.Path.Points[1]
-			rodLen := dist3D([3]float64{p0.X, p0.Y, p0.Z}, [3]float64{p1.X, p1.Y, p1.Z})
-			if math.Abs(rodLen-kin.StrutLength3D) > 1e-4 {
-				t.Fatalf("expected 3D mesh %q length %.4f == StrutLength3D %.4f", m.Name, rodLen, kin.StrutLength3D)
-			}
-		case strings.Contains(m.Name, "Strut-") && (strings.HasSuffix(m.Name, "-LowerJoint Mesh") || strings.HasSuffix(m.Name, "-UpperJoint Mesh")):
-			jointCount++
-			if m.SphereGeometry == nil || m.SphereGeometry.PhiLength < 6.0 || m.SphereGeometry.ThetaLength < 3.0 {
-				t.Fatalf("expected full SphereGeometry on joint %q, got %+v", m.Name, m.SphereGeometry)
+			if math.Abs(m.TubeGeometry.Radius-kin.LinkWireRadius) > 1e-9 {
+				t.Fatalf("expected link tube radius %.3f, got %.3f", kin.LinkWireRadius, m.TubeGeometry.Radius)
 			}
 		}
 	}
-	if rodCount != expectedStrutCount || jointCount != 2*expectedStrutCount {
-		t.Fatalf("expected %d rods and %d ball joints; got rods=%d joints=%d",
-			expectedStrutCount, 2*expectedStrutCount, rodCount, jointCount)
+	if linkCount != expectedStrutCount {
+		t.Fatalf("expected %d split links; got %d", expectedStrutCount, linkCount)
 	}
 
-	// Hiding IsHiddenStruts3DShape must remove all 3D strut & joint meshes
+	// Hiding IsHiddenStruts3DShape must remove all 3D split link meshes
 	diag3D.IsHiddenStruts3DShape = true
 	updater.UpdateThreeJSStage(stager)
 	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
-		if strings.Contains(m.Name, "Strut-h") {
-			t.Fatalf("expected 3D strut mesh %q to be hidden when IsHiddenStruts3DShape=true", m.Name)
+		if strings.Contains(m.Name, "SplitLink-h") {
+			t.Fatalf("expected 3D split link mesh %q to be hidden when IsHiddenStruts3DShape=true", m.Name)
 		}
 	}
 
@@ -2579,6 +2578,11 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 	}
 }
 
+// stoolPlantCandidate selects the first TelescopicStool plant of the data stage (whatever its name).
+func stoolPlantCandidate(plant *models.PlantAbstract) bool {
+	return plant.TubeVaseAbstract != nil
+}
+
 func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 	stagePath := filepath.Join("..", "..", "..", "cmd", "phylla", "data", "stage.go")
 	stage := models.NewStage("test_telescopic_stool_stl_holes")
@@ -2591,7 +2595,7 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 
 	var stoolPlant *models.PlantAbstract
 	for plant := range stage.PlantAbstracts {
-		if plant.Name == "Telescopic stool" {
+		if plant.PlantType == models.TelescopicStool && stoolPlantCandidate(plant) {
 			plant.IsSelected = true
 			stoolPlant = plant
 		} else {
@@ -2610,13 +2614,15 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 	if kin == nil || !kin.Valid {
 		t.Fatalf("expected valid strut kinematics")
 	}
-	if !(kin.SocketOuterRadius > kin.SocketRadius && kin.SocketRadius > kin.BallRadius && kin.BallRadius > kin.StrutRadius && kin.StrutRadius > 0) {
-		t.Fatalf("expected SocketOuterRadius (%.3f) > SocketRadius (%.3f) > BallRadius (%.3f) > StrutRadius (%.3f) > 0",
-			kin.SocketOuterRadius, kin.SocketRadius, kin.BallRadius, kin.StrutRadius)
+	vaseP := stoolPlant.TubeVaseAbstract
+	wantThroatD := vaseP.LinkCrossSectionDiameter + vaseP.LinkHoleClearance
+	if math.Abs(2*kin.HoleThroatRadius-wantThroatD) > 1e-9 {
+		t.Fatalf("expected hole diameter = link diameter + clearance = %.3f, got %.3f", wantThroatD, 2*kin.HoleThroatRadius)
 	}
-	if !(kin.SocketMouthHalfWidth < kin.BallRadius && kin.SocketMouthHalfWidth > 0.50*kin.BallRadius) {
-		t.Fatalf("expected gentle PLA snap mouth half-width in (0.50*BallR, BallR), got mouth=%.3f vs BallR=%.3f",
-			kin.SocketMouthHalfWidth, kin.BallRadius)
+	if !(kin.HoleChamfer >= 0.5 && kin.HoleChamfer <= 0.8) || kin.HoleFlareRad <= 0 ||
+		!(kin.HoleOuterEdgeRadius > kin.HoleThroatRadius && kin.HoleInnerEdgeRadius > kin.HoleThroatRadius) {
+		t.Fatalf("unexpected hole geometry: chamfer=%.3f flare=%.3f outerEdge=%.3f innerEdge=%.3f throat=%.3f",
+			kin.HoleChamfer, kin.HoleFlareRad, kin.HoleOuterEdgeRadius, kin.HoleInnerEdgeRadius, kin.HoleThroatRadius)
 	}
 	hHoriz := models.EffectiveHorizontalRingsHeight(stoolPlant)
 	if hHoriz <= 0 {
@@ -2673,32 +2679,31 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 	topSTL := models.GenerateTopRingSTL(stoolPlant)
 	oneSTL := models.GenerateOneRingSTL(stoolPlant)
 	botSTL := models.GenerateBottomRingSTL(stoolPlant)
-	strutSTL := models.GenerateStrutSTL(stoolPlant)
+	strutSTL := models.GenerateSplitLinkSTL(stoolPlant)
 
 	assertWatertightASCIISTL(t, "TelescopicStool TopRingSTL", topSTL, true)
 	assertWatertightASCIISTL(t, "TelescopicStool OneRingSTL", oneSTL, true)
 	assertWatertightASCIISTL(t, "TelescopicStool BottomRingSTL", botSTL, true)
-	assertWatertightASCIISTL(t, "TelescopicStool StrutSTL", strutSTL, true)
+	assertWatertightASCIISTL(t, "TelescopicStool SplitLinkSTL", strutSTL, true)
 
 	volTop, _, _, _, _, _, _ := signedVolumeAndBounds("TopRingSTL", topSTL)
 	volOne, _, _, _, _, _, _ := signedVolumeAndBounds("OneRingSTL", oneSTL)
 	volBot, _, _, _, _, _, _ := signedVolumeAndBounds("BottomRingSTL", botSTL)
-	volStrut, _, _, minZStrut, bedLeft, bedMid, bedRight := signedVolumeAndBounds("StrutSTL", strutSTL)
-	t.Logf("Architecture A STL Volumes (mm^3): TopRing=%.1f, OneRing=%.1f, BottomRing=%.1f, BallStrut=%.1f (minZ=%.4f, bedContact L=%v M=%v R=%v)",
-		volTop, volOne, volBot, volStrut, minZStrut, bedLeft, bedMid, bedRight)
+	volStrut, _, _, minZStrut, _, _, _ := signedVolumeAndBounds("SplitLinkSTL", strutSTL)
+	t.Logf("STL Volumes (mm^3): TopRing=%.1f, OneRing=%.1f, BottomRing=%.1f, SplitLink=%.1f (minZ=%.4f)",
+		volTop, volOne, volBot, volStrut, minZStrut)
 
 	if !(volTop > volOne*1.12 && volBot > volOne*1.12) {
 		t.Fatalf("expected TopRing (%.1f) and BottomRing (%.1f) volumes > 1.12 * OneRing (%.1f)", volTop, volBot, volOne)
 	}
-	if math.Abs(minZStrut) > 1e-4 || !bedLeft || !bedMid || !bedRight {
-		t.Fatalf("expected BallStrut STL to lie 100%% coplanar on Z=0 across left ball (%v), middle rod (%v), and right ball (%v); minZ=%.5f",
-			bedLeft, bedMid, bedRight, minZStrut)
+	if vaseP.IsLinkExportLaidFlat && math.Abs(minZStrut) > 1e-3 {
+		t.Fatalf("expected laid-flat SplitLink STL to rest on Z=0, minZ=%.5f", minZStrut)
 	}
 
 	// 2. Verify 3D Three.js scene includes horizontal bottom contact support on h0, horizontal top seat support
 	//    on h(StackHeight-1), exterior C-cup Sockets meshes on every ring, and spherical ball joints on every strut.
-	for _, d := range stoolPlant.TubeVase3DDiagrams {
-		d.IsChecked = true
+	for i, d := range stoolPlant.TubeVase3DDiagrams {
+		d.IsChecked = i == 0
 		d.IsHiddenStackOfPartiallyRotatedTorusShape = false
 		d.IsHiddenStruts3DShape = false
 	}
@@ -2709,17 +2714,17 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 	updater.UpdateThreeJSStage(stager)
 
 	topLayerIdx := stoolPlant.StackHeight - 1
-	var socketMeshCount, ballJointCount int
+	var socketMeshCount, linkMeshCount int
 	var botFaceH0, topFaceLast *threejs.Mesh
 	topMeshName := "Stack Of Partially Rotated Torus h" + strconv.Itoa(topLayerIdx) + " Top Mesh"
 	botMeshName := "Stack Of Partially Rotated Torus h0 Bottom Mesh"
 
 	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
 		switch {
-		case strings.HasSuffix(m.Name, " Sockets Mesh"):
+		case strings.HasPrefix(m.Name, "Stack Of Partially Rotated Torus h") && strings.HasSuffix(m.Name, " Sockets Mesh"):
 			socketMeshCount++
-		case strings.HasSuffix(m.Name, "-LowerJoint Mesh") || strings.HasSuffix(m.Name, "-UpperJoint Mesh"):
-			ballJointCount++
+		case strings.Contains(m.Name, "SplitLink-h") && strings.HasSuffix(m.Name, " Mesh"):
+			linkMeshCount++
 		}
 		if m.Name == botMeshName {
 			botFaceH0 = m
@@ -2729,11 +2734,11 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 		}
 	}
 	if socketMeshCount != stoolPlant.StackHeight {
-		t.Fatalf("expected exterior C-cup Sockets Mesh on all %d rings, got %d", stoolPlant.StackHeight, socketMeshCount)
+		t.Fatalf("expected radial hole bore (Sockets) Mesh on all %d rings, got %d", stoolPlant.StackHeight, socketMeshCount)
 	}
-	expectedJointEnds := 2 * (stoolPlant.StackHeight - 1) * stoolPlant.TubeVaseAbstract.RadialRepetitions
-	if ballJointCount != expectedJointEnds {
-		t.Fatalf("expected %d ball joints in 3D scene, got %d", expectedJointEnds, ballJointCount)
+	expectedLinks := (stoolPlant.StackHeight - 1) * stoolPlant.TubeVaseAbstract.RadialRepetitions
+	if linkMeshCount != expectedLinks {
+		t.Fatalf("expected %d split links in 3D scene, got %d", expectedLinks, linkMeshCount)
 	}
 	if botFaceH0 == nil || botFaceH0.BufferGeometry == nil || topFaceLast == nil || topFaceLast.BufferGeometry == nil {
 		t.Fatalf("missing h0 Bottom Mesh (%v) or top-layer Top Mesh (%v)", botFaceH0 != nil, topFaceLast != nil)

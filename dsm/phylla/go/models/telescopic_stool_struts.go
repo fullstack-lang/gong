@@ -11,26 +11,35 @@ const (
 	strutProfileXSamples     = 1440
 )
 
-// TelescopicStoolStrutKinematics holds the resolved 2D and 3D kinematics for the exterior struts
-// and joints solidarising consecutive rings of a TelescopicStool.
+// TelescopicStoolStrutKinematics holds the resolved 2D and 3D kinematics of the snap-fit split links
+// (and the radial through-holes they pass through) solidarising consecutive rings of a TelescopicStool.
+//
+// J0 is the hole on the lower ring, J1 the hole on the upper ring. Both hole centers lie on the ring
+// centerline (vertically) at mid-wall radius JointR (radially). The link keeps the J0-J1 distance
+// StrutLength3D constant, exactly like the former rigid strut, so the telescoping kinematics are unchanged.
 type TelescopicStoolStrutKinematics struct {
 	Valid bool
 
 	CircLen       float64
 	GlobalR       float64
 	OuterR        float64
-	JointR        float64
-	JointStandoff float64
-	StrutRadius          float64
-	BallRadius           float64
-	SocketRadius         float64
-	SocketOuterRadius    float64
-	JawWallThickness     float64
-	SocketMouthHalfWidth float64
-	SocketMaxBetaRad     float64
-	WallThickness        float64
-	VertThickness        float64
-	RadialReps           int
+	JointR        float64 // hole center radius (mid-wall)
+	JointStandoff float64 // JointR - OuterR (negative: the pivot is inside the wall)
+
+	LinkWireRadius      float64 // half of LinkCrossSectionDiameter
+	LinkHoleClearance   float64
+	LinkSnapTolerance   float64
+	HoleThroatRadius    float64 // (LinkCrossSectionDiameter + LinkHoleClearance) / 2 at mid-wall
+	HoleFlareRad        float64 // hourglass half-angle so the link can yaw with the ring rotation
+	HoleChamfer         float64 // 45° edge relief on both openings
+	HoleOuterEdgeRadius float64 // hole radius on the outer wall surface (incl. chamfer)
+	HoleInnerEdgeRadius float64 // hole radius on the inner wall surface (incl. chamfer)
+	LinkOuterOffset     float64 // link outer straight side offset from the hole centers (along outward bisector)
+	LinkInnerOffset     float64 // link inner straight side offset from the hole centers (toward the axis)
+
+	WallThickness float64
+	VertThickness float64
+	RadialReps    int
 
 	BottomU      float64
 	TopU         float64
@@ -61,9 +70,10 @@ type strutCacheKey struct {
 	isAuto              bool
 	bottomU             float64
 	topU                float64
-	relStrutDiam        float64
+	linkDiam            float64
 	holeClearance       float64
-	snapInterference    float64
+	snapTolerance       float64
+	holeChamfer         float64
 	firstBottomArcStart float64
 	firstTopArcStart    float64
 }
@@ -115,7 +125,7 @@ type ringContactProfile struct {
 	circLen   float64
 	globalR   float64
 	outerR    float64
-	strutRad  float64
+	wireRad   float64
 	radReps   int
 	perpDX    float64
 	growthX   float64
@@ -123,7 +133,8 @@ type ringContactProfile struct {
 	vThick    float64
 	rThick    float64
 	holeClear float64
-	snapLip   float64
+	snapTol   float64
+	chamfer   float64
 	yBotTable []float64
 	yTopTable []float64
 	dxContact []float64
@@ -165,25 +176,27 @@ func buildRingContactProfile(plant *PlantAbstract) (*ringContactProfile, bool) {
 	}
 	outerR := globalR + rThick
 
-	relStrutDiam := vase.RelativeStrutDiameter
-	if relStrutDiam <= 0 {
-		relStrutDiam = DefaultTelescopicStoolRelativeStrutDiameter
+	linkDiam := vase.LinkCrossSectionDiameter
+	if linkDiam < 0.5 {
+		linkDiam = DefaultTelescopicStoolLinkCrossSectionDiameter
 	}
-	strutRad := 0.5 * relStrutDiam * sideLen
-	if strutRad < 0.5 {
-		strutRad = 0.5
-	}
+	wireRad := 0.5 * linkDiam
 
 	vThick := vase.RelativeVerticalThickness * sideLen
 	rotSep := vase.RelativeRotatedTorusSeparation * sideLen
-	holeClear := vase.StrutHoleClearance
+	holeClear := vase.LinkHoleClearance
 	if holeClear <= 0 {
-		holeClear = DefaultTelescopicStoolStrutHoleClearance
+		holeClear = DefaultTelescopicStoolLinkHoleClearance
 	}
-	snapLip := vase.StrutSnapInterference
-	if snapLip < 0 {
-		snapLip = 0
+	snapTol := vase.LinkSnapTolerance
+	if snapTol < 0 {
+		snapTol = 0
 	}
+	chamfer := vase.LinkHoleChamfer
+	if chamfer <= 0 {
+		chamfer = DefaultTelescopicStoolLinkHoleChamfer
+	}
+	chamfer = math.Min(chamfer, 0.2*rThick)
 
 	vFirst := plant.PerpendicularVectorGrid.PerpendicularVectors[0]
 	vx := vFirst.EndX - vFirst.StartX
@@ -259,7 +272,7 @@ func buildRingContactProfile(plant *PlantAbstract) (*ringContactProfile, bool) {
 		circLen:   circLen,
 		globalR:   globalR,
 		outerR:    outerR,
-		strutRad:  strutRad,
+		wireRad:   wireRad,
 		radReps:   radReps,
 		perpDX:    perpDX,
 		growthX:   plant.GrowthVectorShape.X,
@@ -267,7 +280,8 @@ func buildRingContactProfile(plant *PlantAbstract) (*ringContactProfile, bool) {
 		vThick:    vThick,
 		rThick:    rThick,
 		holeClear: holeClear,
-		snapLip:   snapLip,
+		snapTol:   snapTol,
+		chamfer:   chamfer,
 		yBotTable: yBotTable,
 		yTopTable: yTopTable,
 		dxContact: dxContact,
@@ -289,36 +303,40 @@ func (p *ringContactProfile) evalCenterlineFast(u float64) float64 {
 	return 0.5 * (yb + yt)
 }
 
-func (p *ringContactProfile) computeBallSocketGeometry(maxDth float64) (
-	standoff, jointR, strutR, ballR, socketR, socketOuterR, jawThick, mouthHalfW, maxBetaRad float64,
-) {
-	maxBallR := math.Max(0.50, 0.24*p.vThick)
-	ballR = math.Min(math.Max(2.15*p.strutRad, 1.25), maxBallR)
-	strutR = math.Min(p.strutRad, 0.76*ballR)
-	if strutR < 0.25 {
-		strutR = 0.25
-	}
-	socketR = ballR + p.holeClear
-	if socketR <= ballR+0.04 {
-		socketR = ballR + 0.04
-	}
-	jawThick = math.Max(0.85, 0.62*ballR)
-	if jawThick > 0.35*p.vThick {
-		jawThick = 0.35 * p.vThick
-	}
-	socketOuterR = socketR + jawThick
+type linkHoleGeometry struct {
+	rC, throatR, flareRad, chamfer float64
+	outerEdgeR, innerEdgeR         float64
+	wOut, wIn                      float64
+}
 
-	mouthHalfW = math.Max(0.58*ballR, math.Min(0.96*socketR, ballR-p.snapLip))
-	sinBeta := math.Max(0.35, math.Min(0.98, mouthHalfW/socketR))
-	maxBetaRad = math.Pi - math.Asin(sinBeta)
+// computeLinkHoleGeometry sizes the hourglass radial through-holes and the split link loop for a
+// maximum ring-to-ring angular span maxDth between J0 and J1 over the whole rotation range.
+func (p *ringContactProfile) computeLinkHoleGeometry(maxDth float64) linkHoleGeometry {
+	var g linkHoleGeometry
+	rIn, rOut := p.globalR, p.outerR
+	g.rC = 0.5 * (rIn + rOut)
+	g.throatR = p.wireRad + 0.5*p.holeClear
+	g.chamfer = p.chamfer
 
-	clampedDth := math.Min(maxDth, 0.78*math.Pi)
-	minClearanceR := (p.outerR + 1.25*strutR) / math.Cos(0.5*clampedDth)
-	backWall := math.Max(0.80, 0.55*strutR)
-	minBossStandoff := math.Max(socketR+backWall, socketOuterR*0.68+0.40)
-	standoff = math.Max(minClearanceR-p.outerR, minBossStandoff)
-	jointR = p.outerR + standoff
-	return
+	// The link plane contains the outward bisector of J0/J1, so at each hole the link end segment
+	// yaws by dth/2 from the local radial hole axis: flare the bore (hourglass) to let it pivot freely.
+	halfDth := 0.5 * math.Min(math.Abs(maxDth), 0.78*math.Pi)
+	g.flareRad = math.Max(2.0*math.Pi/180.0, math.Min(40.0*math.Pi/180.0, halfDth+3.0*math.Pi/180.0))
+	tanF := math.Tan(g.flareRad)
+	g.outerEdgeR = g.throatR + math.Max(0, rOut-g.chamfer-g.rC)*tanF + g.chamfer
+	g.innerEdgeR = g.throatR + math.Max(0, g.rC-g.chamfer-rIn)*tanF + g.chamfer
+
+	// Link straight sides must clear the outer / inner ring wall surfaces along the whole chord.
+	gap := math.Max(1.0, p.holeClear)
+	cosH, sinH := math.Cos(halfDth), math.Sin(halfDth)
+	g.wOut = math.Max(rOut+p.wireRad+gap-g.rC*cosH, (rOut-g.rC)+p.wireRad+gap)
+	minWIn := (g.rC - rIn) + p.wireRad + gap
+	r2 := rIn - p.wireRad - gap
+	g.wIn = minWIn
+	if r2 > g.rC*sinH {
+		g.wIn = math.Max(minWIn, g.rC*cosH-math.Sqrt(r2*r2-(g.rC*sinH)*(g.rC*sinH)))
+	}
+	return g
 }
 
 func (p *ringContactProfile) buildKinematicsForJoints(plant *PlantAbstract, u0, u1 float64, exactEndpoints bool) *TelescopicStoolStrutKinematics {
@@ -357,7 +375,8 @@ func (p *ringContactProfile) buildKinematicsForJoints(plant *PlantAbstract, u0, 
 	dth1 := (uDiff + dx1) / p.globalR
 	maxDth := math.Max(math.Abs(dth0), math.Abs(dth1))
 
-	standoff, jointR, strutR, ballR, socketR, socketOuterR, jawThick, mouthHalfW, maxBetaRad := p.computeBallSocketGeometry(maxDth)
+	hg := p.computeLinkHoleGeometry(maxDth)
+	jointR := hg.rC
 
 	v := y1 - y0
 	L := 0.0
@@ -392,35 +411,38 @@ func (p *ringContactProfile) buildKinematicsForJoints(plant *PlantAbstract, u0, 
 	}
 
 	return &TelescopicStoolStrutKinematics{
-		Valid:         true,
-		CircLen:       p.circLen,
-		GlobalR:       p.globalR,
-		OuterR:        p.outerR,
-		JointR:        jointR,
-		JointStandoff:        standoff,
-		StrutRadius:          strutR,
-		BallRadius:           ballR,
-		SocketRadius:         socketR,
-		SocketOuterRadius:    socketOuterR,
-		JawWallThickness:     jawThick,
-		SocketMouthHalfWidth: mouthHalfW,
-		SocketMaxBetaRad:     maxBetaRad,
-		WallThickness:        p.rThick,
-		VertThickness:        p.vThick,
-		RadialReps:           p.radReps,
-		BottomU:       u0,
-		TopU:          u1,
-		BottomLocalX:  x0,
-		BottomLocalY:  y0,
-		TopLocalX:     x1,
-		TopLocalY:     y1,
-		UDiff:         uDiff,
-		Wrap:          wrapInt,
-		StrutLength3D: L,
-		GapAtRot0:     gap0,
-		GapAtRot1:     gap1,
-		MaxLift:       maxLift,
-		MaxTorsionDeg: maxDth * 180.0 / math.Pi,
+		Valid:               true,
+		CircLen:             p.circLen,
+		GlobalR:             p.globalR,
+		OuterR:              p.outerR,
+		JointR:              jointR,
+		JointStandoff:       jointR - p.outerR,
+		LinkWireRadius:      p.wireRad,
+		LinkHoleClearance:   p.holeClear,
+		LinkSnapTolerance:   p.snapTol,
+		HoleThroatRadius:    hg.throatR,
+		HoleFlareRad:        hg.flareRad,
+		HoleChamfer:         hg.chamfer,
+		HoleOuterEdgeRadius: hg.outerEdgeR,
+		HoleInnerEdgeRadius: hg.innerEdgeR,
+		LinkOuterOffset:     hg.wOut,
+		LinkInnerOffset:     hg.wIn,
+		WallThickness:       p.rThick,
+		VertThickness:       p.vThick,
+		RadialReps:          p.radReps,
+		BottomU:             u0,
+		TopU:                u1,
+		BottomLocalX:        x0,
+		BottomLocalY:        y0,
+		TopLocalX:           x1,
+		TopLocalY:           y1,
+		UDiff:               uDiff,
+		Wrap:                wrapInt,
+		StrutLength3D:       L,
+		GapAtRot0:           gap0,
+		GapAtRot1:           gap1,
+		MaxLift:             maxLift,
+		MaxTorsionDeg:       maxDth * 180.0 / math.Pi,
 	}
 }
 
@@ -445,13 +467,14 @@ func solveOptimalStrutJoints(plant *PlantAbstract, p *ringContactProfile) (bestU
 		if maxDth >= 0.85*math.Pi {
 			return 0, false
 		}
-		_, rJ, _, _, _, socketOuterR, _, _, _ := p.computeBallSocketGeometry(maxDth)
-		// Keep J0 and J1 exterior C-cup sockets well separated on middle rings so sockets never collide.
+		hg := p.computeLinkHoleGeometry(maxDth)
+		rJ := hg.rC
+		// Keep J0 and J1 holes well separated on middle rings so the hole windows never collide.
 		du := math.Abs(u1 - u0)
 		if du > 0.5 {
 			du = 1.0 - du
 		}
-		if du*p.circLen < 2.6*socketOuterR {
+		if du*p.circLen < 4.2*math.Max(hg.outerEdgeR, hg.innerEdgeR)+2.0 {
 			return 0, false
 		}
 		c0 := 2.0 * rJ * math.Sin(0.5*dth0)
@@ -568,9 +591,10 @@ func ComputeTelescopicStoolStrutKinematics(plant *PlantAbstract) *TelescopicStoo
 		isAuto:              vase.IsAutomaticStruts,
 		bottomU:             vase.StrutBottomJointPos,
 		topU:                vase.StrutTopJointPos,
-		relStrutDiam:        vase.RelativeStrutDiameter,
-		holeClearance:       vase.StrutHoleClearance,
-		snapInterference:    vase.StrutSnapInterference,
+		linkDiam:            vase.LinkCrossSectionDiameter,
+		holeClearance:       vase.LinkHoleClearance,
+		snapTolerance:       vase.LinkSnapTolerance,
+		holeChamfer:         vase.LinkHoleChamfer,
 		firstBottomArcStart: firstBot,
 		firstTopArcStart:    firstTop,
 	}
@@ -637,7 +661,7 @@ func (k *TelescopicStoolStrutKinematics) Eval2DJointPositionsForRatio(plant *Pla
 	return
 }
 
-// Joint3DPositions computes the 3D wall anchor and exterior pivot joint positions for a pair of rings
+// Joint3DPositions computes the 3D outer hole opening (wall) and hole center pivot (joint) positions for a pair of rings
 // at cumulative shifts (dxBottom, dyBottom) and (dxTop, dyTop) and radial repetition index rep.
 func (k *TelescopicStoolStrutKinematics) Joint3DPositions(dxBottom, dyBottom, dxTop, dyTop float64, rep int) (wall0, joint0, wall1, joint1 [3]float64) {
 	baseTheta := 0.0

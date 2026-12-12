@@ -320,7 +320,7 @@ const (
 	STLExportOneRing
 	STLExportBottomRing
 	STLExportVaseTrapezeBaseAndFirstRing
-	STLExportStrut
+	STLExportSplitLink
 )
 
 func buildBaseRingSTL(resampledBaseBottom, resampledBaseTop []vector3, radialRepetitions int, thetaOffset float64) (massiveBottom, massiveTop []vector3) {
@@ -379,15 +379,15 @@ func GenerateSTLWithPart(plant *PlantAbstract, part STLExportPart) string {
 		solidName = plant.Name + "_bottom_ring"
 	case STLExportVaseTrapezeBaseAndFirstRing:
 		solidName = plant.Name + "_base_first_ring"
-	case STLExportStrut:
-		solidName = plant.Name + "_strut"
+	case STLExportSplitLink:
+		solidName = plant.Name + "_split_link"
 	}
 
 	var sb strings.Builder
 	sb.WriteString(fmt.Sprintf("solid %s\n", solidName))
 
-	if part == STLExportStrut {
-		writeTelescopicStoolStrutSTL(&sb, plant)
+	if part == STLExportSplitLink {
+		writeTelescopicStoolSplitLinkSTL(&sb, plant)
 		sb.WriteString(fmt.Sprintf("endsolid %s\n", solidName))
 		return sb.String()
 	}

@@ -11,9 +11,11 @@ func (stager *Stager) enforcePlantHasTubeVaseAbstract() (needCommit bool) {
 					RibbonVerticalScale:        1.0,
 					IsAutomaticStruts:          true,
 					IsTopBottomRingsVoidFilled: true,
-					RelativeStrutDiameter:      DefaultTelescopicStoolRelativeStrutDiameter,
-					StrutHoleClearance:         DefaultTelescopicStoolStrutHoleClearance,
-					StrutSnapInterference:      DefaultTelescopicStoolStrutSnapInterference,
+					LinkCrossSectionDiameter:   DefaultTelescopicStoolLinkCrossSectionDiameter,
+					LinkHoleClearance:          DefaultTelescopicStoolLinkHoleClearance,
+					LinkSnapTolerance:          DefaultTelescopicStoolLinkSnapTolerance,
+					LinkHoleChamfer:            DefaultTelescopicStoolLinkHoleChamfer,
+					IsLinkExportLaidFlat:       true,
 				}).Stage(stager.stage)
 				plant.TubeVaseAbstract = va
 				needCommit = true

@@ -1,11 +1,12 @@
 package models
 
 const (
-	DefaultTubeVaseVoidLampIntensity            = 1.0
-	DefaultTubeVaseVoidLampDiameter             = 1.22
-	DefaultTelescopicStoolRelativeStrutDiameter = 0.024
-	DefaultTelescopicStoolStrutHoleClearance    = 0.20
-	DefaultTelescopicStoolStrutSnapInterference = 0.18
+	DefaultTubeVaseVoidLampIntensity               = 1.0
+	DefaultTubeVaseVoidLampDiameter                = 1.22
+	DefaultTelescopicStoolLinkCrossSectionDiameter = 3.5  // mm
+	DefaultTelescopicStoolLinkHoleClearance        = 0.8  // mm
+	DefaultTelescopicStoolLinkSnapTolerance        = 0.25 // mm
+	DefaultTelescopicStoolLinkHoleChamfer          = 0.6  // mm
 )
 
 type TubeVaseAbstract struct {
@@ -184,16 +185,23 @@ type TubeVaseAbstract struct {
 	// along one radial repetition of the upper ring (on the ring centerline, in local unrotated coordinates).
 	StrutTopJointPos float64
 
-	// RelativeStrutDiameter x RhombusSideLength is the diameter of the exterior 3D struts on a TelescopicStool.
-	RelativeStrutDiameter float64
+	// LinkCrossSectionDiameter is the diameter (mm) of the circular cross-section of the
+	// snap-fit split links connecting consecutive rings of a TelescopicStool.
+	LinkCrossSectionDiameter float64
 
-	// StrutHoleClearance is the radial clearance (in model units / mm) between the strut joint pin radius
-	// and the circular radial through-hole in the TelescopicStool ring wall.
-	StrutHoleClearance float64
+	// LinkHoleClearance (mm) is added to LinkCrossSectionDiameter to get the diameter of the
+	// radial through-holes cut in the ring walls (throat of the hole).
+	LinkHoleClearance float64
 
-	// StrutSnapInterference is the radial snap-fit lip interference (in model units / mm) by which the inner
-	// retention bulb of the strut joint exceeds the ring hole radius for force-insertion snap locking.
-	StrutSnapInterference float64
+	// LinkSnapTolerance (mm) is the FDM clearance between the male barb and the female recess
+	// of the snap-fit latch across the split of each link.
+	LinkSnapTolerance float64
+
+	// LinkHoleChamfer (mm) is the 45° edge relief on the inner and outer openings of each ring hole.
+	LinkHoleChamfer float64
+
+	// IsLinkExportLaidFlat when true exports the split link STL laid flat on the XY print bed.
+	IsLinkExportLaidFlat bool
 
 	PerpendicularVectorGridHalfway *PerpendicularVectorGridHalfway
 

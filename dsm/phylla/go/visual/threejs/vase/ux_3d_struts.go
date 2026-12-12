@@ -234,63 +234,46 @@ func (u *ThreeJSStageUpdater) addTelescopicStoolStruts(
 	opacity := math.Max(0.0, math.Min(1.0, 1.0-transparency))
 	isTransparent := transparency > 0
 
-	strutMat := (&threejs.MeshPhysicalMaterial{
-		Name:                 fmt.Sprintf("%s Telescopic Strut Rod Material", plant.Name),
+	linkMat := (&threejs.MeshPhysicalMaterial{
+		Name:                 fmt.Sprintf("%s Telescopic Split Link Material", plant.Name),
 		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#2b3a4a"},
 		Transparent:          isTransparent,
 		Opacity:              opacity,
 	}).Stage(threejsStage)
 
-	ballMat := (&threejs.MeshPhysicalMaterial{
-		Name:                 fmt.Sprintf("%s Telescopic Ball Joint Material", plant.Name),
-		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#d99b26"},
-		Transparent:          isTransparent,
-		Opacity:              opacity,
-	}).Stage(threejsStage)
+	// Lightweight viewport preview: the link centerline (open at the snap-fit split) swept as a tube.
+	// The exact watertight link (latch, spine) is generated for STL / Blender export.
+	linkGeom := kin.ResolveSplitLinkGeometry()
+	localPts := models.SplitLinkCenterlinePoints(linkGeom)
+	if len(localPts) < 2 {
+		return
+	}
 
-	ballSphereGeom := (&threejs.SphereGeometry{
-		Name:           fmt.Sprintf("%s Telescopic Ball Joint SphereGeometry", plant.Name),
-		Radius:         kin.BallRadius,
-		WidthSegments:  20,
-		HeightSegments: 14,
-		PhiLength:      2.0 * math.Pi,
-		ThetaLength:    math.Pi,
-	}).Stage(threejsStage)
-
-	makeRodTubeMesh := func(name string, p0, p1 [3]float64) *threejs.Mesh {
-		v0 := (&threejs.Vector3{
-			Name: name + " P0",
-			X:    p0[0], Y: p0[1], Z: p0[2],
-		}).Stage(threejsStage)
-		v1 := (&threejs.Vector3{
-			Name: name + " P1",
-			X:    p1[0], Y: p1[1], Z: p1[2],
-		}).Stage(threejsStage)
-		crv := (&threejs.Curve{
-			Name:   name + " Curve",
-			Points: []*threejs.Vector3{v0, v1},
-		}).Stage(threejsStage)
+	makeLinkMesh := func(name string, joint0, joint1 [3]float64) *threejs.Mesh {
+		origin, uAx, wAx, nAx, ok := models.LinkFrame3D(joint0, joint1)
+		if !ok {
+			return nil
+		}
+		crv := (&threejs.Curve{Name: name + " Curve"}).Stage(threejsStage)
+		for i, lp := range localPts {
+			p := models.LinkLocalToWorld(lp, origin, uAx, wAx, nAx)
+			crv.Points = append(crv.Points, (&threejs.Vector3{
+				Name: fmt.Sprintf("%s P%d", name, i),
+				X:    p[0], Y: p[1], Z: p[2],
+			}).Stage(threejsStage))
+		}
 		tGeom := (&threejs.TubeGeometry{
 			Name:            name + " TubeGeom",
 			Path:            crv,
-			TubularSegments: 4,
-			Radius:          kin.StrutRadius,
-			RadialSegments:  12,
+			TubularSegments: 4 * len(localPts),
+			Radius:          linkGeom.WireRadius,
+			RadialSegments:  10,
 			Closed:          false,
 		}).Stage(threejsStage)
 		return (&threejs.Mesh{
 			Name:                 name + " Mesh",
 			TubeGeometry:         tGeom,
-			MeshPhysicalMaterial: strutMat,
-		}).Stage(threejsStage)
-	}
-
-	makeBallMesh := func(name string, pos [3]float64) *threejs.Mesh {
-		return (&threejs.Mesh{
-			Name:                 name + " Mesh",
-			Position:             threejs.Position{X: pos[0], Y: pos[1], Z: pos[2]},
-			SphereGeometry:       ballSphereGeom,
-			MeshPhysicalMaterial: ballMat,
+			MeshPhysicalMaterial: linkMat,
 		}).Stage(threejsStage)
 	}
 
@@ -301,13 +284,10 @@ func (u *ThreeJSStageUpdater) addTelescopicStoolStruts(
 				pair[1].dx, pair[1].dy,
 				rep,
 			)
-			prefix := fmt.Sprintf("%s Strut-h%d-r%d", plant.Name, h, rep)
-
-			canvas.Meshs = append(canvas.Meshs,
-				makeRodTubeMesh(prefix+"-Rod", joint0, joint1),
-				makeBallMesh(prefix+"-LowerJoint", joint0),
-				makeBallMesh(prefix+"-UpperJoint", joint1),
-			)
+			name := fmt.Sprintf("%s SplitLink-h%d-r%d", plant.Name, h, rep)
+			if m := makeLinkMesh(name, joint0, joint1); m != nil {
+				canvas.Meshs = append(canvas.Meshs, m)
+			}
 		}
 	}
 }

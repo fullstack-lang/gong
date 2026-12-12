@@ -15629,14 +15629,20 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	if tubevaseabstract.StrutTopJointPos != tubevaseabstractOther.StrutTopJointPos {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "StrutTopJointPos"))
 	}
-	if tubevaseabstract.RelativeStrutDiameter != tubevaseabstractOther.RelativeStrutDiameter {
-		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "RelativeStrutDiameter"))
+	if tubevaseabstract.LinkCrossSectionDiameter != tubevaseabstractOther.LinkCrossSectionDiameter {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "LinkCrossSectionDiameter"))
 	}
-	if tubevaseabstract.StrutHoleClearance != tubevaseabstractOther.StrutHoleClearance {
-		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "StrutHoleClearance"))
+	if tubevaseabstract.LinkHoleClearance != tubevaseabstractOther.LinkHoleClearance {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "LinkHoleClearance"))
 	}
-	if tubevaseabstract.StrutSnapInterference != tubevaseabstractOther.StrutSnapInterference {
-		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "StrutSnapInterference"))
+	if tubevaseabstract.LinkSnapTolerance != tubevaseabstractOther.LinkSnapTolerance {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "LinkSnapTolerance"))
+	}
+	if tubevaseabstract.LinkHoleChamfer != tubevaseabstractOther.LinkHoleChamfer {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "LinkHoleChamfer"))
+	}
+	if tubevaseabstract.IsLinkExportLaidFlat != tubevaseabstractOther.IsLinkExportLaidFlat {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "IsLinkExportLaidFlat"))
 	}
 
 	return

@@ -161,7 +161,8 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				vase.FootRimWidth = DefaultVaseTrapezeFootRimWidthRatio
 				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default FootRimWidth set to %.3f", plant.Name, DefaultVaseTrapezeFootRimWidthRatio))
 			}
-			if vase.RelativeStrutDiameter <= 0.0 {
+			// LinkCrossSectionDiameter is an absolute mm value (legacy relative strut diameters were < 0.2).
+			if vase.LinkCrossSectionDiameter < 0.5 {
 				needCommit = true
 				if !vase.IsAutomaticStruts && vase.StrutBottomJointPos == 0.0 && vase.StrutTopJointPos == 0.0 {
 					vase.IsAutomaticStruts = true
@@ -169,20 +170,26 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				if !vase.IsTopBottomRingsVoidFilled {
 					vase.IsTopBottomRingsVoidFilled = true
 				}
-				vase.RelativeStrutDiameter = DefaultTelescopicStoolRelativeStrutDiameter
-				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default RelativeStrutDiameter set to %.3f", plant.Name, DefaultTelescopicStoolRelativeStrutDiameter))
+				vase.LinkCrossSectionDiameter = DefaultTelescopicStoolLinkCrossSectionDiameter
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default LinkCrossSectionDiameter set to %.2f mm", plant.Name, DefaultTelescopicStoolLinkCrossSectionDiameter))
 			}
-			if vase.StrutHoleClearance <= 0.0 {
+			if vase.LinkHoleClearance <= 0.0 {
 				needCommit = true
-				if vase.StrutSnapInterference == 0.0 {
-					vase.StrutSnapInterference = DefaultTelescopicStoolStrutSnapInterference
+				if vase.LinkSnapTolerance == 0.0 {
+					vase.LinkSnapTolerance = DefaultTelescopicStoolLinkSnapTolerance
 				}
-				vase.StrutHoleClearance = DefaultTelescopicStoolStrutHoleClearance
-				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default StrutHoleClearance set to %.2f", plant.Name, DefaultTelescopicStoolStrutHoleClearance))
+				vase.LinkHoleClearance = DefaultTelescopicStoolLinkHoleClearance
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default LinkHoleClearance set to %.2f mm", plant.Name, DefaultTelescopicStoolLinkHoleClearance))
 			}
-			if vase.StrutSnapInterference < 0.0 {
+			if vase.LinkHoleChamfer <= 0.0 {
 				needCommit = true
-				vase.StrutSnapInterference = 0.0
+				vase.LinkHoleChamfer = DefaultTelescopicStoolLinkHoleChamfer
+				vase.IsLinkExportLaidFlat = true
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default LinkHoleChamfer set to %.2f mm", plant.Name, DefaultTelescopicStoolLinkHoleChamfer))
+			}
+			if vase.LinkSnapTolerance < 0.0 {
+				needCommit = true
+				vase.LinkSnapTolerance = 0.0
 			}
 			if vase.StrutBottomJointPos < 0.0 {
 				needCommit = true

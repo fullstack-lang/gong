@@ -261,9 +261,11 @@ func _(stage *models.Stage) {
 	__models__TubeVaseAbstract__00000003_.IsAutomaticStruts = true
 	__models__TubeVaseAbstract__00000003_.StrutBottomJointPos = 0.750000
 	__models__TubeVaseAbstract__00000003_.StrutTopJointPos = 0.458075
-	__models__TubeVaseAbstract__00000003_.RelativeStrutDiameter = 0.035000
-	__models__TubeVaseAbstract__00000003_.StrutHoleClearance = 0.350000
-	__models__TubeVaseAbstract__00000003_.StrutSnapInterference = 0.280000
+	__models__TubeVaseAbstract__00000003_.LinkCrossSectionDiameter = 3.500000
+	__models__TubeVaseAbstract__00000003_.LinkHoleClearance = 0.800000
+	__models__TubeVaseAbstract__00000003_.LinkSnapTolerance = 0.250000
+	__models__TubeVaseAbstract__00000003_.LinkHoleChamfer = 0.600000
+	__models__TubeVaseAbstract__00000003_.IsLinkExportLaidFlat = true
 	__models__Vase2DDiagram__00000003_.Name = `Telescopic stool-Vase2DDiagram`
 	__models__Vase2DDiagram__00000003_.Zoom = 1.100000
 	__models__Vase2DDiagram__00000003_.IsVaseArcNodesExpanded = false

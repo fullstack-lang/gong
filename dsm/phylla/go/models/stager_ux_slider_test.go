@@ -662,7 +662,7 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 	svgStage := stager.GetSvgVaseStage()
 	var foundBar, foundArc, foundJ0, foundJ1, foundReadout bool
 	for l := range *svgStage.GetInstancesSet[*svg.Line]() {
-		if strings.HasSuffix(l.Name, "-StrutShape-Primary-Bar") {
+		if strings.HasSuffix(l.Name, "-StrutShape-Primary-Link") {
 			foundBar = true
 			if l.Presentation.StrokeOpacity <= 0 {
 				t.Fatalf("expected StrokeOpacity > 0 on %q", l.Name)
@@ -676,13 +676,13 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 		}
 	}
 	for c := range *svgStage.GetInstancesSet[*svg.Circle]() {
-		if strings.HasSuffix(c.Name, "-StrutShape-Primary-J0-Housing") {
+		if strings.HasSuffix(c.Name, "-StrutShape-Primary-J0-HoleOpening") {
 			foundJ0 = true
 			if c.Presentation.StrokeOpacity <= 0 || c.Presentation.FillOpacity <= 0 {
 				t.Fatalf("expected StrokeOpacity and FillOpacity > 0 on %q", c.Name)
 			}
 		}
-		if strings.HasSuffix(c.Name, "-StrutShape-Primary-J1-Housing") {
+		if strings.HasSuffix(c.Name, "-StrutShape-Primary-J1-HoleOpening") {
 			foundJ1 = true
 		}
 	}
@@ -699,23 +699,23 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 	// Verify "Struts & Joints" tree node exists in 2D view
 	var found2DTreeNode bool
 	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
-		if n.Name == "Struts & Joints" {
+		if n.Name == "Holes & Split Links" {
 			found2DTreeNode = true
 		}
 	}
 	if !found2DTreeNode {
-		t.Fatalf("expected 'Struts & Joints' node in Vase2DDiagram tree for TelescopicStool")
+		t.Fatalf("expected 'Holes & Split Links' node in Vase2DDiagram tree for TelescopicStool")
 	}
 
 	// Verify "Struts & Joints" slider accordion in automatic mode hides manual joint sliders
 	findStrutControls := func() (hasAccordion bool, autoCB *form.CheckBox, botSlider, topSlider, diamSlider *form.FormFieldFloat64) {
 		fg := stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0]
 		for _, div := range fg.FormDivs {
-			if div.IsAStartAccordionGroup && div.AccordionGroupName == "Struts & Joints" {
+			if div.IsAStartAccordionGroup && div.AccordionGroupName == "Holes & Split Links" {
 				hasAccordion = true
 			}
 			for _, cb := range div.CheckBoxs {
-				if cb.Name == "Automatic Strut Joints" {
+				if cb.Name == "Automatic Hole Positions" {
 					autoCB = cb
 				}
 			}
@@ -724,11 +724,11 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 					continue
 				}
 				switch ff.Name {
-				case "Bottom Joint Pos":
+				case "Bottom Hole Pos":
 					botSlider = ff.FormFieldFloat64
-				case "Top Joint Pos":
+				case "Top Hole Pos":
 					topSlider = ff.FormFieldFloat64
-				case "Strut Rel Diameter":
+				case "Link Diameter (mm)":
 					diamSlider = ff.FormFieldFloat64
 				}
 			}
@@ -779,22 +779,22 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 
 	var found3DTreeNode, foundExportStrutBtn bool
 	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
-		if n.Name == "3D Struts and Joints" {
+		if n.Name == "3D Split Links" {
 			found3DTreeNode = true
 		}
 		if n.Menu != nil {
 			for _, btn := range n.Menu.Buttons {
-				if btn.Name == "export strut STL" {
+				if btn.Name == "export split link STL" {
 					foundExportStrutBtn = true
 				}
 			}
 		}
 	}
 	if !found3DTreeNode {
-		t.Fatalf("expected '3D Struts and Joints' node in TubeVase3DDiagram tree for TelescopicStool")
+		t.Fatalf("expected '3D Split Links' node in TubeVase3DDiagram tree for TelescopicStool")
 	}
 	if !foundExportStrutBtn {
-		t.Fatalf("expected 'export strut STL' menu button on TelescopicStool plant node")
+		t.Fatalf("expected 'export split link STL' menu button on TelescopicStool plant node")
 	}
 
 	// Verify Socket Clearance and Socket Snap Lip sliders and roundtrip
@@ -806,9 +806,9 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 				continue
 			}
 			switch ff.Name {
-			case "Socket Clearance":
+			case "Hole Clearance (mm)":
 				clearanceSl = ff.FormFieldFloat64
-			case "Socket Snap Lip":
+			case "Snap Tolerance (mm)":
 				snapLipSl = ff.FormFieldFloat64
 			}
 		}
@@ -820,9 +820,9 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 	// Verify AST Marshall / Parse roundtrip of new strut fields
 	vase2DDiag.IsHiddenStrutShape = true
 	telePlant.TubeVase3DDiagrams[0].IsHiddenStruts3DShape = true
-	vase.RelativeStrutDiameter = 0.032
-	vase.StrutHoleClearance = 0.26
-	vase.StrutSnapInterference = 0.22
+	vase.LinkCrossSectionDiameter = 4.2
+	vase.LinkHoleClearance = 0.9
+	vase.LinkSnapTolerance = 0.3
 
 	tmpPath := filepath.Join(t.TempDir(), "stage_telescopic_struts.go")
 	stage.MarshallFile(tmpPath, "main")
@@ -837,8 +837,8 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 	}
 	if gotVase == nil || gotVase.IsAutomaticStruts != false ||
 		gotVase.StrutBottomJointPos != 0.22 || gotVase.StrutTopJointPos != 0.64 ||
-		gotVase.RelativeStrutDiameter != 0.032 ||
-		gotVase.StrutHoleClearance != 0.26 || gotVase.StrutSnapInterference != 0.22 {
+		gotVase.LinkCrossSectionDiameter != 4.2 ||
+		gotVase.LinkHoleClearance != 0.9 || gotVase.LinkSnapTolerance != 0.3 {
 		t.Fatalf("roundtrip mismatch on TubeVaseAbstract strut fields: %+v", gotVase)
 	}
 	for d2 := range stage2.Vase2DDiagrams {

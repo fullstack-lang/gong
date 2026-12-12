@@ -725,7 +725,7 @@ func (stlexportpart STLExportPart) ToInt() (res int) {
 		res = 3
 	case STLExportVaseTrapezeBaseAndFirstRing:
 		res = 4
-	case STLExportStrut:
+	case STLExportSplitLink:
 		res = 5
 	}
 	return
@@ -751,7 +751,7 @@ func (stlexportpart *STLExportPart) FromInt(input int) (err error) {
 		*stlexportpart = STLExportVaseTrapezeBaseAndFirstRing
 		return
 	case 5:
-		*stlexportpart = STLExportStrut
+		*stlexportpart = STLExportSplitLink
 		return
 	default:
 		return errUnkownEnum
@@ -772,8 +772,8 @@ func (stlexportpart *STLExportPart) FromCodeString(input string) (err error) {
 		*stlexportpart = STLExportBottomRing
 	case "STLExportVaseTrapezeBaseAndFirstRing":
 		*stlexportpart = STLExportVaseTrapezeBaseAndFirstRing
-	case "STLExportStrut":
-		*stlexportpart = STLExportStrut
+	case "STLExportSplitLink":
+		*stlexportpart = STLExportSplitLink
 	default:
 		err = errUnkownEnum
 	}
@@ -794,8 +794,8 @@ func (stlexportpart *STLExportPart) ToCodeString() (res string) {
 		res = "STLExportBottomRing"
 	case STLExportVaseTrapezeBaseAndFirstRing:
 		res = "STLExportVaseTrapezeBaseAndFirstRing"
-	case STLExportStrut:
-		res = "STLExportStrut"
+	case STLExportSplitLink:
+		res = "STLExportSplitLink"
 	}
 	return
 }
@@ -810,7 +810,7 @@ func (stlexportpart STLExportPart) Codes() (res []string) {
 	res = append(res, "STLExportOneRing")
 	res = append(res, "STLExportBottomRing")
 	res = append(res, "STLExportVaseTrapezeBaseAndFirstRing")
-	res = append(res, "STLExportStrut")
+	res = append(res, "STLExportSplitLink")
 
 	return
 }

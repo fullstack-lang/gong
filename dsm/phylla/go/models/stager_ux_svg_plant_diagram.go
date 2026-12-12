@@ -3048,36 +3048,38 @@ func (plant2DDiagram *Plant2DDiagram) drawTelescopicStoolStrutShape(stager *Stag
 		sx := plant2DDiagram.OriginX + x
 		sy := plant2DDiagram.OriginY - y
 
-		outer := new(svg.Circle)
-		layer.Circles = append(layer.Circles, outer)
-		outer.Name = name + "-Housing"
-		outer.CX = sx
-		outer.CY = sy
-		outer.Radius = 6.5
-		outer.Presentation.Color = "#d99b26"
-		outer.Presentation.FillOpacity = opacity
-		outer.Presentation.Stroke = "#2b3a4a"
-		outer.Presentation.StrokeWidth = 1.8
-		outer.Presentation.StrokeOpacity = opacity
+		// Radial through-hole: outer opening (flare + chamfer) and throat.
+		opening := new(svg.Circle)
+		layer.Circles = append(layer.Circles, opening)
+		opening.Name = name + "-HoleOpening"
+		opening.CX = sx
+		opening.CY = sy
+		opening.Radius = math.Max(1.0, kin.HoleOuterEdgeRadius)
+		opening.Presentation.Color = "white"
+		opening.Presentation.FillOpacity = 0.85 * opacity
+		opening.Presentation.Stroke = "#2b3a4a"
+		opening.Presentation.StrokeWidth = 1.2
+		opening.Presentation.StrokeOpacity = opacity
+		opening.Presentation.StrokeDashArray = "3, 2"
 
-		pin := new(svg.Circle)
-		layer.Circles = append(layer.Circles, pin)
-		pin.Name = name + "-Pin"
-		pin.CX = sx
-		pin.CY = sy
-		pin.Radius = 2.4
-		pin.Presentation.Color = "#2b3a4a"
-		pin.Presentation.FillOpacity = opacity
-		pin.Presentation.Stroke = "white"
-		pin.Presentation.StrokeWidth = 0.8
-		pin.Presentation.StrokeOpacity = opacity
+		throat := new(svg.Circle)
+		layer.Circles = append(layer.Circles, throat)
+		throat.Name = name + "-HoleThroat"
+		throat.CX = sx
+		throat.CY = sy
+		throat.Radius = math.Max(0.5, kin.HoleThroatRadius)
+		throat.Presentation.Color = "#d99b26"
+		throat.Presentation.FillOpacity = 0.35 * opacity
+		throat.Presentation.Stroke = "#2b3a4a"
+		throat.Presentation.StrokeWidth = 1.0
+		throat.Presentation.StrokeOpacity = opacity
 
 		if label != "" {
 			txt := new(svg.Text)
 			layer.Texts = append(layer.Texts, txt)
 			txt.Name = name + "-Text"
-			txt.X = sx + 9
-			txt.Y = sy - 7
+			txt.X = sx + opening.Radius + 3
+			txt.Y = sy - opening.Radius - 2
 			txt.Content = label
 			txt.Presentation.Color = "#2b3a4a"
 			txt.Presentation.FillOpacity = opacity
@@ -3090,29 +3092,19 @@ func (plant2DDiagram *Plant2DDiagram) drawTelescopicStoolStrutShape(stager *Stag
 		sx1 := plant2DDiagram.OriginX + x1
 		sy1 := plant2DDiagram.OriginY - y1
 
+		// Unrolled side view of the split link: the wire between the two hole centers.
 		bar := new(svg.Line)
 		layer.Lines = append(layer.Lines, bar)
-		bar.Name = prefix + suffix + "-Bar"
+		bar.Name = prefix + suffix + "-Link"
 		bar.X1 = sx0
 		bar.Y1 = sy0
 		bar.X2 = sx1
 		bar.Y2 = sy1
 		bar.Presentation.Stroke = "#2b3a4a"
-		bar.Presentation.StrokeWidth = 4.2
+		bar.Presentation.StrokeWidth = math.Max(1.5, 2.0*kin.LinkWireRadius)
 		bar.Presentation.StrokeOpacity = 0.95 * opacity
 		if dashed {
 			bar.Presentation.StrokeDashArray = "6, 4"
-		} else {
-			core := new(svg.Line)
-			layer.Lines = append(layer.Lines, core)
-			core.Name = prefix + suffix + "-Core"
-			core.X1 = sx0
-			core.Y1 = sy0
-			core.X2 = sx1
-			core.Y2 = sy1
-			core.Presentation.Stroke = "#9fb3c8"
-			core.Presentation.StrokeWidth = 1.2
-			core.Presentation.StrokeOpacity = 0.85 * opacity
 		}
 
 		lbl0, lbl1 := "", ""
@@ -3145,8 +3137,9 @@ func (plant2DDiagram *Plant2DDiagram) drawTelescopicStoolStrutShape(stager *Stag
 	info.Name = prefix + "-Readout"
 	info.X = plant2DDiagram.OriginX + j0X - 20
 	info.Y = plant2DDiagram.OriginY - j0Y + 22
-	info.Content = fmt.Sprintf("Strut L: %.1f  Gap(0): %.2f  Gap(1): %.2f  Max lift: %.1f",
-		kin.StrutLength3D, kin.GapAtRot0, kin.GapAtRot1, kin.MaxLift)
+	info.Content = fmt.Sprintf("Link L: %.1f  Wire: %.1f  Hole: %.1f (flare %.0f°)  Gap(0): %.2f  Gap(1): %.2f  Max lift: %.1f",
+		kin.StrutLength3D, 2*kin.LinkWireRadius, 2*kin.HoleThroatRadius, kin.HoleFlareRad*180/math.Pi,
+		kin.GapAtRot0, kin.GapAtRot1, kin.MaxLift)
 	info.Presentation.Color = "#2b3a4a"
 	info.Presentation.FillOpacity = 1.0
 }

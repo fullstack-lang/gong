@@ -1933,9 +1933,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsAutomaticStruts = %t", tubevaseabstractIdent, tubevaseabstract.IsAutomaticStruts))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutBottomJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutBottomJointPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutTopJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutTopJointPos))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeStrutDiameter = %f", tubevaseabstractIdent, tubevaseabstract.RelativeStrutDiameter))
-			values.WriteString(fmt.Sprintf("\n\t%s.StrutHoleClearance = %f", tubevaseabstractIdent, tubevaseabstract.StrutHoleClearance))
-			values.WriteString(fmt.Sprintf("\n\t%s.StrutSnapInterference = %f", tubevaseabstractIdent, tubevaseabstract.StrutSnapInterference))
+			values.WriteString(fmt.Sprintf("\n\t%s.LinkCrossSectionDiameter = %f", tubevaseabstractIdent, tubevaseabstract.LinkCrossSectionDiameter))
+			values.WriteString(fmt.Sprintf("\n\t%s.LinkHoleClearance = %f", tubevaseabstractIdent, tubevaseabstract.LinkHoleClearance))
+			values.WriteString(fmt.Sprintf("\n\t%s.LinkSnapTolerance = %f", tubevaseabstractIdent, tubevaseabstract.LinkSnapTolerance))
+			values.WriteString(fmt.Sprintf("\n\t%s.LinkHoleChamfer = %f", tubevaseabstractIdent, tubevaseabstract.LinkHoleChamfer))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLinkExportLaidFlat = %t", tubevaseabstractIdent, tubevaseabstract.IsLinkExportLaidFlat))
 		}
 	}
 	if stage != nil {
@@ -4286,9 +4288,11 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsAutomaticStruts = %t", tubevaseabstractIdent, tubevaseabstract.IsAutomaticStruts))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutBottomJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutBottomJointPos))
 			values.WriteString(fmt.Sprintf("\n\t%s.StrutTopJointPos = %f", tubevaseabstractIdent, tubevaseabstract.StrutTopJointPos))
-			values.WriteString(fmt.Sprintf("\n\t%s.RelativeStrutDiameter = %f", tubevaseabstractIdent, tubevaseabstract.RelativeStrutDiameter))
-			values.WriteString(fmt.Sprintf("\n\t%s.StrutHoleClearance = %f", tubevaseabstractIdent, tubevaseabstract.StrutHoleClearance))
-			values.WriteString(fmt.Sprintf("\n\t%s.StrutSnapInterference = %f", tubevaseabstractIdent, tubevaseabstract.StrutSnapInterference))
+			values.WriteString(fmt.Sprintf("\n\t%s.LinkCrossSectionDiameter = %f", tubevaseabstractIdent, tubevaseabstract.LinkCrossSectionDiameter))
+			values.WriteString(fmt.Sprintf("\n\t%s.LinkHoleClearance = %f", tubevaseabstractIdent, tubevaseabstract.LinkHoleClearance))
+			values.WriteString(fmt.Sprintf("\n\t%s.LinkSnapTolerance = %f", tubevaseabstractIdent, tubevaseabstract.LinkSnapTolerance))
+			values.WriteString(fmt.Sprintf("\n\t%s.LinkHoleChamfer = %f", tubevaseabstractIdent, tubevaseabstract.LinkHoleChamfer))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsLinkExportLaidFlat = %t", tubevaseabstractIdent, tubevaseabstract.IsLinkExportLaidFlat))
 		}
 	}
 	if stage != nil {
@@ -8375,12 +8379,16 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallField(stage *Stage, fieldN
 		res = __gong__marshallFloat(ident, "StrutBottomJointPos", tubevaseabstract.StrutBottomJointPos)
 	case "StrutTopJointPos":
 		res = __gong__marshallFloat(ident, "StrutTopJointPos", tubevaseabstract.StrutTopJointPos)
-	case "RelativeStrutDiameter":
-		res = __gong__marshallFloat(ident, "RelativeStrutDiameter", tubevaseabstract.RelativeStrutDiameter)
-	case "StrutHoleClearance":
-		res = __gong__marshallFloat(ident, "StrutHoleClearance", tubevaseabstract.StrutHoleClearance)
-	case "StrutSnapInterference":
-		res = __gong__marshallFloat(ident, "StrutSnapInterference", tubevaseabstract.StrutSnapInterference)
+	case "LinkCrossSectionDiameter":
+		res = __gong__marshallFloat(ident, "LinkCrossSectionDiameter", tubevaseabstract.LinkCrossSectionDiameter)
+	case "LinkHoleClearance":
+		res = __gong__marshallFloat(ident, "LinkHoleClearance", tubevaseabstract.LinkHoleClearance)
+	case "LinkSnapTolerance":
+		res = __gong__marshallFloat(ident, "LinkSnapTolerance", tubevaseabstract.LinkSnapTolerance)
+	case "LinkHoleChamfer":
+		res = __gong__marshallFloat(ident, "LinkHoleChamfer", tubevaseabstract.LinkHoleChamfer)
+	case "IsLinkExportLaidFlat":
+		res = __gong__marshallBool(ident, "IsLinkExportLaidFlat", tubevaseabstract.IsLinkExportLaidFlat)
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct TubeVaseAbstract", fieldName)
@@ -11133,9 +11141,11 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallAllFields(stage *Stage) (i
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "IsAutomaticStruts"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutBottomJointPos"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutTopJointPos"))
-		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeStrutDiameter"))
-		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutHoleClearance"))
-		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "StrutSnapInterference"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "LinkCrossSectionDiameter"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "LinkHoleClearance"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "LinkSnapTolerance"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "LinkHoleChamfer"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "IsLinkExportLaidFlat"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

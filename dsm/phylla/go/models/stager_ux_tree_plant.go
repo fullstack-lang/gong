@@ -360,19 +360,19 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 
 		if plant.PlantType == TelescopicStool {
 			strutBtn := &tree.Button{
-				Name:            "export strut STL",
+				Name:            "export split link STL",
 				Icon:            string(buttons.BUTTON_linear_scale),
-				ToolTipText:     "export strut and snap-fit joints STL",
+				ToolTipText:     "export one snap-fit split link STL (laid flat if IsLinkExportLaidFlat)",
 				HasToolTip:      true,
 				ToolTipPosition: tree.Right,
 				OnClick: func() {
 					stager.loadStage.Reset()
 					fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
 
-					stlContent := GenerateStrutSTL(plant)
+					stlContent := GenerateSplitLinkSTL(plant)
 
 					fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(stlContent))
-					fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-strut.stl"
+					fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-split-link.stl"
 					stager.loadStage.Commit()
 
 					time.Sleep(1 * time.Second)

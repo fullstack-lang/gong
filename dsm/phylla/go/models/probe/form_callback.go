@@ -1013,12 +1013,16 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.StrutBottomJointPos, formDiv)
 		case "StrutTopJointPos":
 			FormDivBasicFieldToField(&inst.StrutTopJointPos, formDiv)
-		case "RelativeStrutDiameter":
-			FormDivBasicFieldToField(&inst.RelativeStrutDiameter, formDiv)
-		case "StrutHoleClearance":
-			FormDivBasicFieldToField(&inst.StrutHoleClearance, formDiv)
-		case "StrutSnapInterference":
-			FormDivBasicFieldToField(&inst.StrutSnapInterference, formDiv)
+		case "LinkCrossSectionDiameter":
+			FormDivBasicFieldToField(&inst.LinkCrossSectionDiameter, formDiv)
+		case "LinkHoleClearance":
+			FormDivBasicFieldToField(&inst.LinkHoleClearance, formDiv)
+		case "LinkSnapTolerance":
+			FormDivBasicFieldToField(&inst.LinkSnapTolerance, formDiv)
+		case "LinkHoleChamfer":
+			FormDivBasicFieldToField(&inst.LinkHoleChamfer, formDiv)
+		case "IsLinkExportLaidFlat":
+			FormDivBasicFieldToField(&inst.IsLinkExportLaidFlat, formDiv)
 		}
 	}
 }

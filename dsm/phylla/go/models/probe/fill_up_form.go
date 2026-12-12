@@ -691,9 +691,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsAutomaticStruts", inst.IsAutomaticStruts, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("StrutBottomJointPos", inst.StrutBottomJointPos, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("StrutTopJointPos", inst.StrutTopJointPos, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("RelativeStrutDiameter", inst.RelativeStrutDiameter, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("StrutHoleClearance", inst.StrutHoleClearance, probe.formStage, formGroup)
-		StageSetBasicFieldtoForm("StrutSnapInterference", inst.StrutSnapInterference, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("LinkCrossSectionDiameter", inst.LinkCrossSectionDiameter, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("LinkHoleClearance", inst.LinkHoleClearance, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("LinkSnapTolerance", inst.LinkSnapTolerance, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("LinkHoleChamfer", inst.LinkHoleChamfer, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsLinkExportLaidFlat", inst.IsLinkExportLaidFlat, probe.formStage, formGroup)
 
 		{
 			var refNames []string

@@ -31048,16 +31048,24 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
-			Name:               "RelativeStrutDiameter",
+			Name:               "LinkCrossSectionDiameter",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
-			Name:               "StrutHoleClearance",
+			Name:               "LinkHoleClearance",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
-			Name:               "StrutSnapInterference",
+			Name:               "LinkSnapTolerance",
 			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "LinkHoleChamfer",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "IsLinkExportLaidFlat",
+			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
 			Name:                 "PerpendicularVectorGridHalfway",
@@ -37112,18 +37120,26 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 		res.valueString = fmt.Sprintf("%f", tubevaseabstract.StrutTopJointPos)
 		res.valueFloat = tubevaseabstract.StrutTopJointPos
 		res.GongFieldValueType = GongFieldValueTypeFloat
-	case "RelativeStrutDiameter":
-		res.valueString = fmt.Sprintf("%f", tubevaseabstract.RelativeStrutDiameter)
-		res.valueFloat = tubevaseabstract.RelativeStrutDiameter
+	case "LinkCrossSectionDiameter":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.LinkCrossSectionDiameter)
+		res.valueFloat = tubevaseabstract.LinkCrossSectionDiameter
 		res.GongFieldValueType = GongFieldValueTypeFloat
-	case "StrutHoleClearance":
-		res.valueString = fmt.Sprintf("%f", tubevaseabstract.StrutHoleClearance)
-		res.valueFloat = tubevaseabstract.StrutHoleClearance
+	case "LinkHoleClearance":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.LinkHoleClearance)
+		res.valueFloat = tubevaseabstract.LinkHoleClearance
 		res.GongFieldValueType = GongFieldValueTypeFloat
-	case "StrutSnapInterference":
-		res.valueString = fmt.Sprintf("%f", tubevaseabstract.StrutSnapInterference)
-		res.valueFloat = tubevaseabstract.StrutSnapInterference
+	case "LinkSnapTolerance":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.LinkSnapTolerance)
+		res.valueFloat = tubevaseabstract.LinkSnapTolerance
 		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "LinkHoleChamfer":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.LinkHoleChamfer)
+		res.valueFloat = tubevaseabstract.LinkHoleChamfer
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "IsLinkExportLaidFlat":
+		res.valueString = fmt.Sprintf("%t", tubevaseabstract.IsLinkExportLaidFlat)
+		res.valueBool = tubevaseabstract.IsLinkExportLaidFlat
+		res.GongFieldValueType = GongFieldValueTypeBool
 	case "PerpendicularVectorGridHalfway":
 		res.GongFieldValueType = GongFieldValueTypePointer
 		if tubevaseabstract.PerpendicularVectorGridHalfway != nil {

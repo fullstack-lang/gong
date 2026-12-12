@@ -6358,17 +6358,27 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "RelativeStrutDiameter"
+		col.Name = "LinkCrossSectionDiameter"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "StrutHoleClearance"
+		col.Name = "LinkHoleClearance"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
 		col := new(table_models.DisplayedColumn)
-		col.Name = "StrutSnapInterference"
+		col.Name = "LinkSnapTolerance"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "LinkHoleChamfer"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsLinkExportLaidFlat"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
 	{
@@ -6720,20 +6730,32 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		}
 
 		{
-			cell := &table_models.Cell{Name: "RelativeStrutDiameter"}
-			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeStrutDiameter)}
+			cell := &table_models.Cell{Name: "LinkCrossSectionDiameter"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.LinkCrossSectionDiameter)}
 			row.Cells = append(row.Cells, cell)
 		}
 
 		{
-			cell := &table_models.Cell{Name: "StrutHoleClearance"}
-			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrutHoleClearance)}
+			cell := &table_models.Cell{Name: "LinkHoleClearance"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.LinkHoleClearance)}
 			row.Cells = append(row.Cells, cell)
 		}
 
 		{
-			cell := &table_models.Cell{Name: "StrutSnapInterference"}
-			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.StrutSnapInterference)}
+			cell := &table_models.Cell{Name: "LinkSnapTolerance"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.LinkSnapTolerance)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "LinkHoleChamfer"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.LinkHoleChamfer)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsLinkExportLaidFlat"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsLinkExportLaidFlat}
 			row.Cells = append(row.Cells, cell)
 		}
 

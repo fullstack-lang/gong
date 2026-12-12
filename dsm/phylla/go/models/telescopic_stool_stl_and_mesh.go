@@ -69,8 +69,8 @@ func normalizeAnglePositive(theta, origin float64) float64 {
 // TelescopicStool ring at angular shift thetaOffset and vertical shift dy, including:
 //   - hasBottomHoriz: horizontal floor-contact strengthening band [minY, minY + hHoriz]
 //   - hasTopHoriz:    horizontal seat-support band [maxY - hHoriz, maxY]
-//   - hasJ0Sockets:   exterior slotted spherical C-cup sockets for lower strut balls J0
-//   - hasJ1Sockets:   exterior slotted spherical C-cup sockets for upper strut balls J1
+//   - hasJ0Sockets:   radial through-holes J0 for the split links going to the ring above
+//   - hasJ1Sockets:   radial through-holes J1 for the split links coming from the ring below
 func EmitTelescopicStoolRingFacets(
 	plant *PlantAbstract,
 	thetaOffset, dy float64,
@@ -106,14 +106,14 @@ func EmitTelescopicStoolRingFacets(
 		return yb + dy, yt + dy
 	}
 
-	const betaAttachRad = 42.0 * math.Pi / 180.0
-	pedHalfWidth := kin.SocketRadius*math.Sin(betaAttachRad) + 0.45*kin.JawWallThickness
+	// Hole patch window half-width (tangential) derived from the largest hole opening radius.
+	pedHalfWidth := 1.15 * math.Max(kin.HoleOuterEdgeRadius, kin.HoleInnerEdgeRadius)
 	baseDThetaAtt := math.Asin(math.Min(0.80, pedHalfWidth/rOut))
 	if baseDThetaAtt < 0.008 {
 		baseDThetaAtt = 0.008
 	}
 
-	// Collect active exterior C-cup sockets in [0, 2*pi).
+	// Collect active radial link holes in [0, 2*pi).
 	var rawSockets []ringSocketSpec
 	addSocketSet := func(localX, localY float64, isUpperJ1 bool) {
 		for rep := range radialReps {
@@ -150,7 +150,7 @@ func EmitTelescopicStoolRingFacets(
 			if dth > math.Pi {
 				dth = 2.0*math.Pi - dth
 			}
-			if dth*rOut < 2.25*kin.SocketOuterRadius {
+			if dth*rOut < 3.4*math.Max(kin.HoleOuterEdgeRadius, kin.HoleInnerEdgeRadius) {
 				tooClose = true
 				break
 			}
@@ -648,182 +648,91 @@ func EmitTelescopicStoolRingFacets(
 					ytPrev := mainTopY(idxPrev, splitB, splitT)
 					emitBottomCapSlice(idxPrev, idx, ybPrev, yb)
 					emitTopCapSlice(idxPrev, idx, ytPrev, yt)
-					// Solid smooth inner cylinder wall (no hole on inner wall in Architecture A!),
-					// preserving any open-void bifurcation vertex on patch boundaries:
-					colYsAt := func(cIdx int, cBot, cTop float64) []float64 {
-						ys := []float64{cBot}
-						if !splitB && isBotBifurc[cIdx] && yHBArr[cIdx] > cBot+1e-5 && yHBArr[cIdx] < cTop-1e-5 {
-							ys = append(ys, yHBArr[cIdx])
-						}
-						if !splitT && isTopBifurc[cIdx] && yHTArr[cIdx] > ys[len(ys)-1]+1e-5 && yHTArr[cIdx] < cTop-1e-5 {
-							ys = append(ys, yHTArr[cIdx])
-						}
-						ys = append(ys, cTop)
-						return ys
-					}
-					lYs := colYsAt(idxPrev, ybPrev, ytPrev)
-					rYs := colYsAt(idx, yb, yt)
-					li, ri := 0, 0
-					for (li < len(lYs)-1) || (ri < len(rYs)-1) {
-						inL := ptAt(rIn, idxPrev, lYs[li])
-						inR := ptAt(rIn, idx, rYs[ri])
-						advL := false
-						if li == len(lYs)-1 {
-							advL = false
-						} else if ri == len(rYs)-1 {
-							advL = true
-						} else {
-							uL := (lYs[li+1] - ybPrev) / math.Max(1e-6, ytPrev-ybPrev)
-							uR := (rYs[ri+1] - yb) / math.Max(1e-6, yt-yb)
-							advL = uL <= uR
-						}
-						if advL {
-							emitNonDegen(TelescopicFacetInner, inL, inR, ptAt(rIn, idxPrev, lYs[li+1]))
-							li++
-						} else {
-							emitNonDegen(TelescopicFacetInner, inL, inR, ptAt(rIn, idx, rYs[ri+1]))
-							ri++
-						}
-					}
 				}
 			}
 
-			// Build the Slotted Spherical C-Cup Socket Boss grid:
-			//   iu in [0 .. 2*socketUTotal] (u = -12 .. +12; attached pedestal is iu in [iu0 .. iu1] = [8 .. 16])
-			//   iv in [0 .. 2*socketVHalf]  (v = -4 .. +4)
-			const U = socketUTotal
-			const UAtt = socketUAttach
+			// Radial hourglass through-hole for a snap-fit split link, with 45° edge relief chamfers
+			// on both the outer and inner openings. The hole is built directly into the ring mesh:
+			//   outer wall patch  -> stitched to the outer opening loop (on r = rOut)
+			//   bore              -> outer chamfer, outer flare, throat (r = JointR), inner flare, inner chamfer
+			//   inner wall patch  -> stitched to the inner opening loop (on r = rIn)
 			const V = socketVHalf
-			iu0 := U - UAtt // 8
-			iu1 := U + UAtt // 16
-
 			nX, nZ := math.Cos(sock.thetaCenter), math.Sin(sock.thetaCenter)
 			tX, tZ := -nZ, nX
-			jCenter := [3]float64{kin.JointR * nX, sock.yCenter, kin.JointR * nZ}
+			rC := kin.JointR
+			if rC <= rIn || rC >= rOut {
+				rC = 0.5 * (rIn + rOut)
+			}
+			throatR := kin.HoleThroatRadius
+			chamf := math.Min(kin.HoleChamfer, 0.3*(rOut-rIn))
+			tanF := math.Tan(kin.HoleFlareRad)
+			outerFaceR := throatR + math.Max(0, rOut-chamf-rC)*tanF
+			innerFaceR := throatR + math.Max(0, rC-chamf-rIn)*tanF
 
-			betaMax := kin.SocketMaxBetaRad
-			if betaMax < betaAttachRad+0.35 {
-				betaMax = betaAttachRad + 0.35
+			// Fit the openings inside the patch window (vertical band and angular window).
+			marginY := math.Max(0.6, 0.08*(maxPatchTopY-minPatchBotY))
+			availHalfH := 0.5*(maxPatchTopY-minPatchBotY) - marginY
+			halfAng := 0.5 * (sock.thetaR - sock.thetaL)
+			maxEdge := math.Min(availHalfH, 0.82*math.Min(rOut*math.Sin(halfAng), rIn*math.Sin(halfAng)))
+			if e := math.Max(outerFaceR, innerFaceR) + chamf; e > maxEdge && e > 0 {
+				s := math.Max(0.05, maxEdge/e)
+				throatR *= s
+				outerFaceR *= s
+				innerFaceR *= s
+				chamf *= s
+			}
+			outerEdgeR := outerFaceR + chamf
+			innerEdgeR := innerFaceR + chamf
+			maxEdgeR := math.Max(outerEdgeR, innerEdgeR)
+			yC := sock.yCenter
+			yLo := minPatchBotY + marginY + maxEdgeR
+			yHi := maxPatchTopY - marginY - maxEdgeR
+			if yLo <= yHi {
+				yC = math.Max(yLo, math.Min(yHi, yC))
+			} else {
+				yC = 0.5 * (minPatchBotY + maxPatchTopY)
 			}
 
-			betaAt := func(iu int) float64 {
-				u := iu - U
-				switch {
-				case u < -UAtt:
-					f := float64(-UAtt-u) / float64(U-UAtt) // 0 at -UAtt .. 1 at -U
-					return -betaAttachRad - f*(betaMax-betaAttachRad)
-				case u > UAtt:
-					f := float64(u-UAtt) / float64(U-UAtt) // 0 at +UAtt .. 1 at +U
-					return betaAttachRad + f*(betaMax-betaAttachRad)
-				default:
-					return (float64(u) / float64(UAtt)) * betaAttachRad
-				}
-			}
-
-			// Saddle elevation profile gives full +/-43 deg spherical retention at back & front jaw tips,
-			// while dipping at beta = +/-90 deg on the rod-swing side so the strut swings +/-65 deg collision-free.
-			const phiFull = 43.0 * math.Pi / 180.0
-			const phiDip = 27.0 * math.Pi / 180.0
-			phiBoundsAt := func(beta float64) (phiBot, phiTop float64) {
-				sb := math.Sin(beta)
-				saddle := sb * sb * sb * sb
-				if sock.isUpperJ1 {
-					// J1 upper socket: rod swings downward (-Y)
-					return -phiFull + phiDip*saddle, phiFull
-				}
-				// J0 lower socket: rod swings upward (+Y)
-				return -phiFull, phiFull - phiDip*saddle
-			}
-
-			var pIn [2*U + 1][2*V + 1][3]float64
-			var pOut [2*U + 1][2*V + 1][3]float64
-
-			marginY := math.Min(0.35, 0.08*(maxPatchTopY-minPatchBotY))
-			safeBotLimit := minPatchBotY + marginY
-			safeTopLimit := maxPatchTopY - marginY
-			if safeTopLimit <= safeBotLimit+0.4 {
-				midY := 0.5 * (minPatchBotY + maxPatchTopY)
-				safeBotLimit = midY - 0.2
-				safeTopLimit = midY + 0.2
-			}
-
-			for iu := 0; iu <= 2*U; iu++ {
-				beta := betaAt(iu)
-				cb, sb := math.Cos(beta), math.Sin(beta)
-				// Horizontal unit ray from J: e(beta) = -cos(beta)*n + sin(beta)*t
-				eX := -cb*nX + sb*tX
-				eZ := -cb*nZ + sb*tZ
-
-				phiBot, phiTop := phiBoundsAt(beta)
-
-				for iv := 0; iv <= 2*V; iv++ {
-					fv := float64(iv) / float64(2*V)
-					phi := phiBot + fv*(phiTop-phiBot)
-					cp, sp := math.Cos(phi), math.Sin(phi)
-
-					dirX := cp * eX
-					dirY := sp
-					dirZ := cp * eZ
-
-					pIn[iu][iv] = [3]float64{
-						jCenter[0] + kin.SocketRadius*dirX,
-						jCenter[1] + kin.SocketRadius*dirY,
-						jCenter[2] + kin.SocketRadius*dirZ,
-					}
-
-					if iu < iu0 || iu > iu1 {
-						pOut[iu][iv] = [3]float64{
-							jCenter[0] + kin.SocketOuterRadius*dirX,
-							jCenter[1] + kin.SocketOuterRadius*dirY,
-							jCenter[2] + kin.SocketOuterRadius*dirZ,
-						}
-					}
-				}
-
-				// Attached pedestal footprint on cylinder r = rOut for iu in [iu0 .. iu1]:
-				// includes a 45-degree downward printing corbel at iv = 0 so no slicer supports are needed.
-				if iu >= iu0 && iu <= iu1 {
-					su := float64(iu-U) / float64(UAtt) // -1 .. +1
-					thFoot := sock.thetaCenter + su*sock.dThetaAtt
-					cf, sf := math.Cos(thFoot), math.Sin(thFoot)
-
-					inBotR := math.Hypot(pIn[iu][0][0], pIn[iu][0][2])
-					radialSpan := math.Max(0.4, inBotR-rOut)
-					yFootBot := math.Max(safeBotLimit, pIn[iu][0][1]-0.85*radialSpan)
-					yFootTop := math.Min(safeTopLimit, pIn[iu][2*V][1]+0.30*kin.JawWallThickness)
-					if yFootTop <= yFootBot+0.35 {
-						midF := 0.5 * (safeBotLimit + safeTopLimit)
-						yFootBot = math.Max(safeBotLimit, midF-0.25)
-						yFootTop = math.Min(safeTopLimit, midF+0.25)
-					}
-
-					for iv := 0; iv <= 2*V; iv++ {
-						fv := float64(iv) / float64(2*V)
-						yf := yFootBot + fv*(yFootTop-yFootBot)
-						pOut[iu][iv] = [3]float64{rOut * cf, yf, rOut * sf}
-					}
-				}
-			}
-
-			// Extract 32-point CCW footprint loop oOut on r = rOut:
-			//   0..7:   Right edge going UP    (iu = iu1, iv = 0..7)
-			//   8..15:  Top edge going LEFT    (iu = iu1..iu0+1, iv = 8)
-			//   16..23: Left edge going DOWN   (iu = iu0, iv = 8..1)
-			//   24..31: Bottom edge going RIGHT(iu = iu0..iu1-1, iv = 0)
-			const sideHalfSegs = V               // 4 -> 2*sideHalfSegs = 8
-			totalFootPts := 2*M + 4*sideHalfSegs // 32
-			oOut := make([][3]float64, 0, totalFootPts)
+			// Loop angles matching the 32-point rectangular patch boundary ordering:
+			//   0..7:   Right edge going UP
+			//   8..15:  Top edge going LEFT
+			//   16..23: Left edge going DOWN
+			//   24..31: Bottom edge going RIGHT
+			const sideHalfSegs = V
+			totalFootPts := 2*M + 4*sideHalfSegs
+			loopAngles := make([]float64, 0, totalFootPts)
 			for iv := 0; iv < 2*V; iv++ {
-				oOut = append(oOut, pOut[iu1][iv])
+				loopAngles = append(loopAngles, math.Atan2(-1.0+2.0*float64(iv)/float64(2*V), 1.0))
 			}
 			for m := 0; m < M; m++ {
-				oOut = append(oOut, pOut[iu1-m][2*V])
+				loopAngles = append(loopAngles, math.Atan2(1.0, 1.0-2.0*float64(m)/float64(M)))
 			}
 			for s := 0; s < 2*V; s++ {
-				oOut = append(oOut, pOut[iu0][2*V-s])
+				loopAngles = append(loopAngles, math.Atan2(1.0-2.0*float64(s)/float64(2*V), -1.0))
 			}
 			for m := 0; m < M; m++ {
-				oOut = append(oOut, pOut[iu0+m][0])
+				loopAngles = append(loopAngles, math.Atan2(-1.0, -1.0+2.0*float64(m)/float64(M)))
+			}
+
+			// holeLoop returns the loop of radius rho around the radial hole axis, lying exactly on the cylinder r = rr.
+			holeLoop := func(rr, rho float64) [][3]float64 {
+				loop := make([][3]float64, totalFootPts)
+				for p, phi := range loopAngles {
+					tc := rho * math.Cos(phi)
+					yv := yC + rho*math.Sin(phi)
+					rN := math.Sqrt(math.Max(1e-9, rr*rr-tc*tc))
+					loop[p] = [3]float64{rN*nX + tc*tX, yv, rN*nZ + tc*tZ}
+				}
+				return loop
+			}
+			oOut := holeLoop(rOut, outerEdgeR)
+			iIn := holeLoop(rIn, innerEdgeR)
+			boreLoops := [][][3]float64{
+				oOut,
+				holeLoop(rOut-chamf, outerFaceR),
+				holeLoop(rC, throatR),
+				holeLoop(rIn+chamf, innerFaceR),
+				iIn,
 			}
 
 			idxRightStart := 0
@@ -833,107 +742,77 @@ func EmitTelescopicStoolRingFacets(
 			cIdx := func(p int) int {
 				return ((p % totalFootPts) + totalFootPts) % totalFootPts
 			}
-			emitOuterPatchTri := func(a, b, c [3]float64) {
-				// Input (a, b, c) is CCW in (theta, y), so (a, c, b) has outward +r normal!
-				emitNonDegen(TelescopicFacetOuter, a, c, b)
-			}
-
-			// Stitch ring outer cylinder patch [thetaL, thetaR] x [b0, b1] to footprint oOut:
-			for m := range M {
-				c0 := cIdx(idxTopLeft - m)
-				c1 := cIdx(idxTopLeft - (m + 1))
-				emitOuterPatchTri(oOut[c0], oOut[c1], outT[m])
-				emitOuterPatchTri(outT[m], oOut[c1], outT[m+1])
-			}
-			for m := range M {
-				c0 := cIdx(idxBotLeft + m)
-				c1 := cIdx(idxBotLeft + m + 1)
-				emitOuterPatchTri(outB[m], outB[m+1], oOut[c0])
-				emitOuterPatchTri(oOut[c0], outB[m+1], oOut[c1])
-			}
-			outerBoundaryCol := func(cIdx int, pBot, pTop [3]float64) [][3]float64 {
+			boundaryCol := func(r float64, cIdx int, pBot, pTop [3]float64) [][3]float64 {
 				col := [][3]float64{pBot}
 				cBot, cTop := pBot[1], pTop[1]
 				if !splitB && isBotBifurc[cIdx] && yHBArr[cIdx] > cBot+1e-5 && yHBArr[cIdx] < cTop-1e-5 {
-					col = append(col, ptAt(rOut, cIdx, yHBArr[cIdx]))
+					col = append(col, ptAt(r, cIdx, yHBArr[cIdx]))
 				}
 				if !splitT && isTopBifurc[cIdx] && yHTArr[cIdx] > col[len(col)-1][1]+1e-5 && yHTArr[cIdx] < cTop-1e-5 {
-					col = append(col, ptAt(rOut, cIdx, yHTArr[cIdx]))
+					col = append(col, ptAt(r, cIdx, yHTArr[cIdx]))
 				}
 				col = append(col, pTop)
 				return col
 			}
 
-			idxRightMid := idxRightStart + sideHalfSegs
-			rightCol := outerBoundaryCol(sock.endIdx, outB[M], outT[M])
-			for k := 0; k < len(rightCol)-1; k++ {
-				emitOuterPatchTri(rightCol[k], rightCol[k+1], oOut[idxRightMid])
-			}
-			for s := range sideHalfSegs {
-				c0 := cIdx(idxRightStart + s)
-				c1 := cIdx(idxRightStart + s + 1)
-				emitOuterPatchTri(outB[M], oOut[c1], oOut[c0])
-			}
-			for s := sideHalfSegs; s < 2*sideHalfSegs; s++ {
-				c0 := cIdx(idxRightStart + s)
-				c1 := cIdx(idxRightStart + s + 1)
-				emitOuterPatchTri(outT[M], oOut[c1], oOut[c0])
-			}
-			idxLeftMid := idxTopLeft + sideHalfSegs
-			leftCol := outerBoundaryCol(sock.startIdx, outB[0], outT[0])
-			for k := len(leftCol) - 1; k > 0; k-- {
-				emitOuterPatchTri(leftCol[k], leftCol[k-1], oOut[idxLeftMid])
-			}
-			for s := range sideHalfSegs {
-				c0 := cIdx(idxTopLeft + s)
-				c1 := cIdx(idxTopLeft + s + 1)
-				emitOuterPatchTri(outT[0], oOut[c1], oOut[c0])
-			}
-			for s := sideHalfSegs; s < 2*sideHalfSegs; s++ {
-				c0 := cIdx(idxTopLeft + s)
-				c1 := cIdx(idxTopLeft + s + 1)
-				emitOuterPatchTri(outB[0], oOut[c1], oOut[c0])
+			// stitchPatch stitches the cylinder patch [thetaL, thetaR] x [bottom, top] at radius r to the
+			// opening loop. tri receives (a, b, c) counter-clockwise in (theta, y).
+			stitchPatch := func(r float64, pB, pT, loop [][3]float64, tri func(a, b, c [3]float64)) {
+				for m := range M {
+					c0 := cIdx(idxTopLeft - m)
+					c1 := cIdx(idxTopLeft - (m + 1))
+					tri(loop[c0], loop[c1], pT[m])
+					tri(pT[m], loop[c1], pT[m+1])
+				}
+				for m := range M {
+					c0 := cIdx(idxBotLeft + m)
+					c1 := cIdx(idxBotLeft + m + 1)
+					tri(pB[m], pB[m+1], loop[c0])
+					tri(loop[c0], pB[m+1], loop[c1])
+				}
+				idxRightMid := idxRightStart + sideHalfSegs
+				rightCol := boundaryCol(r, sock.endIdx, pB[M], pT[M])
+				for k := 0; k < len(rightCol)-1; k++ {
+					tri(rightCol[k], rightCol[k+1], loop[idxRightMid])
+				}
+				for s := range sideHalfSegs {
+					tri(pB[M], loop[cIdx(idxRightStart+s+1)], loop[cIdx(idxRightStart+s)])
+				}
+				for s := sideHalfSegs; s < 2*sideHalfSegs; s++ {
+					tri(pT[M], loop[cIdx(idxRightStart+s+1)], loop[cIdx(idxRightStart+s)])
+				}
+				idxLeftMid := idxTopLeft + sideHalfSegs
+				leftCol := boundaryCol(r, sock.startIdx, pB[0], pT[0])
+				for k := len(leftCol) - 1; k > 0; k-- {
+					tri(leftCol[k], leftCol[k-1], loop[idxLeftMid])
+				}
+				for s := range sideHalfSegs {
+					tri(pT[0], loop[cIdx(idxTopLeft+s+1)], loop[cIdx(idxTopLeft+s)])
+				}
+				for s := sideHalfSegs; s < 2*sideHalfSegs; s++ {
+					tri(pB[0], loop[cIdx(idxTopLeft+s+1)], loop[cIdx(idxTopLeft+s)])
+				}
 			}
 
-			// Emit the 5.5 exposed faces of the Slotted Spherical C-Cup Socket Boss:
-			// 1. Concave inner spherical socket seat (normals pointing toward J)
-			for iu := 0; iu < 2*U; iu++ {
-				for iv := 0; iv < 2*V; iv++ {
-					emitNonDegen(TelescopicFacetSocket, pIn[iu][iv], pIn[iu][iv+1], pIn[iu+1][iv])
-					emitNonDegen(TelescopicFacetSocket, pIn[iu][iv+1], pIn[iu+1][iv+1], pIn[iu+1][iv])
-				}
-			}
-			// 2. Left & Right outer cantilever jaw walls (skip attached pedestal iu in [iu0 .. iu1-1])
-			for iu := 0; iu < 2*U; iu++ {
-				if iu >= iu0 && iu < iu1 {
-					continue
-				}
-				for iv := 0; iv < 2*V; iv++ {
-					emitNonDegen(TelescopicFacetSocket, pOut[iu][iv], pOut[iu+1][iv], pOut[iu][iv+1])
-					emitNonDegen(TelescopicFacetSocket, pOut[iu][iv+1], pOut[iu+1][iv], pOut[iu+1][iv+1])
-				}
-			}
-			// 3. Top saddle & pedestal rim (iv = 2*V)
-			for iu := 0; iu < 2*U; iu++ {
-				emitNonDegen(TelescopicFacetSocket, pOut[iu][2*V], pOut[iu+1][2*V], pIn[iu][2*V])
-				emitNonDegen(TelescopicFacetSocket, pIn[iu][2*V], pOut[iu+1][2*V], pIn[iu+1][2*V])
-			}
-			// 4. Bottom corbel & jaw rim (iv = 0)
-			for iu := 0; iu < 2*U; iu++ {
-				emitNonDegen(TelescopicFacetSocket, pOut[iu][0], pIn[iu][0], pOut[iu+1][0])
-				emitNonDegen(TelescopicFacetSocket, pIn[iu][0], pIn[iu+1][0], pOut[iu+1][0])
-			}
-			// 5. Left jaw front snap lip (iu = 0)
-			for iv := 0; iv < 2*V; iv++ {
-				emitNonDegen(TelescopicFacetSocket, pOut[0][iv], pOut[0][iv+1], pIn[0][iv])
-				emitNonDegen(TelescopicFacetSocket, pIn[0][iv], pOut[0][iv+1], pIn[0][iv+1])
-			}
-			// 6. Right jaw front snap lip (iu = 2*U)
-			for iv := 0; iv < 2*V; iv++ {
-				emitNonDegen(TelescopicFacetSocket, pOut[2*U][iv], pIn[2*U][iv], pOut[2*U][iv+1])
-				emitNonDegen(TelescopicFacetSocket, pIn[2*U][iv], pIn[2*U][iv+1], pOut[2*U][iv+1])
-			}
+			// Outer wall: (a, b, c) CCW in (theta, y) -> (a, c, b) has outward +r normal.
+			stitchPatch(rOut, outB, outT, oOut, func(a, b, c [3]float64) {
+				emitNonDegen(TelescopicFacetOuter, a, c, b)
+			})
+			// Inner wall: (a, b, c) CCW in (theta, y) has the inner-wall normal pointing toward the axis.
+			stitchPatch(rIn, inB, inT, iIn, func(a, b, c [3]float64) {
+				emitNonDegen(TelescopicFacetInner, a, b, c)
+			})
 
+			// Bore (chamfers + hourglass flare + throat), normals pointing toward the hole axis.
+			for k := 0; k+1 < len(boreLoops); k++ {
+				X := boreLoops[k]
+				Y := boreLoops[k+1]
+				for p := range totalFootPts {
+					p1 := (p + 1) % totalFootPts
+					emitNonDegen(TelescopicFacetSocket, X[p], Y[p], X[p1])
+					emitNonDegen(TelescopicFacetSocket, X[p1], Y[p], Y[p1])
+				}
+			}
 			i = sock.endIdx
 			continue
 		}
@@ -1028,128 +907,6 @@ func nearestAngleIdx(thetas []float64, target float64) int {
 
 func sameVec3(a, b [3]float64) bool {
 	return math.Abs(a[0]-b[0]) < 1e-8 && math.Abs(a[1]-b[1]) < 1e-8 && math.Abs(a[2]-b[2]) < 1e-8
-}
-
-// GenerateStrutSTL generates a strict 2-manifold watertight ASCII STL of one TelescopicStool ball-ended
-// dumbbell strut (Architecture A). Both spherical ball joints are 100% coplanar and symmetric along the X
-// axis with a flat Z=0 print-bed facet so the entire rod + both balls print flat with zero supports and
-// zero torsion in PLA.
-func GenerateStrutSTL(plant *PlantAbstract) string {
-	return GenerateSTLWithPart(plant, STLExportStrut)
-}
-
-func writeTelescopicStoolStrutSTL(sb *strings.Builder, plant *PlantAbstract) {
-	if plant == nil || plant.PlantType != TelescopicStool || plant.TubeVaseAbstract == nil {
-		return
-	}
-	kin := ComputeTelescopicStoolStrutKinematics(plant)
-	if kin == nil || !kin.Valid || kin.StrutLength3D <= 0 {
-		return
-	}
-
-	L := kin.StrutLength3D
-	rBall := kin.BallRadius
-	rRod := math.Min(kin.StrutRadius, 0.82*rBall)
-	if rRod <= 0.15 {
-		rRod = 0.15
-	}
-
-	// Center-to-center distance between left sphere (-L/2, 0, rRod) and right sphere (+L/2, 0, rRod) is L.
-	xLeft := -0.5 * L
-	xRight := +0.5 * L
-
-	// Angle alphaNeck in (0, pi/2) where the sphere of radius rBall meets the cylindrical rod of radius rRod:
-	alphaNeck := math.Asin(math.Min(0.95, rRod/rBall))
-	const ballLatSteps = 14
-
-	type xrStation struct {
-		x, r float64
-	}
-	var stations []xrStation
-	addStation := func(x, r float64) {
-		if len(stations) > 0 {
-			prev := stations[len(stations)-1]
-			if x <= prev.x+1e-4 {
-				return
-			}
-		}
-		stations = append(stations, xrStation{x: x, r: r})
-	}
-
-	// 1. Left sphere latitudes: theta from pi - pi/ballLatSteps down to alphaNeck
-	for k := 1; k <= ballLatSteps; k++ {
-		th := math.Pi - float64(k)*(math.Pi-alphaNeck)/float64(ballLatSteps)
-		addStation(xLeft+rBall*math.Cos(th), rBall*math.Sin(th))
-	}
-
-	// 2. Straight cylindrical rod stations between the two balls
-	xRod0 := xLeft + rBall*math.Cos(alphaNeck)
-	xRod1 := xRight - rBall*math.Cos(alphaNeck)
-	if xRod1 > xRod0+0.5 {
-		const rodSegs = 6
-		for k := 1; k < rodSegs; k++ {
-			f := float64(k) / float64(rodSegs)
-			addStation(xRod0+f*(xRod1-xRod0), rRod)
-		}
-	}
-
-	// 3. Right sphere latitudes: theta from pi - alphaNeck down to pi/ballLatSteps
-	for k := 0; k < ballLatSteps; k++ {
-		th := (math.Pi - alphaNeck) - float64(k)*(math.Pi-alphaNeck)/float64(ballLatSteps)
-		addStation(xRight+rBall*math.Cos(th), rBall*math.Sin(th))
-	}
-
-	M := len(stations)
-	if M < 4 {
-		return
-	}
-
-	// Build radial rings around +X axis:
-	//   Y = r * cos(phi), Z_raw = r * sin(phi).
-	// Clamp Z_raw >= -bedApothem and shift +bedApothem (where bedApothem = rRod * cos(pi/radialSegs)):
-	// the entire bottom flat facet of the polygonal rod AND flat bottom facets of both spheres lie 100% flush on Z = 0!
-	const radialSegs = 24
-	bedApothem := rRod * math.Cos(math.Pi/float64(radialSegs))
-	rings := make([][]vector3, M)
-	for i, st := range stations {
-		rings[i] = make([]vector3, radialSegs)
-		for q := range radialSegs {
-			// Offset phi by pi/radialSegs so the bottom two vertices sit symmetrically at -pi/2 +/- pi/radialSegs
-			// (forming a flat horizontal bed strip at Z = 0) and cos(phi) stays strictly monotonic across Z = 0.
-			phi := (float64(q) + 0.5) * 2.0 * math.Pi / float64(radialSegs)
-			y := st.r * math.Cos(phi)
-			z := st.r*math.Sin(phi) + bedApothem
-			if z < 0 {
-				z = 0
-			}
-			rings[i][q] = vector3{X: st.x, Y: y, Z: z}
-		}
-	}
-
-	leftApex := vector3{X: xLeft - rBall, Y: 0, Z: bedApothem}
-	rightApex := vector3{X: xRight + rBall, Y: 0, Z: bedApothem}
-
-	// Check right-hand rule around +X:
-	//   e_X = (1, 0, 0), e_phi at phi=0 (Y=+r, Z=rRod) points +Z = (0, 0, 1).
-	//   e_phi x e_X = (0, 0, 1) x (1, 0, 0) = (0, +1, 0) = +Y (OUTWARD!).
-	// Left pole cap (outward normal -X):
-	for q := range radialSegs {
-		nextQ := (q + 1) % radialSegs
-		writeFacet(sb, leftApex, rings[0][nextQ], rings[0][q])
-	}
-	// Swept dumbbell body + flat Z=0 bed facet:
-	for i := 0; i < M-1; i++ {
-		for q := range radialSegs {
-			nextQ := (q + 1) % radialSegs
-			writeFacet(sb, rings[i][q], rings[i][nextQ], rings[i+1][q])
-			writeFacet(sb, rings[i+1][q], rings[i][nextQ], rings[i+1][nextQ])
-		}
-	}
-	// Right pole cap (outward normal +X):
-	for q := range radialSegs {
-		nextQ := (q + 1) % radialSegs
-		writeFacet(sb, rightApex, rings[M-1][q], rings[M-1][nextQ])
-	}
 }
 
 func writeTelescopicStoolRingSTL(
