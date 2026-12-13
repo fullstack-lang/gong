@@ -234,20 +234,79 @@ func (u *ThreeJSStageUpdater) addTelescopicStoolStruts(
 	opacity := math.Max(0.0, math.Min(1.0, 1.0-transparency))
 	isTransparent := transparency > 0
 
+	linkGeom := kin.ResolveSplitLinkGeometry()
+
+	if kin.IsDyneemaCord {
+		cordMat := (&threejs.MeshPhysicalMaterial{
+			Name:                 fmt.Sprintf("%s Telescopic Dyneema Cord Material", plant.Name),
+			MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#dce4ec"},
+			Transparent:          isTransparent,
+			Opacity:              opacity,
+		}).Stage(threejsStage)
+
+		makeWorldTube := func(name string, pts [][3]float64, segsPerPt int) *threejs.Mesh {
+			if len(pts) < 2 {
+				return nil
+			}
+			crv := (&threejs.Curve{Name: name + " Curve"}).Stage(threejsStage)
+			for i, p := range pts {
+				crv.Points = append(crv.Points, (&threejs.Vector3{
+					Name: fmt.Sprintf("%s P%d", name, i),
+					X:    p[0], Y: p[1], Z: p[2],
+				}).Stage(threejsStage))
+			}
+			tGeom := (&threejs.TubeGeometry{
+				Name:            name + " TubeGeom",
+				Path:            crv,
+				TubularSegments: segsPerPt * len(pts),
+				Radius:          linkGeom.WireRadius,
+				RadialSegments:  10,
+				Closed:          false,
+			}).Stage(threejsStage)
+			return (&threejs.Mesh{
+				Name:                 name + " Mesh",
+				TubeGeometry:         tGeom,
+				MeshPhysicalMaterial: cordMat,
+			}).Stage(threejsStage)
+		}
+
+		for h, pair := range pairs {
+			for rep := range kin.RadialReps {
+				asm, ok := models.ComputeDyneemaCord3DAssembly(
+					kin, plant,
+					pair[0].dx, pair[0].dy,
+					pair[1].dx, pair[1].dy,
+					rep,
+				)
+				if !ok {
+					continue
+				}
+				baseName := fmt.Sprintf("%s DyneemaCord-h%d-r%d", plant.Name, h, rep)
+				if m := makeWorldTube(baseName, asm.MainStrand, 3); m != nil {
+					canvas.Meshs = append(canvas.Meshs, m)
+				}
+				if m := makeWorldTube(baseName+"-KnotL", asm.KnotLeft, 4); m != nil {
+					canvas.Meshs = append(canvas.Meshs, m)
+				}
+				if m := makeWorldTube(baseName+"-KnotR", asm.KnotRight, 4); m != nil {
+					canvas.Meshs = append(canvas.Meshs, m)
+				}
+			}
+		}
+		return
+	}
+
+	localPts := models.SplitLinkCenterlinePoints(linkGeom)
+	if len(localPts) < 2 {
+		return
+	}
+
 	linkMat := (&threejs.MeshPhysicalMaterial{
 		Name:                 fmt.Sprintf("%s Telescopic Split Link Material", plant.Name),
 		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#2b3a4a"},
 		Transparent:          isTransparent,
 		Opacity:              opacity,
 	}).Stage(threejsStage)
-
-	// Lightweight viewport preview: the link centerline (open at the snap-fit split) swept as a tube.
-	// The exact watertight link (latch, spine) is generated for STL / Blender export.
-	linkGeom := kin.ResolveSplitLinkGeometry()
-	localPts := models.SplitLinkCenterlinePoints(linkGeom)
-	if len(localPts) < 2 {
-		return
-	}
 
 	makeLinkMesh := func(name string, joint0, joint1 [3]float64) *threejs.Mesh {
 		origin, uAx, wAx, nAx, ok := models.LinkFrame3D(joint0, joint1)

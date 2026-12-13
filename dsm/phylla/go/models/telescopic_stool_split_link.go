@@ -198,6 +198,248 @@ func SplitLinkCenterlinePoints(g SplitLinkGeometry) [][3]float64 {
 	return pts
 }
 
+// DyneemaCordLoopPoints returns a closed link-local (a, b, 0) centerline loop for Blender fallback.
+func DyneemaCordLoopPoints(g SplitLinkGeometry) [][3]float64 {
+	L := g.Length
+	bo := g.OuterOffset
+	bi := -g.InnerOffset
+	rc := math.Min(math.Max(2.5*g.WireRadius, 3.0), math.Min(0.45*(bo-bi), 0.25*L))
+	var pts [][3]float64
+	addArc := func(ca, cb, phi0, phi1 float64) {
+		const segs = 8
+		for i := 0; i <= segs; i++ {
+			phi := phi0 + float64(i)*(phi1-phi0)/float64(segs)
+			pts = append(pts, [3]float64{ca + rc*math.Cos(phi), cb + rc*math.Sin(phi), 0})
+		}
+	}
+	addArc(rc, bo-rc, math.Pi/2, math.Pi)
+	addArc(rc, bi+rc, math.Pi, 1.5*math.Pi)
+	addArc(L-rc, bi+rc, 1.5*math.Pi, 2.0*math.Pi)
+	addArc(L-rc, bo-rc, 0, math.Pi/2)
+	return pts
+}
+
+// DyneemaCord3DAssembly holds the world-space polylines of one taut Ø 2 mm braided Dyneema cord
+// connecting ring h (1 hole at J0) to ring h+1 (3-hole belay cluster J1L, J1C, J1R) plus its
+// decorative exterior reef knot (nœud plat) seated flush between J1L and J1R.
+type DyneemaCord3DAssembly struct {
+	MainStrand [][3]float64 // taut loop: J1L_out -> J1L bore -> inner chord -> J0 bore -> outer cylinder helix -> J1C bore -> inner bridge -> J1R bore -> J1R_out
+	KnotLeft   [][3]float64 // left bight of the exterior reef knot (from J1L_out -> interlocking loop -> tucked tail)
+	KnotRight  [][3]float64 // right bight of the exterior reef knot (from J1R_out -> interlocking loop -> tucked tail)
+}
+
+// ComputeDyneemaCord3DAssembly computes the exact taut world-space 3D paths for one Dyneema cord
+// and its exterior reef knot between consecutive rings at cumulative shifts (dxBottom, dyBottom)
+// and (dxTop, dyTop) for radial repetition rep.
+//   - On the outside of the cylinder, the cord hugs r = OuterR + rCord along the geodesic helix
+//     from J0 to J1C (zero floating).
+//   - On the inside of the hollow cylinder, the cord runs as a straight taut chord from J0_in to J1L_in.
+//   - At J1, the cord weaves through 3 close holes (J1L, J1C, J1R) and ties in a flat reef knot
+//     centered on the outer face at J1C (ring mid-height), so it cannot slip and never blocks stacking.
+func ComputeDyneemaCord3DAssembly(
+	kin *TelescopicStoolStrutKinematics,
+	plant *PlantAbstract,
+	dxBottom, dyBottom, dxTop, dyTop float64,
+	rep int,
+) (DyneemaCord3DAssembly, bool) {
+	if kin == nil || !kin.Valid || kin.GlobalR <= 0 || kin.OuterR <= kin.GlobalR {
+		return DyneemaCord3DAssembly{}, false
+	}
+	rIn := kin.GlobalR
+	rOut := kin.OuterR
+	rCord := math.Max(0.4, kin.LinkWireRadius)
+	rOutCord := rOut + rCord
+	rInCord := math.Max(1.0, rIn-rCord)
+
+	baseTheta := 0.0
+	if kin.RadialReps > 0 {
+		baseTheta = float64(rep) * 2.0 * math.Pi / float64(kin.RadialReps)
+	}
+	th0 := (kin.BottomLocalX+dxBottom)/rIn + baseTheta
+	th1C := (kin.BottomLocalX+kin.UDiff+dxTop)/rIn + baseTheta
+	y0 := kin.BottomLocalY + dyBottom
+	y1C := kin.TopLocalY + dyTop
+
+	dxCluster := kin.DyneemaUpperHoleSpacing()
+	dthCluster := dxCluster / rIn
+	th1L := th1C - dthCluster
+	th1R := th1C + dthCluster
+
+	y1L := y1C
+	if _, _, ym, ok := EvalRingBottomTopCenterY(plant, kin.TopLocalX-dxCluster); ok {
+		y1L = ym + dyTop
+	}
+	y1R := y1C
+	if _, _, ym, ok := EvalRingBottomTopCenterY(plant, kin.TopLocalX+dxCluster); ok {
+		y1R = ym + dyTop
+	}
+
+	cylPt := func(r, th, y float64) [3]float64 {
+		return [3]float64{r * math.Cos(th), y, r * math.Sin(th)}
+	}
+	lerp3 := func(a, b [3]float64, t float64) [3]float64 {
+		return [3]float64{
+			a[0] + t*(b[0]-a[0]),
+			a[1] + t*(b[1]-a[1]),
+			a[2] + t*(b[2]-a[2]),
+		}
+	}
+
+	pJ1LOut := cylPt(rOutCord, th1L, y1L)
+	pJ1LIn := cylPt(rInCord, th1L, y1L)
+	pJ0In := cylPt(rInCord, th0, y0)
+	pJ0Out := cylPt(rOutCord, th0, y0)
+	pJ1COut := cylPt(rOutCord, th1C, y1C)
+	pJ1CIn := cylPt(rInCord, th1C, y1C)
+	pJ1RIn := cylPt(rInCord, th1R, y1R)
+	pJ1ROut := cylPt(rOutCord, th1R, y1R)
+
+	// 1. Taut MainStrand polyline:
+	var mainPts [][3]float64
+	// Through J1L bore (outside -> inside)
+	mainPts = append(mainPts, pJ1LOut, lerp3(pJ1LOut, pJ1LIn, 0.5), pJ1LIn)
+	// Straight taut inner chord inside the hollow cylinder (J1L_in -> J0_in)
+	mainPts = append(mainPts,
+		lerp3(pJ1LIn, pJ0In, 0.25),
+		lerp3(pJ1LIn, pJ0In, 0.50),
+		lerp3(pJ1LIn, pJ0In, 0.75),
+		pJ0In,
+	)
+	// Through J0 bore (inside -> outside)
+	mainPts = append(mainPts, lerp3(pJ0In, pJ0Out, 0.5), pJ0Out)
+	// Taut outer geodesic helix hugging r = OuterR + rCord (J0_out -> J1C_out)
+	const outerSteps = 20
+	for s := 1; s <= outerSteps; s++ {
+		t := float64(s) / float64(outerSteps)
+		th := th0 + t*(th1C-th0)
+		y := y0 + t*(y1C-y0)
+		mainPts = append(mainPts, cylPt(rOutCord, th, y))
+	}
+	// Through J1C bore (outside -> inside)
+	mainPts = append(mainPts, lerp3(pJ1COut, pJ1CIn, 0.5), pJ1CIn)
+	// Inner belay lock bridge hugging r = rIn - rCord (J1C_in -> J1R_in)
+	for s := 1; s <= 3; s++ {
+		t := float64(s) / 3.0
+		th := th1C + t*(th1R-th1C)
+		y := y1C + t*(y1R-y1C)
+		mainPts = append(mainPts, cylPt(rInCord, th, y))
+	}
+	// Through J1R bore (inside -> outside)
+	mainPts = append(mainPts, lerp3(pJ1RIn, pJ1ROut, 0.5), pJ1ROut)
+
+	// 2. Exterior Reef Knot (Nœud Plat) centered on the outer cylinder face at J1C,
+	//    resting flush between J1L and J1R along the local wave tangent.
+	nOut := [3]float64{math.Cos(th1C), 0, math.Sin(th1C)}
+	tRaw := [3]float64{pJ1ROut[0] - pJ1LOut[0], pJ1ROut[1] - pJ1LOut[1], pJ1ROut[2] - pJ1LOut[2]}
+	dotN := tRaw[0]*nOut[0] + tRaw[1]*nOut[1] + tRaw[2]*nOut[2]
+	uK := [3]float64{tRaw[0] - dotN*nOut[0], tRaw[1] - dotN*nOut[1], tRaw[2] - dotN*nOut[2]}
+	uLen := math.Sqrt(uK[0]*uK[0] + uK[1]*uK[1] + uK[2]*uK[2])
+	if uLen <= 1e-9 {
+		uK = [3]float64{-math.Sin(th1C), 0, math.Cos(th1C)}
+	} else {
+		uK = [3]float64{uK[0] / uLen, uK[1] / uLen, uK[2] / uLen}
+	}
+	// vK = nOut x uK (lies tangent to the outer cylinder surface, perpendicular to the wave)
+	vK := [3]float64{
+		nOut[1]*uK[2] - nOut[2]*uK[1],
+		nOut[2]*uK[0] - nOut[0]*uK[2],
+		nOut[0]*uK[1] - nOut[1]*uK[0],
+	}
+	oK := cylPt(rOut, th1C, y1C)
+
+	// Project local (u, v, n) onto the outer cylinder at exact radial standoff (rOut + n).
+	knotPt := func(u, v, n float64) [3]float64 {
+		px := oK[0] + u*uK[0] + v*vK[0]
+		py := oK[1] + u*uK[1] + v*vK[1]
+		pz := oK[2] + u*uK[2] + v*vK[2]
+		rCur := math.Hypot(px, pz)
+		if rCur <= 1e-9 {
+			return [3]float64{px + n*nOut[0], py + n*nOut[1], pz + n*nOut[2]}
+		}
+		scale := (rOut + n) / rCur
+		return [3]float64{px * scale, py, pz * scale}
+	}
+
+	// Left bight: J1L_out -> enters reef knot -> crosses over -> wraps right bight -> crosses under -> neat left tail.
+	s := rCord
+	knotLeft := [][3]float64{
+		pJ1LOut,
+		knotPt(-0.62*dxCluster, 0.2*s, 1.15*s),
+		knotPt(-3.2*s, 0.7*s, 1.5*s),
+		knotPt(-1.1*s, 1.65*s, 2.75*s), // crosses OVER
+		knotPt(+1.3*s, 1.65*s, 2.15*s),
+		knotPt(+2.5*s, 0.0*s, 1.45*s),  // right wrap turnaround
+		knotPt(+1.3*s, -1.65*s, 1.35*s),
+		knotPt(-1.1*s, -1.65*s, 1.05*s), // crosses UNDER
+		knotPt(-3.4*s, -1.35*s, 1.15*s),
+		knotPt(-5.4*s, -2.1*s, 1.05*s),  // neat short tail tucked flush against outer wall
+	}
+
+	// Right bight: J1R_out -> enters reef knot -> crosses under -> wraps left bight -> crosses over -> neat right tail.
+	knotRight := [][3]float64{
+		pJ1ROut,
+		knotPt(+0.62*dxCluster, -0.2*s, 1.15*s),
+		knotPt(+3.2*s, -0.7*s, 1.35*s),
+		knotPt(+1.1*s, -1.65*s, 1.05*s), // crosses UNDER
+		knotPt(-1.3*s, -1.65*s, 1.55*s),
+		knotPt(-2.5*s, 0.0*s, 2.25*s),   // left wrap turnaround (elevated cleanly over left entry)
+		knotPt(-1.3*s, +1.65*s, 1.65*s),
+		knotPt(+1.1*s, +1.65*s, 2.75*s), // crosses OVER
+		knotPt(+3.4*s, +1.35*s, 1.25*s),
+		knotPt(+5.4*s, +2.1*s, 1.05*s),  // neat short tail tucked flush against outer wall
+	}
+
+	return DyneemaCord3DAssembly{
+		MainStrand: mainPts,
+		KnotLeft:   knotLeft,
+		KnotRight:  knotRight,
+	}, true
+}
+
+// EmitDyneemaCordLoopFacets emits a closed tubular mesh of a 2 mm Dyneema cord loop (for Blender
+// Cycles visualization only; excluded from ring STL export).
+func EmitDyneemaCordLoopFacets(g SplitLinkGeometry, emit func(v1, v2, v3 [3]float64)) bool {
+	if emit == nil || g.Length <= 0 || g.WireRadius <= 0 {
+		return false
+	}
+	pts := DyneemaCordLoopPoints(g)
+	N := len(pts)
+	if N < 8 {
+		return false
+	}
+	const K = 16
+	r := g.WireRadius
+	rings := make([][K][3]float64, N)
+	for i := range N {
+		prev := pts[(i-1+N)%N]
+		next := pts[(i+1)%N]
+		ta, tb := next[0]-prev[0], next[1]-prev[1]
+		tl := math.Hypot(ta, tb)
+		if tl <= 1e-9 {
+			ta, tb = 1, 0
+		} else {
+			ta /= tl
+			tb /= tl
+		}
+		na, nb := -tb, ta
+		for k := range K {
+			psi := 2.0 * math.Pi * float64(k) / float64(K)
+			c, s := math.Cos(psi), math.Sin(psi)
+			rings[i][k] = [3]float64{pts[i][0] + r*c*na, pts[i][1] + r*c*nb, r * s}
+		}
+	}
+	for i := range N {
+		A := rings[i]
+		B := rings[(i+1)%N]
+		for k := range K {
+			k1 := (k + 1) % K
+			emit(A[k], A[k1], B[k])
+			emit(A[k1], B[k1], B[k])
+		}
+	}
+	return true
+}
+
 func smoothStep01(x float64) float64 {
 	if x <= 0 {
 		return 0
@@ -379,6 +621,10 @@ func GenerateSplitLinkSTL(plant *PlantAbstract) string {
 
 func writeTelescopicStoolSplitLinkSTL(sb *strings.Builder, plant *PlantAbstract) {
 	if plant == nil || plant.PlantType != TelescopicStool || plant.TubeVaseAbstract == nil {
+		return
+	}
+	// In Dyneema cord mode, cord loops are off-the-shelf rope and excluded from STL export.
+	if plant.TubeVaseAbstract.IsDyneemaCord {
 		return
 	}
 	kin := ComputeTelescopicStoolStrutKinematics(plant)

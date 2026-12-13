@@ -3421,6 +3421,16 @@ type TubeVaseAbstract_WOP struct {
 	LinkHoleChamfer float64
 
 	IsLinkExportLaidFlat bool
+
+	IsDyneemaCord bool
+
+	CordDiameter float64
+
+	CordHoleClearance float64
+
+	CordHoleChamfer float64
+
+	CordPeakDimpleDepth float64
 }
 
 func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
@@ -3480,6 +3490,11 @@ func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
 	to.LinkSnapTolerance = from.LinkSnapTolerance
 	to.LinkHoleChamfer = from.LinkHoleChamfer
 	to.IsLinkExportLaidFlat = from.IsLinkExportLaidFlat
+	to.IsDyneemaCord = from.IsDyneemaCord
+	to.CordDiameter = from.CordDiameter
+	to.CordHoleClearance = from.CordHoleClearance
+	to.CordHoleChamfer = from.CordHoleChamfer
+	to.CordPeakDimpleDepth = from.CordPeakDimpleDepth
 }
 
 type Vase2DDiagram_WOP struct {

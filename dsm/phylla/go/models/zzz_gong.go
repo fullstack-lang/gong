@@ -31068,6 +31068,26 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
+			Name:               "IsDyneemaCord",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "CordDiameter",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "CordHoleClearance",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "CordHoleChamfer",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "CordPeakDimpleDepth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
 			Name:                 "PerpendicularVectorGridHalfway",
 			GongFieldValueType:   GongFieldValueTypePointer,
 			TargetGongstructName: "PerpendicularVectorGridHalfway",
@@ -37140,6 +37160,26 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 		res.valueString = fmt.Sprintf("%t", tubevaseabstract.IsLinkExportLaidFlat)
 		res.valueBool = tubevaseabstract.IsLinkExportLaidFlat
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsDyneemaCord":
+		res.valueString = fmt.Sprintf("%t", tubevaseabstract.IsDyneemaCord)
+		res.valueBool = tubevaseabstract.IsDyneemaCord
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "CordDiameter":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.CordDiameter)
+		res.valueFloat = tubevaseabstract.CordDiameter
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "CordHoleClearance":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.CordHoleClearance)
+		res.valueFloat = tubevaseabstract.CordHoleClearance
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "CordHoleChamfer":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.CordHoleChamfer)
+		res.valueFloat = tubevaseabstract.CordHoleChamfer
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "CordPeakDimpleDepth":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.CordPeakDimpleDepth)
+		res.valueFloat = tubevaseabstract.CordPeakDimpleDepth
+		res.GongFieldValueType = GongFieldValueTypeFloat
 	case "PerpendicularVectorGridHalfway":
 		res.GongFieldValueType = GongFieldValueTypePointer
 		if tubevaseabstract.PerpendicularVectorGridHalfway != nil {

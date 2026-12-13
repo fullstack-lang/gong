@@ -246,16 +246,24 @@ func (stager *Stager) ux_slider() {
 
 		if plant.PlantType == TelescopicStool {
 			form.StartAccordion(stager.sliderStage, formGroup, "Holes & Split Links", true)
+			form.AppendCheckBox(stager.sliderStage, formGroup, "Dyneema Cord Mode (Ø 2 mm)", &plant.TubeVaseAbstract.IsDyneemaCord, onUpdate)
 			form.AppendCheckBox(stager.sliderStage, formGroup, "Automatic Hole Positions", &plant.TubeVaseAbstract.IsAutomaticStruts, onUpdate)
 			if !plant.TubeVaseAbstract.IsAutomaticStruts {
 				form.AppendSlider(stager.sliderStage, formGroup, "Bottom Hole Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutBottomJointPos, onUpdate)
 				form.AppendSlider(stager.sliderStage, formGroup, "Top Hole Pos", 0.0, 1.0, 0.005, &plant.TubeVaseAbstract.StrutTopJointPos, onUpdate)
 			}
-			form.AppendSlider(stager.sliderStage, formGroup, "Link Diameter (mm)", 2.0, 20.0, 0.1, &plant.TubeVaseAbstract.LinkCrossSectionDiameter, onUpdate)
-			form.AppendSlider(stager.sliderStage, formGroup, "Hole Clearance (mm)", 0.2, 4.0, 0.05, &plant.TubeVaseAbstract.LinkHoleClearance, onUpdate)
-			form.AppendSlider(stager.sliderStage, formGroup, "Snap Tolerance (mm)", 0.05, 1.2, 0.01, &plant.TubeVaseAbstract.LinkSnapTolerance, onUpdate)
-			form.AppendSlider(stager.sliderStage, formGroup, "Hole Chamfer (mm)", 0.5, 1.6, 0.05, &plant.TubeVaseAbstract.LinkHoleChamfer, onUpdate)
-			form.AppendCheckBox(stager.sliderStage, formGroup, "Export Link Laid Flat", &plant.TubeVaseAbstract.IsLinkExportLaidFlat, onUpdate)
+			if plant.TubeVaseAbstract.IsDyneemaCord {
+				form.AppendSlider(stager.sliderStage, formGroup, "Cord Diameter (mm)", 1.0, 4.0, 0.1, &plant.TubeVaseAbstract.CordDiameter, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Cord Hole Clearance (mm)", 0.5, 2.0, 0.05, &plant.TubeVaseAbstract.CordHoleClearance, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Cord Hole Chamfer (mm)", 0.5, 2.0, 0.05, &plant.TubeVaseAbstract.CordHoleChamfer, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Peak Dimple Depth (mm)", 0.0, 2.0, 0.1, &plant.TubeVaseAbstract.CordPeakDimpleDepth, onUpdate)
+			} else {
+				form.AppendSlider(stager.sliderStage, formGroup, "Link Diameter (mm)", 2.0, 20.0, 0.1, &plant.TubeVaseAbstract.LinkCrossSectionDiameter, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Hole Clearance (mm)", 0.2, 4.0, 0.05, &plant.TubeVaseAbstract.LinkHoleClearance, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Snap Tolerance (mm)", 0.05, 1.2, 0.01, &plant.TubeVaseAbstract.LinkSnapTolerance, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Hole Chamfer (mm)", 0.5, 1.6, 0.05, &plant.TubeVaseAbstract.LinkHoleChamfer, onUpdate)
+				form.AppendCheckBox(stager.sliderStage, formGroup, "Export Link Laid Flat", &plant.TubeVaseAbstract.IsLinkExportLaidFlat, onUpdate)
+			}
 		}
 
 		if plant.PlantType.IsCylindricalRingStack() {

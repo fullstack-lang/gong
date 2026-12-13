@@ -191,6 +191,26 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				needCommit = true
 				vase.LinkSnapTolerance = 0.0
 			}
+			if vase.CordDiameter <= 0.0 {
+				needCommit = true
+				vase.CordDiameter = DefaultTelescopicStoolCordDiameter
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default CordDiameter set to %.2f mm", plant.Name, DefaultTelescopicStoolCordDiameter))
+			}
+			if vase.CordHoleClearance <= 0.0 {
+				needCommit = true
+				vase.CordHoleClearance = DefaultTelescopicStoolCordHoleClearance
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default CordHoleClearance set to %.2f mm", plant.Name, DefaultTelescopicStoolCordHoleClearance))
+			}
+			if vase.CordHoleChamfer <= 0.0 {
+				needCommit = true
+				vase.CordHoleChamfer = DefaultTelescopicStoolCordHoleChamfer
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default CordHoleChamfer set to %.2f mm", plant.Name, DefaultTelescopicStoolCordHoleChamfer))
+			}
+			if vase.CordPeakDimpleDepth <= 0.0 {
+				needCommit = true
+				vase.CordPeakDimpleDepth = DefaultTelescopicStoolCordPeakDimpleDepth
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default CordPeakDimpleDepth set to %.2f mm", plant.Name, DefaultTelescopicStoolCordPeakDimpleDepth))
+			}
 			if vase.StrutBottomJointPos < 0.0 {
 				needCommit = true
 				vase.StrutBottomJointPos = 0.0

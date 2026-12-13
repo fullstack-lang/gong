@@ -97,11 +97,45 @@ func EmitTelescopicStoolRingFacets(
 		degreeStep = 1.0
 	}
 
+	// In Dyneema cord mode, carve a shallow compressive self-locking dimple (default 1.2 mm deep)
+	// at each deployed top contact peak so stacked rings self-lock by gravity under a seated load.
+	var peakThetas []float64
+	var dimpleHalfTheta, dimpleDepth float64
+	if kin.IsDyneemaCord && kin.CordPeakDimpleDepth > 0 && !hasTopHoriz {
+		dimpleDepth = kin.CordPeakDimpleDepth
+		dimpleHalfArc := math.Max(4.5*dimpleDepth, 6.0)
+		dimpleHalfTheta = dimpleHalfArc / rIn
+		for rep := range radialReps {
+			baseTheta := float64(rep) * 2.0 * math.Pi / float64(radialReps)
+			th := kin.DeployedContactPeakX/rIn + thetaOffset + baseTheta
+			peakThetas = append(peakThetas, th)
+		}
+	}
+
 	evalLocalBotTop := func(theta float64) (yBot, yTop float64) {
 		x := (theta - thetaOffset) * rIn
 		yb, yt, _, ok := EvalRingBottomTopCenterY(plant, x)
 		if !ok {
 			return dy, dy + kin.VertThickness
+		}
+		if dimpleDepth > 0 && len(peakThetas) > 0 {
+			for _, pk := range peakThetas {
+				dth := math.Mod(theta-pk, 2.0*math.Pi)
+				if dth < -math.Pi {
+					dth += 2.0 * math.Pi
+				} else if dth > math.Pi {
+					dth -= 2.0 * math.Pi
+				}
+				if math.Abs(dth) < dimpleHalfTheta {
+					u := math.Abs(dth) / dimpleHalfTheta
+					bump := 0.5 * (1.0 + math.Cos(math.Pi*u))
+					yt -= dimpleDepth * bump
+					if yt < yb+2.0 {
+						yt = yb + 2.0
+					}
+					break
+				}
+			}
 		}
 		return yb + dy, yt + dy
 	}
@@ -136,6 +170,19 @@ func EmitTelescopicStoolRingFacets(
 	}
 	if hasJ1Sockets {
 		addSocketSet(kin.TopLocalX, kin.TopLocalY, true)
+		if kin.IsDyneemaCord {
+			// Add flanking holes J1L and J1R closely spaced around J1C so the Dyneema cord weaves
+			// through 3 holes (anti-slip belay lock) and the exterior knot rests cleanly between them.
+			dxCluster := kin.DyneemaUpperHoleSpacing()
+			for _, sign := range []float64{-1.0, 1.0} {
+				xSide := kin.TopLocalX + sign*dxCluster
+				_, _, yMidSide, okSide := EvalRingBottomTopCenterY(plant, xSide)
+				if !okSide {
+					yMidSide = kin.TopLocalY
+				}
+				addSocketSet(xSide, yMidSide, true)
+			}
+		}
 	}
 
 	// Sort and filter sockets that are too close in angle (e.g. if user manually set u0 == u1).
@@ -228,6 +275,24 @@ func EmitTelescopicStoolRingFacets(
 		for m := 0; m <= patchGridSubdivs; m++ {
 			th := s.thetaL + float64(m)*(s.thetaR-s.thetaL)/float64(patchGridSubdivs)
 			baseThetas = append(baseThetas, th)
+		}
+	}
+	if dimpleDepth > 0 && len(peakThetas) > 0 {
+		for _, pkRaw := range peakThetas {
+			pk := normalizeAnglePositive(pkRaw, thetaOrigin)
+			for k := -3; k <= 3; k++ {
+				th := normalizeAnglePositive(pk+float64(k)/3.0*dimpleHalfTheta, thetaOrigin)
+				inWin := false
+				for _, s := range sockets {
+					if th > s.thetaL-winPad && th < s.thetaR+winPad {
+						inWin = true
+						break
+					}
+				}
+				if !inWin {
+					baseThetas = append(baseThetas, th)
+				}
+			}
 		}
 	}
 	sort.Float64s(baseThetas)
@@ -727,12 +792,31 @@ func EmitTelescopicStoolRingFacets(
 			}
 			oOut := holeLoop(rOut, outerEdgeR)
 			iIn := holeLoop(rIn, innerEdgeR)
-			boreLoops := [][][3]float64{
-				oOut,
-				holeLoop(rOut-chamf, outerFaceR),
-				holeLoop(rC, throatR),
-				holeLoop(rIn+chamf, innerFaceR),
-				iIn,
+			var boreLoops [][][3]float64
+			if kin.IsDyneemaCord {
+				// Smooth 3-step quarter-circle fillet of radius `chamf` (1.0-1.5 mm) on both inner
+				// and outer openings transitioning tangentially into a straight cylindrical bore
+				// (default Ø 3.2 mm) so braided Dyneema cord never snags or frays on sharp edges.
+				const a1 = math.Pi / 6.0
+				const a2 = math.Pi / 3.0
+				boreLoops = [][][3]float64{
+					oOut,
+					holeLoop(rOut-chamf*(1.0-math.Cos(a1)), throatR+chamf*(1.0-math.Sin(a1))),
+					holeLoop(rOut-chamf*(1.0-math.Cos(a2)), throatR+chamf*(1.0-math.Sin(a2))),
+					holeLoop(rOut-chamf, throatR),
+					holeLoop(rIn+chamf, throatR),
+					holeLoop(rIn+chamf*(1.0-math.Cos(a2)), throatR+chamf*(1.0-math.Sin(a2))),
+					holeLoop(rIn+chamf*(1.0-math.Cos(a1)), throatR+chamf*(1.0-math.Sin(a1))),
+					iIn,
+				}
+			} else {
+				boreLoops = [][][3]float64{
+					oOut,
+					holeLoop(rOut-chamf, outerFaceR),
+					holeLoop(rC, throatR),
+					holeLoop(rIn+chamf, innerFaceR),
+					iIn,
+				}
 			}
 
 			idxRightStart := 0

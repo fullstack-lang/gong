@@ -1023,6 +1023,16 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.LinkHoleChamfer, formDiv)
 		case "IsLinkExportLaidFlat":
 			FormDivBasicFieldToField(&inst.IsLinkExportLaidFlat, formDiv)
+		case "IsDyneemaCord":
+			FormDivBasicFieldToField(&inst.IsDyneemaCord, formDiv)
+		case "CordDiameter":
+			FormDivBasicFieldToField(&inst.CordDiameter, formDiv)
+		case "CordHoleClearance":
+			FormDivBasicFieldToField(&inst.CordHoleClearance, formDiv)
+		case "CordHoleChamfer":
+			FormDivBasicFieldToField(&inst.CordHoleChamfer, formDiv)
+		case "CordPeakDimpleDepth":
+			FormDivBasicFieldToField(&inst.CordPeakDimpleDepth, formDiv)
 		}
 	}
 }

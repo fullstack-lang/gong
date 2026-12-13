@@ -3137,9 +3137,15 @@ func (plant2DDiagram *Plant2DDiagram) drawTelescopicStoolStrutShape(stager *Stag
 	info.Name = prefix + "-Readout"
 	info.X = plant2DDiagram.OriginX + j0X - 20
 	info.Y = plant2DDiagram.OriginY - j0Y + 22
-	info.Content = fmt.Sprintf("Link L: %.1f  Wire: %.1f  Hole: %.1f (flare %.0f°)  Gap(0): %.2f  Gap(1): %.2f  Max lift: %.1f",
-		kin.StrutLength3D, 2*kin.LinkWireRadius, 2*kin.HoleThroatRadius, kin.HoleFlareRad*180/math.Pi,
-		kin.GapAtRot0, kin.GapAtRot1, kin.MaxLift)
+	if kin.IsDyneemaCord {
+		info.Content = fmt.Sprintf("Dyneema Ø%.1fmm  L: %.1f  Hole: %.1f (fillet %.1f)  Dimple: %.1f  Gap(0): %.2f  Gap(1): %.2f",
+			2*kin.LinkWireRadius, kin.StrutLength3D, 2*kin.HoleThroatRadius, kin.HoleChamfer, kin.CordPeakDimpleDepth,
+			kin.GapAtRot0, kin.GapAtRot1)
+	} else {
+		info.Content = fmt.Sprintf("Link L: %.1f  Wire: %.1f  Hole: %.1f (flare %.0f°)  Gap(0): %.2f  Gap(1): %.2f  Max lift: %.1f",
+			kin.StrutLength3D, 2*kin.LinkWireRadius, 2*kin.HoleThroatRadius, kin.HoleFlareRad*180/math.Pi,
+			kin.GapAtRot0, kin.GapAtRot1, kin.MaxLift)
+	}
 	info.Presentation.Color = "#2b3a4a"
 	info.Presentation.FillOpacity = 1.0
 }

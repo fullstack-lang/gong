@@ -1938,6 +1938,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.LinkSnapTolerance = %f", tubevaseabstractIdent, tubevaseabstract.LinkSnapTolerance))
 			values.WriteString(fmt.Sprintf("\n\t%s.LinkHoleChamfer = %f", tubevaseabstractIdent, tubevaseabstract.LinkHoleChamfer))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsLinkExportLaidFlat = %t", tubevaseabstractIdent, tubevaseabstract.IsLinkExportLaidFlat))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsDyneemaCord = %t", tubevaseabstractIdent, tubevaseabstract.IsDyneemaCord))
+			values.WriteString(fmt.Sprintf("\n\t%s.CordDiameter = %f", tubevaseabstractIdent, tubevaseabstract.CordDiameter))
+			values.WriteString(fmt.Sprintf("\n\t%s.CordHoleClearance = %f", tubevaseabstractIdent, tubevaseabstract.CordHoleClearance))
+			values.WriteString(fmt.Sprintf("\n\t%s.CordHoleChamfer = %f", tubevaseabstractIdent, tubevaseabstract.CordHoleChamfer))
+			values.WriteString(fmt.Sprintf("\n\t%s.CordPeakDimpleDepth = %f", tubevaseabstractIdent, tubevaseabstract.CordPeakDimpleDepth))
 		}
 	}
 	if stage != nil {
@@ -4293,6 +4298,11 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.LinkSnapTolerance = %f", tubevaseabstractIdent, tubevaseabstract.LinkSnapTolerance))
 			values.WriteString(fmt.Sprintf("\n\t%s.LinkHoleChamfer = %f", tubevaseabstractIdent, tubevaseabstract.LinkHoleChamfer))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsLinkExportLaidFlat = %t", tubevaseabstractIdent, tubevaseabstract.IsLinkExportLaidFlat))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsDyneemaCord = %t", tubevaseabstractIdent, tubevaseabstract.IsDyneemaCord))
+			values.WriteString(fmt.Sprintf("\n\t%s.CordDiameter = %f", tubevaseabstractIdent, tubevaseabstract.CordDiameter))
+			values.WriteString(fmt.Sprintf("\n\t%s.CordHoleClearance = %f", tubevaseabstractIdent, tubevaseabstract.CordHoleClearance))
+			values.WriteString(fmt.Sprintf("\n\t%s.CordHoleChamfer = %f", tubevaseabstractIdent, tubevaseabstract.CordHoleChamfer))
+			values.WriteString(fmt.Sprintf("\n\t%s.CordPeakDimpleDepth = %f", tubevaseabstractIdent, tubevaseabstract.CordPeakDimpleDepth))
 		}
 	}
 	if stage != nil {
@@ -8389,6 +8399,16 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallField(stage *Stage, fieldN
 		res = __gong__marshallFloat(ident, "LinkHoleChamfer", tubevaseabstract.LinkHoleChamfer)
 	case "IsLinkExportLaidFlat":
 		res = __gong__marshallBool(ident, "IsLinkExportLaidFlat", tubevaseabstract.IsLinkExportLaidFlat)
+	case "IsDyneemaCord":
+		res = __gong__marshallBool(ident, "IsDyneemaCord", tubevaseabstract.IsDyneemaCord)
+	case "CordDiameter":
+		res = __gong__marshallFloat(ident, "CordDiameter", tubevaseabstract.CordDiameter)
+	case "CordHoleClearance":
+		res = __gong__marshallFloat(ident, "CordHoleClearance", tubevaseabstract.CordHoleClearance)
+	case "CordHoleChamfer":
+		res = __gong__marshallFloat(ident, "CordHoleChamfer", tubevaseabstract.CordHoleChamfer)
+	case "CordPeakDimpleDepth":
+		res = __gong__marshallFloat(ident, "CordPeakDimpleDepth", tubevaseabstract.CordPeakDimpleDepth)
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct TubeVaseAbstract", fieldName)
@@ -11146,6 +11166,11 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallAllFields(stage *Stage) (i
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "LinkSnapTolerance"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "LinkHoleChamfer"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "IsLinkExportLaidFlat"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "IsDyneemaCord"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "CordDiameter"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "CordHoleClearance"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "CordHoleChamfer"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "CordPeakDimpleDepth"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

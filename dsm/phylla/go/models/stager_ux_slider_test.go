@@ -797,10 +797,16 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 		t.Fatalf("expected 'export split link STL' menu button on TelescopicStool plant node")
 	}
 
-	// Verify Socket Clearance and Socket Snap Lip sliders and roundtrip
+	// Verify Hole Clearance, Snap Tolerance, and Dyneema Cord toggle + sliders
 	stager.UxSlider()
 	var clearanceSl, snapLipSl *form.FormFieldFloat64
+	var dyneemaCB *form.CheckBox
 	for _, div := range stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0].FormDivs {
+		for _, cb := range div.CheckBoxs {
+			if cb.Name == "Dyneema Cord Mode (Ø 2 mm)" {
+				dyneemaCB = cb
+			}
+		}
 		for _, ff := range div.FormFields {
 			if ff.FormFieldFloat64 == nil {
 				continue
@@ -813,8 +819,59 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 			}
 		}
 	}
-	if clearanceSl == nil || snapLipSl == nil {
-		t.Fatalf("expected Socket Clearance (%v) and Socket Snap Lip (%v) sliders", clearanceSl != nil, snapLipSl != nil)
+	if clearanceSl == nil || snapLipSl == nil || dyneemaCB == nil {
+		t.Fatalf("expected Hole Clearance (%v), Snap Tolerance (%v), and Dyneema checkbox (%v)",
+			clearanceSl != nil, snapLipSl != nil, dyneemaCB != nil)
+	}
+
+	// Toggle Dyneema Cord mode on -> verify Dyneema sliders appear, 2D readout updates, and export split link STL button is hidden
+	telePlant.CurrentView = models.VIEW_VASE_2D
+	frontDyn := *dyneemaCB
+	frontDyn.Value = true
+	stager.GetSliderStage().OnAfterUpdateFromFront(dyneemaCB, &frontDyn)
+	if !vase.IsDyneemaCord {
+		t.Fatalf("expected vase.IsDyneemaCord=true after checking Dyneema Cord Mode")
+	}
+	stager.UxSlider()
+	var cordDiamSl, cordClearSl, cordChamfSl, dimpleSl *form.FormFieldFloat64
+	for _, div := range stager.GetSliderStage().GetInstancesSorted[*form.FormGroup]()[0].FormDivs {
+		for _, ff := range div.FormFields {
+			if ff.FormFieldFloat64 == nil {
+				continue
+			}
+			switch ff.Name {
+			case "Cord Diameter (mm)":
+				cordDiamSl = ff.FormFieldFloat64
+			case "Cord Hole Clearance (mm)":
+				cordClearSl = ff.FormFieldFloat64
+			case "Cord Hole Chamfer (mm)":
+				cordChamfSl = ff.FormFieldFloat64
+			case "Peak Dimple Depth (mm)":
+				dimpleSl = ff.FormFieldFloat64
+			}
+		}
+	}
+	if cordDiamSl == nil || cordClearSl == nil || cordChamfSl == nil || dimpleSl == nil {
+		t.Fatalf("expected Dyneema sliders (diam=%v clear=%v chamf=%v dimple=%v)",
+			cordDiamSl != nil, cordClearSl != nil, cordChamfSl != nil, dimpleSl != nil)
+	}
+	var foundDyneemaReadout bool
+	for txt := range *stager.GetSvgVaseStage().GetInstancesSet[*svg.Text]() {
+		if strings.HasSuffix(txt.Name, "-Readout") && strings.Contains(txt.Content, "Dyneema") {
+			foundDyneemaReadout = true
+		}
+	}
+	if !foundDyneemaReadout {
+		t.Fatalf("expected 2D SVG readout to mention Dyneema when IsDyneemaCord=true")
+	}
+	for n := range *stager.GetTreeStage().GetInstancesSet[*tree.Node]() {
+		if n.Menu != nil {
+			for _, btn := range n.Menu.Buttons {
+				if btn.Name == "export split link STL" {
+					t.Fatalf("did not expect 'export split link STL' button when IsDyneemaCord=true")
+				}
+			}
+		}
 	}
 
 	// Verify AST Marshall / Parse roundtrip of new strut fields
@@ -835,11 +892,15 @@ func TestTelescopicStoolStrutSliders2DSVGAndRoundtrip(t *testing.T) {
 	for v := range stage2.TubeVaseAbstracts {
 		gotVase = v
 	}
-	if gotVase == nil || gotVase.IsAutomaticStruts != false ||
+	if gotVase == nil || gotVase.IsAutomaticStruts != false || !gotVase.IsDyneemaCord ||
 		gotVase.StrutBottomJointPos != 0.22 || gotVase.StrutTopJointPos != 0.64 ||
 		gotVase.LinkCrossSectionDiameter != 4.2 ||
-		gotVase.LinkHoleClearance != 0.9 || gotVase.LinkSnapTolerance != 0.3 {
-		t.Fatalf("roundtrip mismatch on TubeVaseAbstract strut fields: %+v", gotVase)
+		gotVase.LinkHoleClearance != 0.9 || gotVase.LinkSnapTolerance != 0.3 ||
+		gotVase.CordDiameter != models.DefaultTelescopicStoolCordDiameter ||
+		gotVase.CordHoleClearance != models.DefaultTelescopicStoolCordHoleClearance ||
+		gotVase.CordHoleChamfer != models.DefaultTelescopicStoolCordHoleChamfer ||
+		gotVase.CordPeakDimpleDepth != models.DefaultTelescopicStoolCordPeakDimpleDepth {
+		t.Fatalf("roundtrip mismatch on TubeVaseAbstract strut/cord fields: %+v", gotVase)
 	}
 	for d2 := range stage2.Vase2DDiagrams {
 		if !d2.IsHiddenStrutShape {

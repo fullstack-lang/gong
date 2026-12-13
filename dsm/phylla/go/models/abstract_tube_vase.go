@@ -7,6 +7,11 @@ const (
 	DefaultTelescopicStoolLinkHoleClearance        = 0.8  // mm
 	DefaultTelescopicStoolLinkSnapTolerance        = 0.25 // mm
 	DefaultTelescopicStoolLinkHoleChamfer          = 0.6  // mm
+
+	DefaultTelescopicStoolCordDiameter        = 2.0 // mm (Ø 2 mm braided Dyneema / UHMWPE cord)
+	DefaultTelescopicStoolCordHoleClearance   = 1.2 // mm (holeDiameter = 2.0 + 1.2 = 3.2 mm)
+	DefaultTelescopicStoolCordHoleChamfer     = 1.0 // mm (generous fillet/chamfer to prevent fiber snagging)
+	DefaultTelescopicStoolCordPeakDimpleDepth = 1.2 // mm (gravity self-locking indexing dimple at wave peaks)
 )
 
 type TubeVaseAbstract struct {
@@ -202,6 +207,27 @@ type TubeVaseAbstract struct {
 
 	// IsLinkExportLaidFlat when true exports the split link STL laid flat on the XY print bed.
 	IsLinkExportLaidFlat bool
+
+	// IsDyneemaCord when true replaces rigid split links with smooth radial through-holes sized
+	// for braided Dyneema (UHMWPE) cord loops (default Ø 2 mm) plus compressive wave-peak
+	// indexing dimples for gravity self-locking when deployed.
+	IsDyneemaCord bool
+
+	// CordDiameter is the braided Dyneema cord diameter in mm (default 2.0 mm).
+	CordDiameter float64
+
+	// CordHoleClearance (mm) is added to CordDiameter to get the radial through-hole diameter
+	// in Dyneema mode (default 1.2 mm -> 3.2 mm hole diameter).
+	CordHoleClearance float64
+
+	// CordHoleChamfer (mm) is the generous inner/outer edge fillet radius in Dyneema mode
+	// (default 1.0 mm, recommended 1.0-1.5 mm) to prevent 3D-printed layer lines from fraying cord fibers.
+	CordHoleChamfer float64
+
+	// CordPeakDimpleDepth (mm) is the depth of the shallow indexing dimple carved at the deployed
+	// top contact peaks of the wavy rings in Dyneema mode (default 1.2 mm, recommended 1.0-1.5 mm)
+	// so stacked rings self-lock under compressive load.
+	CordPeakDimpleDepth float64
 
 	PerpendicularVectorGridHalfway *PerpendicularVectorGridHalfway
 

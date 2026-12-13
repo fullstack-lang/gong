@@ -696,6 +696,11 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("LinkSnapTolerance", inst.LinkSnapTolerance, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LinkHoleChamfer", inst.LinkHoleChamfer, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsLinkExportLaidFlat", inst.IsLinkExportLaidFlat, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsDyneemaCord", inst.IsDyneemaCord, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("CordDiameter", inst.CordDiameter, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("CordHoleClearance", inst.CordHoleClearance, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("CordHoleChamfer", inst.CordHoleChamfer, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("CordPeakDimpleDepth", inst.CordPeakDimpleDepth, probe.formStage, formGroup)
 
 		{
 			var refNames []string

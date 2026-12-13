@@ -500,13 +500,13 @@ HERO_YAW_RAD = %.6f
 		sb.WriteString("RING_SINGLE_VERTS, RING_SINGLE_FACES = RING_BOTTOM_VERTS, RING_BOTTOM_FACES\n\n")
 	}
 
-	// Canonical snap-fit split link mesh in link-local (a, b, z) coordinates [m]; posed in Python
-	// with the frame (u = J0->J1, w = outward bisector, n = u x w) at J0.
+	// Canonical link or 2 mm Dyneema cord loop mesh in link-local (a, b, z) coordinates [m];
+	// posed in Python with the frame (u = J0->J1, w = outward bisector, n = u x w) at J0.
 	sb.WriteString("LINK_VERTS = [\n")
 	var linkFaces [][3]int
 	linkVIdx := map[[3]int64]int{}
 	nLinkVerts := 0
-	EmitSplitLinkFacets(linkGeom, false, func(v1, v2, v3 [3]float64) {
+	collectLinkTri := func(v1, v2, v3 [3]float64) {
 		var ids [3]int
 		for q, v := range [3][3]float64{v1, v2, v3} {
 			key := [3]int64{int64(math.Round(v[0] * 1e4)), int64(math.Round(v[1] * 1e4)), int64(math.Round(v[2] * 1e4))}
@@ -522,7 +522,12 @@ HERO_YAW_RAD = %.6f
 		if ids[0] != ids[1] && ids[1] != ids[2] && ids[2] != ids[0] {
 			linkFaces = append(linkFaces, ids)
 		}
-	})
+	}
+	if kin.IsDyneemaCord {
+		EmitDyneemaCordLoopFacets(linkGeom, collectLinkTri)
+	} else {
+		EmitSplitLinkFacets(linkGeom, false, collectLinkTri)
+	}
 	sb.WriteString("]\n\nLINK_FACES = [\n")
 	for _, f := range linkFaces {
 		sb.WriteString(fmt.Sprintf("    (%d, %d, %d),\n", f[0], f[1], f[2]))

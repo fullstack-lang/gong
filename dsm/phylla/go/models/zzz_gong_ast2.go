@@ -2907,6 +2907,16 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.LinkHoleChamfer = GongExtractFloat(rhs)
 					case "IsLinkExportLaidFlat":
 						inst.IsLinkExportLaidFlat = GongExtractBool(rhs)
+					case "IsDyneemaCord":
+						inst.IsDyneemaCord = GongExtractBool(rhs)
+					case "CordDiameter":
+						inst.CordDiameter = GongExtractFloat(rhs)
+					case "CordHoleClearance":
+						inst.CordHoleClearance = GongExtractFloat(rhs)
+					case "CordHoleChamfer":
+						inst.CordHoleChamfer = GongExtractFloat(rhs)
+					case "CordPeakDimpleDepth":
+						inst.CordPeakDimpleDepth = GongExtractFloat(rhs)
 					}
 				case *Vase2DDiagram:
 					switch fieldName {
@@ -7826,6 +7836,16 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.LinkHoleChamfer = GongExtractFloat(valueExpr)
 	case "IsLinkExportLaidFlat":
 		instance.IsLinkExportLaidFlat = GongExtractBool(valueExpr)
+	case "IsDyneemaCord":
+		instance.IsDyneemaCord = GongExtractBool(valueExpr)
+	case "CordDiameter":
+		instance.CordDiameter = GongExtractFloat(valueExpr)
+	case "CordHoleClearance":
+		instance.CordHoleClearance = GongExtractFloat(valueExpr)
+	case "CordHoleChamfer":
+		instance.CordHoleChamfer = GongExtractFloat(valueExpr)
+	case "CordPeakDimpleDepth":
+		instance.CordPeakDimpleDepth = GongExtractFloat(valueExpr)
 	case "PerpendicularVectorGridHalfway":
 		GongUnmarshallPointer(&instance.PerpendicularVectorGridHalfway, valueExpr, identifierMap)
 	case "TopStartArcShapeGrid":

@@ -26,10 +26,13 @@ type TelescopicStoolStrutKinematics struct {
 	JointR        float64 // hole center radius (mid-wall)
 	JointStandoff float64 // JointR - OuterR (negative: the pivot is inside the wall)
 
-	LinkWireRadius      float64 // half of LinkCrossSectionDiameter
-	LinkHoleClearance   float64
-	LinkSnapTolerance   float64
-	HoleThroatRadius    float64 // (LinkCrossSectionDiameter + LinkHoleClearance) / 2 at mid-wall
+	LinkWireRadius       float64 // half of LinkCrossSectionDiameter (or half of CordDiameter in Dyneema mode)
+	LinkHoleClearance    float64
+	LinkSnapTolerance    float64
+	IsDyneemaCord        bool    // true = 2 mm braided Dyneema cord through-holes + wave-peak locking dimples
+	CordPeakDimpleDepth  float64 // depth (mm) of compressive locking dimple at deployed wave peaks
+	DeployedContactPeakX float64 // local x in [0, CircLen) of top contact peak at RotationRatio=1.0
+	HoleThroatRadius     float64 // (LinkCrossSectionDiameter + LinkHoleClearance)/2 or (CordDiameter + CordHoleClearance)/2
 	HoleFlareRad        float64 // hourglass half-angle so the link can yaw with the ring rotation
 	HoleChamfer         float64 // 45° edge relief on both openings
 	HoleOuterEdgeRadius float64 // hole radius on the outer wall surface (incl. chamfer)
@@ -74,6 +77,11 @@ type strutCacheKey struct {
 	holeClearance       float64
 	snapTolerance       float64
 	holeChamfer         float64
+	isDyneemaCord       bool
+	cordDiam            float64
+	cordHoleClearance   float64
+	cordHoleChamfer     float64
+	cordPeakDimple      float64
 	firstBottomArcStart float64
 	firstTopArcStart    float64
 }
@@ -133,9 +141,12 @@ type ringContactProfile struct {
 	vThick    float64
 	rThick    float64
 	holeClear float64
-	snapTol   float64
-	chamfer   float64
-	yBotTable []float64
+	snapTol              float64
+	chamfer              float64
+	isDyneemaCord        bool
+	cordPeakDimple       float64
+	deployedContactPeakX float64
+	yBotTable            []float64
 	yTopTable []float64
 	dxContact []float64
 	dyContact []float64
@@ -196,7 +207,26 @@ func buildRingContactProfile(plant *PlantAbstract) (*ringContactProfile, bool) {
 	if chamfer <= 0 {
 		chamfer = DefaultTelescopicStoolLinkHoleChamfer
 	}
-	chamfer = math.Min(chamfer, 0.2*rThick)
+	cordPeakDimple := 0.0
+	if vase.IsDyneemaCord {
+		cordD := vase.CordDiameter
+		if cordD <= 0 {
+			cordD = DefaultTelescopicStoolCordDiameter
+		}
+		wireRad = 0.5 * cordD
+		holeClear = vase.CordHoleClearance
+		if holeClear <= 0 {
+			holeClear = DefaultTelescopicStoolCordHoleClearance
+		}
+		chamfer = vase.CordHoleChamfer
+		if chamfer <= 0 {
+			chamfer = DefaultTelescopicStoolCordHoleChamfer
+		}
+		cordPeakDimple = math.Max(0.0, vase.CordPeakDimpleDepth)
+		chamfer = math.Min(chamfer, 0.35*rThick)
+	} else {
+		chamfer = math.Min(chamfer, 0.2*rThick)
+	}
 
 	vFirst := plant.PerpendicularVectorGrid.PerpendicularVectors[0]
 	vx := vFirst.EndX - vFirst.StartX
@@ -240,12 +270,24 @@ func buildRingContactProfile(plant *PlantAbstract) (*ringContactProfile, bool) {
 
 	dxContact := make([]float64, strutContactRatioSamples+1)
 	dyContact := make([]float64, strutContactRatioSamples+1)
+	deployedContactPeakX := 0.0
 	for m := 0; m <= strutContactRatioSamples; m++ {
 		r := float64(m) / float64(strutContactRatioSamples)
 		if m == 0 || m == strutContactRatioSamples {
-			dxExact, dyExact, _ := ComputeContactGrowthCurveDYForRatio(plant, r)
+			dxExact, dyExact, cdxExact := ComputeContactGrowthCurveDYForRatio(plant, r)
 			dxContact[m] = dxExact
 			dyContact[m] = dyExact
+			if m == strutContactRatioSamples {
+				bestDiff := -1e9
+				for i := range strutProfileXSamples {
+					x := float64(i) * circLen / float64(strutProfileXSamples)
+					diff := yTopTable[i] - evalBotFast(x-cdxExact)
+					if diff > bestDiff {
+						bestDiff = diff
+						deployedContactPeakX = x
+					}
+				}
+			}
 			continue
 		}
 		dx := r*plant.GrowthVectorShape.X + perpDX
@@ -280,9 +322,12 @@ func buildRingContactProfile(plant *PlantAbstract) (*ringContactProfile, bool) {
 		vThick:    vThick,
 		rThick:    rThick,
 		holeClear: holeClear,
-		snapTol:   snapTol,
-		chamfer:   chamfer,
-		yBotTable: yBotTable,
+		snapTol:              snapTol,
+		chamfer:              chamfer,
+		isDyneemaCord:        vase.IsDyneemaCord,
+		cordPeakDimple:       cordPeakDimple,
+		deployedContactPeakX: deployedContactPeakX,
+		yBotTable:            yBotTable,
 		yTopTable: yTopTable,
 		dxContact: dxContact,
 		dyContact: dyContact,
@@ -318,16 +363,26 @@ func (p *ringContactProfile) computeLinkHoleGeometry(maxDth float64) linkHoleGeo
 	g.throatR = p.wireRad + 0.5*p.holeClear
 	g.chamfer = p.chamfer
 
-	// The link plane contains the outward bisector of J0/J1, so at each hole the link end segment
-	// yaws by dth/2 from the local radial hole axis: flare the bore (hourglass) to let it pivot freely.
+	// In Dyneema cord mode, the flexible braided rope bends smoothly around a generous quarter-circle
+	// fillet at both openings, so the bore stays a clean straight cylinder perpendicular to the wall.
+	// In rigid split-link mode, the bore flares into an hourglass to let the rigid end segment yaw.
 	halfDth := 0.5 * math.Min(math.Abs(maxDth), 0.78*math.Pi)
-	g.flareRad = math.Max(2.0*math.Pi/180.0, math.Min(40.0*math.Pi/180.0, halfDth+3.0*math.Pi/180.0))
-	tanF := math.Tan(g.flareRad)
-	g.outerEdgeR = g.throatR + math.Max(0, rOut-g.chamfer-g.rC)*tanF + g.chamfer
-	g.innerEdgeR = g.throatR + math.Max(0, g.rC-g.chamfer-rIn)*tanF + g.chamfer
+	if p.isDyneemaCord {
+		g.flareRad = 0.0
+		g.outerEdgeR = g.throatR + g.chamfer
+		g.innerEdgeR = g.throatR + g.chamfer
+	} else {
+		g.flareRad = math.Max(2.0*math.Pi/180.0, math.Min(40.0*math.Pi/180.0, halfDth+3.0*math.Pi/180.0))
+		tanF := math.Tan(g.flareRad)
+		g.outerEdgeR = g.throatR + math.Max(0, rOut-g.chamfer-g.rC)*tanF + g.chamfer
+		g.innerEdgeR = g.throatR + math.Max(0, g.rC-g.chamfer-rIn)*tanF + g.chamfer
+	}
 
-	// Link straight sides must clear the outer / inner ring wall surfaces along the whole chord.
+	// Straight sides must clear the outer / inner ring wall surfaces along the whole chord.
 	gap := math.Max(1.0, p.holeClear)
+	if p.isDyneemaCord {
+		gap = 0.8
+	}
 	cosH, sinH := math.Cos(halfDth), math.Sin(halfDth)
 	g.wOut = math.Max(rOut+p.wireRad+gap-g.rC*cosH, (rOut-g.rC)+p.wireRad+gap)
 	minWIn := (g.rC - rIn) + p.wireRad + gap
@@ -417,10 +472,13 @@ func (p *ringContactProfile) buildKinematicsForJoints(plant *PlantAbstract, u0, 
 		OuterR:              p.outerR,
 		JointR:              jointR,
 		JointStandoff:       jointR - p.outerR,
-		LinkWireRadius:      p.wireRad,
-		LinkHoleClearance:   p.holeClear,
-		LinkSnapTolerance:   p.snapTol,
-		HoleThroatRadius:    hg.throatR,
+		LinkWireRadius:       p.wireRad,
+		LinkHoleClearance:    p.holeClear,
+		LinkSnapTolerance:    p.snapTol,
+		IsDyneemaCord:        p.isDyneemaCord,
+		CordPeakDimpleDepth:  p.cordPeakDimple,
+		DeployedContactPeakX: p.deployedContactPeakX,
+		HoleThroatRadius:     hg.throatR,
 		HoleFlareRad:        hg.flareRad,
 		HoleChamfer:         hg.chamfer,
 		HoleOuterEdgeRadius: hg.outerEdgeR,
@@ -595,6 +653,11 @@ func ComputeTelescopicStoolStrutKinematics(plant *PlantAbstract) *TelescopicStoo
 		holeClearance:       vase.LinkHoleClearance,
 		snapTolerance:       vase.LinkSnapTolerance,
 		holeChamfer:         vase.LinkHoleChamfer,
+		isDyneemaCord:       vase.IsDyneemaCord,
+		cordDiam:            vase.CordDiameter,
+		cordHoleClearance:   vase.CordHoleClearance,
+		cordHoleChamfer:     vase.CordHoleChamfer,
+		cordPeakDimple:      vase.CordPeakDimpleDepth,
 		firstBottomArcStart: firstBot,
 		firstTopArcStart:    firstTop,
 	}
@@ -659,6 +722,13 @@ func (k *TelescopicStoolStrutKinematics) Eval2DJointPositionsForRatio(plant *Pla
 	j1PrimaryX = k.TopLocalX + currentDX
 	j1Y = k.TopLocalY + dy
 	return
+}
+
+// DyneemaUpperHoleSpacing returns the center-to-center arc spacing (mm) between the 3 closely-spaced
+// upper anchor holes (J1L, J1C, J1R) used in Dyneema mode to belay-lock the exterior knot so it cannot slip.
+func (k *TelescopicStoolStrutKinematics) DyneemaUpperHoleSpacing() float64 {
+	edgeR := math.Max(k.HoleOuterEdgeRadius, k.HoleInnerEdgeRadius)
+	return math.Max(4.2*edgeR, 11.5)
 }
 
 // Joint3DPositions computes the 3D outer hole opening (wall) and hole center pivot (joint) positions for a pair of rings

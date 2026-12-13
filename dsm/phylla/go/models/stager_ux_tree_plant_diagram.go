@@ -320,7 +320,11 @@ func (stager *Stager) treeVase2DDiagram(plant *PlantAbstract, diagram *Vase2DDia
 			appendDiagramNode(stager, vaseClampingNodes, "Key Hole", vase.KeyHoleShape, &diagram.IsHiddenKeyHoleShape)
 		}
 		if plant.PlantType == TelescopicStool {
-			appendDiagramNode(stager, vaseClampingNodes, "Holes & Split Links", vase.StrutShape, &diagram.IsHiddenStrutShape)
+			label2D := "Holes & Split Links"
+			if vase != nil && vase.IsDyneemaCord {
+				label2D = "Holes & Dyneema Cords"
+			}
+			appendDiagramNode(stager, vaseClampingNodes, label2D, vase.StrutShape, &diagram.IsHiddenStrutShape)
 		}
 		appendDiagramNode(stager, vaseClampingNodes, "Stack Of Growth Curve 2D", vase.StackOfGrowthCurve2D, &diagram.IsHiddenStackOfGrowthCurve2D)
 		appendDiagramNode(stager, vaseClampingNodes, "Top Stack Of Growth Curve 2D", vase.TopStackOfGrowthCurve2D, &diagram.IsHiddenTopStackOfGrowthCurve2D)
@@ -504,7 +508,11 @@ func (stager *Stager) treeTubeVase3DDiagram(plant *PlantAbstract, diagram *TubeV
 			appendDiagramNode(stager, node, "Partially Rotated 3D Torus", diagram.PartiallyRotatedTorusShape, &diagram.IsHiddenPartiallyRotatedTorusShape)
 			appendDiagramNode(stager, node, "Stack Of Partially Rotated 3D Torus", diagram.StackOfPartiallyRotatedTorusShape, &diagram.IsHiddenStackOfPartiallyRotatedTorusShape)
 			if plant.PlantType == TelescopicStool {
-				appendDiagramNode(stager, node, "3D Split Links", diagram.Struts3DShape, &diagram.IsHiddenStruts3DShape)
+				label3D := "3D Split Links"
+				if plant.TubeVaseAbstract != nil && plant.TubeVaseAbstract.IsDyneemaCord {
+					label3D = "3D Dyneema Cords"
+				}
+				appendDiagramNode(stager, node, label3D, diagram.Struts3DShape, &diagram.IsHiddenStruts3DShape)
 			}
 			if plant.PlantType == Suspension {
 				appendDiagramNode(stager, node, "3D Void Lamps", diagram.VoidLamps3DShape, &diagram.IsHiddenVoidLamps3DShape)

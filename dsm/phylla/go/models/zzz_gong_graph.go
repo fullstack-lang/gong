@@ -15644,6 +15644,21 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	if tubevaseabstract.IsLinkExportLaidFlat != tubevaseabstractOther.IsLinkExportLaidFlat {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "IsLinkExportLaidFlat"))
 	}
+	if tubevaseabstract.IsDyneemaCord != tubevaseabstractOther.IsDyneemaCord {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "IsDyneemaCord"))
+	}
+	if tubevaseabstract.CordDiameter != tubevaseabstractOther.CordDiameter {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "CordDiameter"))
+	}
+	if tubevaseabstract.CordHoleClearance != tubevaseabstractOther.CordHoleClearance {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "CordHoleClearance"))
+	}
+	if tubevaseabstract.CordHoleChamfer != tubevaseabstractOther.CordHoleChamfer {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "CordHoleChamfer"))
+	}
+	if tubevaseabstract.CordPeakDimpleDepth != tubevaseabstractOther.CordPeakDimpleDepth {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "CordPeakDimpleDepth"))
+	}
 
 	return
 }

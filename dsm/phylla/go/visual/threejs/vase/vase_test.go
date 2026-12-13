@@ -2427,6 +2427,7 @@ func TestTelescopicStoolStrutsAndJoints2DAnd3D(t *testing.T) {
 	}
 
 	stager := models.NewStagerForTest(stage)
+	stoolPlant.TubeVaseAbstract.IsDyneemaCord = false
 	stager.SetCurrentPlant(stoolPlant)
 	stager.EnforceSemanticForTest()
 
@@ -2607,6 +2608,7 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 	}
 
 	stager := models.NewStagerForTest(stage)
+	stoolPlant.TubeVaseAbstract.IsDyneemaCord = false
 	stager.SetCurrentPlant(stoolPlant)
 	stager.EnforceSemanticForTest()
 

@@ -6383,6 +6383,31 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsDyneemaCord"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "CordDiameter"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "CordHoleClearance"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "CordHoleChamfer"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "CordPeakDimpleDepth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> TubeVaseAbstract"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -6756,6 +6781,36 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsLinkExportLaidFlat"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsLinkExportLaidFlat}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsDyneemaCord"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsDyneemaCord}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "CordDiameter"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.CordDiameter)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "CordHoleClearance"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.CordHoleClearance)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "CordHoleChamfer"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.CordHoleChamfer)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "CordPeakDimpleDepth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.CordPeakDimpleDepth)}
 			row.Cells = append(row.Cells, cell)
 		}
 

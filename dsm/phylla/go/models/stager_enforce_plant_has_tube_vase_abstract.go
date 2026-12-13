@@ -16,6 +16,10 @@ func (stager *Stager) enforcePlantHasTubeVaseAbstract() (needCommit bool) {
 					LinkSnapTolerance:          DefaultTelescopicStoolLinkSnapTolerance,
 					LinkHoleChamfer:            DefaultTelescopicStoolLinkHoleChamfer,
 					IsLinkExportLaidFlat:       true,
+					CordDiameter:               DefaultTelescopicStoolCordDiameter,
+					CordHoleClearance:          DefaultTelescopicStoolCordHoleClearance,
+					CordHoleChamfer:            DefaultTelescopicStoolCordHoleChamfer,
+					CordPeakDimpleDepth:        DefaultTelescopicStoolCordPeakDimpleDepth,
 				}).Stage(stager.stage)
 				plant.TubeVaseAbstract = va
 				needCommit = true
