@@ -67,8 +67,19 @@ func (stager *Stager) uxTree() {
 			},
 		}
 		if supportsPicker {
-			// git init is impossible from the browser (Chromium blocks creating `.git`)
-			uninitNode.Buttons = nil
+			// Chromium blocks creating `.git`, so create `git/` in-place for the user to rename to `.git`.
+			uninitNode.Buttons = []*tree.Button{
+				{
+					Name:            "tree-prepare-git-folder",
+					Icon:            "create_new_folder",
+					HasToolTip:      true,
+					ToolTipText:     "Create 'git/' folder (then rename it to '.git' and click Refresh)",
+					ToolTipPosition: tree.Below,
+					OnClick: func() {
+						stager.handlePrepareGitFolder(stager.defaultBranch)
+					},
+				},
+			}
 		}
 		treeInstance.RootNodes = append(treeInstance.RootNodes, uninitNode)
 

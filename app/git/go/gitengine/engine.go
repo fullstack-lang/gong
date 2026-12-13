@@ -24,17 +24,23 @@ import (
 	"github.com/go-git/go-git/v5/storage/filesystem"
 )
 
-// DiskDelta describes the incremental file writes and deletions needed to bring
-// the underlying directory (browser FileSystemDirectoryHandle or local OS path)
-// in sync with the in-memory repository state.
+// StagingGitDirName is the non-dot directory name created in-place in browser (WASM)
+// mode so the user can manually rename it to ".git" (bypassing Chromium's File System
+// Access security blocklist on creating ".git" and writing ".git/config").
+const StagingGitDirName = "git"
+
+// DiskDelta describes the incremental directory creations, file writes, and deletions
+// needed to bring the underlying directory (browser FileSystemDirectoryHandle or local
+// OS path) in sync with the in-memory repository state.
 type DiskDelta struct {
+	Dirs    []string
 	Writes  map[string][]byte
 	Deletes []string
 	hashes  map[string][32]byte
 }
 
 func (d DiskDelta) IsEmpty() bool {
-	return len(d.Writes) == 0 && len(d.Deletes) == 0
+	return len(d.Dirs) == 0 && len(d.Writes) == 0 && len(d.Deletes) == 0
 }
 
 // InspectedFile holds status and diff information for a single file in Index or Worktree.
@@ -68,6 +74,7 @@ type RepoInspection struct {
 	DirName            string
 	HasDirectory       bool
 	IsInitialized      bool
+	HasPreparedGitDir  bool
 	BranchName         string
 	HeadShortHash      string
 	TotalWorktreeFiles int
@@ -244,6 +251,98 @@ func (e *Engine) InitRepo(defaultBranch string) (DiskDelta, error) {
 	e.isRepo = true
 
 	return e.computePendingDeltaLocked()
+}
+
+func isStagingGitMetadataPath(relPath string) bool {
+	switch relPath {
+	case StagingGitDirName + "/HEAD",
+		StagingGitDirName + "/config",
+		StagingGitDirName + "/description":
+		return true
+	}
+	return false
+}
+
+func (e *Engine) hasPreparedGitDirLocked() bool {
+	if e.isRepo {
+		return false
+	}
+	_, hasHead := e.diskHashes[StagingGitDirName+"/HEAD"]
+	_, hasCfg := e.diskHashes[StagingGitDirName+"/config"]
+	return hasHead && hasCfg
+}
+
+// PrepareStagingGitDir builds a DiskDelta that writes a complete, initialized Git
+// metadata tree under "git/" (instead of ".git/") inside the opened directory.
+// Because Chromium's File System Access blocklist only blocks the ".git" path segment,
+// the browser can write "git/HEAD", "git/config", "git/description", "git/objects/*",
+// and "git/refs/*" directly in-place; the user then renames "git" -> ".git" and clicks Refresh.
+func (e *Engine) PrepareStagingGitDir(defaultBranch string) (DiskDelta, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+
+	if !e.hasDir || e.wtFS == nil {
+		return DiskDelta{}, errors.New("no directory is currently loaded")
+	}
+	if e.isRepo && e.repo != nil {
+		return DiskDelta{}, errors.New("repository is already initialized")
+	}
+	defaultBranch = strings.TrimSpace(defaultBranch)
+	if defaultBranch == "" {
+		defaultBranch = "main"
+	}
+
+	// Refuse to clobber an existing project subfolder named "git/" that contains non-metadata files.
+	for existingPath := range e.diskHashes {
+		if existingPath == StagingGitDirName ||
+			(strings.HasPrefix(existingPath, StagingGitDirName+"/") && !isStagingGitMetadataPath(existingPath)) {
+			return DiskDelta{}, fmt.Errorf(
+				"cannot create '%s/' because this folder already contains '%s'",
+				StagingGitDirName, existingPath,
+			)
+		}
+	}
+
+	tmpWT := memfs.New()
+	tmpDotGit, err := tmpWT.Chroot(git.GitDirName)
+	if err != nil {
+		return DiskDelta{}, fmt.Errorf("failed creating temporary git chroot: %w", err)
+	}
+	tmpStorer := filesystem.NewStorage(tmpDotGit, cache.NewObjectLRUDefault())
+	if _, err := git.InitWithOptions(tmpStorer, tmpWT, git.InitOptions{
+		DefaultBranch: plumbing.NewBranchReferenceName(defaultBranch),
+	}); err != nil {
+		return DiskDelta{}, fmt.Errorf("git init template failed: %w", err)
+	}
+
+	stagedFiles := make(map[string][]byte)
+	if err := collectBillyFiles(tmpDotGit, "", StagingGitDirName, stagedFiles); err != nil {
+		return DiskDelta{}, err
+	}
+	if _, hasCfg := stagedFiles[StagingGitDirName+"/config"]; !hasCfg {
+		stagedFiles[StagingGitDirName+"/config"] = []byte(
+			"[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n",
+		)
+	}
+	stagedFiles[StagingGitDirName+"/description"] = []byte(
+		"Unnamed repository; edit this file 'description' to name the repository.\n",
+	)
+
+	delta := DiskDelta{
+		Dirs: []string{
+			StagingGitDirName + "/objects/info",
+			StagingGitDirName + "/objects/pack",
+			StagingGitDirName + "/refs/heads",
+			StagingGitDirName + "/refs/tags",
+		},
+		Writes: make(map[string][]byte, len(stagedFiles)),
+		hashes: make(map[string][32]byte, len(stagedFiles)),
+	}
+	for relPath, data := range stagedFiles {
+		delta.Writes[relPath] = data
+		delta.hashes[relPath] = sha256.Sum256(data)
+	}
+	return delta, nil
 }
 
 // StageFile stages a single relative file path (add, modification, or deletion) into the Git index.
@@ -655,7 +754,16 @@ func (e *Engine) InspectState() (*RepoInspection, error) {
 	if err := collectBillyFiles(e.wtFS, "", "", workFiles); err != nil {
 		return nil, err
 	}
-	res.TotalWorktreeFiles = len(workFiles)
+	res.HasPreparedGitDir = e.hasPreparedGitDirLocked()
+	totalWork := len(workFiles)
+	if res.HasPreparedGitDir {
+		for p := range workFiles {
+			if isStagingGitMetadataPath(p) {
+				totalWork--
+			}
+		}
+	}
+	res.TotalWorktreeFiles = totalWork
 
 	if !e.isRepo || e.repo == nil {
 		return res, nil

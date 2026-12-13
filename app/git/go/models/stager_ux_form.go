@@ -47,6 +47,27 @@ func (cb *initRepoFormSaveCallback) OnSave() {
 	cb.stager.handleInitRepo(branch)
 }
 
+type prepareGitFolderFormSaveCallback struct {
+	stager      *Stager
+	formStage   *form.Stage
+	branchField *form.FormFieldString
+}
+
+func (cb *prepareGitFolderFormSaveCallback) OnSave() {
+	if cb.formStage == nil {
+		return
+	}
+	cb.formStage.Checkout()
+	branch := "main"
+	if cb.branchField != nil && strings.TrimSpace(cb.branchField.Value) != "" {
+		branch = strings.TrimSpace(cb.branchField.Value)
+	}
+	cb.stager.mu.Lock()
+	cb.stager.defaultBranch = branch
+	cb.stager.mu.Unlock()
+	cb.stager.handlePrepareGitFolder(branch)
+}
+
 type commitFormSaveCallback struct {
 	stager          *Stager
 	formStage       *form.Stage
@@ -145,22 +166,41 @@ func (stager *Stager) uxForm() {
 	case RepoStateUninitialized:
 		if supportsPicker {
 			fg := (&form.FormGroup{
-				Name:             "not-a-repo-info",
-				Label:            "Not a Git Repository",
-				TypeLabel:        fmt.Sprintf("%s/ (%d files)", repo.Name, repo.TotalFilesCount),
-				HideSubmitButton: true,
+				Name:      "prepare-git-folder-form",
+				Label:     "Create 'git' Folder",
+				TypeLabel: fmt.Sprintf("%s/ (%d files)", repo.Name, repo.TotalFilesCount),
 			}).Stage(stager.formStage)
+			branchField := appendStringFormField(
+				stager.formStage,
+				fg,
+				"default-branch",
+				"Initial Branch Name (Submit to create 'git/' folder)",
+				"main",
+				stager.defaultBranch,
+				false,
+				0,
+				false,
+			)
+			hintText := "1. Click Create 'git' Folder (or Submit)\n2. Rename 'git' to '.git' in your file manager\n3. Click Refresh"
+			if stager.hasPreparedGitDir {
+				hintText = "'git/' folder is created on disk.\nRename 'git' to '.git' in your file manager, then click Refresh."
+			}
 			_ = appendStringFormField(
 				stager.formStage,
 				fg,
 				"init-hint",
-				"How to initialize",
+				"Steps (no Git CLI needed)",
 				"",
-				"Run `git init` in a terminal inside this folder, then click Refresh.",
+				hintText,
 				true,
-				80,
+				85,
 				true,
 			)
+			fg.OnSave = &prepareGitFolderFormSaveCallback{
+				stager:      stager,
+				formStage:   stager.formStage,
+				branchField: branchField,
+			}
 			break
 		}
 		fg := (&form.FormGroup{

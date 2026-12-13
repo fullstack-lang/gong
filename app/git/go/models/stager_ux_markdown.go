@@ -43,7 +43,7 @@ func (stager *Stager) buildMarkdownForRepo(repo *Repository) string {
 		sb.WriteString("Manage a local `.git` repository directly from your browser using WebAssembly + pure-Go `go-git`.\n\n")
 		sb.WriteString("### Quick Start\n")
 		sb.WriteString("1. Click **Open Folder** in the top-left toolbar and grant read/write access to a local directory.\n")
-		sb.WriteString("2. If the directory has no `.git` folder yet, click **Initialize Git Repository (`git init`)**.\n")
+		sb.WriteString("2. If the directory has no `.git` folder yet, click **Create `'git'` Folder**, rename `git` to `.git` in your file manager, and click **Refresh**.\n")
 		sb.WriteString("3. Inspect unified file diffs, stage or unstage files via checkboxes, and **Commit** directly from the right-hand panel.\n")
 		sb.WriteString("4. Use **Refresh** anytime after saving changes from another browser tab (e.g., a portable Gong DSM).\n")
 		return sb.String()
@@ -52,10 +52,18 @@ func (stager *Stager) buildMarkdownForRepo(repo *Repository) string {
 		sb.WriteString(fmt.Sprintf("# 📁 `%s/` — Not a Git Repository\n\n", repo.Name))
 		sb.WriteString(fmt.Sprintf("Scanned **%d** file(s) in `%s/`, and no `.git` repository was found.\n\n", repo.TotalFilesCount, repo.Name))
 		if stager.provider != nil && stager.provider.SupportsInteractivePicker() {
-			sb.WriteString("### How to initialize\n")
-			sb.WriteString("Browsers (Chrome/Edge) do not allow a web page to create the `.git` folder (File System Access security policy).\n\n")
-			sb.WriteString("1. Open a terminal in this folder and run `git init`.\n")
-			sb.WriteString("2. Click **Refresh**: staging, committing and history then work from the browser.\n")
+			if stager.hasPreparedGitDir {
+				sb.WriteString("### Almost ready — rename `git` to `.git`\n")
+				sb.WriteString(fmt.Sprintf("An initialized `git/` folder (`HEAD`, `config`, `objects/`, `refs/`) has been created inside `%s/`.\n\n", repo.Name))
+				sb.WriteString("1. In your file manager, rename **`git`** to **`.git`**.\n")
+				sb.WriteString("2. Click **Refresh** — staging, committing, and history will activate immediately.\n")
+				return sb.String()
+			}
+			sb.WriteString("### How to initialize (no Git CLI required)\n")
+			sb.WriteString("Browsers (Chrome/Edge) do not allow a web page to create the `.git` folder directly (File System Access security policy).\n\n")
+			sb.WriteString("1. Click **Create `'git'` Folder** in the top-left toolbar to create an initialized `git/` folder right inside this directory.\n")
+			sb.WriteString("2. In your file manager, rename **`git`** to **`.git`** (or run `git init` in a terminal if available).\n")
+			sb.WriteString("3. Click **Refresh**: staging, committing, and history then work directly from the browser.\n")
 			return sb.String()
 		}
 		sb.WriteString("### Propose Initialization\n")

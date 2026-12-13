@@ -222,3 +222,91 @@ func TestExecutableModePreservedOnBrowserReload(t *testing.T) {
 		t.Fatalf("expected 0 phantom mode-change diffs for executable file, got: %+v", insp.UnstagedFiles)
 	}
 }
+
+func TestPrepareStagingGitDirAndCollisionProtection(t *testing.T) {
+	disk := map[string][]byte{
+		"stage.go": []byte("package data\n"),
+	}
+
+	eng := NewEngine()
+	if err := eng.LoadDirectory("test-git2", disk); err != nil {
+		t.Fatalf("LoadDirectory failed: %v", err)
+	}
+
+	delta, err := eng.PrepareStagingGitDir("main")
+	if err != nil {
+		t.Fatalf("PrepareStagingGitDir failed: %v", err)
+	}
+	for relPath := range delta.Writes {
+		if !strings.HasPrefix(relPath, "git/") {
+			t.Fatalf("expected all writes under 'git/', got %q", relPath)
+		}
+	}
+	if _, ok := delta.Writes["git/HEAD"]; !ok {
+		t.Fatalf("expected git/HEAD in writes")
+	}
+	if _, ok := delta.Writes["git/config"]; !ok {
+		t.Fatalf("expected git/config in writes")
+	}
+	if len(delta.Dirs) < 4 {
+		t.Fatalf("expected objects and refs subdirectories in delta.Dirs, got %v", delta.Dirs)
+	}
+
+	applyDeltaToMap(disk, delta)
+	eng.MarkDeltaSynced(delta)
+
+	insp, err := eng.InspectState()
+	if err != nil {
+		t.Fatalf("InspectState failed: %v", err)
+	}
+	if insp.IsInitialized || !insp.HasPreparedGitDir {
+		t.Fatalf("expected IsInitialized=false, HasPreparedGitDir=true; got init=%v prepared=%v", insp.IsInitialized, insp.HasPreparedGitDir)
+	}
+
+	// Even if user clicks Refresh before renaming git -> .git, HasPreparedGitDir stays true and file count stays 1
+	if err := eng.LoadDirectory("test-git2", disk); err != nil {
+		t.Fatalf("LoadDirectory before rename failed: %v", err)
+	}
+	inspBeforeRename, err := eng.InspectState()
+	if err != nil {
+		t.Fatalf("InspectState before rename failed: %v", err)
+	}
+	if !inspBeforeRename.HasPreparedGitDir || inspBeforeRename.TotalWorktreeFiles != 1 {
+		t.Fatalf("expected HasPreparedGitDir=true and TotalWorktreeFiles=1, got prepared=%v count=%d",
+			inspBeforeRename.HasPreparedGitDir, inspBeforeRename.TotalWorktreeFiles)
+	}
+
+	// Simulate user renaming 'git/' -> '.git/' in their file manager
+	for k, v := range disk {
+		if strings.HasPrefix(k, "git/") {
+			disk["."+k] = v
+			delete(disk, k)
+		}
+	}
+	if err := eng.LoadDirectory("test-git2", disk); err != nil {
+		t.Fatalf("LoadDirectory after rename failed: %v", err)
+	}
+	inspReady, err := eng.InspectState()
+	if err != nil {
+		t.Fatalf("InspectState after rename failed: %v", err)
+	}
+	if !inspReady.IsInitialized || inspReady.HasPreparedGitDir || inspReady.BranchName != "main" {
+		t.Fatalf("expected initialized repo on 'main', got init=%v prepared=%v branch=%q",
+			inspReady.IsInitialized, inspReady.HasPreparedGitDir, inspReady.BranchName)
+	}
+	if len(inspReady.UnstagedFiles) != 1 || inspReady.UnstagedFiles[0].Path != "stage.go" {
+		t.Fatalf("expected only stage.go in UnstagedFiles, got %+v", inspReady.UnstagedFiles)
+	}
+
+	// Verify collision protection when a directory already has a non-metadata 'git/' subfolder
+	collidingDisk := map[string][]byte{
+		"git/client.go": []byte("package git\n"),
+	}
+	engCollide := NewEngine()
+	if err := engCollide.LoadDirectory("has-git-pkg", collidingDisk); err != nil {
+		t.Fatalf("LoadDirectory failed: %v", err)
+	}
+	if _, err := engCollide.PrepareStagingGitDir("main"); err == nil {
+		t.Fatalf("expected PrepareStagingGitDir to refuse overwriting existing git/client.go")
+	}
+}

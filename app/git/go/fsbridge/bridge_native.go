@@ -183,6 +183,13 @@ func (p *nativeProvider) ApplyDelta(delta gitengine.DiskDelta, onComplete func(e
 		return
 	}
 
+	for _, dirSlash := range delta.Dirs {
+		targetDir := filepath.Join(rootDir, filepath.FromSlash(dirSlash))
+		if err := os.MkdirAll(targetDir, 0o755); err != nil {
+			onComplete(err)
+			return
+		}
+	}
 	for relSlash, data := range delta.Writes {
 		target := filepath.Join(rootDir, filepath.FromSlash(relSlash))
 		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {

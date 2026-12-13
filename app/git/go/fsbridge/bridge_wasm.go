@@ -103,7 +103,7 @@ func ensureJsHelpersInstalled() {
         files: files
       };
     },
-    applyDeltaToHandle: async function(dirHandle, writes, deletes) {
+    applyDeltaToHandle: async function(dirHandle, dirs, writes, deletes) {
       if (typeof dirHandle.queryPermission === 'function') {
         let perm = await dirHandle.queryPermission({ mode: 'readwrite' });
         if (perm !== 'granted' && typeof dirHandle.requestPermission === 'function') {
@@ -111,6 +111,24 @@ func ensureJsHelpersInstalled() {
         }
         if (perm !== 'granted') {
           throw new Error('Read/write permission was not granted for directory "' + (dirHandle.name || '') + '".');
+        }
+      }
+
+      if (dirs && dirs.length) {
+        for (let i = 0; i < dirs.length; i++) {
+          const dirPath = dirs[i];
+          const parts = dirPath.split('/').filter(Boolean);
+          if (parts.length === 0) continue;
+          try {
+            let curr = dirHandle;
+            for (let j = 0; j < parts.length; j++) {
+              curr = await openOrCreateDir(curr, parts[j]);
+            }
+          } catch (e) {
+            const wrapped = new Error('creating directory "' + dirPath + '" failed: ' + ((e && e.message) || String(e)));
+            wrapped.name = (e && e.name) || 'Error';
+            throw wrapped;
+          }
         }
       }
 
@@ -357,7 +375,12 @@ func (p *wasmProvider) ApplyDelta(delta gitengine.DiskDelta, onComplete func(err
 	ensureJsHelpersInstalled()
 	helper := js.Global().Get("__gongGitFS")
 
-	// Build JS writes & deletes arrays
+	// Build JS dirs, writes & deletes arrays
+	dirsJS := js.Global().Get("Array").New(len(delta.Dirs))
+	for i, dirPath := range delta.Dirs {
+		dirsJS.SetIndex(i, dirPath)
+	}
+
 	writesJS := js.Global().Get("Array").New(len(delta.Writes))
 	idx := 0
 	for relPath, data := range delta.Writes {
@@ -377,7 +400,7 @@ func (p *wasmProvider) ApplyDelta(delta gitengine.DiskDelta, onComplete func(err
 		deletesJS.SetIndex(i, delPath)
 	}
 
-	applyPromise := helper.Call("applyDeltaToHandle", handle, writesJS, deletesJS)
+	applyPromise := helper.Call("applyDeltaToHandle", handle, dirsJS, writesJS, deletesJS)
 	go func() {
 		out := awaitPromise(applyPromise)
 		if out.err != nil && (out.errName == "SecurityError" || strings.Contains(out.err.Error(), "security policy")) {

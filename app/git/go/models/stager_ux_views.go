@@ -184,31 +184,60 @@ func (stager *Stager) uxButtons() {
 
 	groups := []*button.Group{dirGroup}
 
-	// In browser (WASM) mode, Chromium forbids creating the `.git` entry, so `git init`
-	// cannot work there: only offer it in native server mode.
-	if repo != nil && repo.RepoState == RepoStateUninitialized && !supportsPicker {
-		initGroup := &button.Group{
-			Name:       "Initialize",
-			Percentage: 100,
-			NbColumns:  1,
-			Buttons: []*button.Button{
-				{
-					Name:                "init-git-repo",
-					Label:               "Initialize Git Repository (git init)",
-					Icon:                "create_new_folder",
-					Color:               button.MatButtonPaletteTypeAccent,
-					MatButtonType:       button.MatButtonTypeBasic,
-					MatButtonAppearance: button.MatButtonAppearanceFilled,
-					HasToolTip:          true,
-					ToolTipText:         "Create a new .git repository on branch 'main' inside this folder",
-					ToolTipPosition:     button.Below,
-					OnClick: func() {
-						stager.handleInitRepo(stager.defaultBranch)
+	// In browser (WASM) mode, Chromium forbids creating `.git` directly, so offer creating
+	// an initialized `git/` folder in-place that the user renames to `.git`.
+	if repo != nil && repo.RepoState == RepoStateUninitialized {
+		if supportsPicker {
+			btnLabel := "Create 'git' Folder"
+			if stager.hasPreparedGitDir {
+				btnLabel = "Re-create 'git' Folder"
+			}
+			initGroup := &button.Group{
+				Name:       "Initialize",
+				Percentage: 100,
+				NbColumns:  1,
+				Buttons: []*button.Button{
+					{
+						Name:                "prepare-git-folder",
+						Label:               btnLabel,
+						Icon:                "create_new_folder",
+						Color:               button.MatButtonPaletteTypeAccent,
+						MatButtonType:       button.MatButtonTypeBasic,
+						MatButtonAppearance: button.MatButtonAppearanceFilled,
+						HasToolTip:          true,
+						ToolTipText:         "Create an initialized 'git/' folder in this directory, then rename it to '.git' and click Refresh",
+						ToolTipPosition:     button.Below,
+						OnClick: func() {
+							stager.handlePrepareGitFolder(stager.defaultBranch)
+						},
 					},
 				},
-			},
+			}
+			groups = append(groups, initGroup)
+		} else {
+			initGroup := &button.Group{
+				Name:       "Initialize",
+				Percentage: 100,
+				NbColumns:  1,
+				Buttons: []*button.Button{
+					{
+						Name:                "init-git-repo",
+						Label:               "Initialize Git Repository (git init)",
+						Icon:                "create_new_folder",
+						Color:               button.MatButtonPaletteTypeAccent,
+						MatButtonType:       button.MatButtonTypeBasic,
+						MatButtonAppearance: button.MatButtonAppearanceFilled,
+						HasToolTip:          true,
+						ToolTipText:         "Create a new .git repository on branch 'main' inside this folder",
+						ToolTipPosition:     button.Below,
+						OnClick: func() {
+							stager.handleInitRepo(stager.defaultBranch)
+						},
+					},
+				},
+			}
+			groups = append(groups, initGroup)
 		}
-		groups = append(groups, initGroup)
 	}
 
 	if repo != nil && repo.RepoState == RepoStateReady {

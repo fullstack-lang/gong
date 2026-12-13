@@ -48,9 +48,10 @@ type Stager struct {
 	engine   *gitengine.Engine
 	provider fsbridge.Provider
 
-	nativeDirInput string
-	defaultBranch  string
-	isBusy         bool
+	nativeDirInput    string
+	defaultBranch     string
+	hasPreparedGitDir bool
+	isBusy            bool
 }
 
 func NewStager(
@@ -161,6 +162,7 @@ func (stager *Stager) syncDomainFromEngineLocked(banner string) {
 	}
 
 	if !insp.HasDirectory {
+		stager.hasPreparedGitDir = false
 		repo.Name = "No directory opened"
 		repo.RepoState = RepoStateNoDirectory
 		repo.BranchName = ""
@@ -174,6 +176,7 @@ func (stager *Stager) syncDomainFromEngineLocked(banner string) {
 
 	repo.Name = insp.DirName
 	repo.TotalFilesCount = insp.TotalWorktreeFiles
+	stager.hasPreparedGitDir = insp.HasPreparedGitDir
 
 	if !insp.IsInitialized {
 		repo.RepoState = RepoStateUninitialized
@@ -451,6 +454,27 @@ func (stager *Stager) handleInitRepo(branchName string) {
 	}
 
 	banner := fmt.Sprintf("✅ Initialized Git repository on branch '%s' (%d .git files written).", branchName, len(delta.Writes))
+	stager.applyEngineDeltaAndRefresh(delta, banner, nil)
+}
+
+func (stager *Stager) handlePrepareGitFolder(branchName string) {
+	if strings.TrimSpace(branchName) == "" {
+		branchName = "main"
+	}
+	delta, err := stager.engine.PrepareStagingGitDir(branchName)
+	if err != nil {
+		stager.mu.Lock()
+		repo := stager.ensureRepositoryObjectLocked()
+		repo.StatusBanner = fmt.Sprintf("⚠️ %v", err)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+
+	banner := fmt.Sprintf(
+		"✅ Created '%s/' folder on branch '%s'. Rename '%s' to '.git' in your file manager, then click Refresh.",
+		gitengine.StagingGitDirName, branchName, gitengine.StagingGitDirName,
+	)
 	stager.applyEngineDeltaAndRefresh(delta, banner, nil)
 }
 
