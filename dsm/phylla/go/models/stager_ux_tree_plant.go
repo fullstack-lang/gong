@@ -702,6 +702,16 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 
 		isPlanter := IsFlowerPotPlanter(plant)
 		if isPlanter {
+			generateBriefInlineBtn := &tree.Button{
+				Name:            "generate Editor Brief (.pdf)",
+				Icon:            string(buttons.BUTTON_picture_as_pdf),
+				ToolTipText:     "generate Flower Pot Editor Brief PDF (Mediterranean garden render, empty pot studio views, and 2D dimensioned projections)",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Above,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneFlowerPotBrief, plant)
+				},
+			}
 			renderTerraceInlineBtn := &tree.Button{
 				Name:            "render Terrace Planter (Cycles)",
 				Icon:            string(buttons.BUTTON_photo_camera),
@@ -712,7 +722,7 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 					stager.StartRaytraceRender(RaytraceSceneTerracePlanter, plant)
 				},
 			}
-			plantNode.Buttons = append([]*tree.Button{renderTerraceInlineBtn}, plantNode.Buttons...)
+			plantNode.Buttons = append([]*tree.Button{generateBriefInlineBtn, renderTerraceInlineBtn}, plantNode.Buttons...)
 		} else {
 			renderCrystalInlineBtn := &tree.Button{
 				Name:            "render Crystal Vase (Cycles)",
@@ -748,7 +758,17 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 			},
 		}
 		if isPlanter {
-			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderTerraceMenuBtn, renderCrystalMenuBtn)
+			generateBriefMenuBtn := &tree.Button{
+				Name:            "generate Editor Brief (.pdf)",
+				Icon:            string(buttons.BUTTON_picture_as_pdf),
+				ToolTipText:     "generate Flower Pot Editor Brief PDF (Mediterranean garden render, empty pot studio views, and 2D dimensioned projections)",
+				HasToolTip:      true,
+				ToolTipPosition: tree.Right,
+				OnClick: func() {
+					stager.StartRaytraceRender(RaytraceSceneFlowerPotBrief, plant)
+				},
+			}
+			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, generateBriefMenuBtn, renderTerraceMenuBtn, renderCrystalMenuBtn)
 		} else {
 			plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, renderCrystalMenuBtn, renderTerraceMenuBtn)
 		}

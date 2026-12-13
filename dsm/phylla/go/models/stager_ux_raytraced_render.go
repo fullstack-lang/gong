@@ -23,6 +23,7 @@ const (
 	RaytraceSceneTelescopicStool     RaytraceSceneKind = "telescopic_stool"
 	RaytraceSceneCrystalVase         RaytraceSceneKind = "crystal_vase"
 	RaytraceSceneTerracePlanter      RaytraceSceneKind = "terrace_planter"
+	RaytraceSceneFlowerPotBrief      RaytraceSceneKind = "flower_pot_brief"
 	RaytraceSceneStoolHaussmann      RaytraceSceneKind = "stool_haussmann"
 	RaytraceSceneClockMuseum         RaytraceSceneKind = "clock_museum"
 	RaytraceSceneMirrorMuseum        RaytraceSceneKind = "mirror_museum"
@@ -77,6 +78,9 @@ type raytraceSessionState struct {
 	errorMessage      string
 	logTail           []string
 	images            []raytracedOutputImage
+	subjectPlant      *PlantAbstract
+	pdfFileName       string
+	pdfBase64         string
 	cancelFn          func()
 }
 
@@ -112,6 +116,8 @@ func (kind RaytraceSceneKind) TitleAndExpectedScenes() (string, int) {
 		return "East-of-France Lead Crystal Vase & Bouquet", 1
 	case RaytraceSceneTerracePlanter:
 		return "Mediterranean Terrace Terra Cotta Planter", 1
+	case RaytraceSceneFlowerPotBrief:
+		return "Flower Pot Editor Brief (PDF — 6 Views + 2D Projections)", 6
 	case RaytraceSceneStoolHaussmann:
 		return "Haussmannian Salon Monolithic Walnut Stool", 1
 	case RaytraceSceneClockMuseum:
@@ -191,6 +197,12 @@ func (stager *Stager) StartRaytraceRender(kind RaytraceSceneKind, plant *PlantAb
 			precision = stager.ResolvePlantRenderingPrecision(plant)
 			pyScript = GenerateVaseTrapezeTerraceBlenderPy(plant)
 		}
+	case RaytraceSceneFlowerPotBrief:
+		if plant != nil {
+			subjectName = plant.Name
+			precision = stager.ResolvePlantRenderingPrecision(plant)
+			pyScript = GenerateFlowerPotBriefBlenderPy(plant)
+		}
 	case RaytraceSceneStoolHaussmann:
 		if plant != nil {
 			subjectName = plant.Name
@@ -264,6 +276,9 @@ func (stager *Stager) StartRaytraceRender(kind RaytraceSceneKind, plant *PlantAb
 	sess.errorMessage = ""
 	sess.logTail = nil
 	sess.images = nil
+	sess.subjectPlant = plant
+	sess.pdfFileName = ""
+	sess.pdfBase64 = ""
 
 	if strings.TrimSpace(pyScript) == "" {
 		sess.status = raytraceStatusError
@@ -624,6 +639,8 @@ func (stager *Stager) ux_button_render() {
 	lastKind := sess.sceneKind
 	imagesCopy := make([]raytracedOutputImage, len(sess.images))
 	copy(imagesCopy, sess.images)
+	pdfFileName := sess.pdfFileName
+	pdfBase64 := sess.pdfBase64
 	sess.mu.Unlock()
 
 	stager.renderButtonStage.Reset()
@@ -688,6 +705,13 @@ func (stager *Stager) ux_button_render() {
 			case VaseTrapeze:
 				p := plant
 				if IsFlowerPotPlanter(p) {
+					addBtn(
+						"Generate Editor Brief (PDF)",
+						string(buttons.BUTTON_picture_as_pdf),
+						"Render Mediterranean garden + 4 empty-pot studio views + 2D dimensioned projections and compile editorial submission PDF",
+						button.MatButtonPaletteTypePrimary,
+						func() { stager.StartRaytraceRender(RaytraceSceneFlowerPotBrief, p) },
+					)
 					addBtn(
 						"Render Terrace Planter",
 						string(buttons.BUTTON_photo_camera),
@@ -793,6 +817,20 @@ func (stager *Stager) ux_button_render() {
 		}
 	}
 
+	if pdfBase64 != "" {
+		dlName := pdfFileName
+		dlData := pdfBase64
+		addBtn(
+			"Download Editor Brief (.pdf)",
+			string(buttons.BUTTON_picture_as_pdf),
+			"Download the compiled Flower Pot Editor Brief PDF ("+dlName+")",
+			button.MatButtonPaletteTypeAccent,
+			func() {
+				stager.downloadGeneratedPDF(dlName, dlData)
+			},
+		)
+	}
+
 	for _, img := range imagesCopy {
 		imgCaptured := img
 		dlLabel := "Download PNG"
@@ -820,6 +858,28 @@ func (stager *Stager) ux_button_render() {
 	group.Buttons = btns
 
 	stager.renderButtonStage.Commit()
+}
+
+func (stager *Stager) downloadGeneratedPDF(fileName, base64PDF string) {
+	if stager.loadStage == nil || base64PDF == "" {
+		return
+	}
+	stager.loadStage.Reset()
+	fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
+	fileToDownload.Base64EncodedContent = base64PDF
+	name := fileName
+	if name == "" {
+		name = "phylla-flower-pot-editor-brief.pdf"
+	}
+	fileToDownload.Name = time.Now().Format("20060102 1504 ") + name
+	stager.loadStage.Commit()
+
+	go func() {
+		time.Sleep(1 * time.Second)
+		if !stager.IsEmbedded() {
+			stager.load()
+		}
+	}()
 }
 
 func (stager *Stager) downloadRenderedPNG(img raytracedOutputImage) {

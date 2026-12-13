@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"math"
@@ -114,7 +115,7 @@ func scanLinesAndCarriageReturns(data []byte, atEOF bool) (advance int, token []
 	return 0, nil, nil
 }
 
-func (stager *Stager) launchHeadlessBlenderJob(jobID uint64, _ RaytraceSceneKind, pyScript string, expectedScenes int) {
+func (stager *Stager) launchHeadlessBlenderJob(jobID uint64, kind RaytraceSceneKind, pyScript string, expectedScenes int) {
 	sess := stager.ensureRaytraceSession()
 
 	blenderBin, err := findBlenderExecutable()
@@ -279,6 +280,66 @@ func (stager *Stager) launchHeadlessBlenderJob(jobID uint64, _ RaytraceSceneKind
 			sess.status = raytraceStatusError
 			sess.phaseText = "Blender exited without producing a PNG image"
 			sess.errorMessage = "No PNG file was written during headless execution."
+		} else if kind == RaytraceSceneFlowerPotBrief {
+			plantForBrief := sess.subjectPlant
+			imgs := FlowerPotBriefImages{}
+			for _, img := range sess.images {
+				switch strings.ToLower(filepath.Base(img.fileName)) {
+				case "01_mediterranean_garden.png":
+					imgs.GardenHeroPNG = img.rawBytes
+				case "02_empty_pot_high_angle.png":
+					imgs.EmptyHighAnglePNG = img.rawBytes
+				case "03_empty_pot_perspective.png":
+					imgs.EmptyPerspectivePNG = img.rawBytes
+				case "04_empty_pot_top.png":
+					imgs.EmptyTopPNG = img.rawBytes
+				case "05_empty_pot_bottom.png":
+					imgs.EmptyBottomPNG = img.rawBytes
+				case "06_empty_nested_shipping.png":
+					imgs.EmptyNestedShippingPNG = img.rawBytes
+				}
+			}
+			sess.phaseText = "Compiling 2D projections & editorial PDF brief..."
+			sess.progressPct = 96.0
+			sess.mu.Unlock()
+			stager.refreshRaytraceStagesOnly()
+
+			pdfBytes, pdfErr := CompileFlowerPotBriefPDF(ctx, plantForBrief, tmpDir, imgs)
+
+			sess.mu.Lock()
+			if sess.activeJobID != jobID {
+				sess.mu.Unlock()
+				return
+			}
+			sess.finishedAt = time.Now()
+			if pdfErr != nil {
+				sess.status = raytraceStatusError
+				sess.phaseText = "Failed to compile Editor Brief PDF"
+				sess.errorMessage = pdfErr.Error()
+			} else {
+				slug := "flower-pot"
+				if plantForBrief != nil && strings.TrimSpace(plantForBrief.Name) != "" {
+					slug = strings.ToLower(strings.ReplaceAll(strings.TrimSpace(plantForBrief.Name), " ", "-"))
+				}
+				sess.pdfFileName = "phylla-" + slug + "-editor-brief.pdf"
+				sess.pdfBase64 = base64.StdEncoding.EncodeToString(pdfBytes)
+				sess.status = raytraceStatusCompleted
+				sess.progressPct = 100.0
+				sess.remainingETA = ""
+
+				// Automatically save a copy into ~/Downloads so it is immediately available
+				savedPathNote := ""
+				if homeDir, hErr := os.UserHomeDir(); hErr == nil && homeDir != "" {
+					dlDir := filepath.Join(homeDir, "Downloads")
+					if info, sErr := os.Stat(dlDir); sErr == nil && info.IsDir() {
+						dlFile := filepath.Join(dlDir, time.Now().Format("20060102 1504 ")+sess.pdfFileName)
+						if wErr := os.WriteFile(dlFile, pdfBytes, 0o644); wErr == nil {
+							savedPathNote = " — saved to " + dlFile
+						}
+					}
+				}
+				sess.phaseText = fmt.Sprintf("Editor Brief PDF ready (%d KB, %d views)%s", len(pdfBytes)/1024, len(sess.images), savedPathNote)
+			}
 		} else {
 			sess.status = raytraceStatusCompleted
 			sess.progressPct = 100.0
