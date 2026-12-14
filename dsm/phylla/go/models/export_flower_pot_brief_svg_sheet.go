@@ -116,12 +116,19 @@ func GenerateFlowerPot2DTechnicalSheetSVG(plant *PlantAbstract) (string, FlowerP
 
 	// Outer lip contour (bold)
 	sb.WriteString(fmt.Sprintf(`<path d="%s" fill="#f7efe8" fill-opacity="0.6" stroke="#2c2622" stroke-width="1.7" stroke-opacity="1.0"/>`, polyPathPlan(g.cLipTop)))
-	// Outer wall below lip (shows lip thickness band in plan)
-	if g.hasLip {
+	if g.hasLip && g.isSteppedLip {
+		// Stepped constant-thickness inner rim contour (solid) + interior horizontal step shelf (dashed)
 		sb.WriteString(fmt.Sprintf(`<path d="%s" fill="none" stroke="#8f432b" stroke-width="0.9" stroke-dasharray="3,2" stroke-opacity="0.8"/>`, polyPathPlan(g.cOuterP1)))
+		sb.WriteString(fmt.Sprintf(`<path d="%s" fill="#fdfcf9" stroke="#2c2622" stroke-width="1.25" stroke-opacity="1.0"/>`, polyPathPlan(g.cInnerLipTop)))
+		sb.WriteString(fmt.Sprintf(`<path d="%s" fill="none" stroke="#8f432b" stroke-width="0.95" stroke-dasharray="3,2" stroke-opacity="0.85"/>`, polyPathPlan(g.cInnerWallStepBot)))
+	} else {
+		// Outer wall below lip (shows lip thickness band in plan)
+		if g.hasLip {
+			sb.WriteString(fmt.Sprintf(`<path d="%s" fill="none" stroke="#8f432b" stroke-width="0.9" stroke-dasharray="3,2" stroke-opacity="0.8"/>`, polyPathPlan(g.cOuterP1)))
+		}
+		// Inner wall rim contour
+		sb.WriteString(fmt.Sprintf(`<path d="%s" fill="#fdfcf9" stroke="#2c2622" stroke-width="1.25" stroke-opacity="1.0"/>`, polyPathPlan(g.cInnerP1)))
 	}
-	// Inner wall rim contour
-	sb.WriteString(fmt.Sprintf(`<path d="%s" fill="#fdfcf9" stroke="#2c2622" stroke-width="1.25" stroke-opacity="1.0"/>`, polyPathPlan(g.cInnerP1)))
 	// Outer base contour (hidden/dashed)
 	sb.WriteString(fmt.Sprintf(`<path d="%s" fill="none" stroke="#8a7f74" stroke-width="0.95" stroke-dasharray="4,3" stroke-opacity="0.85"/>`, polyPathPlan(g.cOuterP2)))
 	// Central drainage hole
@@ -356,15 +363,48 @@ func GenerateFlowerPot2DTechnicalSheetSVG(plant *PlantAbstract) (string, FlowerP
 
 		// Inner wall: from top (p1H) down to plancher (p2H + hRingBottom)
 		yPlancher := g.p2H + g.hRingBottom
-		for s := 0; s <= nSteps*2; s++ {
-			t := float64(s) / float64(nSteps*2)
-			y := g.p1H - t*(g.p1H-yPlancher)
-			u := (y - g.p2H) / g.ringHeight
-			r := (1.0-u)*rInStBot + u*rInStTop + g.deltaRAtY(y)
-			if g.hasFillLine && math.Abs(y-g.yFillLocal) < g.grooveHalfH*1.6 {
-				r += g.grooveDepth * 0.95
+		if g.hasLip && g.isSteppedLip && lipWidthMM > 1e-3 && len(g.cInnerWallStepBot) > idx {
+			yInStep := g.cInnerWallStepBot[idx].Y
+			rInStepLo := math.Hypot(g.cInnerWallStepBot[idx].X, g.cInnerWallStepBot[idx].Z)
+			rInStepHi := math.Hypot(g.cInnerStepOut[idx].X, g.cInnerStepOut[idx].Z)
+			rInTopStepped := math.Hypot(g.cInnerLipTop[idx].X, g.cInnerLipTop[idx].Z)
+			stepOffBot := math.Max(0.0, rInStepHi-rInStepLo)
+			stepOffTop := math.Max(0.0, rInTopStepped-rInTop)
+
+			// Upper stepped inner collar (uniform wall thickness down to yInStep)
+			for s := 0; s <= nSteps; s++ {
+				t := float64(s) / float64(nSteps)
+				y := g.p1H - t*(g.p1H-yInStep)
+				u := (y - g.p2H) / g.ringHeight
+				off := (1.0-t)*stepOffTop + t*stepOffBot
+				r := (1.0-u)*rInStBot + u*rInStTop + g.deltaRAtY(y) + off
+				if g.hasFillLine && y > yInStep+g.grooveHalfH && math.Abs(y-g.yFillLocal) < g.grooveHalfH*1.6 {
+					r += g.grooveDepth * 0.95
+				}
+				innerPts = append(innerPts, [2]float64{sign * r, y})
 			}
-			innerPts = append(innerPts, [2]float64{sign * r, y})
+			// Horizontal inner step shelf inward to lower inner wall at yInStep, then down to yPlancher
+			for s := 0; s <= nSteps; s++ {
+				t := float64(s) / float64(nSteps)
+				y := yInStep - t*(yInStep-yPlancher)
+				u := (y - g.p2H) / g.ringHeight
+				r := (1.0-u)*rInStBot + u*rInStTop + g.deltaRAtY(y)
+				if g.hasFillLine && y < yInStep-g.grooveHalfH && math.Abs(y-g.yFillLocal) < g.grooveHalfH*1.6 {
+					r += g.grooveDepth * 0.95
+				}
+				innerPts = append(innerPts, [2]float64{sign * r, y})
+			}
+		} else {
+			for s := 0; s <= nSteps*2; s++ {
+				t := float64(s) / float64(nSteps*2)
+				y := g.p1H - t*(g.p1H-yPlancher)
+				u := (y - g.p2H) / g.ringHeight
+				r := (1.0-u)*rInStBot + u*rInStTop + g.deltaRAtY(y)
+				if g.hasFillLine && math.Abs(y-g.yFillLocal) < g.grooveHalfH*1.6 {
+					r += g.grooveDepth * 0.95
+				}
+				innerPts = append(innerPts, [2]float64{sign * r, y})
+			}
 		}
 		return outerPts, innerPts, lipBotOuterX, lipBotWallX, yLipB
 	}
@@ -379,12 +419,16 @@ func GenerateFlowerPot2DTechnicalSheetSVG(plant *PlantAbstract) (string, FlowerP
 	sb.WriteString(fmt.Sprintf(`<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#9e9388" stroke-width="0.95" stroke-opacity="0.85"/>`, lxTop, lyTop, rxTop, lyTop))
 	sb.WriteString(fmt.Sprintf(`<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#9e9388" stroke-width="0.95" stroke-opacity="0.85"/>`, lxBot, lyBot, rxBot, lyBot))
 
-	// Horizontal lip-shoulder line across the background elevation so the thickened upper collar reads immediately
+	// Horizontal lip-shoulder / stepped-lip line across the background elevation
 	if g.hasLip && yLipB > g.p2H+1.0 && yLipB < g.p1H-1.0 {
 		lLipPx, lipYPx := toSec(leftLipOutX, yLipB)
 		rLipPx, _ := toSec(rightLipOutX, yLipB)
 		sb.WriteString(fmt.Sprintf(`<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#8f432b" stroke-width="0.95" stroke-dasharray="6,3" stroke-opacity="0.75"/>`, lLipPx, lipYPx, rLipPx, lipYPx))
-		sb.WriteString(fmt.Sprintf(`<text x="%.2f" y="%.2f" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#8f432b">outer lip shoulder (+%.1f mm)</text>`, secCX, lipYPx-5, g.specs.LipOverhangMM))
+		shoulderLabel := fmt.Sprintf("outer lip shoulder (+%.1f mm)", g.specs.LipOverhangMM)
+		if g.isSteppedLip {
+			shoulderLabel = fmt.Sprintf("uniform-thickness lip step (+%.1f mm)", g.specs.LipOverhangMM)
+		}
+		sb.WriteString(fmt.Sprintf(`<text x="%.2f" y="%.2f" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#8f432b">%s</text>`, secCX, lipYPx-5, shoulderLabel))
 	}
 
 	// Fill-level groove horizontal dashed reference line across interior
@@ -456,7 +500,11 @@ func GenerateFlowerPot2DTechnicalSheetSVG(plant *PlantAbstract) (string, FlowerP
 	sb.WriteString(`<line x1="24" y1="1104" x2="796" y2="1104" stroke="#e3dcd2" stroke-width="0.9" stroke-opacity="1.0"/>`)
 	sb.WriteString(fmt.Sprintf(`<text x="32" y="1123" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#4f463f">Wall thick: %.1f mm</text>`, g.specs.WallThickMM))
 	if g.hasLip {
-		sb.WriteString(fmt.Sprintf(`<text x="290" y="1123" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#4f463f">Lip thick: %.1f mm (+%.1f mm)</text>`, g.specs.LipThickMM, g.specs.LipOverhangMM))
+		if g.isSteppedLip {
+			sb.WriteString(fmt.Sprintf(`<text x="290" y="1123" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#4f463f">Lip step: +%.1f mm (wall %.1f mm)</text>`, g.specs.LipOverhangMM, g.specs.LipThickMM))
+		} else {
+			sb.WriteString(fmt.Sprintf(`<text x="290" y="1123" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#4f463f">Lip thick: %.1f mm (+%.1f mm)</text>`, g.specs.LipThickMM, g.specs.LipOverhangMM))
+		}
 		sb.WriteString(fmt.Sprintf(`<text x="580" y="1123" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#4f463f">Lip collar: %.1f mm</text>`, g.specs.LipCollarHeightMM))
 	}
 	if g.specs.HasRingBottom {

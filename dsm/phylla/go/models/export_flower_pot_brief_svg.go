@@ -32,37 +32,44 @@ type FlowerPotBriefSpecs struct {
 	ShippingNestPitchDYMM float64
 	Shipping3PotHeightMM  float64
 	WeightKg              float64
-	SolidVolumeCm3     float64
-	HasLip             bool
-	HasFillLine        bool
-	HasDrainageHole    bool
-	HasFootRim         bool
-	HasRingBottom      bool
+	SolidVolumeCm3        float64
+	StepShelfHeightMM     float64
+	HasLip                bool
+	IsSteppedLip          bool
+	HasFillLine           bool
+	HasDrainageHole       bool
+	HasFootRim            bool
+	HasRingBottom         bool
 }
 
 type flowerPot2DGeometry struct {
-	specs          FlowerPotBriefSpecs
-	p1H, p2H       float64
-	ringHeight     float64
-	hRingBottom    float64
-	deltaYContact  float64
-	isCurvedWall   bool
-	hasLip         bool
-	hasFillLine    bool
-	yFillLocal     float64
-	grooveDepth    float64
-	grooveHalfH    float64
-	cOuterP2       []vector3
-	cOuterP1       []vector3
-	cInnerP2       []vector3
-	cInnerP1       []vector3
-	cInnerPlancher []vector3
-	cWallLipBot    []vector3
-	cLipBot        []vector3
-	cLipTop        []vector3
-	apparatus      ringBottomApparatusVec3
-	layers         []blenderTerraceLayer
-	deltaRAtY      func(localY float64) float64
+	specs             FlowerPotBriefSpecs
+	p1H, p2H          float64
+	ringHeight        float64
+	hRingBottom       float64
+	deltaYContact     float64
+	isCurvedWall      bool
+	hasLip            bool
+	isSteppedLip      bool
+	stepShelfH        float64
+	hasFillLine       bool
+	yFillLocal        float64
+	grooveDepth       float64
+	grooveHalfH       float64
+	cOuterP2          []vector3
+	cOuterP1          []vector3
+	cInnerP2          []vector3
+	cInnerP1          []vector3
+	cInnerPlancher    []vector3
+	cWallLipBot       []vector3
+	cLipBot           []vector3
+	cLipTop           []vector3
+	cInnerWallStepBot []vector3
+	cInnerStepOut     []vector3
+	cInnerLipTop      []vector3
+	apparatus         ringBottomApparatusVec3
+	layers            []blenderTerraceLayer
+	deltaRAtY         func(localY float64) float64
 }
 
 func extractFlowerPot2DGeometry(plant *PlantAbstract) (*flowerPot2DGeometry, bool) {
@@ -307,39 +314,54 @@ func extractFlowerPot2DGeometry(plant *PlantAbstract) (*flowerPot2DGeometry, boo
 		copy(cInnerPlancher, cInnerP2)
 	}
 
+	apparatus := computeRingBottomApparatusVec3(
+		plant, cOuterStraightP2, cOuterUncarvedP1, cInnerPlancher,
+		p2H, ringHeight, hRingBottom, 0.0, isCurvedWall, deltaRFn,
+	)
+	cOuterWallBot := cOuterP2
+	if apparatus.activeFootRim && len(apparatus.cOuterWallBot) == M {
+		cOuterWallBot = apparatus.cOuterWallBot
+	}
+
 	lipHeightMM, lipWidthMM, _, hasLip := VaseTrapezeLipDimensionsForMode(plant, hasTrapezeConstantThickness)
+	isSteppedLip := IsVaseTrapezeSteppedLipActive(plant)
+	stepShelfH := VaseTrapezeSteppedLipShelfHeight(plant, hasTrapezeConstantThickness)
 	cWallLipBot := make([]vector3, M)
 	cLipBot := make([]vector3, M)
 	cLipTop := make([]vector3, M)
-	for i := range M {
-		if hasLip {
-			yLipBot := VaseTrapezeLipBottomY(p2H, p1H, lipHeightMM)
-			u := (yLipBot - p2H) / ringHeight
-			wx := (1.0-u)*cOuterStraightP2[i].X + u*cOuterUncarvedP1[i].X
-			wy := (1.0-u)*cOuterStraightP2[i].Y + u*cOuterUncarvedP1[i].Y
-			wz := (1.0-u)*cOuterStraightP2[i].Z + u*cOuterUncarvedP1[i].Z
-			if isCurvedWall {
-				wx, wy, wz = OffsetRadialPoint(wx, wy, wz, deltaRFn(wy))
-			}
-			cWallLipBot[i] = vector3{X: wx, Y: wy, Z: wz}
-			lbx, lby, lbz := OffsetRadialPoint(wx, wy, wz, lipWidthMM)
-			ltx, lty, ltz := OffsetRadialPoint(cOuterP1[i].X, cOuterP1[i].Y, cOuterP1[i].Z, lipWidthMM)
-			cLipBot[i] = vector3{X: lbx, Y: lby, Z: lbz}
-			cLipTop[i] = vector3{X: ltx, Y: lty, Z: ltz}
-		} else {
-			cWallLipBot[i] = cOuterP1[i]
-			cLipBot[i] = cOuterP1[i]
-			cLipTop[i] = cOuterP1[i]
+	cInnerWallStepBot := make([]vector3, M)
+	cInnerStepOut := make([]vector3, M)
+	cInnerLipTop := make([]vector3, M)
+	copy(cInnerWallStepBot, cInnerP1)
+	copy(cInnerStepOut, cInnerP1)
+	copy(cInnerLipTop, cInnerP1)
+	if hasLip && isSteppedLip {
+		wlb, ocRows, iws, icRows, _, _ := computeVaseTrapezeSteppedLipGridVec3(
+			cOuterWallBot, cOuterP1, cOuterStraightP2, cOuterUncarvedP1,
+			cInnerPlancher, cInnerP1, cInnerStraightP2, cInnerUncarvedP1,
+			p2H, ringHeight, 0.0, lipHeightMM, lipWidthMM, stepShelfH, 1, isCurvedWall, deltaRFn, deltaRFn,
+		)
+		if len(ocRows) >= 2 && len(icRows) >= 2 {
+			cWallLipBot = wlb
+			cLipBot = ocRows[0]
+			cLipTop = ocRows[len(ocRows)-1]
+			cInnerWallStepBot = iws
+			cInnerStepOut = icRows[0]
+			cInnerLipTop = icRows[len(icRows)-1]
 		}
+	} else if hasLip {
+		cWallLipBot, cLipBot, cLipTop = computeVaseTrapezeLipCurvesVec3(
+			cOuterWallBot, cOuterP1, cOuterStraightP2, cOuterUncarvedP1,
+			p2H, ringHeight, 0.0, lipHeightMM, lipWidthMM, isCurvedWall, deltaRFn,
+		)
+	} else {
+		copy(cWallLipBot, cOuterP1)
+		copy(cLipBot, cOuterP1)
+		copy(cLipTop, cOuterP1)
 	}
 
 	yFillLocal, grooveDepth, grooveHalfH, hasFillLine := ComputeVaseTrapezeFillLevelLineParams(
 		plant, p1H, p2H, hRingBottom, hasTrapezeConstantThickness,
-	)
-
-	apparatus := computeRingBottomApparatusVec3(
-		plant, cOuterStraightP2, cOuterUncarvedP1, cInnerPlancher,
-		p2H, ringHeight, hRingBottom, 0.0, isCurvedWall, deltaRFn,
 	)
 
 	// Stacking pitch and rotation
@@ -452,37 +474,44 @@ func extractFlowerPot2DGeometry(plant *PlantAbstract) (*flowerPot2DGeometry, boo
 		ShippingNestPitchDYMM: shippingNestPitchDY,
 		Shipping3PotHeightMM:  shipping3PotHeight,
 		WeightKg:              metrics.weightKg,
-		SolidVolumeCm3:     metrics.solidVolumeCm3,
-		HasLip:             hasLip,
-		HasFillLine:        hasFillLine,
-		HasDrainageHole:    apparatus.activeHole,
-		HasFootRim:         apparatus.activeFootRim,
-		HasRingBottom:      hRingBottom > 0,
+		SolidVolumeCm3:        metrics.solidVolumeCm3,
+		StepShelfHeightMM:     stepShelfH,
+		HasLip:                hasLip,
+		IsSteppedLip:          isSteppedLip,
+		HasFillLine:           hasFillLine,
+		HasDrainageHole:       apparatus.activeHole,
+		HasFootRim:            apparatus.activeFootRim,
+		HasRingBottom:         hRingBottom > 0,
 	}
 
 	return &flowerPot2DGeometry{
-		specs:          specs,
-		p1H:            p1H,
-		p2H:            p2H,
-		ringHeight:     ringHeight,
-		hRingBottom:    hRingBottom,
-		deltaYContact:  deltaYContact,
-		isCurvedWall:   isCurvedWall,
-		hasLip:         hasLip,
-		hasFillLine:    hasFillLine,
-		yFillLocal:     yFillLocal,
-		grooveDepth:    grooveDepth,
-		grooveHalfH:    grooveHalfH,
-		cOuterP2:       cOuterP2,
-		cOuterP1:       cOuterP1,
-		cInnerP2:       cInnerP2,
-		cInnerP1:       cInnerP1,
-		cInnerPlancher: cInnerPlancher,
-		cWallLipBot:    cWallLipBot,
-		cLipBot:        cLipBot,
-		cLipTop:        cLipTop,
-		apparatus:      apparatus,
-		layers:         layers,
-		deltaRAtY:      deltaRFn,
+		specs:             specs,
+		p1H:               p1H,
+		p2H:               p2H,
+		ringHeight:        ringHeight,
+		hRingBottom:       hRingBottom,
+		deltaYContact:     deltaYContact,
+		isCurvedWall:      isCurvedWall,
+		hasLip:            hasLip,
+		isSteppedLip:      isSteppedLip,
+		stepShelfH:        stepShelfH,
+		hasFillLine:       hasFillLine,
+		yFillLocal:        yFillLocal,
+		grooveDepth:       grooveDepth,
+		grooveHalfH:       grooveHalfH,
+		cOuterP2:          cOuterP2,
+		cOuterP1:          cOuterP1,
+		cInnerP2:          cInnerP2,
+		cInnerP1:          cInnerP1,
+		cInnerPlancher:    cInnerPlancher,
+		cWallLipBot:       cWallLipBot,
+		cLipBot:           cLipBot,
+		cLipTop:           cLipTop,
+		cInnerWallStepBot: cInnerWallStepBot,
+		cInnerStepOut:     cInnerStepOut,
+		cInnerLipTop:      cInnerLipTop,
+		apparatus:         apparatus,
+		layers:            layers,
+		deltaRAtY:         deltaRFn,
 	}, true
 }

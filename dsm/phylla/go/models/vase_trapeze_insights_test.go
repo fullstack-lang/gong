@@ -168,3 +168,73 @@ func TestVaseTrapezePotWeightAndThicknessInsights(t *testing.T) {
 			v200/v100, w200/w100)
 	}
 }
+
+func TestPlasticFlowerPotUniformThicknessAndWeightInsights(t *testing.T) {
+	stagePath := filepath.Join("..", "cmd", "phylla", "data", "stage.go")
+	if _, err := os.Stat(stagePath); os.IsNotExist(err) {
+		t.Skipf("stage.go not found at %s", stagePath)
+	}
+
+	stage := NewStage("test_plastic_pot_insights")
+	if err := stage.ParseAstFile(stagePath, true); err != nil {
+		t.Fatalf("failed to parse stage.go: %v", err)
+	}
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+
+	var plasticPot *PlantAbstract
+	for p := range stage.PlantAbstracts {
+		if p.Name == "Plastic Flower Pot" {
+			p.IsSelected = true
+			plasticPot = p
+		} else {
+			p.IsSelected = false
+		}
+	}
+	if plasticPot == nil || plasticPot.TubeVaseAbstract == nil {
+		t.Fatalf("Plastic Flower Pot not found in stage.go")
+	}
+
+	stager := NewStagerForTest(stage)
+	stager.enforceSemantic()
+
+	weightKg, volCm3, outerDiamMM, potHeightMM, hasBot, ok := ComputeVaseTrapezePotWeightInsight(plasticPot)
+	if !ok || !hasBot {
+		t.Fatalf("expected valid closed-bottom plastic pot weight insight")
+	}
+	stlVolCm3 := asciiSTLVolumeCm3(t, GenerateVaseTrapezeOneRingSTL(plasticPot))
+	if math.Abs(volCm3-stlVolCm3) > 1e-2 {
+		t.Errorf("expected plastic insight solid volume (%.4f cm³) to match OneRing STL volume (%.4f cm³)", volCm3, stlVolCm3)
+	}
+	expectedWeight := volCm3 * StandardMouldedPlasticDensityGPerCm3 / 1000.0
+	if math.Abs(weightKg-expectedWeight) > 1e-9 {
+		t.Errorf("expected plastic weight %.6f kg, got %.6f kg", expectedWeight, weightKg)
+	}
+	if weightKg < 1.0 || weightKg > 4.5 {
+		t.Errorf("expected realistic moulded-plastic terrace pot weight in [1.0, 4.5] kg, got %.2f kg", weightKg)
+	}
+
+	lipThick, stdLip, _, _,
+		wallThick, lipOverhang, lipCollarH,
+		botSlab, stdBot, _, _,
+		_, _,
+		hasLip, hasRingBot, okThick := ComputeVaseTrapezePotThicknessInsights(plasticPot)
+	if !okThick || !hasLip || !hasRingBot {
+		t.Fatalf("expected valid thickness insights on Plastic Flower Pot")
+	}
+	if math.Abs(lipThick-wallThick) > 1e-9 {
+		t.Errorf("expected uniform lip & wall thickness (lipThick == wallThick), got lip=%.3f wall=%.3f", lipThick, wallThick)
+	}
+	if math.Abs(stdLip-stdBot) > 1e-9 {
+		t.Errorf("expected equal standard plastic wall & floor thickness, got stdLip=%.3f stdBot=%.3f", stdLip, stdBot)
+	}
+	if math.Abs(botSlab-wallThick) > 0.5 {
+		t.Errorf("expected floor slab thickness (%.2f mm) to match wall thickness (%.2f mm) within 0.5 mm", botSlab, wallThick)
+	}
+	if lipOverhang <= wallThick {
+		t.Errorf("expected horizontal step overhang (%.2f mm) > wall thickness (%.2f mm) for full rim bearing + clearance", lipOverhang, wallThick)
+	}
+	t.Logf("Plastic Pot: %.2f kg (%.1f cm³, Ø%.1f x H%.1f mm), wall=lip=%.2f mm, step=+%.2f mm, collarH=%.1f mm, bottom=%.2f mm",
+		weightKg, volCm3, outerDiamMM, potHeightMM, wallThick, lipOverhang, lipCollarH, botSlab)
+}

@@ -8,6 +8,11 @@ const (
 	// earthenware pots typically range from 1.80 to 2.00 g/cm³).
 	StandardTerracottaDensityGPerCm3 = 1.85
 
+	// StandardMouldedPlasticDensityGPerCm3 is the standard bulk density of moulded
+	// horticultural polypropylene / rotational-moulded polyethylene outdoor planters
+	// (0.95 g/cm³ = 950 kg/m³).
+	StandardMouldedPlasticDensityGPerCm3 = 0.95
+
 	// StandardPotRimToWallRatio is the standard reinforced rim/lip total thickness ratio
 	// relative to the lower pot wall on commercial outdoor terracotta planters (~1.35x wall,
 	// adding a ~35% outward rim bead for hoop stiffness, handling grip, and stacking seat).
@@ -46,8 +51,19 @@ func StandardWorkingPotBottomThickness(outerWallDiamMM float64) float64 {
 	return math.Max(6.0, 5.5+0.022*outerWallDiamMM)
 }
 
+// StandardMouldedPlasticPotWallThickness returns the standard uniform wall & floor thickness
+// (in mm) for a working outdoor moulded-plastic flower pot of equivalent outer-wall top diameter
+// outerWallDiamMM (~2.8 mm at Ø 150 mm, ~4.0 mm at Ø 300 mm, ~5.0 mm at Ø 425 mm, ~6.4 mm at Ø 600 mm).
+func StandardMouldedPlasticPotWallThickness(outerWallDiamMM float64) float64 {
+	if outerWallDiamMM <= 0 {
+		return 2.5
+	}
+	return math.Max(2.5, 1.6+0.008*outerWallDiamMM)
+}
+
 type vaseTrapezePotMetrics struct {
 	weightKg          float64
+	densityGPerCm3    float64
 	solidVolumeCm3    float64
 	outerWallDiamMM   float64
 	outerRimDiamMM    float64
@@ -68,6 +84,7 @@ type vaseTrapezePotMetrics struct {
 	bottomDiffMM      float64
 	bottomDiffPct     float64
 	hasLip            bool
+	isSteppedLip      bool
 	hasRingBottom     bool
 }
 
@@ -256,8 +273,13 @@ func computeVaseTrapezePotMetrics(plant *PlantAbstract) (m vaseTrapezePotMetrics
 	if volMM3 <= 1e-6 {
 		return m, false
 	}
+	m.isSteppedLip = IsVaseTrapezeSteppedLipActive(plant)
+	m.densityGPerCm3 = StandardTerracottaDensityGPerCm3
+	if m.isSteppedLip {
+		m.densityGPerCm3 = StandardMouldedPlasticDensityGPerCm3
+	}
 	m.solidVolumeCm3 = volMM3 / 1000.0
-	m.weightKg = (m.solidVolumeCm3 * StandardTerracottaDensityGPerCm3) / 1000.0
+	m.weightKg = (m.solidVolumeCm3 * m.densityGPerCm3) / 1000.0
 	m.potHeightMM = ringHeight
 
 	// 2. Project top and bottom contours to measure exact perpendicular wall, lip, and bottom thicknesses.
@@ -340,7 +362,12 @@ func computeVaseTrapezePotMetrics(plant *PlantAbstract) (m vaseTrapezePotMetrics
 	m.hasLip = hasLip
 	if hasLip {
 		m.lipOverhangMM = lipWidth
-		m.lipThickMM = m.wallThickMM + lipWidth
+		if m.isSteppedLip {
+			// Moulded plastic stepped lip keeps uniform wall thickness across the stepped collar.
+			m.lipThickMM = m.wallThickMM
+		} else {
+			m.lipThickMM = m.wallThickMM + lipWidth
+		}
 		cRimOut := make([]vector3, M)
 		for i := range M {
 			rx, ry, rz := OffsetRadialPoint(cOuterUncarvedP1[i].X, p1H, cOuterUncarvedP1[i].Z, lipWidth*normFactors[i])
@@ -398,13 +425,29 @@ func computeVaseTrapezePotMetrics(plant *PlantAbstract) (m vaseTrapezePotMetrics
 	}
 
 	if hasLip {
-		m.lipCollarHeightMM = p1H - VaseTrapezeLipBottomY(yOuterWallBot, p1H, lipHeight)
+		if m.isSteppedLip {
+			yInnerBot := p2H
+			if m.hasRingBottom {
+				yInnerBot = p2H + m.bottomGrossMM
+			}
+			stepShelfH := VaseTrapezeSteppedLipShelfHeight(plant, hasTrapezeConstantThickness)
+			yLipBot, _ := VaseTrapezeSteppedLipBottomY(yOuterWallBot, p1H, yInnerBot, p1H, lipHeight, stepShelfH)
+			m.lipCollarHeightMM = p1H - yLipBot
+		} else {
+			m.lipCollarHeightMM = p1H - VaseTrapezeLipBottomY(yOuterWallBot, p1H, lipHeight)
+		}
 	}
 
-	// 4. Compare against standard working terracotta pot thicknesses for this diameter class.
-	m.stdWallThickMM = StandardWorkingPotWallThickness(m.outerWallDiamMM)
-	m.stdLipThickMM = StandardWorkingPotLipThickness(m.outerWallDiamMM)
-	m.stdBottomThickMM = StandardWorkingPotBottomThickness(m.outerWallDiamMM)
+	// 4. Compare against standard working pot thicknesses for this material & diameter class.
+	if m.isSteppedLip {
+		m.stdWallThickMM = StandardMouldedPlasticPotWallThickness(m.outerWallDiamMM)
+		m.stdLipThickMM = m.stdWallThickMM
+		m.stdBottomThickMM = m.stdWallThickMM
+	} else {
+		m.stdWallThickMM = StandardWorkingPotWallThickness(m.outerWallDiamMM)
+		m.stdLipThickMM = StandardWorkingPotLipThickness(m.outerWallDiamMM)
+		m.stdBottomThickMM = StandardWorkingPotBottomThickness(m.outerWallDiamMM)
+	}
 
 	m.lipDiffMM = m.lipThickMM - m.stdLipThickMM
 	if m.stdLipThickMM > 1e-9 {

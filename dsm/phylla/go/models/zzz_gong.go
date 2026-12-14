@@ -31236,6 +31236,10 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
+			Name:               "IsSteppedLip",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "LipHeight",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
@@ -37365,6 +37369,10 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 	case "HasLip":
 		res.valueString = fmt.Sprintf("%t", tubevaseabstract.HasLip)
 		res.valueBool = tubevaseabstract.HasLip
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "IsSteppedLip":
+		res.valueString = fmt.Sprintf("%t", tubevaseabstract.IsSteppedLip)
+		res.valueBool = tubevaseabstract.IsSteppedLip
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "LipHeight":
 		res.valueString = fmt.Sprintf("%f", tubevaseabstract.LipHeight)

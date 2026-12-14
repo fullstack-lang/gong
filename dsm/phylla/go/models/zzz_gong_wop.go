@@ -3374,6 +3374,8 @@ type TubeVaseAbstract_WOP struct {
 
 	HasLip bool
 
+	IsSteppedLip bool
+
 	LipHeight float64
 
 	LipWidth float64
@@ -3480,6 +3482,7 @@ func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
 	to.HasCurvedWall = from.HasCurvedWall
 	to.WallCurvature = from.WallCurvature
 	to.HasLip = from.HasLip
+	to.IsSteppedLip = from.IsSteppedLip
 	to.LipHeight = from.LipHeight
 	to.LipWidth = from.LipWidth
 	to.HasFillLevelLine = from.HasFillLevelLine

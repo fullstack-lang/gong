@@ -125,6 +125,76 @@ func TestFlowerPotBriefGeneratorsAndButtons(t *testing.T) {
 	}
 }
 
+func TestPlasticFlowerPotStageEntryAndBriefGenerators(t *testing.T) {
+	stagePath := filepath.Join("..", "cmd", "phylla", "data", "stage.go")
+	if _, err := os.Stat(stagePath); os.IsNotExist(err) {
+		t.Skipf("stage.go not found at %s", stagePath)
+	}
+
+	stage := NewStage("test_plastic_flower_pot_stage")
+	if err := stage.ParseAstFile(stagePath, true); err != nil {
+		t.Fatalf("failed to parse stage.go: %v", err)
+	}
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+
+	stager := NewStagerForTest(stage)
+	stager.enforceSemantic()
+
+	var plasticPot *PlantAbstract
+	for plant := range stage.PlantAbstracts {
+		if plant.Name == "Plastic Flower Pot" && plant.PlantType == VaseTrapeze {
+			plasticPot = plant
+			break
+		}
+	}
+	if plasticPot == nil || plasticPot.TubeVaseAbstract == nil {
+		t.Fatalf("expected 'Plastic Flower Pot' VaseTrapeze PlantAbstract in stage.go")
+	}
+	if !plasticPot.TubeVaseAbstract.HasLip || !plasticPot.TubeVaseAbstract.IsSteppedLip {
+		t.Fatalf("expected Plastic Flower Pot to have HasLip=true and IsSteppedLip=true")
+	}
+	if !IsFlowerPotPlanter(plasticPot) {
+		t.Fatalf("expected IsFlowerPotPlanter=true for Plastic Flower Pot")
+	}
+
+	py := GenerateFlowerPotBriefBlenderPy(plasticPot)
+	for _, want := range []string{
+		"IS_STEPPED_LIP = True",
+		"INNER_STEP_PROFILE = [",
+		"create_moulded_plastic_material",
+		"SHIPPING_NEST_DY_MM",
+	} {
+		if !strings.Contains(py, want) {
+			t.Errorf("expected plastic pot Blender script to contain %q", want)
+		}
+	}
+
+	svg2D, specs, ok := GenerateFlowerPot2DTechnicalSheetSVG(plasticPot)
+	if !ok || len(svg2D) == 0 {
+		t.Fatalf("expected non-empty 2D technical drawing SVG for Plastic Flower Pot")
+	}
+	if !specs.IsSteppedLip {
+		t.Errorf("expected specs.IsSteppedLip=true")
+	}
+	if specs.LipThickMM != specs.WallThickMM {
+		t.Errorf("expected uniform wall & lip thickness on Plastic Flower Pot, got wall=%.2f lip=%.2f",
+			specs.WallThickMM, specs.LipThickMM)
+	}
+	for _, want := range []string{
+		"uniform-thickness lip step",
+		"Lip step:",
+	} {
+		if !strings.Contains(svg2D, want) {
+			t.Errorf("expected plastic pot 2D SVG to contain %q", want)
+		}
+	}
+	t.Logf("Plastic Flower Pot specs: Ørim=%.1f mm, H=%.1f mm, wall=%.2f mm, step=+%.2f mm, floor=%.2f mm, pitch=%.1f mm, weight=%.2f kg",
+		specs.OuterRimEqDiamMM, specs.SinglePotHeightMM, specs.WallThickMM, specs.LipOverhangMM,
+		specs.BottomSlabMM, specs.StackPitchDYMM, specs.WeightKg)
+}
+
 func TestFlowerPotBriefEndToEndPDF(t *testing.T) {
 	if os.Getenv("PHYLLA_RUN_BRIEF_E2E") != "1" {
 		t.Skip("set PHYLLA_RUN_BRIEF_E2E=1 to run full headless Blender + Chrome PDF generation")

@@ -2841,6 +2841,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.WallCurvature = GongExtractFloat(rhs)
 					case "HasLip":
 						inst.HasLip = GongExtractBool(rhs)
+					case "IsSteppedLip":
+						inst.IsSteppedLip = GongExtractBool(rhs)
 					case "LipHeight":
 						inst.LipHeight = GongExtractFloat(rhs)
 					case "LipWidth":
@@ -7812,6 +7814,8 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.WallCurvature = GongExtractFloat(valueExpr)
 	case "HasLip":
 		instance.HasLip = GongExtractBool(valueExpr)
+	case "IsSteppedLip":
+		instance.IsSteppedLip = GongExtractBool(valueExpr)
 	case "LipHeight":
 		instance.LipHeight = GongExtractFloat(valueExpr)
 	case "LipWidth":

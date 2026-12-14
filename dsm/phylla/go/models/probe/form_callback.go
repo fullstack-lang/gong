@@ -951,6 +951,8 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.WallCurvature, formDiv)
 		case "HasLip":
 			FormDivBasicFieldToField(&inst.HasLip, formDiv)
+		case "IsSteppedLip":
+			FormDivBasicFieldToField(&inst.IsSteppedLip, formDiv)
 		case "LipHeight":
 			FormDivBasicFieldToField(&inst.LipHeight, formDiv)
 		case "LipWidth":

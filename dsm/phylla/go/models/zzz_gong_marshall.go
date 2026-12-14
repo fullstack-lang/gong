@@ -1905,6 +1905,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.HasCurvedWall = %t", tubevaseabstractIdent, tubevaseabstract.HasCurvedWall))
 			values.WriteString(fmt.Sprintf("\n\t%s.WallCurvature = %f", tubevaseabstractIdent, tubevaseabstract.WallCurvature))
 			values.WriteString(fmt.Sprintf("\n\t%s.HasLip = %t", tubevaseabstractIdent, tubevaseabstract.HasLip))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSteppedLip = %t", tubevaseabstractIdent, tubevaseabstract.IsSteppedLip))
 			values.WriteString(fmt.Sprintf("\n\t%s.LipHeight = %f", tubevaseabstractIdent, tubevaseabstract.LipHeight))
 			values.WriteString(fmt.Sprintf("\n\t%s.LipWidth = %f", tubevaseabstractIdent, tubevaseabstract.LipWidth))
 			values.WriteString(fmt.Sprintf("\n\t%s.HasFillLevelLine = %t", tubevaseabstractIdent, tubevaseabstract.HasFillLevelLine))
@@ -4267,6 +4268,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.HasCurvedWall = %t", tubevaseabstractIdent, tubevaseabstract.HasCurvedWall))
 			values.WriteString(fmt.Sprintf("\n\t%s.WallCurvature = %f", tubevaseabstractIdent, tubevaseabstract.WallCurvature))
 			values.WriteString(fmt.Sprintf("\n\t%s.HasLip = %t", tubevaseabstractIdent, tubevaseabstract.HasLip))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsSteppedLip = %t", tubevaseabstractIdent, tubevaseabstract.IsSteppedLip))
 			values.WriteString(fmt.Sprintf("\n\t%s.LipHeight = %f", tubevaseabstractIdent, tubevaseabstract.LipHeight))
 			values.WriteString(fmt.Sprintf("\n\t%s.LipWidth = %f", tubevaseabstractIdent, tubevaseabstract.LipWidth))
 			values.WriteString(fmt.Sprintf("\n\t%s.HasFillLevelLine = %t", tubevaseabstractIdent, tubevaseabstract.HasFillLevelLine))
@@ -8360,6 +8362,8 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallField(stage *Stage, fieldN
 		res = __gong__marshallFloat(ident, "WallCurvature", tubevaseabstract.WallCurvature)
 	case "HasLip":
 		res = __gong__marshallBool(ident, "HasLip", tubevaseabstract.HasLip)
+	case "IsSteppedLip":
+		res = __gong__marshallBool(ident, "IsSteppedLip", tubevaseabstract.IsSteppedLip)
 	case "LipHeight":
 		res = __gong__marshallFloat(ident, "LipHeight", tubevaseabstract.LipHeight)
 	case "LipWidth":
@@ -11189,6 +11193,7 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallAllFields(stage *Stage) (i
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "HasCurvedWall"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "WallCurvature"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "HasLip"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "IsSteppedLip"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "LipHeight"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "LipWidth"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "HasFillLevelLine"))

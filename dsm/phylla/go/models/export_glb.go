@@ -316,6 +316,8 @@ func GenerateVaseTrapezeGLB(plant *PlantAbstract) []byte {
 	sWall := VaseTrapezeWallSubdivisions(plant)
 	isCurvedWall := IsVaseTrapezeCurvedWallActive(plant)
 	lipHeight, lipWidth, _, hasLip := VaseTrapezeLipDimensionsForMode(plant, hasTrapezeConstantThickness)
+	isSteppedLip := IsVaseTrapezeSteppedLipActive(plant)
+	stepShelfH := VaseTrapezeSteppedLipShelfHeight(plant, hasTrapezeConstantThickness)
 
 	offsetCurveGLB := func(src []vector3, dy float64, deltaRAtLocalY func(float64) float64) []vector3 {
 		if !isCurvedWall || deltaRAtLocalY == nil {
@@ -526,9 +528,23 @@ func GenerateVaseTrapezeGLB(plant *PlantAbstract) []byte {
 
 			cOuterLowerTop := cOuterCarvedP1
 			cOuterRimTop := cOuterCarvedP1
+			cInnerLowerTop := cInnerCarvedP1
+			cInnerRimTop := cInnerCarvedP1
 			var cWallLipBot0 []vector3
 			var collarRows0 [][]vector3
-			if hasLip {
+			var cInnerWallStepBot0 []vector3
+			var innerCollarRows0 [][]vector3
+			if hasLip && isSteppedLip {
+				cWallLipBot0, collarRows0, cInnerWallStepBot0, innerCollarRows0, _, _ = computeVaseTrapezeSteppedLipGridVec3(
+					cOuter, cOuterCarvedP1, cOuter, cOuterP1,
+					cInner, cInnerCarvedP1, cInner, cInnerP1,
+					pBottomH, p1H-pBottomH, 0.0, lipHeight, lipWidth, stepShelfH, sWall, isCurvedWall, baseOuterDeltaR, baseInnerDeltaR,
+				)
+				cOuterLowerTop = cWallLipBot0
+				cOuterRimTop = collarRows0[len(collarRows0)-1]
+				cInnerLowerTop = cInnerWallStepBot0
+				cInnerRimTop = innerCollarRows0[len(innerCollarRows0)-1]
+			} else if hasLip {
 				cWallLipBot0, collarRows0 = computeVaseTrapezeLipGridVec3(
 					cOuter, cOuterCarvedP1, cOuter, cOuterP1,
 					pBottomH, p1H-pBottomH, 0.0, lipHeight, lipWidth, sWall, isCurvedWall, baseOuterDeltaR,
@@ -565,9 +581,9 @@ func GenerateVaseTrapezeGLB(plant *PlantAbstract) []byte {
 
 					var inPt vector3
 					if rw == 0 {
-						inPt = cInnerCarvedP1[i]
+						inPt = cInnerLowerTop[i]
 					} else {
-						yTopIn := cInnerCarvedP1[i].Y
+						yTopIn := cInnerLowerTop[i].Y
 						tIn := float64(rw) / float64(sWall)
 						iy := (1.0-tIn)*yTopIn + tIn*pBottomH
 						uIn := 0.0
@@ -718,6 +734,10 @@ func GenerateVaseTrapezeGLB(plant *PlantAbstract) []byte {
 				baseMesh.addQuadStrip(cWallLipBot0, collarRows0[0])
 				baseMesh.addWallGrid(collarRows0, false)
 			}
+			if hasLip && isSteppedLip && len(innerCollarRows0) >= 2 {
+				baseMesh.addWallGrid(innerCollarRows0, true)
+				baseMesh.addQuadStrip(innerCollarRows0[0], cInnerWallStepBot0)
+			}
 
 			// Dedicated cap vertices so flat caps do not distort smooth wall normals
 			idxPlancherCenter := uint32(len(baseMesh.positions))
@@ -738,7 +758,7 @@ func GenerateVaseTrapezeGLB(plant *PlantAbstract) []byte {
 				baseMesh.positions = append(baseMesh.positions, cOuterRimTop[i])
 
 				idxCapInnerTop[i] = uint32(len(baseMesh.positions))
-				baseMesh.positions = append(baseMesh.positions, cInnerCarvedP1[i])
+				baseMesh.positions = append(baseMesh.positions, cInnerRimTop[i])
 
 				idxCapInnerFloor[i] = uint32(len(baseMesh.positions))
 				baseMesh.positions = append(baseMesh.positions, baseMesh.positions[idxInner[S][i]])
@@ -891,7 +911,33 @@ func GenerateVaseTrapezeGLB(plant *PlantAbstract) []byte {
 			}
 		}
 
-		if hasLip {
+		cInnerBotGLB := cInnerP2
+		if hasRingBottom {
+			cInnerBotGLB = cInnerPlancher
+		}
+		var cInnerWallStepBot []vector3
+		var innerCollarRows [][]vector3
+		var innerStepOffs, topOffs []float64
+		if hasLip && isSteppedLip {
+			var cWallLipBot []vector3
+			var collarRows [][]vector3
+			cWallLipBot, collarRows, cInnerWallStepBot, innerCollarRows, innerStepOffs, topOffs = computeVaseTrapezeSteppedLipGridVec3(
+				cOuterWallBot, cOuterP1, cOuterStraightP2, cOuterUncarvedP1,
+				cInnerBotGLB, cInnerP1, cInnerStraightP2, cInnerUncarvedP1,
+				p2H+dy, ringHeight, dy, lipHeight, lipWidth, stepShelfH, sWall, isCurvedWall, ringDeltaR, ringDeltaR,
+			)
+			cLipBot := collarRows[0]
+			cLipTop := collarRows[len(collarRows)-1]
+			cInnerLipTop := innerCollarRows[len(innerCollarRows)-1]
+			// 1. Top carved rim face (constant thickness, normal +Y)
+			ringMesh.addQuadStrip(cLipTop, cInnerLipTop)
+			// 2a. Outer lip collar band (normal +r)
+			ringMesh.addWallGrid(collarRows, false)
+			// 2b. Lip horizontal underside step (normal -Y)
+			ringMesh.addQuadStrip(cWallLipBot, cLipBot)
+			// 2c. Lower outer wall (normal +r)
+			addSubdividedRingWallGLB(ringMesh, cOuterWallBot, cWallLipBot, cOuterStraightP2, cOuterUncarvedP1, false)
+		} else if hasLip {
 			cWallLipBot, collarRows := computeVaseTrapezeLipGridVec3(
 				cOuterWallBot, cOuterP1, cOuterStraightP2, cOuterUncarvedP1,
 				p2H+dy, ringHeight, dy, lipHeight, lipWidth, sWall, isCurvedWall, ringDeltaR,
@@ -912,9 +958,146 @@ func GenerateVaseTrapezeGLB(plant *PlantAbstract) []byte {
 			// 2. Outer wall (normal +r)
 			addSubdividedRingWallGLB(ringMesh, cOuterWallBot, cOuterP1, cOuterStraightP2, cOuterUncarvedP1, false)
 		}
+
+		emitGLBFillGrooveWall := func(lowerRows, grooveRows, upperRows [][]vector3, grooveFades []float64) {
+			sLo := len(lowerRows) - 1
+			sUp := len(upperRows) - 1
+			nSmoothRows := sLo + 2 + sUp + 1
+			smoothRows := make([][]vector3, nSmoothRows)
+			for s := 0; s <= sLo; s++ {
+				smoothRows[s] = lowerRows[s]
+			}
+			smoothRows[sLo+1] = grooveRows[1]
+			for s := 0; s <= sUp; s++ {
+				smoothRows[sLo+2+s] = upperRows[s]
+			}
+
+			allocGLBIdx := func(nRows int) [][]int {
+				g := make([][]int, nRows)
+				for r := range nRows {
+					g[r] = make([]int, M)
+					for i := range M {
+						g[r][i] = -1
+					}
+				}
+				return g
+			}
+			loIdx := allocGLBIdx(sLo + 1)
+			upIdx := allocGLBIdx(sUp + 1)
+			smIdx := allocGLBIdx(nSmoothRows)
+			gIdx := allocGLBIdx(4)
+
+			getGridV := func(idxGrid [][]int, rows [][]vector3, s, i int) uint32 {
+				if idxGrid[s][i] >= 0 {
+					return uint32(idxGrid[s][i])
+				}
+				id := len(ringMesh.positions)
+				ringMesh.positions = append(ringMesh.positions, rows[s][i])
+				idxGrid[s][i] = id
+				return uint32(id)
+			}
+			getRowV := func(slot int, row []vector3, i int) uint32 {
+				if gIdx[slot][i] >= 0 {
+					return uint32(gIdx[slot][i])
+				}
+				id := len(ringMesh.positions)
+				ringMesh.positions = append(ringMesh.positions, row[i])
+				gIdx[slot][i] = id
+				return uint32(id)
+			}
+			emitInwardGLB := func(vBot0, vBot1, vTop0, vTop1 uint32) {
+				ringMesh.indices = append(ringMesh.indices,
+					[3]uint32{vTop0, vBot0, vBot1},
+					[3]uint32{vTop0, vBot1, vTop1},
+				)
+			}
+
+			for i := range M {
+				nextI := (i + 1) % M
+				if i < len(grooveFades) && nextI < len(grooveFades) &&
+					grooveFades[i] >= VaseTrapezeSharpGrooveFadeThreshold &&
+					grooveFades[nextI] >= VaseTrapezeSharpGrooveFadeThreshold {
+					for s := range sLo {
+						emitInwardGLB(
+							getGridV(loIdx, lowerRows, s, i),
+							getGridV(loIdx, lowerRows, s, nextI),
+							getGridV(loIdx, lowerRows, s+1, i),
+							getGridV(loIdx, lowerRows, s+1, nextI),
+						)
+					}
+					emitInwardGLB(
+						getRowV(0, grooveRows[0], i),
+						getRowV(0, grooveRows[0], nextI),
+						getRowV(1, grooveRows[1], i),
+						getRowV(1, grooveRows[1], nextI),
+					)
+					emitInwardGLB(
+						getRowV(2, grooveRows[1], i),
+						getRowV(2, grooveRows[1], nextI),
+						getRowV(3, grooveRows[2], i),
+						getRowV(3, grooveRows[2], nextI),
+					)
+					for s := range sUp {
+						emitInwardGLB(
+							getGridV(upIdx, upperRows, s, i),
+							getGridV(upIdx, upperRows, s, nextI),
+							getGridV(upIdx, upperRows, s+1, i),
+							getGridV(upIdx, upperRows, s+1, nextI),
+						)
+					}
+				} else {
+					for s := range nSmoothRows - 1 {
+						emitInwardGLB(
+							getGridV(smIdx, smoothRows, s, i),
+							getGridV(smIdx, smoothRows, s, nextI),
+							getGridV(smIdx, smoothRows, s+1, i),
+							getGridV(smIdx, smoothRows, s+1, nextI),
+						)
+					}
+				}
+			}
+		}
+
 		if hasRingBottom {
-			// 3. Inner wall down to plancher (normal -r), with optional recessed fill-level V-groove
-			if yFillLocal, grooveDepth, grooveHalfH, hasFillLine := ComputeVaseTrapezeFillLevelLineParams(
+			// 3. Inner wall down to plancher (normal -r), with optional stepped collar & recessed fill-level V-groove
+			if hasLip && isSteppedLip && len(innerCollarRows) >= 2 {
+				cInnerStepOut := innerCollarRows[0]
+				cInnerLipTop := innerCollarRows[len(innerCollarRows)-1]
+				yFillLocal, grooveDepth, grooveHalfH, hasFillLine := ComputeVaseTrapezeFillLevelLineParams(
+					plant, p1H, p2H, hRingBottom, hasTrapezeConstantThickness,
+				)
+				grooveBand := 0
+				if hasFillLine {
+					_, ibY, _ := unpackVec3Coords(cInnerPlancher)
+					_, iwsY, _ := unpackVec3Coords(cInnerWallStepBot)
+					_, isoY, _ := unpackVec3Coords(cInnerStepOut)
+					_, iltY, _ := unpackVec3Coords(cInnerLipTop)
+					grooveBand = ClassifyVaseTrapezeSteppedInnerFillGrooveBand(ibY, iwsY, isoY, iltY, yFillLocal+dy, grooveHalfH)
+				}
+				yContactGlobal := (p1H - deltaYContact) + dy
+				if grooveBand == 2 {
+					lowerRows, grooveRows, upperRows, grooveFades := computeInnerFillGrooveGridWithStepOffsetsVec3(
+						plant,
+						cInnerStepOut, cInnerLipTop, cInnerStraightP2, cInnerUncarvedP1, cOuterStraightP2, cOuterUncarvedP1,
+						innerStepOffs, topOffs,
+						p2H, ringHeight, dy, yContactGlobal, yFillLocal, grooveDepth, grooveHalfH, sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
+					)
+					emitGLBFillGrooveWall(lowerRows, grooveRows, upperRows, grooveFades)
+				} else {
+					ringMesh.addWallGrid(innerCollarRows, true)
+				}
+				ringMesh.addQuadStrip(cInnerStepOut, cInnerWallStepBot)
+				if grooveBand == 1 {
+					lowerRows, grooveRows, upperRows, grooveFades := computeInnerFillGrooveGridVec3(
+						plant,
+						cInnerPlancher, cInnerWallStepBot, cInnerStraightP2, cInnerUncarvedP1, cOuterStraightP2, cOuterUncarvedP1,
+						p2H, ringHeight, dy, yContactGlobal, yFillLocal, grooveDepth, grooveHalfH, sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
+					)
+					emitGLBFillGrooveWall(lowerRows, grooveRows, upperRows, grooveFades)
+				} else {
+					addSubdividedRingWallGLB(ringMesh, cInnerPlancher, cInnerWallStepBot, cInnerStraightP2, cInnerUncarvedP1, true)
+				}
+			} else if yFillLocal, grooveDepth, grooveHalfH, hasFillLine := ComputeVaseTrapezeFillLevelLineParams(
 				plant, p1H, p2H, hRingBottom, hasTrapezeConstantThickness,
 			); hasFillLine {
 				yContactGlobal := (p1H - deltaYContact) + dy
@@ -923,102 +1106,7 @@ func GenerateVaseTrapezeGLB(plant *PlantAbstract) []byte {
 					cInnerPlancher, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, cOuterStraightP2, cOuterUncarvedP1,
 					p2H, ringHeight, dy, yContactGlobal, yFillLocal, grooveDepth, grooveHalfH, sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
 				)
-				sLo := len(lowerRows) - 1
-				sUp := len(upperRows) - 1
-				nSmoothRows := sLo + 2 + sUp + 1
-				smoothRows := make([][]vector3, nSmoothRows)
-				for s := 0; s <= sLo; s++ {
-					smoothRows[s] = lowerRows[s]
-				}
-				smoothRows[sLo+1] = grooveRows[1]
-				for s := 0; s <= sUp; s++ {
-					smoothRows[sLo+2+s] = upperRows[s]
-				}
-
-				allocGLBIdx := func(nRows int) [][]int {
-					g := make([][]int, nRows)
-					for r := range nRows {
-						g[r] = make([]int, M)
-						for i := range M {
-							g[r][i] = -1
-						}
-					}
-					return g
-				}
-				loIdx := allocGLBIdx(sLo + 1)
-				upIdx := allocGLBIdx(sUp + 1)
-				smIdx := allocGLBIdx(nSmoothRows)
-				gIdx := allocGLBIdx(4) // [0]=lo_0, [1]=lo_1, [2]=hi_1, [3]=hi_2
-
-				getGridV := func(idxGrid [][]int, rows [][]vector3, s, i int) uint32 {
-					if idxGrid[s][i] >= 0 {
-						return uint32(idxGrid[s][i])
-					}
-					id := len(ringMesh.positions)
-					ringMesh.positions = append(ringMesh.positions, rows[s][i])
-					idxGrid[s][i] = id
-					return uint32(id)
-				}
-				getRowV := func(slot int, row []vector3, i int) uint32 {
-					if gIdx[slot][i] >= 0 {
-						return uint32(gIdx[slot][i])
-					}
-					id := len(ringMesh.positions)
-					ringMesh.positions = append(ringMesh.positions, row[i])
-					gIdx[slot][i] = id
-					return uint32(id)
-				}
-				emitInwardGLB := func(vBot0, vBot1, vTop0, vTop1 uint32) {
-					ringMesh.indices = append(ringMesh.indices,
-						[3]uint32{vTop0, vBot0, vBot1},
-						[3]uint32{vTop0, vBot1, vTop1},
-					)
-				}
-
-				for i := range M {
-					nextI := (i + 1) % M
-					if i < len(grooveFades) && nextI < len(grooveFades) &&
-						grooveFades[i] >= VaseTrapezeSharpGrooveFadeThreshold &&
-						grooveFades[nextI] >= VaseTrapezeSharpGrooveFadeThreshold {
-						for s := range sLo {
-							emitInwardGLB(
-								getGridV(loIdx, lowerRows, s, i),
-								getGridV(loIdx, lowerRows, s, nextI),
-								getGridV(loIdx, lowerRows, s+1, i),
-								getGridV(loIdx, lowerRows, s+1, nextI),
-							)
-						}
-						emitInwardGLB(
-							getRowV(0, grooveRows[0], i),
-							getRowV(0, grooveRows[0], nextI),
-							getRowV(1, grooveRows[1], i),
-							getRowV(1, grooveRows[1], nextI),
-						)
-						emitInwardGLB(
-							getRowV(2, grooveRows[1], i),
-							getRowV(2, grooveRows[1], nextI),
-							getRowV(3, grooveRows[2], i),
-							getRowV(3, grooveRows[2], nextI),
-						)
-						for s := range sUp {
-							emitInwardGLB(
-								getGridV(upIdx, upperRows, s, i),
-								getGridV(upIdx, upperRows, s, nextI),
-								getGridV(upIdx, upperRows, s+1, i),
-								getGridV(upIdx, upperRows, s+1, nextI),
-							)
-						}
-					} else {
-						for s := range nSmoothRows - 1 {
-							emitInwardGLB(
-								getGridV(smIdx, smoothRows, s, i),
-								getGridV(smIdx, smoothRows, s, nextI),
-								getGridV(smIdx, smoothRows, s+1, i),
-								getGridV(smIdx, smoothRows, s+1, nextI),
-							)
-						}
-					}
-				}
+				emitGLBFillGrooveWall(lowerRows, grooveRows, upperRows, grooveFades)
 			} else {
 				addSubdividedRingWallGLB(ringMesh, cInnerPlancher, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, true)
 			}
@@ -1086,7 +1174,13 @@ func GenerateVaseTrapezeGLB(plant *PlantAbstract) []byte {
 			// 3. Bottom annular face (normal -Y)
 			ringMesh.addQuadStrip(cInnerP2, cOuterP2)
 			// 4. Inner wall (normal -r)
-			addSubdividedRingWallGLB(ringMesh, cInnerP2, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, true)
+			if hasLip && isSteppedLip && len(innerCollarRows) >= 2 {
+				ringMesh.addWallGrid(innerCollarRows, true)
+				ringMesh.addQuadStrip(innerCollarRows[0], cInnerWallStepBot)
+				addSubdividedRingWallGLB(ringMesh, cInnerP2, cInnerWallStepBot, cInnerStraightP2, cInnerUncarvedP1, true)
+			} else {
+				addSubdividedRingWallGLB(ringMesh, cInnerP2, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, true)
+			}
 		}
 
 		ringMesh.computeNormals()

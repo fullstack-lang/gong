@@ -71,11 +71,17 @@ type TubeVaseAbstract struct {
 	WallCurvature float64
 
 	// HasLip when true adds a load-bearing outer stacking lip around Vase Trapeze pots starting
-	// at the top rim and extending down to the top edge of the lower pot plus LipHeight * RhombusSideLength (~5mm),
+	// at the top rim and extending down to the contact line with the lower pot,
 	// keeping stacked pots balanced and horizontal without putting wedging stress on the lower pot.
 	HasLip bool
 
-	// LipHeight x RhombusSideLength is the extra downward extension of the lip past the nominal
+	// IsSteppedLip when true (with HasLip true) replaces the thickened clay lip collar
+	// with a uniform-thickness outward Z-step at the horizontal stacking contact line
+	// for moulded plastic fabrication (both outer and inner walls step outward by LipWidth,
+	// preserving constant wall thickness across the entire pot).
+	IsSteppedLip bool
+
+	// LipHeight x RhombusSideLength controls the anti-wedging clearance margin at the
 	// lower-pot contact edge when HasLip is true (default 0.042, ~5mm at SideLength=120mm).
 	LipHeight float64
 

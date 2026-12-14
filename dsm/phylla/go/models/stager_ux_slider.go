@@ -232,6 +232,7 @@ func (stager *Stager) ux_slider() {
 			form.AppendCheckBox(stager.sliderStage, formGroup, "Curved Wall", &plant.TubeVaseAbstract.HasCurvedWall, onUpdate)
 			form.AppendSlider(stager.sliderStage, formGroup, "Wall Curvature", -1.0, 0.0, 0.01, &plant.TubeVaseAbstract.WallCurvature, onUpdate)
 			form.AppendCheckBox(stager.sliderStage, formGroup, "Lip", &plant.TubeVaseAbstract.HasLip, onUpdate)
+			form.AppendCheckBox(stager.sliderStage, formGroup, "Stepped Lip (Plastic)", &plant.TubeVaseAbstract.IsSteppedLip, onUpdate)
 			form.AppendSlider(stager.sliderStage, formGroup, "Lip Extra Height", 0.002, 0.50, 0.002, &plant.TubeVaseAbstract.LipHeight, onUpdate)
 			form.AppendSlider(stager.sliderStage, formGroup, "Lip Width", 0.01, 1.0, 0.01, &plant.TubeVaseAbstract.LipWidth, onUpdate)
 

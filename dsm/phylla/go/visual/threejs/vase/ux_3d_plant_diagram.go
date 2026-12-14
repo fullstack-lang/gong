@@ -395,8 +395,70 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 		sWall := models.VaseTrapezeWallSubdivisions(plant)
 		isCurvedWall := models.IsVaseTrapezeCurvedWallActive(plant)
 		lipHeight, lipWidth, _, hasLip := models.VaseTrapezeLipDimensionsForMode(plant, hasTrapezeConstantThickness)
+		isSteppedLip := models.IsVaseTrapezeSteppedLipActive(plant)
+		stepShelfH := models.VaseTrapezeSteppedLipShelfHeight(plant, hasTrapezeConstantThickness)
 		ringDeltaR := func(localY float64) float64 {
 			return models.EvalVaseTrapezeRingWallDeltaR(plant, localY, p1H, p2H, deltaYContact)
+		}
+
+		computeSteppedLipGrid3D := func(
+			cOuterBot, cOuterTop, cOuterStraightBot, cOuterUncarvedP1 *threejs.Curve,
+			cInnerBot, cInnerTop, cInnerStraightBot, cInnerUncarvedP1 *threejs.Curve,
+			M int,
+			yBotRef, spanH, dy float64,
+			outerDeltaRAtLocalY func(float64) float64,
+			innerDeltaRAtLocalY func(float64) float64,
+		) (
+			cWallLipBot *threejs.Curve,
+			outerCollarRows []*threejs.Curve,
+			cInnerWallStepBot *threejs.Curve,
+			innerCollarRows []*threejs.Curve,
+			innerStepOffs, topOffs []float64,
+		) {
+			sCollar := 1
+			if isCurvedWall && sWall > 1 {
+				sCollar = sWall
+			}
+			unpackN := func(c *threejs.Curve) (xs, ys, zs []float64) {
+				xs = make([]float64, M)
+				ys = make([]float64, M)
+				zs = make([]float64, M)
+				for i := 0; i < M; i++ {
+					pt := c.Points[i]
+					xs[i], ys[i], zs[i] = pt.X, pt.Y, pt.Z
+				}
+				return
+			}
+			packN := func(xs, ys, zs []float64) *threejs.Curve {
+				pts := make([]*threejs.Vector3, len(xs))
+				for i := range xs {
+					pts[i] = &threejs.Vector3{X: xs[i], Y: ys[i], Z: zs[i]}
+				}
+				return &threejs.Curve{Points: pts}
+			}
+			packGridN := func(gx, gy, gz [][]float64) []*threejs.Curve {
+				rows := make([]*threejs.Curve, len(gx))
+				for r := range gx {
+					rows[r] = packN(gx[r], gy[r], gz[r])
+				}
+				return rows
+			}
+			obX, obY, obZ := unpackN(cOuterBot)
+			otX, otY, otZ := unpackN(cOuterTop)
+			osbX, _, osbZ := unpackN(cOuterStraightBot)
+			ostX, _, ostZ := unpackN(cOuterUncarvedP1)
+			ibX, ibY, ibZ := unpackN(cInnerBot)
+			itX, itY, itZ := unpackN(cInnerTop)
+			isbX, _, isbZ := unpackN(cInnerStraightBot)
+			istX, _, istZ := unpackN(cInnerUncarvedP1)
+
+			wlbX, wlbY, wlbZ, ocX, ocY, ocZ, iwsX, iwsY, iwsZ, icX, icY, icZ, stepOff, tOff := models.ComputeVaseTrapezeSteppedLipGrid(
+				obX, obY, obZ, otX, otY, otZ, osbX, osbZ, ostX, ostZ,
+				ibX, ibY, ibZ, itX, itY, itZ, isbX, isbZ, istX, istZ,
+				yBotRef, spanH, dy, lipHeight, lipWidth, stepShelfH,
+				sCollar, isCurvedWall, outerDeltaRAtLocalY, innerDeltaRAtLocalY,
+			)
+			return packN(wlbX, wlbY, wlbZ), packGridN(ocX, ocY, ocZ), packN(iwsX, iwsY, iwsZ), packGridN(icX, icY, icZ), stepOff, tOff
 		}
 
 		computeLipGrid3D := func(
@@ -750,7 +812,85 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 				}
 			}
 
-			if hasLip {
+			addCollarGrid := func(collarRows []*threejs.Curve, faceLabel string, inward bool) {
+				if len(collarRows) <= 2 {
+					if inward {
+						addQuadStrip(collarRows[len(collarRows)-1], collarRows[0], faceLabel, false)
+					} else {
+						addQuadStrip(collarRows[0], collarRows[len(collarRows)-1], faceLabel, false)
+					}
+					return
+				}
+				sCollar := len(collarRows) - 1
+				idxCollar := make([][]int, sCollar+1)
+				for s := 0; s <= sCollar; s++ {
+					idxCollar[s] = make([]int, M)
+					for i := 0; i < M; i++ {
+						pt := collarRows[s].Points[i]
+						idxCollar[s][i] = len(volGeom.Vertices)
+						volGeom.Vertices = append(volGeom.Vertices, (&threejs.Vector3{
+							Name: fmt.Sprintf("%s %s %s s%d %d", plant.Name, ringName, faceLabel, s, i),
+							X:    pt.X, Y: pt.Y, Z: pt.Z,
+						}).Stage(threejsStage))
+					}
+				}
+				for s := 0; s < sCollar; s++ {
+					for i := 0; i < M; i++ {
+						nextI := (i + 1) % M
+						if inward {
+							volGeom.Faces = append(volGeom.Faces,
+								(&threejs.Triangle{
+									Name: fmt.Sprintf("%s %s %s T1 s%d %d", plant.Name, ringName, faceLabel, s, i),
+									V1:   idxCollar[s+1][i], V2: idxCollar[s][i], V3: idxCollar[s][nextI],
+								}).Stage(threejsStage),
+								(&threejs.Triangle{
+									Name: fmt.Sprintf("%s %s %s T2 s%d %d", plant.Name, ringName, faceLabel, s, i),
+									V1:   idxCollar[s+1][i], V2: idxCollar[s][nextI], V3: idxCollar[s+1][nextI],
+								}).Stage(threejsStage),
+							)
+						} else {
+							volGeom.Faces = append(volGeom.Faces,
+								(&threejs.Triangle{
+									Name: fmt.Sprintf("%s %s %s T1 s%d %d", plant.Name, ringName, faceLabel, s, i),
+									V1:   idxCollar[s][i], V2: idxCollar[s+1][i], V3: idxCollar[s+1][nextI],
+								}).Stage(threejsStage),
+								(&threejs.Triangle{
+									Name: fmt.Sprintf("%s %s %s T2 s%d %d", plant.Name, ringName, faceLabel, s, i),
+									V1:   idxCollar[s][i], V2: idxCollar[s+1][nextI], V3: idxCollar[s][nextI],
+								}).Stage(threejsStage),
+							)
+						}
+					}
+				}
+			}
+
+			cInnerBot3D := cInnerB
+			if withBottom {
+				cInnerBot3D = cInnerPlancher
+			}
+			var cInnerWallStepBot *threejs.Curve
+			var innerCollarRows []*threejs.Curve
+			var innerStepOffs, topOffs []float64
+			if hasLip && isSteppedLip {
+				var cWallLipBot *threejs.Curve
+				var collarRows []*threejs.Curve
+				cWallLipBot, collarRows, cInnerWallStepBot, innerCollarRows, innerStepOffs, topOffs = computeSteppedLipGrid3D(
+					cOuterWallBot, cOuterA, cOuterStraightB, cOuterUncarvedP1,
+					cInnerBot3D, cInnerA, cInnerStraightB, cInnerUncarvedP1,
+					M, p2H+dy, ringHeight, dy, ringDeltaR, ringDeltaR,
+				)
+				cLipBot := collarRows[0]
+				cLipTop := collarRows[len(collarRows)-1]
+				cInnerLipTop := innerCollarRows[len(innerCollarRows)-1]
+				// 1. Uniform-thickness stepped Plane 1 annular face (top of ring, normal +Y)
+				addQuadStrip(cLipTop, cInnerLipTop, "Plane 1 Face", false)
+				// 2a. Lip outer collar band (normal +r)
+				addCollarGrid(collarRows, "Lip Collar Face", false)
+				// 2b. Lip horizontal underside step (normal -Y)
+				addQuadStrip(cWallLipBot, cLipBot, "Lip Underside Face", false)
+				// 2c. Lower outer wall (normal +r)
+				addSubdividedRingWall(cOuterWallBot, cWallLipBot, cOuterStraightB, cOuterUncarvedP1, "Outer Wall Face", false)
+			} else if hasLip {
 				cWallLipBot, collarRows := computeLipGrid3D(
 					cOuterWallBot, cOuterA, cOuterStraightB, cOuterUncarvedP1,
 					M, p2H+dy, ringHeight, dy, ringDeltaR,
@@ -759,44 +899,10 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 				cLipTop := collarRows[len(collarRows)-1]
 				// 1. Widened Plane 1 annular face (top of ring, normal +Y)
 				addQuadStrip(cLipTop, cInnerA, "Plane 1 Face", false)
-
 				// 2a. Lip outer collar band (normal +r, subdivided when curved)
-				if len(collarRows) <= 2 {
-					addQuadStrip(cLipBot, cLipTop, "Lip Collar Face", false)
-				} else {
-					sCollar := len(collarRows) - 1
-					idxCollar := make([][]int, sCollar+1)
-					for s := 0; s <= sCollar; s++ {
-						idxCollar[s] = make([]int, M)
-						for i := 0; i < M; i++ {
-							pt := collarRows[s].Points[i]
-							idxCollar[s][i] = len(volGeom.Vertices)
-							volGeom.Vertices = append(volGeom.Vertices, (&threejs.Vector3{
-								Name: fmt.Sprintf("%s %s Lip Collar Face s%d %d", plant.Name, ringName, s, i),
-								X:    pt.X, Y: pt.Y, Z: pt.Z,
-							}).Stage(threejsStage))
-						}
-					}
-					for s := 0; s < sCollar; s++ {
-						for i := 0; i < M; i++ {
-							nextI := (i + 1) % M
-							volGeom.Faces = append(volGeom.Faces,
-								(&threejs.Triangle{
-									Name: fmt.Sprintf("%s %s Lip Collar Face T1 s%d %d", plant.Name, ringName, s, i),
-									V1:   idxCollar[s][i], V2: idxCollar[s+1][i], V3: idxCollar[s+1][nextI],
-								}).Stage(threejsStage),
-								(&threejs.Triangle{
-									Name: fmt.Sprintf("%s %s Lip Collar Face T2 s%d %d", plant.Name, ringName, s, i),
-									V1:   idxCollar[s][i], V2: idxCollar[s+1][nextI], V3: idxCollar[s][nextI],
-								}).Stage(threejsStage),
-							)
-						}
-					}
-				}
-
+				addCollarGrid(collarRows, "Lip Collar Face", false)
 				// 2b. Lip horizontal underside step (normal -Y)
 				addQuadStrip(cWallLipBot, cLipBot, "Lip Underside Face", false)
-
 				// 2c. Lower outer wall from bottom (or foot bevel top) up to lip bottom (normal +r)
 				addSubdividedRingWall(cOuterWallBot, cWallLipBot, cOuterStraightB, cOuterUncarvedP1, "Outer Wall Face", false)
 			} else {
@@ -807,9 +913,181 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 				addSubdividedRingWall(cOuterWallBot, cOuterA, cOuterStraightB, cOuterUncarvedP1, "Outer Wall Face", false)
 			}
 
+			emitThreeFillGrooveWall := func(lX, lY, lZ, gX, gY, gZ, uX, uY, uZ [][]float64, grooveFades []float64) {
+				sLo := len(lX) - 1
+				sUp := len(uX) - 1
+				nSmoothRows := sLo + 2 + sUp + 1
+				smX := make([][]float64, nSmoothRows)
+				smY := make([][]float64, nSmoothRows)
+				smZ := make([][]float64, nSmoothRows)
+				for s := 0; s <= sLo; s++ {
+					smX[s], smY[s], smZ[s] = lX[s], lY[s], lZ[s]
+				}
+				smX[sLo+1], smY[sLo+1], smZ[sLo+1] = gX[1], gY[1], gZ[1]
+				for s := 0; s <= sUp; s++ {
+					smX[sLo+2+s], smY[sLo+2+s], smZ[sLo+2+s] = uX[s], uY[s], uZ[s]
+				}
+
+				allocIdxGrid := func(nRows int) [][]int {
+					grid := make([][]int, nRows)
+					for r := range nRows {
+						grid[r] = make([]int, M)
+						for i := 0; i < M; i++ {
+							grid[r][i] = -1
+						}
+					}
+					return grid
+				}
+				loIdx := allocIdxGrid(sLo + 1)
+				upIdx := allocIdxGrid(sUp + 1)
+				smIdx := allocIdxGrid(nSmoothRows)
+				gLoIdx0 := allocIdxGrid(1)[0]
+				gLoIdx1 := allocIdxGrid(1)[0]
+				gHiIdx1 := allocIdxGrid(1)[0]
+				gHiIdx2 := allocIdxGrid(1)[0]
+
+				getGridVert := func(idxGrid [][]int, rx, ry, rz [][]float64, s, i int, stripName string) int {
+					if idxGrid[s][i] >= 0 {
+						return idxGrid[s][i]
+					}
+					id := len(volGeom.Vertices)
+					volGeom.Vertices = append(volGeom.Vertices, (&threejs.Vector3{
+						Name: fmt.Sprintf("%s %s %s s%d %d", plant.Name, ringName, stripName, s, i),
+						X:    rx[s][i], Y: ry[s][i], Z: rz[s][i],
+					}).Stage(threejsStage))
+					idxGrid[s][i] = id
+					return id
+				}
+				getRowVert := func(idxRow []int, rx, ry, rz []float64, i int, stripName, sideTag string) int {
+					if idxRow[i] >= 0 {
+						return idxRow[i]
+					}
+					id := len(volGeom.Vertices)
+					volGeom.Vertices = append(volGeom.Vertices, (&threejs.Vector3{
+						Name: fmt.Sprintf("%s %s %s %s %d", plant.Name, ringName, stripName, sideTag, i),
+						X:    rx[i], Y: ry[i], Z: rz[i],
+					}).Stage(threejsStage))
+					idxRow[i] = id
+					return id
+				}
+				emitInwardQuad := func(vBot0, vBot1, vTop0, vTop1 int, faceLabel string) {
+					volGeom.Faces = append(volGeom.Faces,
+						(&threejs.Triangle{
+							Name: fmt.Sprintf("%s %s %s T1", plant.Name, ringName, faceLabel),
+							V1:   vTop0, V2: vBot0, V3: vBot1,
+						}).Stage(threejsStage),
+						(&threejs.Triangle{
+							Name: fmt.Sprintf("%s %s %s T2", plant.Name, ringName, faceLabel),
+							V1:   vTop0, V2: vBot1, V3: vTop1,
+						}).Stage(threejsStage),
+					)
+				}
+
+				for i := 0; i < M; i++ {
+					nextI := (i + 1) % M
+					if i < len(grooveFades) && nextI < len(grooveFades) &&
+						grooveFades[i] >= models.VaseTrapezeSharpGrooveFadeThreshold &&
+						grooveFades[nextI] >= models.VaseTrapezeSharpGrooveFadeThreshold {
+						for s := 0; s < sLo; s++ {
+							emitInwardQuad(
+								getGridVert(loIdx, lX, lY, lZ, s, i, "Inner Wall Lower Face"),
+								getGridVert(loIdx, lX, lY, lZ, s, nextI, "Inner Wall Lower Face"),
+								getGridVert(loIdx, lX, lY, lZ, s+1, i, "Inner Wall Lower Face"),
+								getGridVert(loIdx, lX, lY, lZ, s+1, nextI, "Inner Wall Lower Face"),
+								fmt.Sprintf("Inner Wall Lower Face s%d %d", s, i),
+							)
+						}
+						emitInwardQuad(
+							getRowVert(gLoIdx0, gX[0], gY[0], gZ[0], i, "Fill Line Lower Groove Face", "B"),
+							getRowVert(gLoIdx0, gX[0], gY[0], gZ[0], nextI, "Fill Line Lower Groove Face", "B"),
+							getRowVert(gLoIdx1, gX[1], gY[1], gZ[1], i, "Fill Line Lower Groove Face", "A"),
+							getRowVert(gLoIdx1, gX[1], gY[1], gZ[1], nextI, "Fill Line Lower Groove Face", "A"),
+							fmt.Sprintf("Fill Line Lower Groove Face %d", i),
+						)
+						emitInwardQuad(
+							getRowVert(gHiIdx1, gX[1], gY[1], gZ[1], i, "Fill Line Upper Groove Face", "B"),
+							getRowVert(gHiIdx1, gX[1], gY[1], gZ[1], nextI, "Fill Line Upper Groove Face", "B"),
+							getRowVert(gHiIdx2, gX[2], gY[2], gZ[2], i, "Fill Line Upper Groove Face", "A"),
+							getRowVert(gHiIdx2, gX[2], gY[2], gZ[2], nextI, "Fill Line Upper Groove Face", "A"),
+							fmt.Sprintf("Fill Line Upper Groove Face %d", i),
+						)
+						for s := 0; s < sUp; s++ {
+							emitInwardQuad(
+								getGridVert(upIdx, uX, uY, uZ, s, i, "Inner Wall Upper Face"),
+								getGridVert(upIdx, uX, uY, uZ, s, nextI, "Inner Wall Upper Face"),
+								getGridVert(upIdx, uX, uY, uZ, s+1, i, "Inner Wall Upper Face"),
+								getGridVert(upIdx, uX, uY, uZ, s+1, nextI, "Inner Wall Upper Face"),
+								fmt.Sprintf("Inner Wall Upper Face s%d %d", s, i),
+							)
+						}
+					} else {
+						for s := 0; s < nSmoothRows-1; s++ {
+							emitInwardQuad(
+								getGridVert(smIdx, smX, smY, smZ, s, i, "Inner Wall Face"),
+								getGridVert(smIdx, smX, smY, smZ, s, nextI, "Inner Wall Face"),
+								getGridVert(smIdx, smX, smY, smZ, s+1, i, "Inner Wall Face"),
+								getGridVert(smIdx, smX, smY, smZ, s+1, nextI, "Inner Wall Face"),
+								fmt.Sprintf("Inner Wall Face s%d %d", s, i),
+							)
+						}
+					}
+				}
+			}
+
 			if withBottom {
-				// 3. Inner wall from Plane 1 down to plancher (normal -r), with optional recessed fill-level V-groove
-				if yFillLocal, grooveDepth, grooveHalfH, hasFillLine := models.ComputeVaseTrapezeFillLevelLineParams(
+				// 3. Inner wall from Plane 1 down to plancher (normal -r), with optional stepped collar & recessed fill-level V-groove
+				if hasLip && isSteppedLip && len(innerCollarRows) >= 2 {
+					cInnerStepOut := innerCollarRows[0]
+					cInnerLipTop := innerCollarRows[len(innerCollarRows)-1]
+					yFillLocal, grooveDepth, grooveHalfH, hasFillLine := models.ComputeVaseTrapezeFillLevelLineParams(
+						plant, p1H, p2H, hRingBottom, hasTrapezeConstantThickness,
+					)
+					ibX, ibY, ibZ := unpackCurve(cInnerPlancher)
+					iwsX, iwsY, iwsZ := unpackCurve(cInnerWallStepBot)
+					isoX, isoY, isoZ := unpackCurve(cInnerStepOut)
+					iltX, iltY, iltZ := unpackCurve(cInnerLipTop)
+					grooveBand := 0
+					if hasFillLine {
+						grooveBand = models.ClassifyVaseTrapezeSteppedInnerFillGrooveBand(ibY, iwsY, isoY, iltY, yFillLocal+dy, grooveHalfH)
+					}
+					isbX, _, isbZ := unpackCurve(cInnerStraightB)
+					istX, _, istZ := unpackCurve(cInnerUncarvedP1)
+					osbX, _, osbZ := unpackCurve(cOuterStraightB)
+					ostX, _, ostZ := unpackCurve(cOuterUncarvedP1)
+					yContactGlobal := (p1H - deltaYContact) + dy
+					if grooveBand == 2 {
+						lX, lY, lZ, gX, gY, gZ, uX, uY, uZ, grooveFades := models.ComputeVaseTrapezeInnerFillGrooveGridWithStepOffsets(
+							plant,
+							isoX, isoY, isoZ,
+							iltX, iltY, iltZ,
+							isbX, isbZ, istX, istZ,
+							osbX, osbZ, ostX, ostZ,
+							innerStepOffs, topOffs,
+							p2H, ringHeight, dy, yContactGlobal,
+							yFillLocal, grooveDepth, grooveHalfH,
+							sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
+						)
+						emitThreeFillGrooveWall(lX, lY, lZ, gX, gY, gZ, uX, uY, uZ, grooveFades)
+					} else {
+						addCollarGrid(innerCollarRows, "Inner Stepped Wall Face", true)
+					}
+					addQuadStrip(cInnerStepOut, cInnerWallStepBot, "Inner Lip Step Face", false)
+					if grooveBand == 1 {
+						lX, lY, lZ, gX, gY, gZ, uX, uY, uZ, grooveFades := models.ComputeVaseTrapezeInnerFillGrooveGrid(
+							plant,
+							ibX, ibY, ibZ,
+							iwsX, iwsY, iwsZ,
+							isbX, isbZ, istX, istZ,
+							osbX, osbZ, ostX, ostZ,
+							p2H, ringHeight, dy, yContactGlobal,
+							yFillLocal, grooveDepth, grooveHalfH,
+							sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
+						)
+						emitThreeFillGrooveWall(lX, lY, lZ, gX, gY, gZ, uX, uY, uZ, grooveFades)
+					} else {
+						addSubdividedRingWall(cInnerPlancher, cInnerWallStepBot, cInnerStraightB, cInnerUncarvedP1, "Inner Wall Face", true)
+					}
+				} else if yFillLocal, grooveDepth, grooveHalfH, hasFillLine := models.ComputeVaseTrapezeFillLevelLineParams(
 					plant, p1H, p2H, hRingBottom, hasTrapezeConstantThickness,
 				); hasFillLine {
 					ibX, ibY, ibZ := unpackCurve(cInnerPlancher)
@@ -830,124 +1108,7 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 						yFillLocal, grooveDepth, grooveHalfH,
 						sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
 					)
-					sLo := len(lX) - 1
-					sUp := len(uX) - 1
-					nSmoothRows := sLo + 2 + sUp + 1
-					smX := make([][]float64, nSmoothRows)
-					smY := make([][]float64, nSmoothRows)
-					smZ := make([][]float64, nSmoothRows)
-					for s := 0; s <= sLo; s++ {
-						smX[s], smY[s], smZ[s] = lX[s], lY[s], lZ[s]
-					}
-					smX[sLo+1], smY[sLo+1], smZ[sLo+1] = gX[1], gY[1], gZ[1]
-					for s := 0; s <= sUp; s++ {
-						smX[sLo+2+s], smY[sLo+2+s], smZ[sLo+2+s] = uX[s], uY[s], uZ[s]
-					}
-
-					allocIdxGrid := func(nRows int) [][]int {
-						grid := make([][]int, nRows)
-						for r := range nRows {
-							grid[r] = make([]int, M)
-							for i := range M {
-								grid[r][i] = -1
-							}
-						}
-						return grid
-					}
-					loIdx := allocIdxGrid(sLo + 1)
-					upIdx := allocIdxGrid(sUp + 1)
-					smIdx := allocIdxGrid(nSmoothRows)
-					gLoIdx0 := allocIdxGrid(1)[0]
-					gLoIdx1 := allocIdxGrid(1)[0]
-					gHiIdx1 := allocIdxGrid(1)[0]
-					gHiIdx2 := allocIdxGrid(1)[0]
-
-					getGridVert := func(idxGrid [][]int, rx, ry, rz [][]float64, s, i int, stripName string) int {
-						if idxGrid[s][i] >= 0 {
-							return idxGrid[s][i]
-						}
-						id := len(volGeom.Vertices)
-						volGeom.Vertices = append(volGeom.Vertices, (&threejs.Vector3{
-							Name: fmt.Sprintf("%s %s %s s%d %d", plant.Name, ringName, stripName, s, i),
-							X:    rx[s][i], Y: ry[s][i], Z: rz[s][i],
-						}).Stage(threejsStage))
-						idxGrid[s][i] = id
-						return id
-					}
-					getRowVert := func(idxRow []int, rx, ry, rz []float64, i int, stripName, sideTag string) int {
-						if idxRow[i] >= 0 {
-							return idxRow[i]
-						}
-						id := len(volGeom.Vertices)
-						volGeom.Vertices = append(volGeom.Vertices, (&threejs.Vector3{
-							Name: fmt.Sprintf("%s %s %s %s %d", plant.Name, ringName, stripName, sideTag, i),
-							X:    rx[i], Y: ry[i], Z: rz[i],
-						}).Stage(threejsStage))
-						idxRow[i] = id
-						return id
-					}
-					emitInwardQuad := func(vBot0, vBot1, vTop0, vTop1 int, faceLabel string) {
-						volGeom.Faces = append(volGeom.Faces,
-							(&threejs.Triangle{
-								Name: fmt.Sprintf("%s %s %s T1", plant.Name, ringName, faceLabel),
-								V1:   vTop0, V2: vBot0, V3: vBot1,
-							}).Stage(threejsStage),
-							(&threejs.Triangle{
-								Name: fmt.Sprintf("%s %s %s T2", plant.Name, ringName, faceLabel),
-								V1:   vTop0, V2: vBot1, V3: vTop1,
-							}).Stage(threejsStage),
-						)
-					}
-
-					for i := 0; i < M; i++ {
-						nextI := (i + 1) % M
-						if i < len(grooveFades) && nextI < len(grooveFades) &&
-							grooveFades[i] >= models.VaseTrapezeSharpGrooveFadeThreshold &&
-							grooveFades[nextI] >= models.VaseTrapezeSharpGrooveFadeThreshold {
-							for s := 0; s < sLo; s++ {
-								emitInwardQuad(
-									getGridVert(loIdx, lX, lY, lZ, s, i, "Inner Wall Lower Face"),
-									getGridVert(loIdx, lX, lY, lZ, s, nextI, "Inner Wall Lower Face"),
-									getGridVert(loIdx, lX, lY, lZ, s+1, i, "Inner Wall Lower Face"),
-									getGridVert(loIdx, lX, lY, lZ, s+1, nextI, "Inner Wall Lower Face"),
-									fmt.Sprintf("Inner Wall Lower Face s%d %d", s, i),
-								)
-							}
-							emitInwardQuad(
-								getRowVert(gLoIdx0, gX[0], gY[0], gZ[0], i, "Fill Line Lower Groove Face", "B"),
-								getRowVert(gLoIdx0, gX[0], gY[0], gZ[0], nextI, "Fill Line Lower Groove Face", "B"),
-								getRowVert(gLoIdx1, gX[1], gY[1], gZ[1], i, "Fill Line Lower Groove Face", "A"),
-								getRowVert(gLoIdx1, gX[1], gY[1], gZ[1], nextI, "Fill Line Lower Groove Face", "A"),
-								fmt.Sprintf("Fill Line Lower Groove Face %d", i),
-							)
-							emitInwardQuad(
-								getRowVert(gHiIdx1, gX[1], gY[1], gZ[1], i, "Fill Line Upper Groove Face", "B"),
-								getRowVert(gHiIdx1, gX[1], gY[1], gZ[1], nextI, "Fill Line Upper Groove Face", "B"),
-								getRowVert(gHiIdx2, gX[2], gY[2], gZ[2], i, "Fill Line Upper Groove Face", "A"),
-								getRowVert(gHiIdx2, gX[2], gY[2], gZ[2], nextI, "Fill Line Upper Groove Face", "A"),
-								fmt.Sprintf("Fill Line Upper Groove Face %d", i),
-							)
-							for s := 0; s < sUp; s++ {
-								emitInwardQuad(
-									getGridVert(upIdx, uX, uY, uZ, s, i, "Inner Wall Upper Face"),
-									getGridVert(upIdx, uX, uY, uZ, s, nextI, "Inner Wall Upper Face"),
-									getGridVert(upIdx, uX, uY, uZ, s+1, i, "Inner Wall Upper Face"),
-									getGridVert(upIdx, uX, uY, uZ, s+1, nextI, "Inner Wall Upper Face"),
-									fmt.Sprintf("Inner Wall Upper Face s%d %d", s, i),
-								)
-							}
-						} else {
-							for s := 0; s < nSmoothRows-1; s++ {
-								emitInwardQuad(
-									getGridVert(smIdx, smX, smY, smZ, s, i, "Inner Wall Face"),
-									getGridVert(smIdx, smX, smY, smZ, s, nextI, "Inner Wall Face"),
-									getGridVert(smIdx, smX, smY, smZ, s+1, i, "Inner Wall Face"),
-									getGridVert(smIdx, smX, smY, smZ, s+1, nextI, "Inner Wall Face"),
-									fmt.Sprintf("Inner Wall Face s%d %d", s, i),
-								)
-							}
-						}
-					}
+					emitThreeFillGrooveWall(lX, lY, lZ, gX, gY, gZ, uX, uY, uZ, grooveFades)
 				} else {
 					addSubdividedRingWall(cInnerPlancher, cInnerA, cInnerStraightB, cInnerUncarvedP1, "Inner Wall Face", true)
 				}
@@ -1042,7 +1203,13 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 				addQuadStrip(cInnerB, cOuterB, "Plane 2 Face", false)
 
 				// 4. Inner wall from Plane 1 down to Plane 2 (normal -r)
-				addSubdividedRingWall(cInnerB, cInnerA, cInnerStraightB, cInnerUncarvedP1, "Inner Wall Face", true)
+				if hasLip && isSteppedLip && len(innerCollarRows) >= 2 {
+					addCollarGrid(innerCollarRows, "Inner Stepped Wall Face", true)
+					addQuadStrip(innerCollarRows[0], cInnerWallStepBot, "Inner Lip Step Face", false)
+					addSubdividedRingWall(cInnerB, cInnerWallStepBot, cInnerStraightB, cInnerUncarvedP1, "Inner Wall Face", true)
+				} else {
+					addSubdividedRingWall(cInnerB, cInnerA, cInnerStraightB, cInnerUncarvedP1, "Inner Wall Face", true)
+				}
 			}
 
 			colorComb := 1
@@ -1349,8 +1516,22 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 
 			cOuterLowerTop := cOuterCarvedP1
 			cOuterRimTop := cOuterCarvedP1
+			cInnerLowerTop := cInnerCarvedP1
+			cInnerRimTop := cInnerCarvedP1
 			var baseCollarRows []*threejs.Curve
-			if hasLip {
+			var baseInnerCollarRows []*threejs.Curve
+			if hasLip && isSteppedLip {
+				var cBaseWallLipBot, cBaseInnerWallStepBot *threejs.Curve
+				cBaseWallLipBot, baseCollarRows, cBaseInnerWallStepBot, baseInnerCollarRows, _, _ = computeSteppedLipGrid3D(
+					cOuter, cOuterCarvedP1, cOuter, cOuterP1,
+					cInner, cInnerCarvedP1, cInner, cInnerP1,
+					M, pBottomH, baseRingSpan, 0.0, baseOuterDeltaR, baseInnerDeltaR,
+				)
+				cOuterLowerTop = cBaseWallLipBot
+				cOuterRimTop = baseCollarRows[len(baseCollarRows)-1]
+				cInnerLowerTop = cBaseInnerWallStepBot
+				cInnerRimTop = baseInnerCollarRows[len(baseInnerCollarRows)-1]
+			} else if hasLip {
 				var cBaseWallLipBot *threejs.Curve
 				cBaseWallLipBot, baseCollarRows = computeLipGrid3D(
 					cOuter, cOuterCarvedP1, cOuter, cOuterP1,
@@ -1392,11 +1573,11 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 					var ix, iy, iz float64
 					var inName string
 					if rw == 0 {
-						ptInCarved := cInnerCarvedP1.Points[i]
+						ptInCarved := cInnerLowerTop.Points[i]
 						ix, iy, iz = ptInCarved.X, ptInCarved.Y, ptInCarved.Z
 						inName = fmt.Sprintf("%s %s Ring Inner Top %d", plant.Name, shapeName, i)
 					} else {
-						yTopIn := cInnerCarvedP1.Points[i].Y
+						yTopIn := cInnerLowerTop.Points[i].Y
 						tIn := float64(rw) / float64(sWall)
 						iy = (1.0-tIn)*yTopIn + tIn*pBottomH
 						uIn := 0.0
@@ -1691,6 +1872,69 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 				}
 			}
 
+			if hasLip && isSteppedLip && len(baseInnerCollarRows) >= 2 {
+				cBaseInnerStepOut := baseInnerCollarRows[0]
+				sInCollar := len(baseInnerCollarRows) - 1
+				idxInStepOuter := make([]int, M)
+				idxInStepInner := make([]int, M)
+				for i := 0; i < M; i++ {
+					ptOut := cBaseInnerStepOut.Points[i]
+					ptIn := cInnerLowerTop.Points[i]
+					idxInStepOuter[i] = len(basePlateGeom.Vertices)
+					basePlateGeom.Vertices = append(basePlateGeom.Vertices, (&threejs.Vector3{
+						Name: fmt.Sprintf("%s %s Inner Lip Step Outer %d", plant.Name, shapeName, i),
+						X:    ptOut.X, Y: ptOut.Y, Z: ptOut.Z,
+					}).Stage(threejsStage))
+					idxInStepInner[i] = len(basePlateGeom.Vertices)
+					basePlateGeom.Vertices = append(basePlateGeom.Vertices, (&threejs.Vector3{
+						Name: fmt.Sprintf("%s %s Inner Lip Step Inner %d", plant.Name, shapeName, i),
+						X:    ptIn.X, Y: ptIn.Y, Z: ptIn.Z,
+					}).Stage(threejsStage))
+				}
+				idxInCollar := make([][]int, sInCollar+1)
+				for s := 0; s <= sInCollar; s++ {
+					idxInCollar[s] = make([]int, M)
+					for i := 0; i < M; i++ {
+						pt := baseInnerCollarRows[s].Points[i]
+						idxInCollar[s][i] = len(basePlateGeom.Vertices)
+						basePlateGeom.Vertices = append(basePlateGeom.Vertices, (&threejs.Vector3{
+							Name: fmt.Sprintf("%s %s Inner Lip Collar s%d %d", plant.Name, shapeName, s, i),
+							X:    pt.X, Y: pt.Y, Z: pt.Z,
+						}).Stage(threejsStage))
+					}
+				}
+				for i := 0; i < M; i++ {
+					nextI := (i + 1) % M
+					// Inner horizontal step shelf face (normal pointing up +Y)
+					basePlateGeom.Faces = append(basePlateGeom.Faces,
+						(&threejs.Triangle{
+							Name: fmt.Sprintf("%s %s Inner Lip Step Face T1 %d", plant.Name, shapeName, i),
+							V1:   idxInStepOuter[i], V2: idxInStepOuter[nextI], V3: idxInStepInner[i],
+						}).Stage(threejsStage),
+						(&threejs.Triangle{
+							Name: fmt.Sprintf("%s %s Inner Lip Step Face T2 %d", plant.Name, shapeName, i),
+							V1:   idxInStepInner[i], V2: idxInStepOuter[nextI], V3: idxInStepInner[nextI],
+						}).Stage(threejsStage),
+					)
+				}
+				for s := 0; s < sInCollar; s++ {
+					for i := 0; i < M; i++ {
+						nextI := (i + 1) % M
+						// Upper stepped inner collar face (normal pointing inward -r)
+						basePlateGeom.Faces = append(basePlateGeom.Faces,
+							(&threejs.Triangle{
+								Name: fmt.Sprintf("%s %s Inner Stepped Wall Face T1 s%d %d", plant.Name, shapeName, s, i),
+								V1:   idxInCollar[s+1][i], V2: idxInCollar[s][i], V3: idxInCollar[s][nextI],
+							}).Stage(threejsStage),
+							(&threejs.Triangle{
+								Name: fmt.Sprintf("%s %s Inner Stepped Wall Face T2 s%d %d", plant.Name, shapeName, s, i),
+								V1:   idxInCollar[s+1][i], V2: idxInCollar[s][nextI], V3: idxInCollar[s+1][nextI],
+							}).Stage(threejsStage),
+						)
+					}
+				}
+			}
+
 			idxCapOuterTop := make([]int, M)
 			idxCapInnerTop := make([]int, M)
 			idxCapInnerFloor := make([]int, M)
@@ -1703,7 +1947,7 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 					X:    vOutTop.X, Y: vOutTop.Y, Z: vOutTop.Z,
 				}).Stage(threejsStage))
 
-				vInTop := cInnerCarvedP1.Points[i]
+				vInTop := cInnerRimTop.Points[i]
 				idxCapInnerTop[i] = len(basePlateGeom.Vertices)
 				basePlateGeom.Vertices = append(basePlateGeom.Vertices, (&threejs.Vector3{
 					Name: fmt.Sprintf("%s %s Cap Inner Top %d", plant.Name, shapeName, i),

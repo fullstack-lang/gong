@@ -660,6 +660,7 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("HasCurvedWall", inst.HasCurvedWall, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("WallCurvature", inst.WallCurvature, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("HasLip", inst.HasLip, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsSteppedLip", inst.IsSteppedLip, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LipHeight", inst.LipHeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("LipWidth", inst.LipWidth, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("HasFillLevelLine", inst.HasFillLevelLine, probe.formStage, formGroup)

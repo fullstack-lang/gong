@@ -199,6 +199,8 @@ func GenerateVaseTrapezeTerraceBlenderPy(plant *PlantAbstract) string {
 	}
 	isCurvedWall := IsVaseTrapezeCurvedWallActive(plant)
 	lipHeight, lipWidth, _, hasLip := VaseTrapezeLipDimensionsForMode(plant, hasTrapezeConstantThickness)
+	isSteppedLip := IsVaseTrapezeSteppedLipActive(plant)
+	stepShelfH := VaseTrapezeSteppedLipShelfHeight(plant, hasTrapezeConstantThickness)
 
 	// Compute stack offsets for h = 0 .. stackHeight-1
 	dxs := make([]float64, stackHeight)
@@ -419,27 +421,71 @@ func GenerateVaseTrapezeTerraceBlenderPy(plant *PlantAbstract) string {
 		cOuterWallBot = apparatus.cOuterWallBot
 	}
 
-	yFillLocal, grooveDepth, grooveHalfH, hasFillLine := ComputeVaseTrapezeFillLevelLineParams(
-		plant, p1H, p2H, hRingBottom, hasTrapezeConstantThickness,
-	)
-	var grooveRows [][]vector3
-	if hasFillLine {
-		yContact := p1H - deltaYContact
-		_, grooveRows, _, _ = computeInnerFillGrooveGridVec3(
-			plant,
-			cInnerPlancher, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, cOuterStraightP2, cOuterUncarvedP1,
-			p2H, ringHeight, 0.0, yContact, yFillLocal, grooveDepth, grooveHalfH, sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
-		)
-	}
-
 	cWallLipBot := cOuterP1
 	cLipBot := cOuterP1
 	cLipTop := cOuterP1
-	if hasLip {
+	cInnerWallStepBot := cInnerP1
+	cInnerStepOut := cInnerP1
+	cInnerLipTop := cInnerP1
+	var innerStepOffs, topOffs []float64
+	if hasLip && isSteppedLip {
+		var collarRows, innerCollarRows [][]vector3
+		cWallLipBot, collarRows, cInnerWallStepBot, innerCollarRows, innerStepOffs, topOffs = computeVaseTrapezeSteppedLipGridVec3(
+			cOuterWallBot, cOuterP1, cOuterStraightP2, cOuterUncarvedP1,
+			cInnerPlancher, cInnerP1, cInnerStraightP2, cInnerUncarvedP1,
+			p2H, ringHeight, 0.0, lipHeight, lipWidth, stepShelfH, sWall, isCurvedWall, ringDeltaR, ringDeltaR,
+		)
+		if len(collarRows) >= 2 && len(innerCollarRows) >= 2 {
+			cLipBot = collarRows[0]
+			cLipTop = collarRows[len(collarRows)-1]
+			cInnerStepOut = innerCollarRows[0]
+			cInnerLipTop = innerCollarRows[len(innerCollarRows)-1]
+		}
+	} else if hasLip {
 		cWallLipBot, cLipBot, cLipTop = computeVaseTrapezeLipCurvesVec3(
 			cOuterWallBot, cOuterP1, cOuterStraightP2, cOuterUncarvedP1,
 			p2H, ringHeight, 0.0, lipHeight, lipWidth, isCurvedWall, ringDeltaR,
 		)
+	}
+
+	yFillLocal, grooveDepth, grooveHalfH, hasFillLine := ComputeVaseTrapezeFillLevelLineParams(
+		plant, p1H, p2H, hRingBottom, hasTrapezeConstantThickness,
+	)
+	var grooveRows [][]vector3
+	grooveBand := 0
+	if hasFillLine {
+		yContact := p1H - deltaYContact
+		if hasLip && isSteppedLip {
+			_, ibY, _ := unpackVec3Coords(cInnerPlancher)
+			_, iwsY, _ := unpackVec3Coords(cInnerWallStepBot)
+			_, isoY, _ := unpackVec3Coords(cInnerStepOut)
+			_, iltY, _ := unpackVec3Coords(cInnerLipTop)
+			grooveBand = ClassifyVaseTrapezeSteppedInnerFillGrooveBand(ibY, iwsY, isoY, iltY, yFillLocal, grooveHalfH)
+			switch grooveBand {
+			case 2:
+				_, grooveRows, _, _ = computeInnerFillGrooveGridWithStepOffsetsVec3(
+					plant,
+					cInnerStepOut, cInnerLipTop, cInnerStraightP2, cInnerUncarvedP1, cOuterStraightP2, cOuterUncarvedP1,
+					innerStepOffs, topOffs,
+					p2H, ringHeight, 0.0, yContact, yFillLocal, grooveDepth, grooveHalfH, sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
+				)
+			case 1:
+				_, grooveRows, _, _ = computeInnerFillGrooveGridVec3(
+					plant,
+					cInnerPlancher, cInnerWallStepBot, cInnerStraightP2, cInnerUncarvedP1, cOuterStraightP2, cOuterUncarvedP1,
+					p2H, ringHeight, 0.0, yContact, yFillLocal, grooveDepth, grooveHalfH, sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
+				)
+			default:
+				hasFillLine = false
+			}
+		} else {
+			grooveBand = 1
+			_, grooveRows, _, _ = computeInnerFillGrooveGridVec3(
+				plant,
+				cInnerPlancher, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, cOuterStraightP2, cOuterUncarvedP1,
+				p2H, ringHeight, 0.0, yContact, yFillLocal, grooveDepth, grooveHalfH, sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
+			)
+		}
 	}
 
 	// Sample ringDeltaR(localY) across [p2H, p1H] into a high-precision 1D LUT
@@ -562,7 +608,10 @@ DELTA_Y_CONTACT_MM = %.6f
 WALL_SUBDIVISIONS = %d
 IS_CURVED_WALL = %s
 HAS_LIP = %s
+IS_STEPPED_LIP = %s
+STEP_SHELF_H_MM = %.6f
 HAS_FILL_LEVEL_LINE = %s
+FILL_GROOVE_BAND = %d
 Y_FILL_LOCAL_MM = %.6f
 HAS_DRAINAGE_HOLE = %s
 HAS_FOOT_RIM = %s
@@ -581,8 +630,8 @@ REF_CAM_DZ = %.6f
 		ResolvePlantRenderingPrecision(plant).ScaleResolution(1600),
 		ResolvePlantRenderingPrecision(plant).ScaleSamples(192),
 		globalR, p1H, p2H, ringHeight, hRingBottom, deltaYContact, sWall,
-		pyBool(isCurvedWall), pyBool(hasLip),
-		pyBool(hasFillLine), yFillLocal,
+		pyBool(isCurvedWall), pyBool(hasLip), pyBool(isSteppedLip), stepShelfH,
+		pyBool(hasFillLine), grooveBand, yFillLocal,
 		pyBool(apparatus.activeHole), pyBool(apparatus.activeFootRim),
 		apparatus.yRecess, apparatus.centerX, apparatus.centerZ,
 		pyBool(hasRefCamera), refCamDX, refCamDZ,
@@ -643,6 +692,22 @@ REF_CAM_DZ = %.6f
 			rInStP2, rInStP1, rInPl, yInPl, rInTop, yInTop,
 			rWallLipBot, yLipBot, rLipBot, rLipTop,
 		))
+	}
+	sb.WriteString("]\n\n")
+
+	// Emit INNER_STEP_PROFILE: (y_inner_step, r_inner_wall_step, r_inner_step_out, r_inner_lip_top) when IS_STEPPED_LIP
+	sb.WriteString("INNER_STEP_PROFILE = [\n")
+	if hasLip && isSteppedLip {
+		for i := range M {
+			yInStep := cInnerWallStepBot[i].Y
+			rInWallStep := math.Hypot(cInnerWallStepBot[i].X, cInnerWallStepBot[i].Z)
+			rInStepOut := math.Hypot(cInnerStepOut[i].X, cInnerStepOut[i].Z)
+			rInLipTop := math.Hypot(cInnerLipTop[i].X, cInnerLipTop[i].Z)
+			sb.WriteString(fmt.Sprintf(
+				"    (%.3f, %.3f, %.3f, %.3f),\n",
+				yInStep, rInWallStep, rInStepOut, rInLipTop,
+			))
+		}
 	}
 	sb.WriteString("]\n\n")
 
@@ -1147,6 +1212,69 @@ def create_terracotta_material(pot_index, fallback_hex="#b84a39"):
     return mat
 
 
+def create_moulded_plastic_material(pot_index, palette_hex="#8a9a86"):
+    """Satin rotational/injection-moulded architectural polymer shader with subtle EDM micro-bead grain."""
+    mat = bpy.data.materials.new(f"MouldedPlastic_Pot_{pot_index:02d}")
+    nt = ensure_node_tree(mat)
+    nodes = nt.nodes
+    links = nt.links
+    nodes.clear()
+
+    out = nodes.new("ShaderNodeOutputMaterial")
+    out.location = (620, 0)
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (300, 0)
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    base_rgba = hex_to_linear_rgba(palette_hex, 1.0)
+    c_low = (
+        max(0.01, base_rgba[0] * 0.94),
+        max(0.01, base_rgba[1] * 0.94),
+        max(0.01, base_rgba[2] * 0.94),
+        1.0,
+    )
+    c_high = (
+        min(1.0, base_rgba[0] * 1.05 + 0.008),
+        min(1.0, base_rgba[1] * 1.05 + 0.008),
+        min(1.0, base_rgba[2] * 1.05 + 0.008),
+        1.0,
+    )
+
+    tex_coord = nodes.new("ShaderNodeTexCoord")
+    tex_coord.location = (-720, 0)
+
+    noise_fine = nodes.new("ShaderNodeTexNoise")
+    noise_fine.location = (-440, 80)
+    set_socket(noise_fine, "Scale", 260.0)
+    set_socket(noise_fine, "Detail", 5.0)
+    set_socket(noise_fine, "Roughness", 0.55)
+    links.new(tex_coord.outputs["Object"], noise_fine.inputs["Vector"])
+
+    ramp_col = nodes.new("ShaderNodeValToRGB")
+    ramp_col.location = (-160, 140)
+    ramp_col.color_ramp.elements[0].position = 0.20
+    ramp_col.color_ramp.elements[0].color = c_low
+    ramp_col.color_ramp.elements[1].position = 0.85
+    ramp_col.color_ramp.elements[1].color = c_high
+    links.new(noise_fine.outputs["Fac"], ramp_col.inputs["Fac"])
+    links.new(ramp_col.outputs["Color"], bsdf.inputs["Base Color"])
+
+    set_socket(bsdf, "Metallic", 0.0)
+    set_socket(bsdf, "Roughness", 0.38)
+    set_socket(bsdf, ("Specular IOR Level", "Specular"), 0.46)
+    set_socket(bsdf, ("Subsurface Weight", "Subsurface"), 0.05)
+    set_socket(bsdf, "Subsurface Scale", 0.004)
+    set_socket(bsdf, "Subsurface Radius", (0.7, 0.8, 0.7))
+
+    bump = nodes.new("ShaderNodeBump")
+    bump.location = (-80, -140)
+    set_socket(bump, "Strength", 0.014)
+    set_socket(bump, "Distance", 0.0005)
+    links.new(noise_fine.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
 def create_earth_material():
     mat = bpy.data.materials.new("Mediterranean_Potting_Earth")
     nt = ensure_node_tree(mat)
@@ -1528,7 +1656,11 @@ def build_stacked_pots(col_pots, cam_xy):
         dy_rel_mm = layer["dy_rel_mm"]
         theta_off = layer["theta_rad"]
         z_bot_m = dy_rel_mm * scale
-        mat = create_terracotta_material(pot_idx, layer["palette_hex"])
+        mat = (
+            create_moulded_plastic_material(pot_idx, layer["palette_hex"])
+            if IS_STEPPED_LIP
+            else create_terracotta_material(pot_idx, layer["palette_hex"])
+        )
 
         # Build smooth profile cross-sections at every azimuth i in 0..m_pts-1
         # Ordered continuously from outer bottom -> outer wall -> (lip) -> rounded top rim -> inner wall -> inner plancher
@@ -1544,6 +1676,7 @@ def build_stacked_pots(col_pots, cam_xy):
         hole_bot_ring = []
 
         use_fill_groove = HAS_FILL_LEVEL_LINE and len(FILL_GROOVE_PROFILE) == m_pts
+        use_stepped_lip = HAS_LIP and IS_STEPPED_LIP and len(INNER_STEP_PROFILE) == m_pts
         use_foot_rim = HAS_FOOT_RIM and len(FOOT_RIM_PROFILE) == m_pts
         use_drainage_hole = HAS_DRAINAGE_HOLE and len(DRAINAGE_HOLE_PROFILE) == m_pts
 
@@ -1690,14 +1823,97 @@ def build_stacked_pots(col_pots, cam_xy):
                 r_rim_outer = r_out_top - b_out
 
             # 3. Across top rim to inner rounded edge
-            rim_span_tot = max(0.5, r_rim_outer - r_in_top)
+            r_in_top_eff = INNER_STEP_PROFILE[i][3] if use_stepped_lip else r_in_top
+            rim_span_tot = max(0.5, r_rim_outer - r_in_top_eff)
             b_in = min(1.8, 0.22 * rim_span_tot, 0.12 * max(1.0, y_in_top - y_in_pl))
-            sec.append(pt_blend(0.5, 0.5 * (r_rim_outer + r_in_top + b_in), 0.5 * (y_out_top + y_in_top)))
-            sec.append(pt_in(r_in_top + b_in, y_in_top))
-            sec.append(pt_in(r_in_top + 0.28 * b_in, y_in_top - 0.28 * b_in))
+            sec.append(pt_blend(0.5, 0.5 * (r_rim_outer + r_in_top_eff + b_in), 0.5 * (y_out_top + y_in_top)))
+            sec.append(pt_in(r_in_top_eff + b_in, y_in_top))
+            sec.append(pt_in(r_in_top_eff + 0.28 * b_in, y_in_top - 0.28 * b_in))
 
-            # 4. Inner wall down to plancher (with optional recessed fill-level V-groove)
-            if use_fill_groove:
+            # 4. Inner wall down to plancher (with optional uniform-thickness plastic step & fill-level V-groove)
+            if use_stepped_lip:
+                y_in_step, r_in_wall_step, r_in_step_out, r_in_lip_top = INNER_STEP_PROFILE[i]
+                off_in_bot = max(0.0, r_in_step_out - r_in_wall_step)
+                off_in_top = max(0.0, r_in_lip_top - r_in_top)
+                y_in_start = y_in_top - b_in
+                s_in_collar = s_wall if IS_CURVED_WALL else 1
+
+                def eval_upper_in_r(yl):
+                    u = (yl - P2_H_MM) / max(1e-6, RING_HEIGHT_MM)
+                    t_c = (yl - y_in_step) / max(1e-6, y_in_top - y_in_step)
+                    t_c = max(0.0, min(1.0, t_c))
+                    off = (1.0 - t_c) * off_in_bot + t_c * off_in_top
+                    return (1.0 - u) * r_in_st_p2 + u * r_in_st_p1 + eval_ring_delta_r_mm(yl) + off
+
+                if use_fill_groove and FILL_GROOVE_BAND == 2:
+                    y_g_lo, y_g_mid, r_g_mid, y_g_hi = FILL_GROOVE_PROFILE[i]
+                    y_g_hi_c = max(y_in_step + 0.5, min(y_in_start - 0.5, y_g_hi))
+                    y_g_lo_c = max(y_in_step + 0.25, min(y_g_hi_c - 0.25, y_g_lo))
+                    y_g_mid_c = y_g_mid if (y_g_lo_c < y_g_mid < y_g_hi_c) else 0.5 * (y_g_lo_c + y_g_hi_c)
+                    s_up = max(1, s_in_collar // 2)
+                    s_lo = max(1, s_in_collar - s_up)
+                    for s in range(s_up, -1, -1):
+                        yl = y_g_hi_c + (s / s_up) * (y_in_start - y_g_hi_c)
+                        sec.append(pt_in(eval_upper_in_r(yl), yl))
+                    sec.append(pt_in(r_g_mid, y_g_mid_c))
+                    for s in range(s_lo, -1, -1):
+                        yl = y_in_step + (s / s_lo) * (y_g_lo_c - y_in_step)
+                        sec.append(pt_in(r_in_step_out if s == 0 else eval_upper_in_r(yl), yl))
+                else:
+                    for s in range(s_in_collar, -1, -1):
+                        yl = y_in_step + (s / max(1, s_in_collar)) * (y_in_start - y_in_step)
+                        sec.append(pt_in(r_in_step_out if s == 0 else eval_upper_in_r(yl), yl))
+
+                # Horizontal inner step shelf inward to r_in_wall_step at y_in_step
+                step_span_in = max(0.0, r_in_step_out - r_in_wall_step)
+                b_step = min(1.2, 0.18 * step_span_in, 0.18 * max(1.0, y_in_step - y_in_pl))
+                if b_step > 0.15:
+                    sec[-1] = pt_in(r_in_step_out, y_in_step + b_step)
+                    sec.append(pt_in(r_in_step_out - 0.35 * b_step, y_in_step + 0.25 * b_step))
+                    sec.append(pt_in(r_in_step_out - b_step, y_in_step))
+                    sec.append(pt_in(r_in_wall_step + b_step, y_in_step))
+                    sec.append(pt_in(r_in_wall_step + 0.25 * b_step, y_in_step - 0.35 * b_step))
+                    y_lo_top = y_in_step - b_step
+                else:
+                    sec.append(pt_in(r_in_wall_step, y_in_step))
+                    y_lo_top = y_in_step
+
+                if use_fill_groove and FILL_GROOVE_BAND == 1:
+                    y_g_lo, y_g_mid, r_g_mid, y_g_hi = FILL_GROOVE_PROFILE[i]
+                    y_g_hi_c = max(y_in_pl + 0.5, min(y_lo_top - 0.5, y_g_hi))
+                    y_g_lo_c = max(y_in_pl + 0.25, min(y_g_hi_c - 0.25, y_g_lo))
+                    y_g_mid_c = y_g_mid if (y_g_lo_c < y_g_mid < y_g_hi_c) else 0.5 * (y_g_lo_c + y_g_hi_c)
+                    s_up = max(2, s_wall // 2)
+                    s_lo = max(2, s_wall - s_up)
+                    for s in range(s_up, -1, -1):
+                        yl = y_g_hi_c + (s / s_up) * (y_lo_top - y_g_hi_c)
+                        u = (yl - P2_H_MM) / max(1e-6, RING_HEIGHT_MM)
+                        rl = (1.0 - u) * r_in_st_p2 + u * r_in_st_p1 + eval_ring_delta_r_mm(yl)
+                        sec.append(pt_in(rl, yl))
+                    sec.append(pt_in(r_g_mid, y_g_mid_c))
+                    for s in range(s_lo, -1, -1):
+                        yl = y_in_pl + (s / s_lo) * (y_g_lo_c - y_in_pl)
+                        if s == 0:
+                            rl = r_in_pl
+                        else:
+                            u = (yl - P2_H_MM) / max(1e-6, RING_HEIGHT_MM)
+                            rl = (1.0 - u) * r_in_st_p2 + u * r_in_st_p1 + eval_ring_delta_r_mm(yl)
+                        sec.append(pt_in(rl, yl))
+                else:
+                    for s in range(s_wall, -1, -1):
+                        if s == s_wall:
+                            yl = y_lo_top
+                        elif s == 0:
+                            yl = y_in_pl
+                        else:
+                            yl = ring_wall_sample_y_mm(s, s_wall, y_in_pl, y_lo_top, y_contact_local)
+                        if s == 0:
+                            rl = r_in_pl
+                        else:
+                            u = (yl - P2_H_MM) / max(1e-6, RING_HEIGHT_MM)
+                            rl = (1.0 - u) * r_in_st_p2 + u * r_in_st_p1 + eval_ring_delta_r_mm(yl)
+                        sec.append(pt_in(rl, yl))
+            elif use_fill_groove:
                 y_g_lo, y_g_mid, r_g_mid, y_g_hi = FILL_GROOVE_PROFILE[i]
                 y_in_start = y_in_top - b_in
                 y_g_hi_c = max(y_in_pl + 0.5, min(y_in_start - 0.5, y_g_hi))
@@ -1753,7 +1969,7 @@ def build_stacked_pots(col_pots, cam_xy):
             fr = deg_f - math.floor(deg_f)
             r_max_out_m = (r_lip_top if HAS_LIP else r_out_top) * scale
             for b_idx, w in ((b0, 1.0 - fr), (b1, fr)):
-                bins_in_r_rim[b_idx] += w * (r_in_top * scale)
+                bins_in_r_rim[b_idx] += w * (r_in_top_eff * scale)
                 bins_in_z_rim[b_idx] += w * ((y_in_top - P2_H_MM + dy_rel_mm) * scale)
                 bins_in_r_plancher[b_idx] += w * (r_in_pl * scale)
                 bins_out_r_bot[b_idx] += w * (r_out_p2 * scale)

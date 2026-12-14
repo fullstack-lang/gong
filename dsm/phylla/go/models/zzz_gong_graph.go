@@ -15686,6 +15686,9 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	if tubevaseabstract.HasLip != tubevaseabstractOther.HasLip {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "HasLip"))
 	}
+	if tubevaseabstract.IsSteppedLip != tubevaseabstractOther.IsSteppedLip {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "IsSteppedLip"))
+	}
 	if tubevaseabstract.LipHeight != tubevaseabstractOther.LipHeight {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "LipHeight"))
 	}

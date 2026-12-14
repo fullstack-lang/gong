@@ -887,6 +887,8 @@ func emitVaseTrapezeFacets(
 	sWall := VaseTrapezeWallSubdivisions(plant)
 	isCurvedWall := IsVaseTrapezeCurvedWallActive(plant)
 	lipHeight, lipWidth, _, hasLip := VaseTrapezeLipDimensionsForMode(plant, hasTrapezeConstantThickness)
+	isSteppedLip := IsVaseTrapezeSteppedLipActive(plant)
+	stepShelfH := VaseTrapezeSteppedLipShelfHeight(plant, hasTrapezeConstantThickness)
 
 	projectCurve := func(srcCurve []vector3, planeHeight float64, dy float64) []vector3 {
 		var projCurve []vector3
@@ -1124,7 +1126,36 @@ func emitVaseTrapezeFacets(
 			}
 		}
 
-		if hasLip {
+		cInnerBot := cInnerP2
+		if hasRingBottom {
+			cInnerBot = cInnerPlancher
+		}
+
+		var cInnerWallStepBot []vector3
+		var innerCollarRows [][]vector3
+		var innerStepOffs, topOffs []float64
+		if hasLip && isSteppedLip {
+			var cWallLipBot []vector3
+			var collarRows [][]vector3
+			cWallLipBot, collarRows, cInnerWallStepBot, innerCollarRows, innerStepOffs, topOffs = computeVaseTrapezeSteppedLipGridVec3(
+				cOuterWallBot, cOuterP1, cOuterStraightP2, cOuterUncarvedP1,
+				cInnerBot, cInnerP1, cInnerStraightP2, cInnerUncarvedP1,
+				p2H, ringHeight, 0.0, lipHeight, lipWidth, stepShelfH, sWall, isCurvedWall, ringDeltaR, ringDeltaR,
+			)
+			cLipBot := collarRows[0]
+			cLipTop := collarRows[len(collarRows)-1]
+			cInnerLipTop := innerCollarRows[len(innerCollarRows)-1]
+			// 1. Plane 1 annular face (top of constant-thickness stepped wall, normal +Y)
+			emitQuadStripFacets(emit, cLipTop, cInnerLipTop)
+			// 2a. Outer lip collar band (normal +r)
+			for s := range len(collarRows) - 1 {
+				emitQuadStripFacets(emit, collarRows[s], collarRows[s+1])
+			}
+			// 2b. Lip horizontal underside step (normal -Y)
+			emitQuadStripFacets(emit, cWallLipBot, cLipBot)
+			// 2c. Lower outer wall of ring (normal +r)
+			writeSubdividedWallSTL(cOuterWallBot, cWallLipBot, cOuterStraightP2, cOuterUncarvedP1, ringHeight, p2H, ringDeltaR, true, false)
+		} else if hasLip {
 			cWallLipBot, collarRows := computeVaseTrapezeLipGridVec3(
 				cOuterWallBot, cOuterP1, cOuterStraightP2, cOuterUncarvedP1,
 				p2H, ringHeight, 0.0, lipHeight, lipWidth, sWall, isCurvedWall, ringDeltaR,
@@ -1149,8 +1180,62 @@ func emitVaseTrapezeFacets(
 		}
 
 		if hasRingBottom {
-			// 3. Inner wall of ring down to plancher (normal -r), with optional recessed fill-level V-groove
-			if yFillLocal, grooveDepth, grooveHalfH, hasFillLine := ComputeVaseTrapezeFillLevelLineParams(
+			// 3. Inner wall of ring down to plancher (normal -r), with optional stepped collar & recessed fill-level V-groove
+			if hasLip && isSteppedLip && len(innerCollarRows) >= 2 {
+				cInnerStepOut := innerCollarRows[0]
+				cInnerLipTop := innerCollarRows[len(innerCollarRows)-1]
+				yFillLocal, grooveDepth, grooveHalfH, hasFillLine := ComputeVaseTrapezeFillLevelLineParams(
+					plant, p1H, p2H, hRingBottom, hasTrapezeConstantThickness,
+				)
+				grooveBand := 0
+				if hasFillLine {
+					_, ibY, _ := unpackVec3Coords(cInnerPlancher)
+					_, iwsY, _ := unpackVec3Coords(cInnerWallStepBot)
+					_, isoY, _ := unpackVec3Coords(cInnerStepOut)
+					_, iltY, _ := unpackVec3Coords(cInnerLipTop)
+					grooveBand = ClassifyVaseTrapezeSteppedInnerFillGrooveBand(ibY, iwsY, isoY, iltY, yFillLocal, grooveHalfH)
+				}
+				yContact := p1H - deltaYContact
+				if grooveBand == 2 {
+					lowerRows, grooveRows, upperRows, _ := computeInnerFillGrooveGridWithStepOffsetsVec3(
+						plant,
+						cInnerStepOut, cInnerLipTop, cInnerStraightP2, cInnerUncarvedP1, cOuterStraightP2, cOuterUncarvedP1,
+						innerStepOffs, topOffs,
+						p2H, ringHeight, 0.0, yContact, yFillLocal, grooveDepth, grooveHalfH, sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
+					)
+					for s := range len(lowerRows) - 1 {
+						emitQuadStripFacets(emit, lowerRows[s+1], lowerRows[s])
+					}
+					emitQuadStripFacets(emit, grooveRows[1], grooveRows[0])
+					emitQuadStripFacets(emit, grooveRows[2], grooveRows[1])
+					for s := range len(upperRows) - 1 {
+						emitQuadStripFacets(emit, upperRows[s+1], upperRows[s])
+					}
+				} else {
+					for s := range len(innerCollarRows) - 1 {
+						emitQuadStripFacets(emit, innerCollarRows[s+1], innerCollarRows[s])
+					}
+				}
+				// Inner horizontal step shelf (normal +Y)
+				emitQuadStripFacets(emit, cInnerStepOut, cInnerWallStepBot)
+				if grooveBand == 1 {
+					lowerRows, grooveRows, upperRows, _ := computeInnerFillGrooveGridVec3(
+						plant,
+						cInnerPlancher, cInnerWallStepBot, cInnerStraightP2, cInnerUncarvedP1, cOuterStraightP2, cOuterUncarvedP1,
+						p2H, ringHeight, 0.0, yContact, yFillLocal, grooveDepth, grooveHalfH, sWall, isCurvedWall, hasTrapezeConstantThickness, ringDeltaR,
+					)
+					for s := range len(lowerRows) - 1 {
+						emitQuadStripFacets(emit, lowerRows[s+1], lowerRows[s])
+					}
+					emitQuadStripFacets(emit, grooveRows[1], grooveRows[0])
+					emitQuadStripFacets(emit, grooveRows[2], grooveRows[1])
+					for s := range len(upperRows) - 1 {
+						emitQuadStripFacets(emit, upperRows[s+1], upperRows[s])
+					}
+				} else {
+					writeSubdividedWallSTL(cInnerPlancher, cInnerWallStepBot, cInnerStraightP2, cInnerUncarvedP1, ringHeight, p2H, ringDeltaR, true, true)
+				}
+			} else if yFillLocal, grooveDepth, grooveHalfH, hasFillLine := ComputeVaseTrapezeFillLevelLineParams(
 				plant, p1H, p2H, hRingBottom, hasTrapezeConstantThickness,
 			); hasFillLine {
 				yContact := p1H - deltaYContact
@@ -1219,7 +1304,15 @@ func emitVaseTrapezeFacets(
 			}
 		} else {
 			// 3. Inner wall of ring (normal -r)
-			writeSubdividedWallSTL(cInnerP2, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, ringHeight, p2H, ringDeltaR, true, true)
+			if hasLip && isSteppedLip && len(innerCollarRows) >= 2 {
+				for s := range len(innerCollarRows) - 1 {
+					emitQuadStripFacets(emit, innerCollarRows[s+1], innerCollarRows[s])
+				}
+				emitQuadStripFacets(emit, innerCollarRows[0], cInnerWallStepBot)
+				writeSubdividedWallSTL(cInnerP2, cInnerWallStepBot, cInnerStraightP2, cInnerUncarvedP1, ringHeight, p2H, ringDeltaR, true, true)
+			} else {
+				writeSubdividedWallSTL(cInnerP2, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, ringHeight, p2H, ringDeltaR, true, true)
+			}
 			// 4. Close Plane 2 annular face (bottom of ring, normal -Y)
 			emitQuadStripFacets(emit, cInnerP2, cOuterP2)
 		}
@@ -1239,7 +1332,33 @@ func emitVaseTrapezeFacets(
 	cOuterP1 := computeCarvedOutCurve(cOuterUncarvedP1, cOuterStraightP2, carvedParam, baseOuterDeltaR)
 	cInnerP1 := computeCarvedOutCurve(cInnerUncarvedP1, cInnerStraightP2, carvedParam, baseInnerDeltaR)
 
-	if hasLip {
+	if hasLip && isSteppedLip {
+		cWallLipBot, collarRows, cInnerWallStepBot, innerCollarRows, _, _ := computeVaseTrapezeSteppedLipGridVec3(
+			cOuterP2, cOuterP1, cOuterStraightP2, cOuterUncarvedP1,
+			cInnerP2, cInnerP1, cInnerStraightP2, cInnerUncarvedP1,
+			pBottomH, ringHeight, 0.0, lipHeight, lipWidth, stepShelfH, sWall, isCurvedWall, baseOuterDeltaR, baseInnerDeltaR,
+		)
+		cLipBot := collarRows[0]
+		cLipTop := collarRows[len(collarRows)-1]
+		cInnerStepOut := innerCollarRows[0]
+		cInnerLipTop := innerCollarRows[len(innerCollarRows)-1]
+		// 1. Plane 1 annular face (top of constant-thickness stepped wall, normal +Y)
+		emitQuadStripFacets(emit, cLipTop, cInnerLipTop)
+		// 2a. Outer lip collar band of Ring 0 (normal +r)
+		for s := range len(collarRows) - 1 {
+			emitQuadStripFacets(emit, collarRows[s], collarRows[s+1])
+		}
+		// 2b. Lip horizontal underside step of Ring 0 (normal -Y)
+		emitQuadStripFacets(emit, cWallLipBot, cLipBot)
+		// 2c. Lower outer wall of Ring 0 (normal +r)
+		writeSubdividedWallSTL(cOuterP2, cWallLipBot, cOuterStraightP2, cOuterUncarvedP1, ringHeight, pBottomH, baseOuterDeltaR, false, false)
+		// 3. Stepped inner wall of Ring 0 (normal -r and +Y on shelf)
+		for s := range len(innerCollarRows) - 1 {
+			emitQuadStripFacets(emit, innerCollarRows[s+1], innerCollarRows[s])
+		}
+		emitQuadStripFacets(emit, cInnerStepOut, cInnerWallStepBot)
+		writeSubdividedWallSTL(cInnerP2, cInnerWallStepBot, cInnerStraightP2, cInnerUncarvedP1, ringHeight, pBottomH, baseInnerDeltaR, false, true)
+	} else if hasLip {
 		cWallLipBot, collarRows := computeVaseTrapezeLipGridVec3(
 			cOuterP2, cOuterP1, cOuterStraightP2, cOuterUncarvedP1,
 			pBottomH, ringHeight, 0.0, lipHeight, lipWidth, sWall, isCurvedWall, baseOuterDeltaR,
@@ -1256,14 +1375,16 @@ func emitVaseTrapezeFacets(
 		emitQuadStripFacets(emit, cWallLipBot, cLipBot)
 		// 2c. Lower outer wall of Ring 0 (normal +r)
 		writeSubdividedWallSTL(cOuterP2, cWallLipBot, cOuterStraightP2, cOuterUncarvedP1, ringHeight, pBottomH, baseOuterDeltaR, false, false)
+		// 3. Inner wall of Ring 0 (normal -r)
+		writeSubdividedWallSTL(cInnerP2, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, ringHeight, pBottomH, baseInnerDeltaR, false, true)
 	} else {
 		// 1. Plane 1 annular face (top of ring, normal +Y)
 		emitQuadStripFacets(emit, cOuterP1, cInnerP1)
 		// 2. Outer wall of Ring 0 (normal +r)
 		writeSubdividedWallSTL(cOuterP2, cOuterP1, cOuterStraightP2, cOuterUncarvedP1, ringHeight, pBottomH, baseOuterDeltaR, false, false)
+		// 3. Inner wall of Ring 0 (normal -r)
+		writeSubdividedWallSTL(cInnerP2, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, ringHeight, pBottomH, baseInnerDeltaR, false, true)
 	}
-	// 3. Inner wall of Ring 0 (normal -r)
-	writeSubdividedWallSTL(cInnerP2, cInnerP1, cInnerStraightP2, cInnerUncarvedP1, ringHeight, pBottomH, baseInnerDeltaR, false, true)
 
 	// Base plate connected seamlessly at Plane 2 (cOuterP2 and cInnerP2)
 	hPlancher := basePlateHeight

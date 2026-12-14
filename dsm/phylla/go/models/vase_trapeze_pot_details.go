@@ -355,6 +355,77 @@ func ComputeVaseTrapezeInnerFillGrooveGrid(
 	upperX, upperY, upperZ [][]float64,
 	grooveFades []float64,
 ) {
+	return ComputeVaseTrapezeInnerFillGrooveGridWithStepOffsets(
+		plant,
+		cInBotX, cInBotY, cInBotZ,
+		cInTopX, cInTopY, cInTopZ,
+		cInStBotX, cInStBotZ, cInStTopX, cInStTopZ,
+		cOutStBotX, cOutStBotZ, cOutStTopX, cOutStTopZ,
+		nil, nil,
+		p2H, ringHeight, dy, yContactGlobal,
+		yFillLocal, grooveDepth, grooveHalfH,
+		sWall, isCurvedWall, hasConstantThickness, ringDeltaR,
+	)
+}
+
+// ClassifyVaseTrapezeSteppedInnerFillGrooveBand determines which vertical inner wall band
+// of a stepped-lip VaseTrapeze pot should host the interior soil fill-level V-groove:
+//   - 2: upper stepped inner collar [cInnerStepOut .. cInnerLipTop]
+//   - 1: lower unstepped inner wall [cInnerPlancher .. cInnerWallStepBot]
+//   - 0: groove overlaps the horizontal inner step corner (skip groove to keep crisp step)
+func ClassifyVaseTrapezeSteppedInnerFillGrooveBand(
+	cInnerBotY, cInnerWallStepBotY, cInnerStepOutY, cInnerLipTopY []float64,
+	yFillGlobal, grooveHalfH float64,
+) int {
+	M := min(len(cInnerBotY), len(cInnerWallStepBotY), len(cInnerStepOutY), len(cInnerLipTopY))
+	if M == 0 || grooveHalfH <= 1e-9 {
+		return 0
+	}
+	var sumBot, sumStepLo, sumStepHi, sumTop float64
+	for i := range M {
+		sumBot += cInnerBotY[i]
+		sumStepLo += cInnerWallStepBotY[i]
+		sumStepHi += cInnerStepOutY[i]
+		sumTop += cInnerLipTopY[i]
+	}
+	invM := 1.0 / float64(M)
+	yBotMean := sumBot * invM
+	yStepLoMean := sumStepLo * invM
+	yStepHiMean := sumStepHi * invM
+	yTopMean := sumTop * invM
+	margin := 2.2 * grooveHalfH
+
+	if yFillGlobal >= yStepHiMean+margin && yFillGlobal <= yTopMean-margin {
+		return 2
+	}
+	if yFillGlobal >= yBotMean+margin && yFillGlobal <= yStepLoMean-margin {
+		return 1
+	}
+	return 0
+}
+
+// ComputeVaseTrapezeInnerFillGrooveGridWithStepOffsets generalizes ComputeVaseTrapezeInnerFillGrooveGrid
+// to support optional linear radial step offsets (stepBotOffs at cInBotY -> stepTopOffs at cInTopY)
+// when placing the soil fill-level V-groove on the stepped upper inner collar of a moulded plastic pot.
+func ComputeVaseTrapezeInnerFillGrooveGridWithStepOffsets(
+	plant *PlantAbstract,
+	cInBotX, cInBotY, cInBotZ []float64,
+	cInTopX, cInTopY, cInTopZ []float64,
+	cInStBotX, cInStBotZ, cInStTopX, cInStTopZ []float64,
+	cOutStBotX, cOutStBotZ, cOutStTopX, cOutStTopZ []float64,
+	stepBotOffs, stepTopOffs []float64,
+	p2H, ringHeight, dy, yContactGlobal float64,
+	yFillLocal, grooveDepth, grooveHalfH float64,
+	sWall int,
+	isCurvedWall bool,
+	hasConstantThickness bool,
+	ringDeltaR func(float64) float64,
+) (
+	lowerX, lowerY, lowerZ [][]float64,
+	grooveX, grooveY, grooveZ [][]float64,
+	upperX, upperY, upperZ [][]float64,
+	grooveFades []float64,
+) {
 	M := min(
 		len(cInBotX), len(cInBotY), len(cInBotZ),
 		len(cInTopX), len(cInTopY), len(cInTopZ),
@@ -364,6 +435,7 @@ func ComputeVaseTrapezeInnerFillGrooveGrid(
 	if M < 3 {
 		return
 	}
+	hasStepOff := len(stepBotOffs) >= M && len(stepTopOffs) >= M
 
 	horizFades := ComputeVaseTrapezeFillLineAzimuthalFades(
 		plant,
@@ -379,6 +451,18 @@ func ComputeVaseTrapezeInnerFillGrooveGrid(
 		sUpper = max(1, sWall-sLower)
 	}
 
+	stepOffAt := func(i int, yGlobal float64) float64 {
+		if !hasStepOff {
+			return 0.0
+		}
+		span := cInTopY[i] - cInBotY[i]
+		t := 0.0
+		if math.Abs(span) > 1e-9 {
+			t = math.Max(0.0, math.Min(1.0, (yGlobal-cInBotY[i])/span))
+		}
+		return (1.0-t)*stepBotOffs[i] + t*stepTopOffs[i]
+	}
+
 	evalInnerWall := func(i int, yGlobal float64) (float64, float64, float64) {
 		u := 0.0
 		if math.Abs(ringHeight) > 1e-9 {
@@ -386,8 +470,12 @@ func ComputeVaseTrapezeInnerFillGrooveGrid(
 		}
 		sx := (1.0-u)*cInStBotX[i] + u*cInStTopX[i]
 		sz := (1.0-u)*cInStBotZ[i] + u*cInStTopZ[i]
+		dr := stepOffAt(i, yGlobal)
 		if isCurvedWall && ringDeltaR != nil {
-			return OffsetRadialPoint(sx, yGlobal, sz, ringDeltaR(yGlobal-dy))
+			dr += ringDeltaR(yGlobal - dy)
+		}
+		if math.Abs(dr) > 1e-12 {
+			return OffsetRadialPoint(sx, yGlobal, sz, dr)
 		}
 		return sx, yGlobal, sz
 	}
@@ -399,8 +487,12 @@ func ComputeVaseTrapezeInnerFillGrooveGrid(
 		}
 		sx := (1.0-u)*cOutStBotX[i] + u*cOutStTopX[i]
 		sz := (1.0-u)*cOutStBotZ[i] + u*cOutStTopZ[i]
+		dr := stepOffAt(i, yGlobal)
 		if isCurvedWall && ringDeltaR != nil {
-			return OffsetRadialPoint(sx, yGlobal, sz, ringDeltaR(yGlobal-dy))
+			dr += ringDeltaR(yGlobal - dy)
+		}
+		if math.Abs(dr) > 1e-12 {
+			return OffsetRadialPoint(sx, yGlobal, sz, dr)
 		}
 		return sx, yGlobal, sz
 	}
@@ -981,6 +1073,27 @@ func computeInnerFillGrooveGridVec3(
 	hasConstantThickness bool,
 	ringDeltaR func(float64) float64,
 ) (lowerRows, grooveRows, upperRows [][]vector3, grooveFades []float64) {
+	return computeInnerFillGrooveGridWithStepOffsetsVec3(
+		plant,
+		cInBot, cInTop, cInStBot, cInStTop, cOutStBot, cOutStTop,
+		nil, nil,
+		p2H, ringHeight, dy, yContactGlobal,
+		yFillLocal, grooveDepth, grooveHalfH,
+		sWall, isCurvedWall, hasConstantThickness, ringDeltaR,
+	)
+}
+
+func computeInnerFillGrooveGridWithStepOffsetsVec3(
+	plant *PlantAbstract,
+	cInBot, cInTop, cInStBot, cInStTop, cOutStBot, cOutStTop []vector3,
+	stepBotOffs, stepTopOffs []float64,
+	p2H, ringHeight, dy, yContactGlobal float64,
+	yFillLocal, grooveDepth, grooveHalfH float64,
+	sWall int,
+	isCurvedWall bool,
+	hasConstantThickness bool,
+	ringDeltaR func(float64) float64,
+) (lowerRows, grooveRows, upperRows [][]vector3, grooveFades []float64) {
 	ibX, ibY, ibZ := unpackVec3Coords(cInBot)
 	itX, itY, itZ := unpackVec3Coords(cInTop)
 	isbX, _, isbZ := unpackVec3Coords(cInStBot)
@@ -988,12 +1101,13 @@ func computeInnerFillGrooveGridVec3(
 	osbX, _, osbZ := unpackVec3Coords(cOutStBot)
 	ostX, _, ostZ := unpackVec3Coords(cOutStTop)
 
-	lx, ly, lz, gx, gy, gz, ux, uy, uz, fades := ComputeVaseTrapezeInnerFillGrooveGrid(
+	lx, ly, lz, gx, gy, gz, ux, uy, uz, fades := ComputeVaseTrapezeInnerFillGrooveGridWithStepOffsets(
 		plant,
 		ibX, ibY, ibZ,
 		itX, itY, itZ,
 		isbX, isbZ, istX, istZ,
 		osbX, osbZ, ostX, ostZ,
+		stepBotOffs, stepTopOffs,
 		p2H, ringHeight, dy, yContactGlobal,
 		yFillLocal, grooveDepth, grooveHalfH,
 		sWall, isCurvedWall, hasConstantThickness, ringDeltaR,

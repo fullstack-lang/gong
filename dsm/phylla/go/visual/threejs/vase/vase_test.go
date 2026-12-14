@@ -2781,3 +2781,196 @@ func TestTelescopicStoolHorizontalRingsHolesAndWatertightSTLs(t *testing.T) {
 			maxTopY, seatSupportVerts)
 	}
 }
+
+func TestVaseTrapezeSteppedPlasticLip(t *testing.T) {
+	stagePath := filepath.Join("..", "..", "..", "cmd", "phylla", "data", "stage.go")
+	stage := models.NewStage("test_stepped_plastic_lip")
+	if err := stage.ParseAstFile(stagePath, true); err != nil {
+		t.Fatalf("failed to parse stage.go: %v", err)
+	}
+	stage.ComputeReverseMaps()
+	stage.ComputeInstancesNb()
+	stage.ComputeReferenceAndOrders()
+
+	var targetPlant *models.PlantAbstract
+	for plant := range stage.PlantAbstracts {
+		if plant.Name == "Plastic Flower Pot" {
+			plant.IsSelected = true
+			plant.CurrentView = models.VIEW_VASE_TRAPEZE_3D
+			targetPlant = plant
+		} else {
+			plant.IsSelected = false
+		}
+	}
+	if targetPlant == nil || targetPlant.TubeVaseAbstract == nil {
+		t.Fatalf("Plastic Flower Pot not found in stage.go")
+	}
+	vase := targetPlant.TubeVaseAbstract
+	if !vase.HasLip || !vase.IsSteppedLip {
+		t.Fatalf("expected HasLip=true and IsSteppedLip=true on Plastic Flower Pot")
+	}
+
+	for _, d := range targetPlant.TubeVase3DDiagrams {
+		d.IsChecked = true
+		d.IsHiddenTiledFloor3DShape = true
+		d.IsHiddenVaseTrapezeRingShape = false
+		d.IsHiddenCarvedOutVaseTrapezeRingShape = false
+		d.IsHiddenStackOfRotatedCarvedOutVaseTrapezeRingsShape = false
+		d.IsHiddenVaseTrapezeBasePlateShape = false
+	}
+
+	buildScene := func() map[string]*threejs.Mesh {
+		stager := models.NewStagerForTest(stage)
+		stager.EnforceSemanticForTest()
+		stager.SetCurrentPlant(targetPlant)
+		threejsStage := threejs.NewStage("threejs_stepped_plastic")
+		stager.SetThreejsStage(threejsStage)
+		updater := NewThreeJSStageUpdater()
+		updater.UpdateThreeJSStage(stager)
+
+		meshes := make(map[string]*threejs.Mesh)
+		for m := range threejsStage.Meshs {
+			meshes[m.Name] = m
+		}
+		return meshes
+	}
+
+	meanRadiusContaining := func(m *threejs.Mesh, substr string) (meanR, meanY float64, count int) {
+		if m == nil || m.BufferGeometry == nil {
+			return 0, 0, 0
+		}
+		for _, v := range m.BufferGeometry.Vertices {
+			if strings.Contains(v.Name, substr) {
+				meanR += math.Hypot(v.X, v.Z)
+				meanY += v.Y
+				count++
+			}
+		}
+		if count > 0 {
+			meanR /= float64(count)
+			meanY /= float64(count)
+		}
+		return meanR, meanY, count
+	}
+
+	// 1. Compare clay-style thickened collar (IsSteppedLip=false) vs plastic stepped lip (IsSteppedLip=true)
+	vase.IsSteppedLip = false
+	sceneThickLip := buildScene()
+	thickBase := sceneThickLip["Plastic Flower Pot Vase Trapeze Base Plate Mesh"]
+	thickInTopR, _, nThickIn := meanRadiusContaining(thickBase, "Cap Inner Top ")
+	thickOutTopR, _, _ := meanRadiusContaining(thickBase, "Cap Outer Top ")
+
+	vase.IsSteppedLip = true
+	sceneStepped := buildScene()
+	steppedBase := sceneStepped["Plastic Flower Pot Vase Trapeze Base Plate Mesh"]
+	steppedRing := sceneStepped["Plastic Flower Pot Vase Trapeze Ring Mesh"]
+	steppedH1 := sceneStepped["Plastic Flower Pot Stack Of Rotated Carved Out Vase Trapeze Rings h1 Mesh"]
+	steppedH2 := sceneStepped["Plastic Flower Pot Stack Of Rotated Carved Out Vase Trapeze Rings h2 Mesh"]
+	if steppedBase == nil || steppedRing == nil || steppedH1 == nil || steppedH2 == nil {
+		t.Fatalf("missing expected stepped plastic meshes in ThreeJS scene")
+	}
+
+	steppedInTopR, _, nStepIn := meanRadiusContaining(steppedBase, "Cap Inner Top ")
+	steppedOutTopR, _, _ := meanRadiusContaining(steppedBase, "Cap Outer Top ")
+	if nThickIn == 0 || nStepIn == 0 {
+		t.Fatalf("expected Cap Inner Top vertices on Base Plate")
+	}
+
+	// Outer rim radius stays widened by LipWidth, while inner rim radius ALSO steps outward by LipWidth
+	// so top rim radial thickness shrinks from (wall + lipWidth) back to uniform wall thickness!
+	sideLen := targetPlant.RhombusSideLength
+	if math.Abs(steppedOutTopR-thickOutTopR) > 1e-3 {
+		t.Errorf("expected outer rim radius unchanged between clay and stepped plastic lip (%.3f vs %.3f)", thickOutTopR, steppedOutTopR)
+	}
+	if !(steppedInTopR > thickInTopR+vase.LipWidth*sideLen-0.5) {
+		t.Errorf("expected stepped plastic inner rim radius to step outward by ~LipWidth*side (%.2f -> %.2f)",
+			thickInTopR, steppedInTopR)
+	}
+	thickRimSpan := thickOutTopR - thickInTopR
+	steppedRimSpan := steppedOutTopR - steppedInTopR
+	if math.Abs((thickRimSpan-steppedRimSpan)-(steppedInTopR-thickInTopR)) > 1e-3 {
+		t.Errorf("expected top rim radial span to drop from thickened %.2f mm to uniform wall %.2f mm", thickRimSpan, steppedRimSpan)
+	}
+
+	// 2. Verify stacked upper pot (h2) rests its horizontal step underside flush on lower pot (h1) top rim!
+	_, h1TopY, nH1Top := meanRadiusContaining(steppedH1, "Plane 1 Face ")
+	_, h2UnderY, nH2Under := meanRadiusContaining(steppedH2, "Lip Underside Face ")
+	if nH1Top == 0 || nH2Under == 0 {
+		t.Fatalf("missing Plane 1 Face (%d) or Lip Underside Face (%d) vertices", nH1Top, nH2Under)
+	}
+	if math.Abs(h2UnderY-h1TopY) > 1e-4 {
+		t.Errorf("expected Ring h2 horizontal step underside (Y=%.4f) to rest flush on Ring h1 top rim (Y=%.4f)",
+			h2UnderY, h1TopY)
+	}
+
+	// Verify Ring h2 bottom stays strictly above Ring h1 interior horizontal step shelf (zero inner ledge collision!)
+	_, h1InnerStepY, nH1InStep := meanRadiusContaining(steppedH1, "Inner Lip Step Face ")
+	h2MinY := math.MaxFloat64
+	for _, v := range steppedH2.BufferGeometry.Vertices {
+		if v.Y < h2MinY {
+			h2MinY = v.Y
+		}
+	}
+	if nH1InStep == 0 {
+		t.Fatalf("missing Inner Lip Step Face vertices on Ring h1")
+	}
+	if !(h2MinY > h1InnerStepY+2.0) {
+		t.Errorf("expected Ring h2 bottom (Y=%.2f) to clear above Ring h1 interior step shelf (Y=%.2f)",
+			h2MinY, h1InnerStepY)
+	}
+
+	// 3. Verify normal directions of Inner Lip Step Face (+Y) and Lip Underside Face (-Y)
+	verts := steppedRing.BufferGeometry.Vertices
+	var nOuterUnder, nInnerStep, nTopFace int
+	for _, f := range steppedRing.BufferGeometry.Faces {
+		v1, v2, v3 := verts[f.V1], verts[f.V2], verts[f.V3]
+		ux, uy, uz := v2.X-v1.X, v2.Y-v1.Y, v2.Z-v1.Z
+		wx, wy, wz := v3.X-v1.X, v3.Y-v1.Y, v3.Z-v1.Z
+		nx := uy*wz - uz*wy
+		ny := uz*wx - ux*wz
+		nz := ux*wy - uy*wx
+		nLen := math.Sqrt(nx*nx + ny*ny + nz*nz)
+		if nLen < 1e-9 {
+			t.Fatalf("degenerate triangle %q on stepped plastic ring", f.Name)
+		}
+		ny /= nLen
+		switch {
+		case strings.Contains(f.Name, "Lip Underside Face"):
+			nOuterUnder++
+			if ny > -0.95 {
+				t.Fatalf("expected downward normal ny < -0.95 on %q, got %.4f", f.Name, ny)
+			}
+		case strings.Contains(f.Name, "Inner Lip Step Face"):
+			nInnerStep++
+			if ny < 0.95 {
+				t.Fatalf("expected upward normal ny > 0.95 on %q, got %.4f", f.Name, ny)
+			}
+		case strings.Contains(f.Name, "Plane 1 Face"):
+			nTopFace++
+			if ny < 0.95 {
+				t.Fatalf("expected upward normal ny > 0.95 on %q, got %.4f", f.Name, ny)
+			}
+		}
+	}
+	if nOuterUnder == 0 || nInnerStep == 0 || nTopFace == 0 {
+		t.Errorf("expected non-zero face counts (outerUnder=%d innerStep=%d top=%d)", nOuterUnder, nInnerStep, nTopFace)
+	}
+
+	// 4. Watertight 2-manifold STL & GLB verification across curved, straight, closed-bottom, open-ring, and BaseAndFirstRing
+	assertWatertightASCIISTL(t, "PlasticPot_OneRingSTL(Closed,Curved)", models.GenerateVaseTrapezeOneRingSTL(targetPlant), true)
+	assertWatertightASCIISTL(t, "PlasticPot_BaseAndFirstRingSTL(Curved)", models.GenerateVaseTrapezeBaseAndFirstRingSTL(targetPlant), false)
+
+	vase.HasRingBottom = false
+	assertWatertightASCIISTL(t, "PlasticPot_OneRingSTL(Open,Curved)", models.GenerateVaseTrapezeOneRingSTL(targetPlant), true)
+	vase.HasRingBottom = true
+
+	vase.HasCurvedWall = false
+	assertWatertightASCIISTL(t, "PlasticPot_OneRingSTL(Closed,Straight)", models.GenerateVaseTrapezeOneRingSTL(targetPlant), true)
+	assertWatertightASCIISTL(t, "PlasticPot_BaseAndFirstRingSTL(Straight)", models.GenerateVaseTrapezeBaseAndFirstRingSTL(targetPlant), false)
+	vase.HasCurvedWall = true
+
+	glbBytes := models.GenerateVaseTrapezeGLB(targetPlant)
+	if len(glbBytes) < 1000 || string(glbBytes[:4]) != "glTF" {
+		t.Errorf("expected valid GLB payload for Plastic Flower Pot, got len=%d", len(glbBytes))
+	}
+}

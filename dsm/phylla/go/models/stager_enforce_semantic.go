@@ -80,16 +80,25 @@ func (stager *Stager) logVaseTrapezeUnoccupiedInteriorSurfaceProportion() bool {
 		if !m.hasRingBottom {
 			potNote = ", open ring (no bottom)"
 		}
+		matLabel := "terracotta"
+		if m.isSteppedLip {
+			matLabel = "moulded plastic"
+		}
 		stager.logAndNotify(fmt.Sprintf(
-			"Plant %s: pot weight (terracotta %.2f g/cm³) : %.2f kg [solid: %.2f cm³ (%.2f L), Øout: %.1f mm, H: %.1f mm%s]",
-			plant.Name, StandardTerracottaDensityGPerCm3, m.weightKg,
+			"Plant %s: pot weight (%s %.2f g/cm³) : %.2f kg [solid: %.2f cm³ (%.2f L), Øout: %.1f mm, H: %.1f mm%s]",
+			plant.Name, matLabel, m.densityGPerCm3, m.weightKg,
 			m.solidVolumeCm3, m.solidVolumeCm3/1000.0, m.outerRimDiamMM, m.potHeightMM, potNote,
 		))
 
 		lipDetail := fmt.Sprintf("wall only: %.2f mm (std wall: %.2f mm), HasLip=false", m.wallThickMM, m.stdWallThickMM)
 		if m.hasLip {
-			lipDetail = fmt.Sprintf("wall: %.2f + lip: %.2f mm (std wall: %.2f mm), collarH: %.1f mm",
-				m.wallThickMM, m.lipOverhangMM, m.stdWallThickMM, m.lipCollarHeightMM)
+			if m.isSteppedLip {
+				lipDetail = fmt.Sprintf("stepped uniform wall: %.2f mm, step: +%.2f mm (std wall: %.2f mm), collarH: %.1f mm",
+					m.wallThickMM, m.lipOverhangMM, m.stdWallThickMM, m.lipCollarHeightMM)
+			} else {
+				lipDetail = fmt.Sprintf("wall: %.2f + lip: %.2f mm (std wall: %.2f mm), collarH: %.1f mm",
+					m.wallThickMM, m.lipOverhangMM, m.stdWallThickMM, m.lipCollarHeightMM)
+			}
 		}
 		stager.logAndNotify(fmt.Sprintf(
 			"Plant %s: lip thickness : %.2f mm vs %.2f mm std (%+.2f mm, %+.1f%%) [%s]",

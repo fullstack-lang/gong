@@ -699,6 +699,8 @@ func ComputeVaseTrapezeUnrotatedStepDYs(
 	sWall := VaseTrapezeWallSubdivisions(plant)
 	isCurvedWall := IsVaseTrapezeCurvedWallActive(plant)
 	lipHeight, lipWidth, _, hasLip := VaseTrapezeLipDimensionsForMode(plant, hasConstantThickness)
+	isSteppedLip := IsVaseTrapezeSteppedLipActive(plant)
+	stepShelfH := VaseTrapezeSteppedLipShelfHeight(plant, hasConstantThickness)
 
 	var sumRBottom, sumRTop float64
 	for i := range M {
@@ -796,7 +798,7 @@ func ComputeVaseTrapezeUnrotatedStepDYs(
 	if M > 3 && math.Abs(baseBottomY[M-1]-baseBottomY[0]) < 1e-6 && math.Abs(baseTopY[M-1]-baseTopY[0]) < 1e-6 {
 		K = M - 1
 	}
-	var ringBotLipOff, ringTopLipOff, baseBotLipOff, baseTopLipOff []float64
+	var ringBotLipOff, ringInStepLipOff, ringTopLipOff, baseBotLipOff, baseInStepLipOff, baseTopLipOff []float64
 	if hasLip && K > 0 {
 		radialReps := max(vase.RadialRepetitions, 1)
 		dTh2 := 2.0 * (2.0 * math.Pi / float64(radialReps)) / float64(K)
@@ -821,30 +823,58 @@ func ComputeVaseTrapezeUnrotatedStepDYs(
 			return offs
 		}
 
+		yInBotRing := p2H
+		if hasRingBottom {
+			yInBotRing = yFloorRing
+		}
 		rRingBotLip := make([]float64, K)
+		rRingInStepLip := make([]float64, K)
 		rRingTop := make([]float64, K)
 		rBaseBotLip := make([]float64, K)
+		rBaseInStepLip := make([]float64, K)
 		rBaseTop := make([]float64, K)
 		for idx := range K {
 			cOut := 0.0
 			if rRangeOut > 1e-6 {
 				cOut = carvedParam * (rMaxOutP1 - rStOut(idx, p1H)) / rRangeOut
 			}
+			cIn := 0.0
+			if rRangeIn > 1e-6 {
+				cIn = carvedParam * (rMaxInP1 - rStIn(idx, p1H)) / rRangeIn
+			}
 			ytRing := (1.0-cOut)*p1H + cOut*yFloorRing
-			ylRing := VaseTrapezeLipBottomY(yOuterWallBotRing, ytRing, lipHeight)
+			ytInRing := (1.0-cIn)*p1H + cIn*yFloorRing
+			var ylRing, yisRing float64
+			if isSteppedLip {
+				ylRing, yisRing = VaseTrapezeSteppedLipBottomY(yOuterWallBotRing, ytRing, yInBotRing, ytInRing, lipHeight, stepShelfH)
+			} else {
+				ylRing = VaseTrapezeLipBottomY(yOuterWallBotRing, ytRing, lipHeight)
+				yisRing = ylRing
+			}
 			rRingBotLip[idx] = math.Max(0.0, rStOut(idx, ylRing)+ringDR(ylRing))
+			rRingInStepLip[idx] = math.Max(0.0, rStOut(idx, yisRing)+ringDR(yisRing))
 			rRingTop[idx] = math.Max(0.0, rStOut(idx, ytRing)+ringDR(ytRing))
 			if hasBasePlate {
 				ytBase := (1.0-cOut)*p1H + cOut*p2HBase
-				ylBase := VaseTrapezeLipBottomY(p2HBase, ytBase, lipHeight)
+				ytInBase := (1.0-cIn)*p1H + cIn*p2HBase
+				var ylBase, yisBase float64
+				if isSteppedLip {
+					ylBase, yisBase = VaseTrapezeSteppedLipBottomY(p2HBase, ytBase, p2HBase, ytInBase, lipHeight, stepShelfH)
+				} else {
+					ylBase = VaseTrapezeLipBottomY(p2HBase, ytBase, lipHeight)
+					yisBase = ylBase
+				}
 				rBaseBotLip[idx] = math.Max(0.0, rStOut(idx, ylBase)+baseOutDR(ylBase))
+				rBaseInStepLip[idx] = math.Max(0.0, rStOut(idx, yisBase)+baseOutDR(yisBase))
 				rBaseTop[idx] = math.Max(0.0, rStOut(idx, ytBase)+baseOutDR(ytBase))
 			}
 		}
 		ringBotLipOff = computeSectorLipOff(rRingBotLip)
+		ringInStepLipOff = computeSectorLipOff(rRingInStepLip)
 		ringTopLipOff = computeSectorLipOff(rRingTop)
 		if hasBasePlate {
 			baseBotLipOff = computeSectorLipOff(rBaseBotLip)
+			baseInStepLipOff = computeSectorLipOff(rBaseInStepLip)
 			baseTopLipOff = computeSectorLipOff(rBaseTop)
 		}
 	}
@@ -865,12 +895,21 @@ func ComputeVaseTrapezeUnrotatedStepDYs(
 
 		yTopOutRing := (1.0-coeffOut)*p1H + coeffOut*yFloorRing
 		yTopInRing := (1.0-coeffIn)*p1H + coeffIn*yFloorRing
+		yInBotRing := p2H
+		if hasRingBottom {
+			yInBotRing = yFloorRing
+		}
 
 		// 1. Build Standard Ring meridian polygon polyRing
 		polyRing = polyRing[:0]
 		yWallTopRing := yTopOutRing
+		yInnerStepRing := yTopInRing
 		if hasLip {
-			yWallTopRing = VaseTrapezeLipBottomY(yOuterWallBotRing, yTopOutRing, lipHeight)
+			if isSteppedLip {
+				yWallTopRing, yInnerStepRing = VaseTrapezeSteppedLipBottomY(yOuterWallBotRing, yTopOutRing, yInBotRing, yTopInRing, lipHeight, stepShelfH)
+			} else {
+				yWallTopRing = VaseTrapezeLipBottomY(yOuterWallBotRing, yTopOutRing, lipHeight)
+			}
 		}
 		if hasFootRim {
 			rFootOut := math.Max(0.0, rStOut(i, yOuterWallBotRing)+ringDR(yOuterWallBotRing)-footInsetRing)
@@ -906,19 +945,44 @@ func ComputeVaseTrapezeUnrotatedStepDYs(
 				polyRing = append(polyRing, meridianPt{r: r, y: y})
 			}
 		}
-		if hasRingBottom {
+		appendRingInnerWall := func(yBotIn float64) {
+			if isSteppedLip {
+				for s := sWall; s >= 0; s-- {
+					t := float64(s) / float64(sWall)
+					y := (1.0-t)*yInnerStepRing + t*yTopInRing
+					off := (1.0-t)*ringInStepLipOff[iMod] + t*ringTopLipOff[iMod]
+					r := math.Max(0.0, rStIn(i, y)+ringDR(y)) + off
+					polyRing = append(polyRing, meridianPt{r: r, y: y})
+				}
+				for s := sWall; s >= 0; s-- {
+					var y float64
+					if s == sWall {
+						y = yInnerStepRing
+					} else if s == 0 {
+						y = yBotIn
+					} else {
+						y = RingWallSampleY(s, sWall, yBotIn, yInnerStepRing, yContact)
+					}
+					r := math.Max(0.0, rStIn(i, y)+ringDR(y))
+					polyRing = append(polyRing, meridianPt{r: r, y: y})
+				}
+				return
+			}
 			for s := sWall; s >= 0; s-- {
 				var y float64
 				if s == sWall {
 					y = yTopInRing
 				} else if s == 0 {
-					y = yFloorRing
+					y = yBotIn
 				} else {
-					y = RingWallSampleY(s, sWall, yFloorRing, yTopInRing, yContact)
+					y = RingWallSampleY(s, sWall, yBotIn, yTopInRing, yContact)
 				}
 				r := math.Max(0.0, rStIn(i, y)+ringDR(y))
 				polyRing = append(polyRing, meridianPt{r: r, y: y})
 			}
+		}
+		if hasRingBottom {
+			appendRingInnerWall(yFloorRing)
 			if hasFootRim {
 				rRecOut := math.Max(0.0, rStOut(i, yOuterWallBotRing)+ringDR(yOuterWallBotRing)-footInsetRing-vase.FootRimWidth*sideLength)
 				polyRing = append(polyRing,
@@ -934,18 +998,7 @@ func ComputeVaseTrapezeUnrotatedStepDYs(
 				)
 			}
 		} else {
-			for s := sWall; s >= 0; s-- {
-				var y float64
-				if s == sWall {
-					y = yTopInRing
-				} else if s == 0 {
-					y = p2H
-				} else {
-					y = RingWallSampleY(s, sWall, p2H, yTopInRing, yContact)
-				}
-				r := math.Max(0.0, rStIn(i, y)+ringDR(y))
-				polyRing = append(polyRing, meridianPt{r: r, y: y})
-			}
+			appendRingInnerWall(p2H)
 		}
 
 		if stepR, ok := verticalDropInContactStep(polyRing, polyRing); ok && stepR > maxStepRing {
@@ -965,8 +1018,13 @@ func ComputeVaseTrapezeUnrotatedStepDYs(
 
 		polyBase = polyBase[:0]
 		yWallTopBase := yTopOutBase
+		yInnerStepBase := yTopInBase
 		if hasLip {
-			yWallTopBase = VaseTrapezeLipBottomY(p2HBase, yTopOutBase, lipHeight)
+			if isSteppedLip {
+				yWallTopBase, yInnerStepBase = VaseTrapezeSteppedLipBottomY(p2HBase, yTopOutBase, p2HBase, yTopInBase, lipHeight, stepShelfH)
+			} else {
+				yWallTopBase = VaseTrapezeLipBottomY(p2HBase, yTopOutBase, lipHeight)
+			}
 			for s := 0; s <= sWall; s++ {
 				var y, off float64
 				if s == 0 {
@@ -1064,18 +1122,34 @@ func ComputeVaseTrapezeUnrotatedStepDYs(
 			})
 		}
 
-		for rw := sWall; rw >= 0; rw-- {
-			var iy float64
-			if rw == sWall {
-				iy = p2HBase
-			} else if rw == 0 {
-				iy = yTopInBase
-			} else {
+		if isSteppedLip {
+			for rw := sWall; rw >= 0; rw-- {
 				tIn := float64(rw) / float64(sWall)
-				iy = (1.0-tIn)*yTopInBase + tIn*p2HBase
+				iy := (1.0-tIn)*yInnerStepBase + tIn*p2HBase
+				ir := math.Max(0.0, rStIn(i, iy)+baseInDR(iy))
+				polyBase = append(polyBase, meridianPt{r: ir, y: iy})
 			}
-			ir := math.Max(0.0, rStIn(i, iy)+baseInDR(iy))
-			polyBase = append(polyBase, meridianPt{r: ir, y: iy})
+			for rw := 0; rw <= sWall; rw++ {
+				tIn := float64(rw) / float64(sWall)
+				iy := (1.0-tIn)*yInnerStepBase + tIn*yTopInBase
+				off := (1.0-tIn)*baseInStepLipOff[iMod] + tIn*baseTopLipOff[iMod]
+				ir := math.Max(0.0, rStIn(i, iy)+baseInDR(iy)) + off
+				polyBase = append(polyBase, meridianPt{r: ir, y: iy})
+			}
+		} else {
+			for rw := sWall; rw >= 0; rw-- {
+				var iy float64
+				if rw == sWall {
+					iy = p2HBase
+				} else if rw == 0 {
+					iy = yTopInBase
+				} else {
+					tIn := float64(rw) / float64(sWall)
+					iy = (1.0-tIn)*yTopInBase + tIn*p2HBase
+				}
+				ir := math.Max(0.0, rStIn(i, iy)+baseInDR(iy))
+				polyBase = append(polyBase, meridianPt{r: ir, y: iy})
+			}
 		}
 
 		if stepB, ok := verticalDropInContactStep(polyBase, polyRing); ok && stepB > maxStepBase {

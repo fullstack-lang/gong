@@ -6215,6 +6215,11 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsSteppedLip"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "LipHeight"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -6575,6 +6580,12 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "HasLip"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.HasLip}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsSteppedLip"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsSteppedLip}
 			row.Cells = append(row.Cells, cell)
 		}
 
