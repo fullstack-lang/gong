@@ -4766,6 +4766,16 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenCarvingTetons3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenCarvingTrunk3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTiledFloor3DShape"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -4952,6 +4962,18 @@ func updateStageSetTable_Stool3DDiagram_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsHiddenRotatedSeatAndLegs3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenRotatedSeatAndLegs3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenCarvingTetons3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenCarvingTetons3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenCarvingTrunk3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenCarvingTrunk3DShape}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -7653,6 +7675,21 @@ func updateStageSetTable_StoolAbstract_StoolStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "CarvingSeparationRatio"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "HasCarvingTetons"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "TetonDiameterRatio"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> StoolAbstract"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -7792,6 +7829,24 @@ func updateStageSetTable_StoolAbstract_StoolStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsLegsReachTop"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsLegsReachTop}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "CarvingSeparationRatio"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.CarvingSeparationRatio)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "HasCarvingTetons"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.HasCarvingTetons}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "TetonDiameterRatio"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.TetonDiameterRatio)}
 			row.Cells = append(row.Cells, cell)
 		}
 

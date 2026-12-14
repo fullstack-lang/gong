@@ -542,6 +542,8 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("IsHiddenEyeVolume3DShape", inst.IsHiddenEyeVolume3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenSeatAndLegs3DShape", inst.IsHiddenSeatAndLegs3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenRotatedSeatAndLegs3DShape", inst.IsHiddenRotatedSeatAndLegs3DShape, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenCarvingTetons3DShape", inst.IsHiddenCarvingTetons3DShape, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenCarvingTrunk3DShape", inst.IsHiddenCarvingTrunk3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenTiledFloor3DShape", inst.IsHiddenTiledFloor3DShape, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Rendered3DShape", inst.Rendered3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), probe.formStage)
 		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
@@ -798,6 +800,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("LegFilletRadius", inst.LegFilletRadius, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("SeatTopFilletRadius", inst.SeatTopFilletRadius, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsLegsReachTop", inst.IsLegsReachTop, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("CarvingSeparationRatio", inst.CarvingSeparationRatio, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("HasCarvingTetons", inst.HasCarvingTetons, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("TetonDiameterRatio", inst.TetonDiameterRatio, probe.formStage, formGroup)
 
 		{
 			var refNames []string

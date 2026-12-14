@@ -55,6 +55,12 @@ type Stool3DDiagram struct {
 	IsHiddenRotatedSeatAndLegs3DShape bool
 	RotatedSeatAndLegs3DShape         *RotatedSeatAndLegs3DShape
 
+	IsHiddenCarvingTetons3DShape bool
+	CarvingTetons3DShape         *CarvingTetons3DShape
+
+	IsHiddenCarvingTrunk3DShape bool
+	CarvingTrunk3DShape         *CarvingTrunk3DShape
+
 	IsHiddenTiledFloor3DShape bool
 	TiledFloor3DShape         *TiledFloor3DShape
 

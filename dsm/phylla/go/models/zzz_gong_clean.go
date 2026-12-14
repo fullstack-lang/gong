@@ -446,6 +446,8 @@ func (stool3ddiagram *Stool3DDiagram) GongClean(stage *Stage) (modified bool) {
 	modified = stage.CleanPointer(&stool3ddiagram.EyeVolume3DShape) || modified
 	modified = stage.CleanPointer(&stool3ddiagram.SeatAndLegs3DShape) || modified
 	modified = stage.CleanPointer(&stool3ddiagram.RotatedSeatAndLegs3DShape) || modified
+	modified = stage.CleanPointer(&stool3ddiagram.CarvingTetons3DShape) || modified
+	modified = stage.CleanPointer(&stool3ddiagram.CarvingTrunk3DShape) || modified
 	modified = stage.CleanPointer(&stool3ddiagram.TiledFloor3DShape) || modified
 	modified = stage.CleanPointer(&stool3ddiagram.Rendered3DShape) || modified
 	return

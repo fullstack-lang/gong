@@ -79,6 +79,16 @@ func (inst *CarvedOutVaseTrapezeRingShape) GongGetReverseFieldOwnerName(stage *S
 	return
 }
 
+func (inst *CarvingTetons3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
+func (inst *CarvingTrunk3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
 func (inst *ChosenP1P2PairShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 	res = ""
 	return

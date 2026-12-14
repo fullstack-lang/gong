@@ -135,6 +135,8 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	refEyeVolume3DShape := make(map[*EyeVolume3DShape]bool)
 	refSeatAndLegs3DShape := make(map[*SeatAndLegs3DShape]bool)
 	refRotatedSeatAndLegs3DShape := make(map[*RotatedSeatAndLegs3DShape]bool)
+	refCarvingTetons3DShape := make(map[*CarvingTetons3DShape]bool)
+	refCarvingTrunk3DShape := make(map[*CarvingTrunk3DShape]bool)
 	refClockTopCurveShape := make(map[*ClockTopCurveShape]bool)
 	refClockOuterDisc3DShape := make(map[*ClockOuterDisc3DShape]bool)
 	refClockHoursDisc3DShape := make(map[*ClockHoursDisc3DShape]bool)
@@ -623,6 +625,12 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 		}
 		if diagram.RotatedSeatAndLegs3DShape != nil {
 			refRotatedSeatAndLegs3DShape[diagram.RotatedSeatAndLegs3DShape] = true
+		}
+		if diagram.CarvingTetons3DShape != nil {
+			refCarvingTetons3DShape[diagram.CarvingTetons3DShape] = true
+		}
+		if diagram.CarvingTrunk3DShape != nil {
+			refCarvingTrunk3DShape[diagram.CarvingTrunk3DShape] = true
 		}
 		if diagram.TiledFloor3DShape != nil {
 			refTiledFloor3DShape[diagram.TiledFloor3DShape] = true
@@ -1549,6 +1557,20 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 
 	for shape := range *stage.GetInstancesSet[*RotatedSeatAndLegs3DShape]() {
 		if !refRotatedSeatAndLegs3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+
+	for shape := range *stage.GetInstancesSet[*CarvingTetons3DShape]() {
+		if !refCarvingTetons3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+
+	for shape := range *stage.GetInstancesSet[*CarvingTrunk3DShape]() {
+		if !refCarvingTrunk3DShape[shape] {
 			shape.Unstage(stage)
 			needCommit = true
 		}

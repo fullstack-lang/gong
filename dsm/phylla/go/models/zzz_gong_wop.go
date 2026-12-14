@@ -150,6 +150,28 @@ func (from *CarvedOutVaseTrapezeRingShape) GongCopyBasicFields(to *CarvedOutVase
 	*to = *from
 }
 
+type CarvingTetons3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *CarvingTetons3DShape) GongCopyBasicFields(to *CarvingTetons3DShape) {
+	// insertion point
+	*to = *from
+}
+
+type CarvingTrunk3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *CarvingTrunk3DShape) GongCopyBasicFields(to *CarvingTrunk3DShape) {
+	// insertion point
+	*to = *from
+}
+
 type ChosenP1P2PairShape_WOP struct {
 	// insertion point
 
@@ -2646,6 +2668,10 @@ type Stool3DDiagram_WOP struct {
 
 	IsHiddenRotatedSeatAndLegs3DShape bool
 
+	IsHiddenCarvingTetons3DShape bool
+
+	IsHiddenCarvingTrunk3DShape bool
+
 	IsHiddenTiledFloor3DShape bool
 
 	IsChecked bool
@@ -2675,6 +2701,8 @@ func (from *Stool3DDiagram) GongCopyBasicFields(to *Stool3DDiagram) {
 	to.IsHiddenEyeVolume3DShape = from.IsHiddenEyeVolume3DShape
 	to.IsHiddenSeatAndLegs3DShape = from.IsHiddenSeatAndLegs3DShape
 	to.IsHiddenRotatedSeatAndLegs3DShape = from.IsHiddenRotatedSeatAndLegs3DShape
+	to.IsHiddenCarvingTetons3DShape = from.IsHiddenCarvingTetons3DShape
+	to.IsHiddenCarvingTrunk3DShape = from.IsHiddenCarvingTrunk3DShape
 	to.IsHiddenTiledFloor3DShape = from.IsHiddenTiledFloor3DShape
 	to.IsChecked = from.IsChecked
 	to.ComputedPrefix = from.ComputedPrefix

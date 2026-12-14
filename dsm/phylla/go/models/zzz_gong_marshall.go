@@ -576,6 +576,9 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.LegFilletRadius = %f", stoolabstractIdent, stoolabstract.LegFilletRadius))
 			values.WriteString(fmt.Sprintf("\n\t%s.SeatTopFilletRadius = %f", stoolabstractIdent, stoolabstract.SeatTopFilletRadius))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsLegsReachTop = %t", stoolabstractIdent, stoolabstract.IsLegsReachTop))
+			values.WriteString(fmt.Sprintf("\n\t%s.CarvingSeparationRatio = %f", stoolabstractIdent, stoolabstract.CarvingSeparationRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasCarvingTetons = %t", stoolabstractIdent, stoolabstract.HasCarvingTetons))
+			values.WriteString(fmt.Sprintf("\n\t%s.TetonDiameterRatio = %f", stoolabstractIdent, stoolabstract.TetonDiameterRatio))
 		}
 	}
 	if stage != nil {
@@ -1569,6 +1572,8 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenEyeVolume3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenEyeVolume3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSeatAndLegs3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenSeatAndLegs3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenRotatedSeatAndLegs3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenRotatedSeatAndLegs3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenCarvingTetons3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenCarvingTetons3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenCarvingTrunk3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenCarvingTrunk3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenTiledFloor3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", stool3ddiagramIdent, stool3ddiagram.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", stool3ddiagramIdent, __gong__toRawStringLiteral(stool3ddiagram.ComputedPrefix)))
@@ -3907,6 +3912,8 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenEyeVolume3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenEyeVolume3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenSeatAndLegs3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenSeatAndLegs3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenRotatedSeatAndLegs3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenRotatedSeatAndLegs3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenCarvingTetons3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenCarvingTetons3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenCarvingTrunk3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenCarvingTrunk3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", stool3ddiagramIdent, stool3ddiagram.IsHiddenTiledFloor3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", stool3ddiagramIdent, stool3ddiagram.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", stool3ddiagramIdent, __gong__toRawStringLiteral(stool3ddiagram.ComputedPrefix)))
@@ -4680,6 +4687,32 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongMarshall
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct CarvedOutVaseTrapezeRingShape", fieldName)
+	}
+	return
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := carvingtetons3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", carvingtetons3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct CarvingTetons3DShape", fieldName)
+	}
+	return
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := carvingtrunk3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", carvingtrunk3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct CarvingTrunk3DShape", fieldName)
 	}
 	return
 }
@@ -7522,6 +7555,10 @@ func (stool3ddiagram *Stool3DDiagram) GongMarshallField(stage *Stage, fieldName 
 		res = __gong__marshallBool(ident, "IsHiddenSeatAndLegs3DShape", stool3ddiagram.IsHiddenSeatAndLegs3DShape)
 	case "IsHiddenRotatedSeatAndLegs3DShape":
 		res = __gong__marshallBool(ident, "IsHiddenRotatedSeatAndLegs3DShape", stool3ddiagram.IsHiddenRotatedSeatAndLegs3DShape)
+	case "IsHiddenCarvingTetons3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenCarvingTetons3DShape", stool3ddiagram.IsHiddenCarvingTetons3DShape)
+	case "IsHiddenCarvingTrunk3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenCarvingTrunk3DShape", stool3ddiagram.IsHiddenCarvingTrunk3DShape)
 	case "IsHiddenTiledFloor3DShape":
 		res = __gong__marshallBool(ident, "IsHiddenTiledFloor3DShape", stool3ddiagram.IsHiddenTiledFloor3DShape)
 	case "IsChecked":
@@ -8700,6 +8737,28 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongMarshall
 	var pointersInitializesStatements strings.Builder
 	{ // Insertion point for basic fields value assignment
 		initializerStatements.WriteString(carvedoutvasetrapezeringshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (carvingtetons3dshape *CarvingTetons3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(carvingtetons3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(carvingtrunk3dshape.GongMarshallField(stage, "Name"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -10623,6 +10682,8 @@ func (stool3ddiagram *Stool3DDiagram) GongMarshallAllFields(stage *Stage) (initR
 		initializerStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "IsHiddenEyeVolume3DShape"))
 		initializerStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "IsHiddenSeatAndLegs3DShape"))
 		initializerStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "IsHiddenRotatedSeatAndLegs3DShape"))
+		initializerStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "IsHiddenCarvingTetons3DShape"))
+		initializerStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "IsHiddenCarvingTrunk3DShape"))
 		initializerStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
 		pointersInitializesStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
 		initializerStatements.WriteString(stool3ddiagram.GongMarshallField(stage, "IsChecked"))

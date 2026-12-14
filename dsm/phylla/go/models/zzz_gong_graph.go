@@ -70,6 +70,16 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongIsStaged
 	return ok
 }
 
+func (carvingtetons3dshape *CarvingTetons3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.CarvingTetons3DShapes[carvingtetons3dshape]
+	return ok
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.CarvingTrunk3DShapes[carvingtrunk3dshape]
+	return ok
+}
+
 func (chosenp1p2pairshape *ChosenP1P2PairShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.ChosenP1P2PairShapes[chosenp1p2pairshape]
 	return ok
@@ -1036,6 +1046,36 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongStageBra
 	}
 
 	carvedoutvasetrapezeringshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(carvingtetons3dshape) {
+		return
+	}
+
+	carvingtetons3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(carvingtrunk3dshape) {
+		return
+	}
+
+	carvingtrunk3dshape.Stage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
 
@@ -3630,6 +3670,14 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 		toT := GongCopyBranchCarvedOutVaseTrapezeRingShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
+	case *CarvingTetons3DShape:
+		toT := GongCopyBranchCarvingTetons3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
+	case *CarvingTrunk3DShape:
+		toT := GongCopyBranchCarvingTrunk3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
 	case *ChosenP1P2PairShape:
 		toT := GongCopyBranchChosenP1P2PairShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
@@ -4434,6 +4482,36 @@ func GongCopyBranchCarvedOutVaseTrapezeRingShape(mapOrigCopy map[any]any, carved
 		return
 	}
 	carvedoutvasetrapezeringshapeFrom.GongCopyBasicFields(carvedoutvasetrapezeringshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchCarvingTetons3DShape(mapOrigCopy map[any]any, carvingtetons3dshapeFrom *CarvingTetons3DShape) (carvingtetons3dshapeTo *CarvingTetons3DShape) {
+	var alreadyCopied bool
+	carvingtetons3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, carvingtetons3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	carvingtetons3dshapeFrom.GongCopyBasicFields(carvingtetons3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchCarvingTrunk3DShape(mapOrigCopy map[any]any, carvingtrunk3dshapeFrom *CarvingTrunk3DShape) (carvingtrunk3dshapeTo *CarvingTrunk3DShape) {
+	var alreadyCopied bool
+	carvingtrunk3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, carvingtrunk3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	carvingtrunk3dshapeFrom.GongCopyBasicFields(carvingtrunk3dshapeTo)
 
 	//insertion point for the staging of instances referenced by pointers
 
@@ -7151,6 +7229,36 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongUnstageB
 
 }
 
+func (carvingtetons3dshape *CarvingTetons3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(carvingtetons3dshape) {
+		return
+	}
+
+	carvingtetons3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(carvingtrunk3dshape) {
+		return
+	}
+
+	carvingtrunk3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (chosenp1p2pairshape *ChosenP1P2PairShape) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -9739,6 +9847,16 @@ func (reference *CarvedOutVaseTrapezeRingShape) GongReconstructPointersFromRefer
 	// insertion point for slice of pointers field
 }
 
+func (reference *CarvingTetons3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *CarvingTetons3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
+func (reference *CarvingTrunk3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *CarvingTrunk3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
 func (reference *ChosenP1P2PairShape) GongReconstructPointersFromReferences(stage *Stage, instance *ChosenP1P2PairShape) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
@@ -10635,6 +10753,16 @@ func (reference *CarvedOutTopCurvePlane1Shape) GongReconstructPointersFromInstan
 }
 
 func (reference *CarvedOutVaseTrapezeRingShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *CarvingTetons3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *CarvingTrunk3DShape) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 }
@@ -11633,6 +11761,28 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongDiff(sta
 	// insertion point for field diffs
 	if carvedoutvasetrapezeringshape.Name != carvedoutvasetrapezeringshapeOther.Name {
 		diffs = append(diffs, carvedoutvasetrapezeringshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (carvingtetons3dshape *CarvingTetons3DShape) GongDiff(stage *Stage, carvingtetons3dshapeOther *CarvingTetons3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if carvingtetons3dshape.Name != carvingtetons3dshapeOther.Name {
+		diffs = append(diffs, carvingtetons3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongDiff(stage *Stage, carvingtrunk3dshapeOther *CarvingTrunk3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if carvingtrunk3dshape.Name != carvingtrunk3dshapeOther.Name {
+		diffs = append(diffs, carvingtrunk3dshape.GongMarshallField(stage, "Name"))
 	}
 
 	return
@@ -14697,6 +14847,12 @@ func (stool3ddiagram *Stool3DDiagram) GongDiff(stage *Stage, stool3ddiagramOther
 	if stool3ddiagram.IsHiddenRotatedSeatAndLegs3DShape != stool3ddiagramOther.IsHiddenRotatedSeatAndLegs3DShape {
 		diffs = append(diffs, stool3ddiagram.GongMarshallField(stage, "IsHiddenRotatedSeatAndLegs3DShape"))
 	}
+	if stool3ddiagram.IsHiddenCarvingTetons3DShape != stool3ddiagramOther.IsHiddenCarvingTetons3DShape {
+		diffs = append(diffs, stool3ddiagram.GongMarshallField(stage, "IsHiddenCarvingTetons3DShape"))
+	}
+	if stool3ddiagram.IsHiddenCarvingTrunk3DShape != stool3ddiagramOther.IsHiddenCarvingTrunk3DShape {
+		diffs = append(diffs, stool3ddiagram.GongMarshallField(stage, "IsHiddenCarvingTrunk3DShape"))
+	}
 	if stool3ddiagram.IsHiddenTiledFloor3DShape != stool3ddiagramOther.IsHiddenTiledFloor3DShape {
 		diffs = append(diffs, stool3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
 	}
@@ -16040,6 +16196,14 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 		if inst != nil {
 			return stage.CarvedOutVaseTrapezeRingShapes_reference[inst]
 		}
+	case *CarvingTetons3DShape:
+		if inst != nil {
+			return stage.CarvingTetons3DShapes_reference[inst]
+		}
+	case *CarvingTrunk3DShape:
+		if inst != nil {
+			return stage.CarvingTrunk3DShapes_reference[inst]
+		}
 	case *ChosenP1P2PairShape:
 		if inst != nil {
 			return stage.ChosenP1P2PairShapes_reference[inst]
@@ -16751,6 +16915,18 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 	case *CarvedOutVaseTrapezeRingShape:
 		if ref != nil {
 			if inst, ok := stage.CarvedOutVaseTrapezeRingShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CarvingTetons3DShape:
+		if ref != nil {
+			if inst, ok := stage.CarvingTetons3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *CarvingTrunk3DShape:
+		if ref != nil {
+			if inst, ok := stage.CarvingTrunk3DShapes_instance[ref]; ok {
 				return inst
 			}
 		}

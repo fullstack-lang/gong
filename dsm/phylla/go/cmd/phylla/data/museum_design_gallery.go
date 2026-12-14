@@ -386,6 +386,9 @@ func _(stage *models.Stage) {
 	__stool__StoolAbstract__00000000_.LegFilletRadius = 1.500000
 	__stool__StoolAbstract__00000000_.SeatTopFilletRadius = 0.500000
 	__stool__StoolAbstract__00000000_.IsLegsReachTop = false
+	__stool__StoolAbstract__00000000_.CarvingSeparationRatio = 0.200000
+	__stool__StoolAbstract__00000000_.HasCarvingTetons = true
+	__stool__StoolAbstract__00000000_.TetonDiameterRatio = 0.250000
 
 	__models__Angle0Shape__00000000_.Name = `Plant 1-TubeVase3DDiagram-Angle0Shape`
 	__models__Angle0Shape__00000001_.Name = `Flower Pot-TubeVase3DDiagram-Angle0Shape`
@@ -1538,6 +1541,8 @@ func _(stage *models.Stage) {
 	__models__Stool3DDiagram__00000000_.IsHiddenEyeVolume3DShape = true
 	__models__Stool3DDiagram__00000000_.IsHiddenSeatAndLegs3DShape = false
 	__models__Stool3DDiagram__00000000_.IsHiddenRotatedSeatAndLegs3DShape = false
+	__models__Stool3DDiagram__00000000_.IsHiddenCarvingTetons3DShape = false
+	__models__Stool3DDiagram__00000000_.IsHiddenCarvingTrunk3DShape = true
 	__models__Stool3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
 	__models__Stool3DDiagram__00000000_.IsChecked = false
 	__models__Stool3DDiagram__00000000_.ComputedPrefix = ``

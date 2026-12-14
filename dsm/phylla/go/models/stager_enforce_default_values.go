@@ -2,6 +2,8 @@ package models
 
 import (
 	"fmt"
+
+	abstract_stool "github.com/fullstack-lang/gong/dsm/phylla/go/models/abstract/stool"
 )
 
 // enforceDefaultValues enforce defaut values when there are not suitable
@@ -286,6 +288,19 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				needCommit = true
 				stool.SeatTopFilletRadius = 0.5
 				stager.logAndNotify(fmt.Sprintf("Plant %s Stool: default SeatTopFilletRadius set to 0.5", plant.Name))
+			}
+			if stool.TetonDiameterRatio <= 0.0 {
+				needCommit = true
+				stool.TetonDiameterRatio = abstract_stool.DefaultTetonDiameterRatio
+				if stool.CarvingSeparationRatio == 0.0 {
+					stool.CarvingSeparationRatio = abstract_stool.DefaultCarvingSeparationRatio
+					stool.HasCarvingTetons = true
+				}
+				stager.logAndNotify(fmt.Sprintf("Plant %s Stool: default CNC carving separation %.2f and teton diameter %.2f", plant.Name, stool.CarvingSeparationRatio, stool.TetonDiameterRatio))
+			}
+			if stool.CarvingSeparationRatio < 0.0 {
+				needCommit = true
+				stool.CarvingSeparationRatio = 0.0
 			}
 		}
 

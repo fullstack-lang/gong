@@ -653,6 +653,8 @@ func (stager *Stager) treeStool3DDiagram(plant *PlantAbstract, diagram *Stool3DD
 		appendDiagramNode(stager, node, "Eye Volume", diagram.EyeVolume3DShape, &diagram.IsHiddenEyeVolume3DShape)
 		appendDiagramNode(stager, node, "Seat and Legs", diagram.SeatAndLegs3DShape, &diagram.IsHiddenSeatAndLegs3DShape)
 		appendDiagramNode(stager, node, "Rotated Seat and Legs", diagram.RotatedSeatAndLegs3DShape, &diagram.IsHiddenRotatedSeatAndLegs3DShape)
+		appendDiagramNode(stager, node, "CNC Carving Tétons", diagram.CarvingTetons3DShape, &diagram.IsHiddenCarvingTetons3DShape)
+		appendDiagramNode(stager, node, "CNC Raw Trunk Envelope", diagram.CarvingTrunk3DShape, &diagram.IsHiddenCarvingTrunk3DShape)
 		appendDiagramNode(stager, node, "3D Tiled Floor", diagram.TiledFloor3DShape, &diagram.IsHiddenTiledFloor3DShape)
 	}
 }

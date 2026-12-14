@@ -444,6 +444,8 @@ func (raytracescenekind RaytraceSceneKind) ToString() (res string) {
 		res = "crystal_vase"
 	case RaytraceSceneTerracePlanter:
 		res = "terrace_planter"
+	case RaytraceSceneFlowerPotBrief:
+		res = "flower_pot_brief"
 	case RaytraceSceneStoolHaussmann:
 		res = "stool_haussmann"
 	case RaytraceSceneClockMuseum:
@@ -477,6 +479,9 @@ func (raytracescenekind *RaytraceSceneKind) FromString(input string) (err error)
 		return
 	case "terrace_planter":
 		*raytracescenekind = RaytraceSceneTerracePlanter
+		return
+	case "flower_pot_brief":
+		*raytracescenekind = RaytraceSceneFlowerPotBrief
 		return
 	case "stool_haussmann":
 		*raytracescenekind = RaytraceSceneStoolHaussmann
@@ -516,6 +521,8 @@ func (raytracescenekind *RaytraceSceneKind) FromCodeString(input string) (err er
 		*raytracescenekind = RaytraceSceneCrystalVase
 	case "RaytraceSceneTerracePlanter":
 		*raytracescenekind = RaytraceSceneTerracePlanter
+	case "RaytraceSceneFlowerPotBrief":
+		*raytracescenekind = RaytraceSceneFlowerPotBrief
 	case "RaytraceSceneStoolHaussmann":
 		*raytracescenekind = RaytraceSceneStoolHaussmann
 	case "RaytraceSceneClockMuseum":
@@ -548,6 +555,8 @@ func (raytracescenekind *RaytraceSceneKind) ToCodeString() (res string) {
 		res = "RaytraceSceneCrystalVase"
 	case RaytraceSceneTerracePlanter:
 		res = "RaytraceSceneTerracePlanter"
+	case RaytraceSceneFlowerPotBrief:
+		res = "RaytraceSceneFlowerPotBrief"
 	case RaytraceSceneStoolHaussmann:
 		res = "RaytraceSceneStoolHaussmann"
 	case RaytraceSceneClockMuseum:
@@ -575,6 +584,7 @@ func (raytracescenekind RaytraceSceneKind) Codes() (res []string) {
 	res = append(res, "RaytraceSceneTelescopicStool")
 	res = append(res, "RaytraceSceneCrystalVase")
 	res = append(res, "RaytraceSceneTerracePlanter")
+	res = append(res, "RaytraceSceneFlowerPotBrief")
 	res = append(res, "RaytraceSceneStoolHaussmann")
 	res = append(res, "RaytraceSceneClockMuseum")
 	res = append(res, "RaytraceSceneMirrorMuseum")
@@ -595,6 +605,7 @@ func (raytracescenekind RaytraceSceneKind) CodeValues() (res []string) {
 	res = append(res, "telescopic_stool")
 	res = append(res, "crystal_vase")
 	res = append(res, "terrace_planter")
+	res = append(res, "flower_pot_brief")
 	res = append(res, "stool_haussmann")
 	res = append(res, "clock_museum")
 	res = append(res, "mirror_museum")

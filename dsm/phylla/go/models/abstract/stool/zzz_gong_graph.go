@@ -172,6 +172,15 @@ func (stoolabstract *StoolAbstract) GongDiff(stage *Stage, stoolabstractOther *S
 	if stoolabstract.IsLegsReachTop != stoolabstractOther.IsLegsReachTop {
 		diffs = append(diffs, stoolabstract.GongMarshallField(stage, "IsLegsReachTop"))
 	}
+	if stoolabstract.CarvingSeparationRatio != stoolabstractOther.CarvingSeparationRatio {
+		diffs = append(diffs, stoolabstract.GongMarshallField(stage, "CarvingSeparationRatio"))
+	}
+	if stoolabstract.HasCarvingTetons != stoolabstractOther.HasCarvingTetons {
+		diffs = append(diffs, stoolabstract.GongMarshallField(stage, "HasCarvingTetons"))
+	}
+	if stoolabstract.TetonDiameterRatio != stoolabstractOther.TetonDiameterRatio {
+		diffs = append(diffs, stoolabstract.GongMarshallField(stage, "TetonDiameterRatio"))
+	}
 
 	return
 }

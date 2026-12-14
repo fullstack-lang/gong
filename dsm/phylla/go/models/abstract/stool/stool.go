@@ -1,5 +1,10 @@
 package stool
 
+const (
+	DefaultCarvingSeparationRatio = 0.20
+	DefaultTetonDiameterRatio     = 0.25
+)
+
 type StoolAbstract struct {
 	Name string
 
@@ -49,4 +54,17 @@ type StoolAbstract struct {
 
 	// IsLegsReachTop lets the legs extend up to the seat top plane instead of stopping at the seat bottom plane.
 	IsLegsReachTop bool
+
+	// CarvingSeparationRatio defines the vertical separation between consecutive carved stools
+	// in a single wooden trunk during CNC milling, expressed as a ratio of the seat height/thickness
+	// (default 0.20 = 20% of seat height, yielding ~80%+ axial wood utilization).
+	CarvingSeparationRatio float64
+
+	// HasCarvingTetons enables one sacrificial vertical solidarity téton (holding bridge) near each leg
+	// connecting consecutive stools across the carving separation gap during CNC milling.
+	HasCarvingTetons bool
+
+	// TetonDiameterRatio defines the cylindrical diameter of each sacrificial téton as a ratio
+	// of the seat height/thickness (default 0.25).
+	TetonDiameterRatio float64
 }

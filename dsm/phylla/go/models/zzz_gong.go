@@ -282,6 +282,34 @@ type Stage struct {
 	OnAfterCarvedOutVaseTrapezeRingShapeUpdateCallback GongOnAfterUpdateInterface[CarvedOutVaseTrapezeRingShape]
 	OnAfterCarvedOutVaseTrapezeRingShapeDeleteCallback GongOnAfterDeleteInterface[CarvedOutVaseTrapezeRingShape]
 
+	CarvingTetons3DShapes                map[*CarvingTetons3DShape]struct{}
+	CarvingTetons3DShapes_instance       map[*CarvingTetons3DShape]*CarvingTetons3DShape
+	CarvingTetons3DShapes_mapString      map[string]*CarvingTetons3DShape
+	CarvingTetons3DShapeOrder            uint
+	CarvingTetons3DShape_stagedOrder     map[*CarvingTetons3DShape]uint
+	CarvingTetons3DShape_orderStaged     map[uint]*CarvingTetons3DShape
+	CarvingTetons3DShapes_reference      map[*CarvingTetons3DShape]*CarvingTetons3DShape
+	CarvingTetons3DShapes_referenceOrder map[*CarvingTetons3DShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterCarvingTetons3DShapeCreateCallback GongOnAfterCreateInterface[CarvingTetons3DShape]
+	OnAfterCarvingTetons3DShapeUpdateCallback GongOnAfterUpdateInterface[CarvingTetons3DShape]
+	OnAfterCarvingTetons3DShapeDeleteCallback GongOnAfterDeleteInterface[CarvingTetons3DShape]
+
+	CarvingTrunk3DShapes                map[*CarvingTrunk3DShape]struct{}
+	CarvingTrunk3DShapes_instance       map[*CarvingTrunk3DShape]*CarvingTrunk3DShape
+	CarvingTrunk3DShapes_mapString      map[string]*CarvingTrunk3DShape
+	CarvingTrunk3DShapeOrder            uint
+	CarvingTrunk3DShape_stagedOrder     map[*CarvingTrunk3DShape]uint
+	CarvingTrunk3DShape_orderStaged     map[uint]*CarvingTrunk3DShape
+	CarvingTrunk3DShapes_reference      map[*CarvingTrunk3DShape]*CarvingTrunk3DShape
+	CarvingTrunk3DShapes_referenceOrder map[*CarvingTrunk3DShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterCarvingTrunk3DShapeCreateCallback GongOnAfterCreateInterface[CarvingTrunk3DShape]
+	OnAfterCarvingTrunk3DShapeUpdateCallback GongOnAfterUpdateInterface[CarvingTrunk3DShape]
+	OnAfterCarvingTrunk3DShapeDeleteCallback GongOnAfterDeleteInterface[CarvingTrunk3DShape]
+
 	ChosenP1P2PairShapes                map[*ChosenP1P2PairShape]struct{}
 	ChosenP1P2PairShapes_instance       map[*ChosenP1P2PairShape]*ChosenP1P2PairShape
 	ChosenP1P2PairShapes_mapString      map[string]*ChosenP1P2PairShape
@@ -2756,6 +2784,10 @@ func (stage *Stage) Squash() {
 
 	__gong__clearReferences(&stage.CarvedOutVaseTrapezeRingShapes_reference, &stage.CarvedOutVaseTrapezeRingShapes_instance, &stage.CarvedOutVaseTrapezeRingShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.CarvingTetons3DShapes_reference, &stage.CarvingTetons3DShapes_instance, &stage.CarvingTetons3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.CarvingTrunk3DShapes_reference, &stage.CarvingTrunk3DShapes_instance, &stage.CarvingTrunk3DShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.ChosenP1P2PairShapes_reference, &stage.ChosenP1P2PairShapes_instance, &stage.ChosenP1P2PairShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.CircleGridShapes_reference, &stage.CircleGridShapes_instance, &stage.CircleGridShapes_referenceOrder)
@@ -3166,6 +3198,10 @@ func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
 
 	__gong__clearReferences(&stage.CarvedOutVaseTrapezeRingShapes_reference, &stage.CarvedOutVaseTrapezeRingShapes_instance, &stage.CarvedOutVaseTrapezeRingShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.CarvingTetons3DShapes_reference, &stage.CarvingTetons3DShapes_instance, &stage.CarvingTetons3DShapes_referenceOrder)
+
+	__gong__clearReferences(&stage.CarvingTrunk3DShapes_reference, &stage.CarvingTrunk3DShapes_instance, &stage.CarvingTrunk3DShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.ChosenP1P2PairShapes_reference, &stage.ChosenP1P2PairShapes_instance, &stage.ChosenP1P2PairShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.CircleGridShapes_reference, &stage.CircleGridShapes_instance, &stage.CircleGridShapes_referenceOrder)
@@ -3555,6 +3591,10 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 	__gong__compactStructOrders(stage, stage.CarvedOutTopCurvePlane1Shapes, stage.CarvedOutTopCurvePlane1Shape_stagedOrder, stage.CarvedOutTopCurvePlane1Shape_orderStaged, &stage.CarvedOutTopCurvePlane1ShapeOrder, "phylla", "CarvedOutTopCurvePlane1Shape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.CarvedOutVaseTrapezeRingShapes, stage.CarvedOutVaseTrapezeRingShape_stagedOrder, stage.CarvedOutVaseTrapezeRingShape_orderStaged, &stage.CarvedOutVaseTrapezeRingShapeOrder, "phylla", "CarvedOutVaseTrapezeRingShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CarvingTetons3DShapes, stage.CarvingTetons3DShape_stagedOrder, stage.CarvingTetons3DShape_orderStaged, &stage.CarvingTetons3DShapeOrder, "phylla", "CarvingTetons3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.CarvingTrunk3DShapes, stage.CarvingTrunk3DShape_stagedOrder, stage.CarvingTrunk3DShape_orderStaged, &stage.CarvingTrunk3DShapeOrder, "phylla", "CarvingTrunk3DShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.ChosenP1P2PairShapes, stage.ChosenP1P2PairShape_stagedOrder, stage.ChosenP1P2PairShape_orderStaged, &stage.ChosenP1P2PairShapeOrder, "phylla", "ChosenP1P2PairShape", keepExportIdents)
 
@@ -3956,6 +3996,10 @@ func (stage *Stage) recomputeOrders() {
 	stage.CarvedOutTopCurvePlane1ShapeOrder = __gong__recomputeOrder(stage, stage.CarvedOutTopCurvePlane1Shape_stagedOrder)
 
 	stage.CarvedOutVaseTrapezeRingShapeOrder = __gong__recomputeOrder(stage, stage.CarvedOutVaseTrapezeRingShape_stagedOrder)
+
+	stage.CarvingTetons3DShapeOrder = __gong__recomputeOrder(stage, stage.CarvingTetons3DShape_stagedOrder)
+
+	stage.CarvingTrunk3DShapeOrder = __gong__recomputeOrder(stage, stage.CarvingTrunk3DShape_stagedOrder)
 
 	stage.ChosenP1P2PairShapeOrder = __gong__recomputeOrder(stage, stage.ChosenP1P2PairShape_stagedOrder)
 
@@ -4511,6 +4555,46 @@ func (*CarvedOutVaseTrapezeRingShape) GongGetInstancesSet(stage *Stage) any {
 
 func (*CarvedOutVaseTrapezeRingShape) GongNewInstance() any {
 	return new(CarvedOutVaseTrapezeRingShape)
+}
+
+func (*CarvingTetons3DShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.CarvingTetons3DShapes, stage.CarvingTetons3DShape_stagedOrder)
+}
+
+func (*CarvingTetons3DShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.CarvingTetons3DShape_orderStaged[order]
+}
+
+func (*CarvingTetons3DShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.CarvingTetons3DShapes_mapString
+}
+
+func (*CarvingTetons3DShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.CarvingTetons3DShapes
+}
+
+func (*CarvingTetons3DShape) GongNewInstance() any {
+	return new(CarvingTetons3DShape)
+}
+
+func (*CarvingTrunk3DShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.CarvingTrunk3DShapes, stage.CarvingTrunk3DShape_stagedOrder)
+}
+
+func (*CarvingTrunk3DShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.CarvingTrunk3DShape_orderStaged[order]
+}
+
+func (*CarvingTrunk3DShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.CarvingTrunk3DShapes_mapString
+}
+
+func (*CarvingTrunk3DShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.CarvingTrunk3DShapes
+}
+
+func (*CarvingTrunk3DShape) GongNewInstance() any {
+	return new(CarvingTrunk3DShape)
 }
 
 func (*ChosenP1P2PairShape) GongGetInstancesByOrder(stage *Stage) any {
@@ -8028,6 +8112,12 @@ func NewStage(name string) (stage *Stage) {
 		CarvedOutVaseTrapezeRingShapes:           make(map[*CarvedOutVaseTrapezeRingShape]struct{}),
 		CarvedOutVaseTrapezeRingShapes_mapString: make(map[string]*CarvedOutVaseTrapezeRingShape),
 
+		CarvingTetons3DShapes:           make(map[*CarvingTetons3DShape]struct{}),
+		CarvingTetons3DShapes_mapString: make(map[string]*CarvingTetons3DShape),
+
+		CarvingTrunk3DShapes:           make(map[*CarvingTrunk3DShape]struct{}),
+		CarvingTrunk3DShapes_mapString: make(map[string]*CarvingTrunk3DShape),
+
 		ChosenP1P2PairShapes:           make(map[*ChosenP1P2PairShape]struct{}),
 		ChosenP1P2PairShapes_mapString: make(map[string]*ChosenP1P2PairShape),
 
@@ -8559,6 +8649,14 @@ func NewStage(name string) (stage *Stage) {
 		CarvedOutVaseTrapezeRingShape_stagedOrder: make(map[*CarvedOutVaseTrapezeRingShape]uint),
 		CarvedOutVaseTrapezeRingShape_orderStaged: make(map[uint]*CarvedOutVaseTrapezeRingShape),
 		CarvedOutVaseTrapezeRingShapes_reference:  make(map[*CarvedOutVaseTrapezeRingShape]*CarvedOutVaseTrapezeRingShape),
+
+		CarvingTetons3DShape_stagedOrder: make(map[*CarvingTetons3DShape]uint),
+		CarvingTetons3DShape_orderStaged: make(map[uint]*CarvingTetons3DShape),
+		CarvingTetons3DShapes_reference:  make(map[*CarvingTetons3DShape]*CarvingTetons3DShape),
+
+		CarvingTrunk3DShape_stagedOrder: make(map[*CarvingTrunk3DShape]uint),
+		CarvingTrunk3DShape_orderStaged: make(map[uint]*CarvingTrunk3DShape),
+		CarvingTrunk3DShapes_reference:  make(map[*CarvingTrunk3DShape]*CarvingTrunk3DShape),
 
 		ChosenP1P2PairShape_stagedOrder: make(map[*ChosenP1P2PairShape]uint),
 		ChosenP1P2PairShape_orderStaged: make(map[uint]*ChosenP1P2PairShape),
@@ -9224,6 +9322,10 @@ func NewStage(name string) (stage *Stage) {
 
 			"CarvedOutVaseTrapezeRingShape": &CarvedOutVaseTrapezeRingShapeUnmarshaller{},
 
+			"CarvingTetons3DShape": &CarvingTetons3DShapeUnmarshaller{},
+
+			"CarvingTrunk3DShape": &CarvingTrunk3DShapeUnmarshaller{},
+
 			"ChosenP1P2PairShape": &ChosenP1P2PairShapeUnmarshaller{},
 
 			"CircleGridShape": &CircleGridShapeUnmarshaller{},
@@ -9794,6 +9896,8 @@ func (stage *Stage) ComputeInstancesNb() {
 	stage.Map_GongStructName_InstancesNb["CarvedOutBottomCurvePlane1Shape"] = len(stage.CarvedOutBottomCurvePlane1Shapes)
 	stage.Map_GongStructName_InstancesNb["CarvedOutTopCurvePlane1Shape"] = len(stage.CarvedOutTopCurvePlane1Shapes)
 	stage.Map_GongStructName_InstancesNb["CarvedOutVaseTrapezeRingShape"] = len(stage.CarvedOutVaseTrapezeRingShapes)
+	stage.Map_GongStructName_InstancesNb["CarvingTetons3DShape"] = len(stage.CarvingTetons3DShapes)
+	stage.Map_GongStructName_InstancesNb["CarvingTrunk3DShape"] = len(stage.CarvingTrunk3DShapes)
 	stage.Map_GongStructName_InstancesNb["ChosenP1P2PairShape"] = len(stage.ChosenP1P2PairShapes)
 	stage.Map_GongStructName_InstancesNb["CircleGridShape"] = len(stage.CircleGridShapes)
 	stage.Map_GongStructName_InstancesNb["Circumference3DShape"] = len(stage.Circumference3DShapes)
@@ -10522,6 +10626,92 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GetName() (r
 // for satisfaction of GongStruct interface
 func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) SetName(name string) {
 	carvedoutvasetrapezeringshape.Name = name
+}
+
+// Stage puts carvingtetons3dshape to the model stage
+func (carvingtetons3dshape *CarvingTetons3DShape) Stage(stage *Stage) *CarvingTetons3DShape {
+	__gong__stage(stage.CarvingTetons3DShapes, stage.CarvingTetons3DShape_stagedOrder, stage.CarvingTetons3DShape_orderStaged, &stage.CarvingTetons3DShapeOrder, stage.CarvingTetons3DShapes_mapString, carvingtetons3dshape, carvingtetons3dshape.Name)
+	return carvingtetons3dshape
+}
+
+// StagePreserveOrder puts carvingtetons3dshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.CarvingTetons3DShapeOrder
+// - update stage.CarvingTetons3DShapeOrder accordingly
+func (carvingtetons3dshape *CarvingTetons3DShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.CarvingTetons3DShapes, stage.CarvingTetons3DShape_stagedOrder, stage.CarvingTetons3DShape_orderStaged, &stage.CarvingTetons3DShapeOrder, stage.CarvingTetons3DShapes_mapString, carvingtetons3dshape, order, carvingtetons3dshape.Name)
+}
+
+// Unstage removes carvingtetons3dshape off the model stage
+func (carvingtetons3dshape *CarvingTetons3DShape) Unstage(stage *Stage) *CarvingTetons3DShape {
+	__gong__unstage(stage.CarvingTetons3DShapes, stage.CarvingTetons3DShapes_mapString, carvingtetons3dshape, carvingtetons3dshape.Name)
+	return carvingtetons3dshape
+}
+
+// UnstageVoid removes carvingtetons3dshape off the model stage
+func (carvingtetons3dshape *CarvingTetons3DShape) UnstageVoid(stage *Stage) {
+	carvingtetons3dshape.Unstage(stage)
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) StageVoid(stage *Stage) {
+	carvingtetons3dshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (carvingtetons3dshape *CarvingTetons3DShape) GetName() (res string) {
+	if carvingtetons3dshape == nil {
+		return ""
+	}
+	return carvingtetons3dshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (carvingtetons3dshape *CarvingTetons3DShape) SetName(name string) {
+	carvingtetons3dshape.Name = name
+}
+
+// Stage puts carvingtrunk3dshape to the model stage
+func (carvingtrunk3dshape *CarvingTrunk3DShape) Stage(stage *Stage) *CarvingTrunk3DShape {
+	__gong__stage(stage.CarvingTrunk3DShapes, stage.CarvingTrunk3DShape_stagedOrder, stage.CarvingTrunk3DShape_orderStaged, &stage.CarvingTrunk3DShapeOrder, stage.CarvingTrunk3DShapes_mapString, carvingtrunk3dshape, carvingtrunk3dshape.Name)
+	return carvingtrunk3dshape
+}
+
+// StagePreserveOrder puts carvingtrunk3dshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.CarvingTrunk3DShapeOrder
+// - update stage.CarvingTrunk3DShapeOrder accordingly
+func (carvingtrunk3dshape *CarvingTrunk3DShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.CarvingTrunk3DShapes, stage.CarvingTrunk3DShape_stagedOrder, stage.CarvingTrunk3DShape_orderStaged, &stage.CarvingTrunk3DShapeOrder, stage.CarvingTrunk3DShapes_mapString, carvingtrunk3dshape, order, carvingtrunk3dshape.Name)
+}
+
+// Unstage removes carvingtrunk3dshape off the model stage
+func (carvingtrunk3dshape *CarvingTrunk3DShape) Unstage(stage *Stage) *CarvingTrunk3DShape {
+	__gong__unstage(stage.CarvingTrunk3DShapes, stage.CarvingTrunk3DShapes_mapString, carvingtrunk3dshape, carvingtrunk3dshape.Name)
+	return carvingtrunk3dshape
+}
+
+// UnstageVoid removes carvingtrunk3dshape off the model stage
+func (carvingtrunk3dshape *CarvingTrunk3DShape) UnstageVoid(stage *Stage) {
+	carvingtrunk3dshape.Unstage(stage)
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) StageVoid(stage *Stage) {
+	carvingtrunk3dshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GetName() (res string) {
+	if carvingtrunk3dshape == nil {
+		return ""
+	}
+	return carvingtrunk3dshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (carvingtrunk3dshape *CarvingTrunk3DShape) SetName(name string) {
+	carvingtrunk3dshape.Name = name
 }
 
 // Stage puts chosenp1p2pairshape to the model stage
@@ -17431,6 +17621,10 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 
 	__gong__resetStageType(&stage.CarvedOutVaseTrapezeRingShapes, &stage.CarvedOutVaseTrapezeRingShapes_mapString, &stage.CarvedOutVaseTrapezeRingShape_stagedOrder, &stage.CarvedOutVaseTrapezeRingShapeOrder)
 
+	__gong__resetStageType(&stage.CarvingTetons3DShapes, &stage.CarvingTetons3DShapes_mapString, &stage.CarvingTetons3DShape_stagedOrder, &stage.CarvingTetons3DShapeOrder)
+
+	__gong__resetStageType(&stage.CarvingTrunk3DShapes, &stage.CarvingTrunk3DShapes_mapString, &stage.CarvingTrunk3DShape_stagedOrder, &stage.CarvingTrunk3DShapeOrder)
+
 	__gong__resetStageType(&stage.ChosenP1P2PairShapes, &stage.ChosenP1P2PairShapes_mapString, &stage.ChosenP1P2PairShape_stagedOrder, &stage.ChosenP1P2PairShapeOrder)
 
 	__gong__resetStageType(&stage.CircleGridShapes, &stage.CircleGridShapes_mapString, &stage.CircleGridShape_stagedOrder, &stage.CircleGridShapeOrder)
@@ -17924,6 +18118,16 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 		}
 		return inst, true
 	case *CarvedOutVaseTrapezeRingShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CarvingTetons3DShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *CarvingTrunk3DShape:
 		if inst == nil {
 			return nil, false
 		}
@@ -18848,6 +19052,16 @@ func (CarvedOutVaseTrapezeRingShape) GongGetAssociationName() any {
 	}
 }
 
+func (CarvingTetons3DShape) GongGetAssociationName() any {
+	return &CarvingTetons3DShape{
+	}
+}
+
+func (CarvingTrunk3DShape) GongGetAssociationName() any {
+	return &CarvingTrunk3DShape{
+	}
+}
+
 func (ChosenP1P2PairShape) GongGetAssociationName() any {
 	return &ChosenP1P2PairShape{
 	}
@@ -19580,6 +19794,8 @@ func (Stool3DDiagram) GongGetAssociationName() any {
 			EyeVolume3DShape: &EyeVolume3DShape{Name: "EyeVolume3DShape"},
 			SeatAndLegs3DShape: &SeatAndLegs3DShape{Name: "SeatAndLegs3DShape"},
 			RotatedSeatAndLegs3DShape: &RotatedSeatAndLegs3DShape{Name: "RotatedSeatAndLegs3DShape"},
+			CarvingTetons3DShape: &CarvingTetons3DShape{Name: "CarvingTetons3DShape"},
+			CarvingTrunk3DShape: &CarvingTrunk3DShape{Name: "CarvingTrunk3DShape"},
 			TiledFloor3DShape: &TiledFloor3DShape{Name: "TiledFloor3DShape"},
 			Rendered3DShape: &Rendered3DShape{Name: "Rendered3DShape"},
 	}
@@ -19914,6 +20130,16 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 		}
 	// reverse maps of direct associations of CarvedOutVaseTrapezeRingShape
 	case CarvedOutVaseTrapezeRingShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of CarvingTetons3DShape
+	case CarvingTetons3DShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of CarvingTrunk3DShape
+	case CarvingTrunk3DShape:
 		switch fieldname {
 		// insertion point for per direct association field
 		}
@@ -21687,6 +21913,40 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "CarvingTetons3DShape":
+			res := make(map[*CarvingTetons3DShape][]*Stool3DDiagram)
+			for stool3ddiagram := range stage.Stool3DDiagrams {
+				if stool3ddiagram.CarvingTetons3DShape != nil {
+					carvingtetons3dshape_ := stool3ddiagram.CarvingTetons3DShape
+					var stool3ddiagrams []*Stool3DDiagram
+					_, ok := res[carvingtetons3dshape_]
+					if ok {
+						stool3ddiagrams = res[carvingtetons3dshape_]
+					} else {
+						stool3ddiagrams = make([]*Stool3DDiagram, 0)
+					}
+					stool3ddiagrams = append(stool3ddiagrams, stool3ddiagram)
+					res[carvingtetons3dshape_] = stool3ddiagrams
+				}
+			}
+			return any(res).(map[*End][]*Start)
+		case "CarvingTrunk3DShape":
+			res := make(map[*CarvingTrunk3DShape][]*Stool3DDiagram)
+			for stool3ddiagram := range stage.Stool3DDiagrams {
+				if stool3ddiagram.CarvingTrunk3DShape != nil {
+					carvingtrunk3dshape_ := stool3ddiagram.CarvingTrunk3DShape
+					var stool3ddiagrams []*Stool3DDiagram
+					_, ok := res[carvingtrunk3dshape_]
+					if ok {
+						stool3ddiagrams = res[carvingtrunk3dshape_]
+					} else {
+						stool3ddiagrams = make([]*Stool3DDiagram, 0)
+					}
+					stool3ddiagrams = append(stool3ddiagrams, stool3ddiagram)
+					res[carvingtrunk3dshape_] = stool3ddiagrams
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		case "TiledFloor3DShape":
 			res := make(map[*TiledFloor3DShape][]*Stool3DDiagram)
 			for stool3ddiagram := range stage.Stool3DDiagrams {
@@ -23005,6 +23265,16 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 		}
 	// reverse maps of direct associations of CarvedOutVaseTrapezeRingShape
 	case CarvedOutVaseTrapezeRingShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of CarvingTetons3DShape
+	case CarvingTetons3DShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of CarvingTrunk3DShape
+	case CarvingTrunk3DShape:
 		switch fieldname {
 		// insertion point for per direct association field
 		}
@@ -24408,6 +24678,16 @@ func (*CarvedOutVaseTrapezeRingShape) GongGetReverseFields() []GongReverseField 
 	}
 }
 
+func (*CarvingTetons3DShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+	}
+}
+
+func (*CarvingTrunk3DShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+	}
+}
+
 func (*ChosenP1P2PairShape) GongGetReverseFields() []GongReverseField {
 	return []GongReverseField{ 
 	}
@@ -25631,6 +25911,28 @@ func (carvedouttopcurveplane1shape *CarvedOutTopCurvePlane1Shape) GongGetFieldHe
 }
 
 func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+	}
+	return
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+	}
+	return
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongGetFieldHeaders() (res []GongFieldHeader) {
 	// insertion point for list of field headers
 	res = []GongFieldHeader{
 		{
@@ -29762,6 +30064,24 @@ func (stool3ddiagram *Stool3DDiagram) GongGetFieldHeaders() (res []GongFieldHead
 			TargetGongstructName: "RotatedSeatAndLegs3DShape",
 		},
 		{
+			Name:               "IsHiddenCarvingTetons3DShape",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "CarvingTetons3DShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "CarvingTetons3DShape",
+		},
+		{
+			Name:               "IsHiddenCarvingTrunk3DShape",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "CarvingTrunk3DShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "CarvingTrunk3DShape",
+		},
+		{
 			Name:               "IsHiddenTiledFloor3DShape",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
@@ -31666,6 +31986,24 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongGetField
 	// string value of fields
 	case "Name":
 		res.valueString = carvedoutvasetrapezeringshape.Name
+	}
+	return
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = carvingtetons3dshape.Name
+	}
+	return
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = carvingtrunk3dshape.Name
 	}
 	return
 }
@@ -35844,6 +36182,26 @@ func (stool3ddiagram *Stool3DDiagram) GongGetFieldValue(fieldName string, stage 
 			res.valueString = stool3ddiagram.RotatedSeatAndLegs3DShape.Name
 			res.ids = stool3ddiagram.RotatedSeatAndLegs3DShape.GongGetUUID(stage)
 		}
+	case "IsHiddenCarvingTetons3DShape":
+		res.valueString = fmt.Sprintf("%t", stool3ddiagram.IsHiddenCarvingTetons3DShape)
+		res.valueBool = stool3ddiagram.IsHiddenCarvingTetons3DShape
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "CarvingTetons3DShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if stool3ddiagram.CarvingTetons3DShape != nil {
+			res.valueString = stool3ddiagram.CarvingTetons3DShape.Name
+			res.ids = stool3ddiagram.CarvingTetons3DShape.GongGetUUID(stage)
+		}
+	case "IsHiddenCarvingTrunk3DShape":
+		res.valueString = fmt.Sprintf("%t", stool3ddiagram.IsHiddenCarvingTrunk3DShape)
+		res.valueBool = stool3ddiagram.IsHiddenCarvingTrunk3DShape
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "CarvingTrunk3DShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if stool3ddiagram.CarvingTrunk3DShape != nil {
+			res.valueString = stool3ddiagram.CarvingTrunk3DShape.Name
+			res.ids = stool3ddiagram.CarvingTrunk3DShape.GongGetUUID(stage)
+		}
 	case "IsHiddenTiledFloor3DShape":
 		res.valueString = fmt.Sprintf("%t", stool3ddiagram.IsHiddenTiledFloor3DShape)
 		res.valueBool = stool3ddiagram.IsHiddenTiledFloor3DShape
@@ -37608,6 +37966,14 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongGetGongs
 	return "CarvedOutVaseTrapezeRingShape"
 }
 
+func (carvingtetons3dshape *CarvingTetons3DShape) GongGetGongstructName() string {
+	return "CarvingTetons3DShape"
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongGetGongstructName() string {
+	return "CarvingTrunk3DShape"
+}
+
 func (chosenp1p2pairshape *ChosenP1P2PairShape) GongGetGongstructName() string {
 	return "ChosenP1P2PairShape"
 }
@@ -38280,6 +38646,10 @@ func (stage *Stage) ResetMapStrings() {
 	__gong__rebuildMapString(stage.CarvedOutTopCurvePlane1Shapes, &stage.CarvedOutTopCurvePlane1Shapes_mapString)
 
 	__gong__rebuildMapString(stage.CarvedOutVaseTrapezeRingShapes, &stage.CarvedOutVaseTrapezeRingShapes_mapString)
+
+	__gong__rebuildMapString(stage.CarvingTetons3DShapes, &stage.CarvingTetons3DShapes_mapString)
+
+	__gong__rebuildMapString(stage.CarvingTrunk3DShapes, &stage.CarvingTrunk3DShapes_mapString)
 
 	__gong__rebuildMapString(stage.ChosenP1P2PairShapes, &stage.ChosenP1P2PairShapes_mapString)
 

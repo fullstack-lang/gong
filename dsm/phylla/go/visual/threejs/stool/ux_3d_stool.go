@@ -231,20 +231,111 @@ func (u *Stool3DStageUpdater) ux_3d_stool(stager *models.Stager) {
 				}
 			}
 
+			stoolCount := max(plant.StackHeight, 1)
+			seatHeight := ghRes.StoolTopHeight - ghRes.SeatBottomY
+			carvingGapY := math.Max(0.0, plant.StoolAbstract.CarvingSeparationRatio) * seatHeight
+			dryPitchY := math.Max(ghRes.GrowthYStep, seatHeight)
+			carvingPitchY := dryPitchY + carvingGapY
+
 			if checkedDiagram != nil && !checkedDiagram.IsHiddenRotatedSeatAndLegs3DShape {
-				rotSeatAndLegsGeom := buildGrasshopperSeatAndLegsGeom(stool3dStage, "Stool Rotated Seat and Legs", ghRes, ghRes.GrowthThetaStep, ghRes.GrowthYStep)
-				if len(rotSeatAndLegsGeom.Faces) > 0 {
-					canvas.Meshs = append(canvas.Meshs, (&threejs.Mesh{
-						Name:           "Stool Rotated Seat and Legs Mesh",
-						BufferGeometry: rotSeatAndLegsGeom,
-						MeshPhysicalMaterial: (&threejs.MeshPhysicalMaterial{
-							Name:                 "Stool Rotated Seat and Legs Material",
-							MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#c4b9a3"},
-							Transparent:          opacity < 1.0,
-							Opacity:              opacity,
-						}).Stage(stool3dStage),
-					}).Stage(stool3dStage))
+				for s := 1; s < stoolCount; s++ {
+					dTheta := float64(s) * ghRes.GrowthThetaStep
+					dY := float64(s) * carvingPitchY
+					rotSeatAndLegsGeom := buildGrasshopperSeatAndLegsGeom(
+						stool3dStage,
+						fmt.Sprintf("Stool Rotated Seat and Legs %d", s),
+						ghRes, dTheta, dY,
+					)
+					if len(rotSeatAndLegsGeom.Faces) > 0 {
+						col := "#c4b9a3"
+						if s%2 == 0 {
+							col = "#d6ccb8"
+						}
+						canvas.Meshs = append(canvas.Meshs, (&threejs.Mesh{
+							Name:           fmt.Sprintf("Stool Rotated Seat and Legs Mesh %d", s),
+							BufferGeometry: rotSeatAndLegsGeom,
+							MeshPhysicalMaterial: (&threejs.MeshPhysicalMaterial{
+								Name:                 fmt.Sprintf("Stool Rotated Seat and Legs Material %d", s),
+								MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: col},
+								Transparent:          opacity < 1.0,
+								Opacity:              opacity,
+							}).Stage(stool3dStage),
+						}).Stage(stool3dStage))
+					}
 				}
+			}
+
+			if (checkedDiagram == nil || !checkedDiagram.IsHiddenCarvingTetons3DShape) &&
+				stoolCount >= 2 && plant.StoolAbstract.HasCarvingTetons && carvingGapY > 1e-4 {
+				rows0, _ := buildGrasshopperSeatSmoothRows(ghRes, 0, 0)
+				if len(rows0) >= 2 {
+					var legLoop0 []pt2D
+					if ghRes.LegTopContour != nil {
+						legLoop0 = ghRes.LegTopContour.Loop
+					}
+					if ctr0, rad, ok := computeTetonBaseCenterAndRadius(
+						rows0[0], rows0[len(rows0)-1], legLoop0,
+						radialRepetitions, ghRes.GrowthThetaStep, seatHeight,
+						plant.StoolAbstract.TetonDiameterRatio, plant.StoolAbstract.IsLegsReachTop,
+					); ok {
+						tetonsGeom := (&threejs.BufferGeometry{Name: "Stool CNC Carving Tetons Geom"}).Stage(stool3dStage)
+						for s := range stoolCount - 1 {
+							yBot := ghRes.StoolTopHeight + float64(s)*carvingPitchY
+							yTop := ghRes.SeatBottomY + float64(s+1)*carvingPitchY
+							for k := range radialRepetitions {
+								ang := float64(k)*2.0*math.Pi/float64(radialRepetitions) + float64(s)*ghRes.GrowthThetaStep
+								holeCCW := makeTetonCircleCCWUV(rotPt2D(ctr0, ang), rad, cncTetonCircleSegments)
+								appendTetonCylinder(
+									stool3dStage, tetonsGeom,
+									fmt.Sprintf("Stool Teton s%d k%d", s, k),
+									holeCCW, yBot, yTop, true,
+								)
+							}
+						}
+						if len(tetonsGeom.Faces) > 0 {
+							canvas.Meshs = append(canvas.Meshs, (&threejs.Mesh{
+								Name:           "Stool CNC Carving Tetons Mesh",
+								BufferGeometry: tetonsGeom,
+								MeshPhysicalMaterial: (&threejs.MeshPhysicalMaterial{
+									Name:                 "Stool CNC Carving Tetons Material",
+									MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#b86b35"},
+									Transparent:          opacity < 1.0,
+									Opacity:              opacity,
+								}).Stage(stool3dStage),
+							}).Stage(stool3dStage))
+						}
+					}
+				}
+			}
+
+			if checkedDiagram != nil && !checkedDiagram.IsHiddenCarvingTrunk3DShape {
+				maxR := 0.0
+				for _, p := range ghRes.SeatTopRing {
+					if r := math.Hypot(p.X, p.Z); r > maxR {
+						maxR = r
+					}
+				}
+				for _, p := range ghRes.SeatBottomRing {
+					if r := math.Hypot(p.X, p.Z); r > maxR {
+						maxR = r
+					}
+				}
+				if ghRes.LegBotContour != nil {
+					for _, p := range ghRes.LegBotContour.Loop {
+						if r := math.Hypot(p.X, p.Z); r > maxR {
+							maxR = r
+						}
+					}
+				}
+				totalCarvedH := ghRes.StoolTopHeight + float64(stoolCount-1)*carvingPitchY
+				addCNCTrunkEnvelopeWireframe(
+					stool3dStage, canvas,
+					maxR+roughBlankAllowanceMM,
+					-roughBlankAllowanceMM,
+					totalCarvedH+roughBlankAllowanceMM,
+					stoolCount, ghRes.StoolTopHeight, carvingPitchY,
+					math.Max(tubeRadius*0.55, 1.0), opacity,
+				)
 			}
 		}
 	} else if plant.StartArcShapeGrid != nil && len(plant.StartArcShapeGrid.StartArcShapes) > 0 {
@@ -966,24 +1057,111 @@ func (u *Stool3DStageUpdater) ux_3d_stool(stager *models.Stager) {
 			}
 		}
 
-		// 21. 3D Rotated Seat and Legs (Transformed by growthVector)
-		if checkedDiagram != nil && !checkedDiagram.IsHiddenRotatedSeatAndLegs3DShape {
-			rotSeatAndLegsGeom := buildSeatAndLegsGeomLocal("Stool Rotated Seat and Legs", growthVectorX/globalR, growthVectorY)
-			if len(rotSeatAndLegsGeom.Faces) > 0 {
-				rotSeatAndLegsMesh := (&threejs.Mesh{
-					Name: "Stool Rotated Seat and Legs Mesh",
-					X:    0, Y: 0, Z: 0,
-					BufferGeometry: rotSeatAndLegsGeom,
-					MeshPhysicalMaterial: (&threejs.MeshPhysicalMaterial{
-						Name:        "Stool Rotated Seat and Legs Material",
-						Color:       "darkgoldenrod",
-						Transparent: true,
-						Opacity:     opacity,
-					}).Stage(stool3dStage),
-				}).Stage(stool3dStage)
+		// 21. 3D Rotated Seat and Legs (Stacked across StackHeight with CNC carving separation)
+		stoolCount := max(plant.StackHeight, 1)
+		carvingGapY := math.Max(0.0, plant.StoolAbstract.CarvingSeparationRatio) * seatThickness
+		dryPitchY := math.Max(growthVectorY, seatThickness)
+		carvingPitchY := dryPitchY + carvingGapY
+		dThetaStep := growthVectorX / globalR
 
-				canvas.Meshs = append(canvas.Meshs, rotSeatAndLegsMesh)
+		if checkedDiagram != nil && !checkedDiagram.IsHiddenRotatedSeatAndLegs3DShape {
+			for s := 1; s < stoolCount; s++ {
+				rotSeatAndLegsGeom := buildSeatAndLegsGeomLocal(
+					fmt.Sprintf("Stool Rotated Seat and Legs %d", s),
+					float64(s)*dThetaStep,
+					float64(s)*carvingPitchY,
+				)
+				if len(rotSeatAndLegsGeom.Faces) > 0 {
+					col := "darkgoldenrod"
+					if s%2 == 0 {
+						col = "peru"
+					}
+					rotSeatAndLegsMesh := (&threejs.Mesh{
+						Name:           fmt.Sprintf("Stool Rotated Seat and Legs Mesh %d", s),
+						X:              0,
+						Y:              0,
+						Z:              0,
+						BufferGeometry: rotSeatAndLegsGeom,
+						MeshPhysicalMaterial: (&threejs.MeshPhysicalMaterial{
+							Name:        fmt.Sprintf("Stool Rotated Seat and Legs Material %d", s),
+							Color:       col,
+							Transparent: true,
+							Opacity:     opacity,
+						}).Stage(stool3dStage),
+					}).Stage(stool3dStage)
+
+					canvas.Meshs = append(canvas.Meshs, rotSeatAndLegsMesh)
+				}
 			}
+		}
+
+		if (checkedDiagram == nil || !checkedDiagram.IsHiddenCarvingTetons3DShape) &&
+			stoolCount >= 2 && plant.StoolAbstract.HasCarvingTetons && carvingGapY > 1e-4 {
+			vecsToDedup := func(vs []*threejs.Vector3) []pt2D {
+				raw := make([]pt2D, len(vs))
+				for i, v := range vs {
+					raw[i] = pt2D{X: v.X, Z: v.Z}
+				}
+				return dedupClosedLoopXZ(raw)
+			}
+			topR0 := vecsToDedup(rotSeatTopPoints)
+			botR0 := vecsToDedup(rotSeatBottomPoints)
+			legR0 := vecsToDedup(projSeatBottomEyePoints)
+			if ctr0, rad, ok := computeTetonBaseCenterAndRadius(
+				topR0, botR0, legR0,
+				radialRepetitions, dThetaStep, seatThickness,
+				plant.StoolAbstract.TetonDiameterRatio, false,
+			); ok {
+				tetonsGeom := (&threejs.BufferGeometry{Name: "Stool CNC Carving Tetons Geom"}).Stage(stool3dStage)
+				for s := range stoolCount - 1 {
+					yBot := stoolTopHeight + float64(s)*carvingPitchY
+					yTop := seatBottomHeight + float64(s+1)*carvingPitchY
+					for k := range radialRepetitions {
+						ang := float64(k)*2.0*math.Pi/float64(radialRepetitions) + float64(s)*dThetaStep
+						holeCCW := makeTetonCircleCCWUV(rotPt2D(ctr0, ang), rad, cncTetonCircleSegments)
+						appendTetonCylinder(
+							stool3dStage, tetonsGeom,
+							fmt.Sprintf("Stool Teton s%d k%d", s, k),
+							holeCCW, yBot, yTop, true,
+						)
+					}
+				}
+				if len(tetonsGeom.Faces) > 0 {
+					canvas.Meshs = append(canvas.Meshs, (&threejs.Mesh{
+						Name:           "Stool CNC Carving Tetons Mesh",
+						BufferGeometry: tetonsGeom,
+						MeshPhysicalMaterial: (&threejs.MeshPhysicalMaterial{
+							Name:        "Stool CNC Carving Tetons Material",
+							Color:       "#b86b35",
+							Transparent: true,
+							Opacity:     opacity,
+						}).Stage(stool3dStage),
+					}).Stage(stool3dStage))
+				}
+			}
+		}
+
+		if checkedDiagram != nil && !checkedDiagram.IsHiddenCarvingTrunk3DShape {
+			maxR := globalR
+			for _, v := range rotSeatTopPoints {
+				if r := math.Hypot(v.X, v.Z); r > maxR {
+					maxR = r
+				}
+			}
+			for _, v := range projStoolBottomEyePoints {
+				if r := math.Hypot(v.X, v.Z); r > maxR {
+					maxR = r
+				}
+			}
+			totalCarvedH := stoolTopHeight + float64(stoolCount-1)*carvingPitchY
+			addCNCTrunkEnvelopeWireframe(
+				stool3dStage, canvas,
+				maxR+roughBlankAllowanceMM,
+				-roughBlankAllowanceMM,
+				totalCarvedH+roughBlankAllowanceMM,
+				stoolCount, stoolTopHeight, carvingPitchY,
+				math.Max(tubeRadius*0.55, 1.0), opacity,
+			)
 		}
 	}
 
@@ -992,4 +1170,90 @@ func (u *Stool3DStageUpdater) ux_3d_stool(stager *models.Stager) {
 	}
 
 	stool3dStage.Commit()
+}
+
+func addCNCTrunkEnvelopeWireframe(
+	stage *threejs.Stage,
+	canvas *threejs.Canvas,
+	trunkRadius float64,
+	yMin float64,
+	yMax float64,
+	stoolCount int,
+	stoolTopH float64,
+	carvingPitchY float64,
+	wireRadius float64,
+	opacity float64,
+) {
+	if trunkRadius <= 1.0 || yMax <= yMin+1.0 {
+		return
+	}
+	mat := (&threejs.MeshPhysicalMaterial{
+		Name:                 "Stool CNC Raw Trunk Wire Material",
+		MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#8b5a2b"},
+		Transparent:          true,
+		Opacity:              math.Min(opacity, 0.72),
+	}).Stage(stage)
+
+	addCircleRing := func(yLevel float64, tag string, rTube float64) {
+		const ringSegs = 64
+		crv := (&threejs.Curve{Name: fmt.Sprintf("Stool CNC Trunk Ring %s", tag)}).Stage(stage)
+		for i := range ringSegs {
+			ang := float64(i) * 2.0 * math.Pi / float64(ringSegs)
+			crv.Points = append(crv.Points, (&threejs.Vector3{
+				Name: fmt.Sprintf("Stool CNC Trunk Ring %s Pt %d", tag, i),
+				X:    trunkRadius * math.Cos(ang),
+				Y:    yLevel,
+				Z:    trunkRadius * math.Sin(ang),
+			}).Stage(stage))
+		}
+		tg := (&threejs.TubeGeometry{
+			Name:            fmt.Sprintf("Stool CNC Trunk Ring %s TubeGeom", tag),
+			Path:            crv,
+			TubularSegments: ringSegs,
+			Radius:          rTube,
+			RadialSegments:  8,
+			Closed:          true,
+		}).Stage(stage)
+		canvas.Meshs = append(canvas.Meshs, (&threejs.Mesh{
+			Name:                 fmt.Sprintf("Stool CNC Trunk Ring %s Mesh", tag),
+			TubeGeometry:         tg,
+			MeshPhysicalMaterial: mat,
+		}).Stage(stage))
+	}
+
+	addCircleRing(yMin, "Bottom", wireRadius)
+	addCircleRing(yMax, "Top", wireRadius)
+	for s := range stoolCount - 1 {
+		yCut := stoolTopH + float64(s)*carvingPitchY
+		if yCut > yMin+2.0 && yCut < yMax-2.0 {
+			addCircleRing(yCut, fmt.Sprintf("Cut_%d", s+1), wireRadius*0.65)
+		}
+	}
+
+	const meridians = 12
+	for m := range meridians {
+		ang := float64(m) * 2.0 * math.Pi / float64(meridians)
+		px := trunkRadius * math.Cos(ang)
+		pz := trunkRadius * math.Sin(ang)
+		crv := (&threejs.Curve{
+			Name: fmt.Sprintf("Stool CNC Trunk Meridian %d", m),
+			Points: []*threejs.Vector3{
+				(&threejs.Vector3{Name: fmt.Sprintf("Stool CNC Trunk Meridian Bot %d", m), X: px, Y: yMin, Z: pz}).Stage(stage),
+				(&threejs.Vector3{Name: fmt.Sprintf("Stool CNC Trunk Meridian Top %d", m), X: px, Y: yMax, Z: pz}).Stage(stage),
+			},
+		}).Stage(stage)
+		tg := (&threejs.TubeGeometry{
+			Name:            fmt.Sprintf("Stool CNC Trunk Meridian %d TubeGeom", m),
+			Path:            crv,
+			TubularSegments: 2,
+			Radius:          wireRadius * 0.7,
+			RadialSegments:  8,
+			Closed:          false,
+		}).Stage(stage)
+		canvas.Meshs = append(canvas.Meshs, (&threejs.Mesh{
+			Name:                 fmt.Sprintf("Stool CNC Trunk Meridian %d Mesh", m),
+			TubeGeometry:         tg,
+			MeshPhysicalMaterial: mat,
+		}).Stage(stage))
+	}
 }

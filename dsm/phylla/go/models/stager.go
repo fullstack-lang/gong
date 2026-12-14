@@ -53,6 +53,9 @@ type Stool3DStageUpdaterInterface interface {
 	UpdateStool3DStage(stager *Stager)
 	GenerateStoolOBJ(stager *Stager, plant *PlantAbstract) string
 	GenerateStoolSTL(stager *Stager, plant *PlantAbstract) string
+	GenerateStoolCNCStackOBJ(stager *Stager, plant *PlantAbstract) string
+	GenerateStoolCNCStackSTL(stager *Stager, plant *PlantAbstract) string
+	ComputeStoolCNCInsights(stager *Stager, plant *PlantAbstract) (StoolCNCInsights, bool)
 	GenerateStool2DDWG(stager *Stager, plant *PlantAbstract) []byte
 	GenerateStool3DDWG(stager *Stager, plant *PlantAbstract) []byte
 	GenerateStoolHaussmannBlenderPy(stager *Stager, plant *PlantAbstract) string
@@ -342,6 +345,10 @@ func (stager *Stager) UxSlider() {
 	stager.ux_slider()
 }
 
+func (stager *Stager) UxSliderStool() {
+	stager.ux_slider_stool()
+}
+
 func (stager *Stager) SetThreeJSUpdater(updater ThreeJSStageUpdaterInterface) {
 	stager.threeJSUpdater = updater
 }
@@ -386,6 +393,27 @@ func (stager *Stager) GenerateStoolSTL(plant *PlantAbstract) string {
 		return stager.stool3DUpdater.GenerateStoolSTL(stager, plant)
 	}
 	return ""
+}
+
+func (stager *Stager) GenerateStoolCNCStackOBJ(plant *PlantAbstract) string {
+	if stager.stool3DUpdater != nil {
+		return stager.stool3DUpdater.GenerateStoolCNCStackOBJ(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) GenerateStoolCNCStackSTL(plant *PlantAbstract) string {
+	if stager.stool3DUpdater != nil {
+		return stager.stool3DUpdater.GenerateStoolCNCStackSTL(stager, plant)
+	}
+	return ""
+}
+
+func (stager *Stager) ComputeStoolCNCInsights(plant *PlantAbstract) (StoolCNCInsights, bool) {
+	if stager.stool3DUpdater != nil {
+		return stager.stool3DUpdater.ComputeStoolCNCInsights(stager, plant)
+	}
+	return StoolCNCInsights{}, false
 }
 
 func (stager *Stager) GenerateStool2DDWG(plant *PlantAbstract) []byte {

@@ -720,6 +720,10 @@ func saveStageSet_Stool3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.IsHiddenSeatAndLegs3DShape, formDiv)
 		case "IsHiddenRotatedSeatAndLegs3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenRotatedSeatAndLegs3DShape, formDiv)
+		case "IsHiddenCarvingTetons3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenCarvingTetons3DShape, formDiv)
+		case "IsHiddenCarvingTrunk3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenCarvingTrunk3DShape, formDiv)
 		case "IsHiddenTiledFloor3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
 		case "Rendered3DShape":
@@ -1195,6 +1199,12 @@ func saveStageSet_StoolAbstract_StoolStage(
 			FormDivBasicFieldToField(&inst.SeatTopFilletRadius, formDiv)
 		case "IsLegsReachTop":
 			FormDivBasicFieldToField(&inst.IsLegsReachTop, formDiv)
+		case "CarvingSeparationRatio":
+			FormDivBasicFieldToField(&inst.CarvingSeparationRatio, formDiv)
+		case "HasCarvingTetons":
+			FormDivBasicFieldToField(&inst.HasCarvingTetons, formDiv)
+		case "TetonDiameterRatio":
+			FormDivBasicFieldToField(&inst.TetonDiameterRatio, formDiv)
 		}
 	}
 }

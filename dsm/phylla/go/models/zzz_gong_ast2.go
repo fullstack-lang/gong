@@ -2189,6 +2189,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.SeatTopFilletRadius = GongExtractFloat(rhs)
 					case "IsLegsReachTop":
 						inst.IsLegsReachTop = GongExtractBool(rhs)
+					case "CarvingSeparationRatio":
+						inst.CarvingSeparationRatio = GongExtractFloat(rhs)
+					case "HasCarvingTetons":
+						inst.HasCarvingTetons = GongExtractBool(rhs)
+					case "TetonDiameterRatio":
+						inst.TetonDiameterRatio = GongExtractFloat(rhs)
 					}
 				case *Angle0Shape:
 					switch fieldName {
@@ -2650,6 +2656,10 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsHiddenSeatAndLegs3DShape = GongExtractBool(rhs)
 					case "IsHiddenRotatedSeatAndLegs3DShape":
 						inst.IsHiddenRotatedSeatAndLegs3DShape = GongExtractBool(rhs)
+					case "IsHiddenCarvingTetons3DShape":
+						inst.IsHiddenCarvingTetons3DShape = GongExtractBool(rhs)
+					case "IsHiddenCarvingTrunk3DShape":
+						inst.IsHiddenCarvingTrunk3DShape = GongExtractBool(rhs)
 					case "IsHiddenTiledFloor3DShape":
 						inst.IsHiddenTiledFloor3DShape = GongExtractBool(rhs)
 					case "Rendered3DShape":
@@ -3429,6 +3439,40 @@ func (u *CarvedOutVaseTrapezeRingShapeUnmarshaller) Initialize(stage *Stage, ide
 
 func (u *CarvedOutVaseTrapezeRingShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
 	instance := i.(*CarvedOutVaseTrapezeRingShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type CarvingTetons3DShapeUnmarshaller struct{}
+
+func (u *CarvingTetons3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(CarvingTetons3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *CarvingTetons3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*CarvingTetons3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type CarvingTrunk3DShapeUnmarshaller struct{}
+
+func (u *CarvingTrunk3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(CarvingTrunk3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *CarvingTrunk3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*CarvingTrunk3DShape)
 	_ = instance
 	switch fieldName {
 	// insertion point per field
@@ -6849,6 +6893,14 @@ func (u *Stool3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructI
 		instance.IsHiddenRotatedSeatAndLegs3DShape = GongExtractBool(valueExpr)
 	case "RotatedSeatAndLegs3DShape":
 		GongUnmarshallPointer(&instance.RotatedSeatAndLegs3DShape, valueExpr, identifierMap)
+	case "IsHiddenCarvingTetons3DShape":
+		instance.IsHiddenCarvingTetons3DShape = GongExtractBool(valueExpr)
+	case "CarvingTetons3DShape":
+		GongUnmarshallPointer(&instance.CarvingTetons3DShape, valueExpr, identifierMap)
+	case "IsHiddenCarvingTrunk3DShape":
+		instance.IsHiddenCarvingTrunk3DShape = GongExtractBool(valueExpr)
+	case "CarvingTrunk3DShape":
+		GongUnmarshallPointer(&instance.CarvingTrunk3DShape, valueExpr, identifierMap)
 	case "IsHiddenTiledFloor3DShape":
 		instance.IsHiddenTiledFloor3DShape = GongExtractBool(valueExpr)
 	case "TiledFloor3DShape":

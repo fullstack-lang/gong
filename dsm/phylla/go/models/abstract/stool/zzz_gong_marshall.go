@@ -367,6 +367,9 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.LegFilletRadius = %f", stoolabstractIdent, stoolabstract.LegFilletRadius))
 			values.WriteString(fmt.Sprintf("\n\t%s.SeatTopFilletRadius = %f", stoolabstractIdent, stoolabstract.SeatTopFilletRadius))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsLegsReachTop = %t", stoolabstractIdent, stoolabstract.IsLegsReachTop))
+			values.WriteString(fmt.Sprintf("\n\t%s.CarvingSeparationRatio = %f", stoolabstractIdent, stoolabstract.CarvingSeparationRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasCarvingTetons = %t", stoolabstractIdent, stoolabstract.HasCarvingTetons))
+			values.WriteString(fmt.Sprintf("\n\t%s.TetonDiameterRatio = %f", stoolabstractIdent, stoolabstract.TetonDiameterRatio))
 		}
 	}
 
@@ -726,6 +729,9 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.LegFilletRadius = %f", stoolabstractIdent, stoolabstract.LegFilletRadius))
 			values.WriteString(fmt.Sprintf("\n\t%s.SeatTopFilletRadius = %f", stoolabstractIdent, stoolabstract.SeatTopFilletRadius))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsLegsReachTop = %t", stoolabstractIdent, stoolabstract.IsLegsReachTop))
+			values.WriteString(fmt.Sprintf("\n\t%s.CarvingSeparationRatio = %f", stoolabstractIdent, stoolabstract.CarvingSeparationRatio))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasCarvingTetons = %t", stoolabstractIdent, stoolabstract.HasCarvingTetons))
+			values.WriteString(fmt.Sprintf("\n\t%s.TetonDiameterRatio = %f", stoolabstractIdent, stoolabstract.TetonDiameterRatio))
 		}
 	}
 	validLocalStructs := map[string]bool{"StoolAbstract": true}
@@ -865,6 +871,12 @@ func (stoolabstract *StoolAbstract) GongMarshallField(stage *Stage, fieldName st
 		res = __gong__marshallFloat(ident, "SeatTopFilletRadius", stoolabstract.SeatTopFilletRadius)
 	case "IsLegsReachTop":
 		res = __gong__marshallBool(ident, "IsLegsReachTop", stoolabstract.IsLegsReachTop)
+	case "CarvingSeparationRatio":
+		res = __gong__marshallFloat(ident, "CarvingSeparationRatio", stoolabstract.CarvingSeparationRatio)
+	case "HasCarvingTetons":
+		res = __gong__marshallBool(ident, "HasCarvingTetons", stoolabstract.HasCarvingTetons)
+	case "TetonDiameterRatio":
+		res = __gong__marshallFloat(ident, "TetonDiameterRatio", stoolabstract.TetonDiameterRatio)
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct StoolAbstract", fieldName)
@@ -894,6 +906,9 @@ func (stoolabstract *StoolAbstract) GongMarshallAllFields(stage *Stage) (initRes
 		initializerStatements.WriteString(stoolabstract.GongMarshallField(stage, "LegFilletRadius"))
 		initializerStatements.WriteString(stoolabstract.GongMarshallField(stage, "SeatTopFilletRadius"))
 		initializerStatements.WriteString(stoolabstract.GongMarshallField(stage, "IsLegsReachTop"))
+		initializerStatements.WriteString(stoolabstract.GongMarshallField(stage, "CarvingSeparationRatio"))
+		initializerStatements.WriteString(stoolabstract.GongMarshallField(stage, "HasCarvingTetons"))
+		initializerStatements.WriteString(stoolabstract.GongMarshallField(stage, "TetonDiameterRatio"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

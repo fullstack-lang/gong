@@ -172,6 +172,10 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 
 	res = __gong__appendInstances(res, stage.CarvedOutVaseTrapezeRingShapes)
 
+	res = __gong__appendInstances(res, stage.CarvingTetons3DShapes)
+
+	res = __gong__appendInstances(res, stage.CarvingTrunk3DShapes)
+
 	res = __gong__appendInstances(res, stage.ChosenP1P2PairShapes)
 
 	res = __gong__appendInstances(res, stage.CircleGridShapes)
@@ -559,6 +563,18 @@ func (carvedouttopcurveplane1shape *CarvedOutTopCurvePlane1Shape) GongCopy() Gon
 func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongCopy() GongstructIF {
 	newInstance := new(CarvedOutVaseTrapezeRingShape)
 	carvedoutvasetrapezeringshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongCopy() GongstructIF {
+	newInstance := new(CarvingTetons3DShape)
+	carvingtetons3dshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongCopy() GongstructIF {
+	newInstance := new(CarvingTrunk3DShape)
+	carvingtrunk3dshape.GongCopyBasicFields(newInstance)
 	return newInstance
 }
 
@@ -1565,6 +1581,14 @@ func (carvedouttopcurveplane1shape *CarvedOutTopCurvePlane1Shape) GongGetUUID(st
 
 func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, carvedoutvasetrapezeringshape)
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, carvingtetons3dshape)
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, carvingtrunk3dshape)
 }
 
 func (chosenp1p2pairshape *ChosenP1P2PairShape) GongGetUUID(stage *Stage) string {
@@ -2980,6 +3004,10 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass1(stage, stage.CarvedOutVaseTrapezeRingShapes, &stage.CarvedOutVaseTrapezeRingShapes_reference, &stage.CarvedOutVaseTrapezeRingShapes_referenceOrder, &stage.CarvedOutVaseTrapezeRingShapes_instance)
 
+	__gong__computeReferencePass1(stage, stage.CarvingTetons3DShapes, &stage.CarvingTetons3DShapes_reference, &stage.CarvingTetons3DShapes_referenceOrder, &stage.CarvingTetons3DShapes_instance)
+
+	__gong__computeReferencePass1(stage, stage.CarvingTrunk3DShapes, &stage.CarvingTrunk3DShapes_reference, &stage.CarvingTrunk3DShapes_referenceOrder, &stage.CarvingTrunk3DShapes_instance)
+
 	__gong__computeReferencePass1(stage, stage.ChosenP1P2PairShapes, &stage.ChosenP1P2PairShapes_reference, &stage.ChosenP1P2PairShapes_referenceOrder, &stage.ChosenP1P2PairShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.CircleGridShapes, &stage.CircleGridShapes_reference, &stage.CircleGridShapes_referenceOrder, &stage.CircleGridShapes_instance)
@@ -3322,6 +3350,10 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass2(stage.CarvedOutTopCurvePlane1Shapes, stage.CarvedOutTopCurvePlane1Shapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.CarvedOutVaseTrapezeRingShapes, stage.CarvedOutVaseTrapezeRingShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.CarvingTetons3DShapes, stage.CarvingTetons3DShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.CarvingTrunk3DShapes, stage.CarvingTrunk3DShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.ChosenP1P2PairShapes, stage.ChosenP1P2PairShapes_reference, stage)
 
@@ -3695,6 +3727,14 @@ func (carvedouttopcurveplane1shape *CarvedOutTopCurvePlane1Shape) GongGetOrder(s
 
 func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.CarvedOutVaseTrapezeRingShape_stagedOrder, stage.CarvedOutVaseTrapezeRingShapes_referenceOrder, carvedoutvasetrapezeringshape, "CarvedOutVaseTrapezeRingShape")
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.CarvingTetons3DShape_stagedOrder, stage.CarvingTetons3DShapes_referenceOrder, carvingtetons3dshape, "CarvingTetons3DShape")
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.CarvingTrunk3DShape_stagedOrder, stage.CarvingTrunk3DShapes_referenceOrder, carvingtrunk3dshape, "CarvingTrunk3DShape")
 }
 
 func (chosenp1p2pairshape *ChosenP1P2PairShape) GongGetOrder(stage *Stage) uint {
@@ -4439,6 +4479,24 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongGetIdent
 // GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
 func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongGetReferenceIdentifier(stage *Stage) string {
 	return carvedoutvasetrapezeringshape.GongGetIdentifier(stage)
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(carvingtetons3dshape, carvingtetons3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (carvingtetons3dshape *CarvingTetons3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return carvingtetons3dshape.GongGetIdentifier(stage)
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(carvingtrunk3dshape, carvingtrunk3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return carvingtrunk3dshape.GongGetIdentifier(stage)
 }
 
 func (chosenp1p2pairshape *ChosenP1P2PairShape) GongGetIdentifier(stage *Stage) string {
@@ -5928,6 +5986,14 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongMarshall
 	return __gong__marshallIdentifier(carvedoutvasetrapezeringshape.GongGetIdentifier(stage), "CarvedOutVaseTrapezeRingShape", carvedoutvasetrapezeringshape.Name)
 }
 
+func (carvingtetons3dshape *CarvingTetons3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(carvingtetons3dshape.GongGetIdentifier(stage), "CarvingTetons3DShape", carvingtetons3dshape.Name)
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(carvingtrunk3dshape.GongGetIdentifier(stage), "CarvingTrunk3DShape", carvingtrunk3dshape.Name)
+}
+
 func (chosenp1p2pairshape *ChosenP1P2PairShape) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(chosenp1p2pairshape.GongGetIdentifier(stage), "ChosenP1P2PairShape", chosenp1p2pairshape.Name)
 }
@@ -6611,6 +6677,14 @@ func (carvedouttopcurveplane1shape *CarvedOutTopCurvePlane1Shape) GongMarshallUn
 
 func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(carvedoutvasetrapezeringshape.GongGetReferenceIdentifier(stage))
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(carvingtetons3dshape.GongGetReferenceIdentifier(stage))
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(carvingtrunk3dshape.GongGetReferenceIdentifier(stage))
 }
 
 func (chosenp1p2pairshape *ChosenP1P2PairShape) GongMarshallUnstaging(stage *Stage) string {

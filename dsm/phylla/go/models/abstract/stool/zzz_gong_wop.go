@@ -41,6 +41,12 @@ type StoolAbstract_WOP struct {
 	SeatTopFilletRadius float64
 
 	IsLegsReachTop bool
+
+	CarvingSeparationRatio float64
+
+	HasCarvingTetons bool
+
+	TetonDiameterRatio float64
 }
 
 func (from *StoolAbstract) GongCopyBasicFields(to *StoolAbstract) {

@@ -522,6 +522,50 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		}
 		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, downloadBtn)
 
+		cncStackStlBtn := &tree.Button{
+			Name:            "export CNC Workshop Stack STL",
+			Icon:            string(buttons.BUTTON_precision_manufacturing),
+			ToolTipText:     "export watertight 3D STL of stacked rotated stools + solidarity tétons for CNC trunk carving",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				stager.loadStage.Reset()
+				fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
+
+				stlContent := stager.GenerateStoolCNCStackSTL(plant)
+
+				fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(stlContent))
+				fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-cnc-stack.stl"
+				stager.loadStage.Commit()
+
+				time.Sleep(1 * time.Second)
+				stager.load()
+			},
+		}
+		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, cncStackStlBtn)
+
+		cncStackObjBtn := &tree.Button{
+			Name:            "export CNC Workshop Stack OBJ",
+			Icon:            string(buttons.BUTTON_carpenter),
+			ToolTipText:     "export Wavefront OBJ of stacked rotated stools + solidarity tétons with CNC workshop setup & wood-utilization header",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Right,
+			OnClick: func() {
+				stager.loadStage.Reset()
+				fileToDownload := new(load.FileToDownload).Stage(stager.loadStage)
+
+				objContent := stager.GenerateStoolCNCStackOBJ(plant)
+
+				fileToDownload.Base64EncodedContent = base64.StdEncoding.EncodeToString([]byte(objContent))
+				fileToDownload.Name = time.Now().Format("20060102 1504 ") + "phylla-" + stager.stage.GetName() + "-" + plant.Name + "-cnc-stack.obj"
+				stager.loadStage.Commit()
+
+				time.Sleep(1 * time.Second)
+				stager.load()
+			},
+		}
+		plantNode.Menu.Buttons = append(plantNode.Menu.Buttons, cncStackObjBtn)
+
 		dwg2DBtn := &tree.Button{
 			Name:            "export Stool 2D DWG",
 			Icon:            string(buttons.BUTTON_layers),
@@ -1291,6 +1335,65 @@ func (stager *Stager) treePlant(plant *PlantAbstract, parentNodes *[]*tree.Node,
 		}
 	case VIEW_ABOUT_SPIRAL_PLANTS, VIEW_RAYTRACED_RENDER:
 		// In about or raytraced render view, no diagram nodes are attached to plant
+	}
+
+	if plant.PlantType == Stool && currentView != VIEW_ABOUT_SPIRAL_PLANTS && currentView != VIEW_RAYTRACED_RENDER {
+		if in, ok := stager.ComputeStoolCNCInsights(plant); ok {
+			insightsNode := &tree.Node{
+				Name:                 fmt.Sprintf("CNC Insights (%.0f%% axial wood | %d× trunk)", in.AxialSeatUtilizationPct, in.StoolCount),
+				IsExpanded:           true,
+				IsWithPreceedingIcon: true,
+				PreceedingIcon:       string(buttons.BUTTON_insights),
+				HasToolTip:           true,
+				ToolTipPosition:      tree.Right,
+				ToolTipText:          "Live single-trunk CNC carving wood utilization, trunk blank sizing, and sacrificial téton metrics",
+			}
+			addInfoLine := func(text, tip string) {
+				insightsNode.Children = append(insightsNode.Children, &tree.Node{
+					Name:            text,
+					HasToolTip:      tip != "",
+					ToolTipPosition: tree.Right,
+					ToolTipText:     tip,
+				})
+			}
+			addInfoLine(
+				fmt.Sprintf("Separation: %.0f%% seat (%.1f mm) | Pitch +%.1f mm / %.1f°",
+					in.CarvingSeparationRatio*100.0, in.CarvingSeparationMM, in.CarvingPitchMM, in.StackTwistDeg),
+				"Vertical kerf slot between consecutive carved seats and helical stacking twist per stool",
+			)
+			if in.HasCarvingTetons {
+				addInfoLine(
+					fmt.Sprintf("Solidarity Tétons: %d × Ø %.1f × %.1f mm (%d/level @ R=%.0f mm)",
+						in.TotalTetonCount, in.TetonDiameterMM, in.TetonHeightMM, in.TetonPerLevelCount, in.TetonRadialPosMM),
+					"Vertical sacrificial bridges near each leg root aligned parallel to trunk wood grain",
+				)
+			} else {
+				addInfoLine("Solidarity Tétons: none (0 bridges)", "Enable Carving Tétons or increase Stack Height >= 2 and Separation > 0")
+			}
+			addInfoLine(
+				fmt.Sprintf("Raw Trunk Blank: Ø %.0f × %.0f mm (%.1f dm³, %.1f kg Oak)",
+					in.RawTrunkDiamMM, in.RawTrunkLengthMM, in.RawTrunkVolumeDM3, in.RawTrunkOakMassKg),
+				"Recommended minimum cylindrical wooden trunk (+6 mm allowance) enclosing the entire carved stack",
+			)
+			if in.StoolCount >= 2 {
+				addInfoLine(
+					fmt.Sprintf("Trunk Yield: %.1f%% net solid (vs %.1f%% 1×) | -%.0f%% trunk length",
+						in.TrunkVolumetricYieldPct, in.SingleTrunkYieldPct, in.TrunkLengthSavedVsSinglePct),
+					fmt.Sprintf("Axial seat-column wood utilization = %.1f%% (Seat / (Seat + Separation))", in.AxialSeatUtilizationPct),
+				)
+			} else {
+				addInfoLine(
+					fmt.Sprintf("Trunk Yield (1×): %.1f%% net solid (set Stack Height >= 2 to nest)", in.SingleTrunkYieldPct),
+					"Increase Stack Height to carve multiple rotated stools from one trunk",
+				)
+			}
+			addInfoLine(
+				fmt.Sprintf("Leg Wall Clearance: %.1f mm radial / %.1f mm normal",
+					in.RadialConicalClearanceMM, in.NormalConicalClearanceMM),
+				"Minimum inter-leg conical clearance available for 5-axis CNC ball-nose cutter",
+			)
+			plantNode.Children = append(plantNode.Children, insightsNode)
+		}
 	}
 }
 

@@ -115,6 +115,7 @@ func (stager *Stager) enforcePlantHasDiagram() (needCommit bool) {
 			stool3DDiagram := new(Stool3DDiagram).Stage(stage)
 			stool3DDiagram.Name = plant.Name + "-Stool3DDiagram"
 			stool3DDiagram.IsExpanded = true
+			stool3DDiagram.IsHiddenCarvingTrunk3DShape = true
 			plant.Stool3DDiagrams = append(plant.Stool3DDiagrams, stool3DDiagram)
 			stager.logAndNotify(fmt.Sprintf("Added default Stool3DDiagram for plant %s", plant.Name))
 			needCommit = true

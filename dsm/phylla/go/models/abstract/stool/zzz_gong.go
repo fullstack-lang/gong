@@ -1151,6 +1151,18 @@ func (stoolabstract *StoolAbstract) GongGetFieldHeaders() (res []GongFieldHeader
 			Name:               "IsLegsReachTop",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
+		{
+			Name:               "CarvingSeparationRatio",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "HasCarvingTetons",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "TetonDiameterRatio",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
 	}
 	return
 }
@@ -1279,6 +1291,18 @@ func (stoolabstract *StoolAbstract) GongGetFieldValue(fieldName string, stage *S
 		res.valueString = fmt.Sprintf("%t", stoolabstract.IsLegsReachTop)
 		res.valueBool = stoolabstract.IsLegsReachTop
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "CarvingSeparationRatio":
+		res.valueString = fmt.Sprintf("%f", stoolabstract.CarvingSeparationRatio)
+		res.valueFloat = stoolabstract.CarvingSeparationRatio
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "HasCarvingTetons":
+		res.valueString = fmt.Sprintf("%t", stoolabstract.HasCarvingTetons)
+		res.valueBool = stoolabstract.HasCarvingTetons
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "TetonDiameterRatio":
+		res.valueString = fmt.Sprintf("%f", stoolabstract.TetonDiameterRatio)
+		res.valueFloat = stoolabstract.TetonDiameterRatio
+		res.GongFieldValueType = GongFieldValueTypeFloat
 	}
 	return
 }

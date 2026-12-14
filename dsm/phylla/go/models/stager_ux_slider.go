@@ -415,6 +415,13 @@ func (stager *Stager) ux_slider_stool() {
 		form.AppendSlider(stager.sliderStoolStage, formGroup, "Rel Eye Separation", 0.0, 0.5, 0.005, &plant.StoolAbstract.RelativeEyeSeparationCriteria, onUpdate)
 		form.AppendSlider(stager.sliderStoolStage, formGroup, "Rel Eye Corner Strength", 0.0, 2.0, 0.01, &plant.StoolAbstract.RelativeEyeCornerControlVectorStrength, onUpdate)
 	}
+
+	form.StartAccordion(stager.sliderStoolStage, formGroup, "CNC Trunk Carving", true)
+	form.AppendSlider(stager.sliderStoolStage, formGroup, "Carving Separation", 0.0, 1.0, 0.01, &plant.StoolAbstract.CarvingSeparationRatio, onUpdate)
+	form.AppendCheckBox(stager.sliderStoolStage, formGroup, "Carving Tétons", &plant.StoolAbstract.HasCarvingTetons, onUpdate)
+	if plant.StoolAbstract.HasCarvingTetons {
+		form.AppendSlider(stager.sliderStoolStage, formGroup, "Téton Rel Diameter", 0.05, 0.60, 0.01, &plant.StoolAbstract.TetonDiameterRatio, onUpdate)
+	}
 	form.EndAccordion(stager.sliderStoolStage, formGroup)
 
 	stager.sliderStoolStage.Commit()

@@ -67,6 +67,8 @@ func (stager *Stager) enforceDiagramShapes() bool {
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.EyeVolume3DShape, "EyeVolume3DShape", func() *EyeVolume3DShape { return new(EyeVolume3DShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.SeatAndLegs3DShape, "SeatAndLegs3DShape", func() *SeatAndLegs3DShape { return new(SeatAndLegs3DShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.RotatedSeatAndLegs3DShape, "RotatedSeatAndLegs3DShape", func() *RotatedSeatAndLegs3DShape { return new(RotatedSeatAndLegs3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.CarvingTetons3DShape, "CarvingTetons3DShape", func() *CarvingTetons3DShape { return new(CarvingTetons3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.CarvingTrunk3DShape, "CarvingTrunk3DShape", func() *CarvingTrunk3DShape { return new(CarvingTrunk3DShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TiledFloor3DShape, "TiledFloor3DShape", func() *TiledFloor3DShape { return new(TiledFloor3DShape) }) || modified
 	}
 

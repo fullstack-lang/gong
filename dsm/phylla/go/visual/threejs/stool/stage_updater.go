@@ -22,6 +22,18 @@ func (u *Stool3DStageUpdater) GenerateStoolSTL(stager *models.Stager, plant *mod
 	return GenerateStoolSTL(stager, plant)
 }
 
+func (u *Stool3DStageUpdater) GenerateStoolCNCStackOBJ(stager *models.Stager, plant *models.PlantAbstract) string {
+	return GenerateStoolCNCStackOBJ(stager, plant)
+}
+
+func (u *Stool3DStageUpdater) GenerateStoolCNCStackSTL(stager *models.Stager, plant *models.PlantAbstract) string {
+	return GenerateStoolCNCStackSTL(stager, plant)
+}
+
+func (u *Stool3DStageUpdater) ComputeStoolCNCInsights(stager *models.Stager, plant *models.PlantAbstract) (models.StoolCNCInsights, bool) {
+	return ComputeStoolCNCInsights(stager, plant)
+}
+
 func (u *Stool3DStageUpdater) GenerateStool2DDWG(stager *models.Stager, plant *models.PlantAbstract) []byte {
 	return GenerateStool2DDWG(stager, plant)
 }

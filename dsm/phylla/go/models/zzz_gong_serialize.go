@@ -158,6 +158,26 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.CarvingTetons3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "CarvingTetons3DShape", instances, (*CarvingTetons3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.CarvingTrunk3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "CarvingTrunk3DShape", instances, (*CarvingTrunk3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.ChosenP1P2PairShapes {
 				instances = append(instances, instance)
 			}
@@ -1843,6 +1863,20 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 				instances = append(instances, instance)
 			}
 			stage.SerializeExcelize(f, "CarvedOutVaseTrapezeRingShape", instances, (*CarvedOutVaseTrapezeRingShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.CarvingTetons3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "CarvingTetons3DShape", instances, (*CarvingTetons3DShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.CarvingTrunk3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "CarvingTrunk3DShape", instances, (*CarvingTrunk3DShape)(nil).GongGetFieldHeaders(), addIDs)
 		}
 		{
 			var instances []GongstructIF

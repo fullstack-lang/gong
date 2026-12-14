@@ -376,6 +376,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.SeatTopFilletRadius = GongExtractFloat(rhs)
 					case "IsLegsReachTop":
 						inst.IsLegsReachTop = GongExtractBool(rhs)
+					case "CarvingSeparationRatio":
+						inst.CarvingSeparationRatio = GongExtractFloat(rhs)
+					case "HasCarvingTetons":
+						inst.HasCarvingTetons = GongExtractBool(rhs)
+					case "TetonDiameterRatio":
+						inst.TetonDiameterRatio = GongExtractFloat(rhs)
 					}
 							}
 						}
@@ -592,6 +598,12 @@ func (u *StoolAbstractUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF
 		instance.SeatTopFilletRadius = GongExtractFloat(valueExpr)
 	case "IsLegsReachTop":
 		instance.IsLegsReachTop = GongExtractBool(valueExpr)
+	case "CarvingSeparationRatio":
+		instance.CarvingSeparationRatio = GongExtractFloat(valueExpr)
+	case "HasCarvingTetons":
+		instance.HasCarvingTetons = GongExtractBool(valueExpr)
+	case "TetonDiameterRatio":
+		instance.TetonDiameterRatio = GongExtractFloat(valueExpr)
 	}
 	return nil
 }

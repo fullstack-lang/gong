@@ -313,6 +313,58 @@ func (carvedoutvasetrapezeringshape *CarvedOutVaseTrapezeRingShape) GongAfterDel
 	}
 }
 
+func (carvingtetons3dshape *CarvingTetons3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterCarvingTetons3DShapeCreateCallback != nil {
+		stage.OnAfterCarvingTetons3DShapeCreateCallback.OnAfterCreate(stage, carvingtetons3dshape)
+	}
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterCarvingTetons3DShapeUpdateCallback != nil {
+		var frontCarvingTetons3DShape *CarvingTetons3DShape
+		if front != nil {
+			frontCarvingTetons3DShape, _ = front.(*CarvingTetons3DShape)
+		}
+		stage.OnAfterCarvingTetons3DShapeUpdateCallback.OnAfterUpdate(stage, carvingtetons3dshape, frontCarvingTetons3DShape)
+	}
+}
+
+func (carvingtetons3dshape *CarvingTetons3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterCarvingTetons3DShapeDeleteCallback != nil {
+		var frontCarvingTetons3DShape *CarvingTetons3DShape
+		if front != nil {
+			frontCarvingTetons3DShape, _ = front.(*CarvingTetons3DShape)
+		}
+		stage.OnAfterCarvingTetons3DShapeDeleteCallback.OnAfterDelete(stage, carvingtetons3dshape, frontCarvingTetons3DShape)
+	}
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterCarvingTrunk3DShapeCreateCallback != nil {
+		stage.OnAfterCarvingTrunk3DShapeCreateCallback.OnAfterCreate(stage, carvingtrunk3dshape)
+	}
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterCarvingTrunk3DShapeUpdateCallback != nil {
+		var frontCarvingTrunk3DShape *CarvingTrunk3DShape
+		if front != nil {
+			frontCarvingTrunk3DShape, _ = front.(*CarvingTrunk3DShape)
+		}
+		stage.OnAfterCarvingTrunk3DShapeUpdateCallback.OnAfterUpdate(stage, carvingtrunk3dshape, frontCarvingTrunk3DShape)
+	}
+}
+
+func (carvingtrunk3dshape *CarvingTrunk3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterCarvingTrunk3DShapeDeleteCallback != nil {
+		var frontCarvingTrunk3DShape *CarvingTrunk3DShape
+		if front != nil {
+			frontCarvingTrunk3DShape, _ = front.(*CarvingTrunk3DShape)
+		}
+		stage.OnAfterCarvingTrunk3DShapeDeleteCallback.OnAfterDelete(stage, carvingtrunk3dshape, frontCarvingTrunk3DShape)
+	}
+}
+
 func (chosenp1p2pairshape *ChosenP1P2PairShape) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterChosenP1P2PairShapeCreateCallback != nil {
 		stage.OnAfterChosenP1P2PairShapeCreateCallback.OnAfterCreate(stage, chosenp1p2pairshape)

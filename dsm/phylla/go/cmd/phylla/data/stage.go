@@ -382,10 +382,13 @@ func _(stage *models.Stage) {
 	__stool__StoolAbstract__00000000_.RelativeEyeSeparationCriteria = 0.400000
 	__stool__StoolAbstract__00000000_.RelativeEyeCornerControlVectorStrength = 0.230000
 	__stool__StoolAbstract__00000000_.IsGrasshopperMode = true
-	__stool__StoolAbstract__00000000_.InnerLegOffset = 0.400000
+	__stool__StoolAbstract__00000000_.InnerLegOffset = 0.800000
 	__stool__StoolAbstract__00000000_.LegFilletRadius = 1.500000
 	__stool__StoolAbstract__00000000_.SeatTopFilletRadius = 0.500000
 	__stool__StoolAbstract__00000000_.IsLegsReachTop = false
+	__stool__StoolAbstract__00000000_.CarvingSeparationRatio = 0.200000
+	__stool__StoolAbstract__00000000_.HasCarvingTetons = true
+	__stool__StoolAbstract__00000000_.TetonDiameterRatio = 0.250000
 
 	__models__Angle0Shape__00000000_.Name = `Plant 1-TubeVase3DDiagram-Angle0Shape`
 	__models__Angle0Shape__00000001_.Name = `Flower Pot-TubeVase3DDiagram-Angle0Shape`
@@ -1075,8 +1078,8 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000002_.PlantType = models.Stool
 	__models__PlantAbstract__00000002_.CurrentView = models.VIEW_STOOL_3D
 	__models__PlantAbstract__00000002_.ComputedPrefix = ``
-	__models__PlantAbstract__00000002_.IsExpanded = false
-	__models__PlantAbstract__00000002_.IsSelected = false
+	__models__PlantAbstract__00000002_.IsExpanded = true
+	__models__PlantAbstract__00000002_.IsSelected = true
 	__models__PlantAbstract__00000002_.IsPlant2DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000002_.IsPlant3DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000002_.IsVase2DDiagramsNodeExpanded = false
@@ -1145,7 +1148,7 @@ func _(stage *models.Stage) {
 	__models__PlantAbstract__00000005_.CurrentView = models.VIEW_RAYTRACED_RENDER
 	__models__PlantAbstract__00000005_.ComputedPrefix = ``
 	__models__PlantAbstract__00000005_.IsExpanded = true
-	__models__PlantAbstract__00000005_.IsSelected = true
+	__models__PlantAbstract__00000005_.IsSelected = false
 	__models__PlantAbstract__00000005_.IsPlant2DDiagramsNodeExpanded = false
 	__models__PlantAbstract__00000005_.IsPlant3DDiagramsNodeExpanded = true
 	__models__PlantAbstract__00000005_.IsVase2DDiagramsNodeExpanded = false
@@ -1305,9 +1308,9 @@ func _(stage *models.Stage) {
 	__models__Rendered3DShape__00000000_.TargetZ = -17.366388
 	__models__Rendered3DShape__00000000_.Fov = 50.000000
 	__models__Rendered3DShape__00000002_.Name = `New Plant - Diagram-Rendered3DShape`
-	__models__Rendered3DShape__00000002_.ViewX = -587.252563
-	__models__Rendered3DShape__00000002_.ViewY = 437.106415
-	__models__Rendered3DShape__00000002_.ViewZ = -843.448135
+	__models__Rendered3DShape__00000002_.ViewX = -936.809452
+	__models__Rendered3DShape__00000002_.ViewY = 206.931210
+	__models__Rendered3DShape__00000002_.ViewZ = -530.668811
 	__models__Rendered3DShape__00000002_.TargetX = 0.000000
 	__models__Rendered3DShape__00000002_.TargetY = 98.382634
 	__models__Rendered3DShape__00000002_.TargetZ = 0.000000
@@ -1538,8 +1541,10 @@ func _(stage *models.Stage) {
 	__models__Stool3DDiagram__00000000_.IsHiddenEyeVolume3DShape = true
 	__models__Stool3DDiagram__00000000_.IsHiddenSeatAndLegs3DShape = false
 	__models__Stool3DDiagram__00000000_.IsHiddenRotatedSeatAndLegs3DShape = false
+	__models__Stool3DDiagram__00000000_.IsHiddenCarvingTetons3DShape = false
+	__models__Stool3DDiagram__00000000_.IsHiddenCarvingTrunk3DShape = true
 	__models__Stool3DDiagram__00000000_.IsHiddenTiledFloor3DShape = false
-	__models__Stool3DDiagram__00000000_.IsChecked = false
+	__models__Stool3DDiagram__00000000_.IsChecked = true
 	__models__Stool3DDiagram__00000000_.ComputedPrefix = ``
 	__models__Stool3DDiagram__00000000_.IsExpanded = true
 	__models__Table3DDiagram__00000000_.Name = `Table-Table3DDiagram`
@@ -1627,7 +1632,7 @@ func _(stage *models.Stage) {
 	__models__TubeVase3DDiagram__00000001_.IsCutoffFlipped = false
 	__models__TubeVase3DDiagram__00000001_.CutoffAxis = models.CutoffAxisY
 	__models__TubeVase3DDiagram__00000001_.CutoffOffset = -0.080000
-	__models__TubeVase3DDiagram__00000001_.IsChecked = true
+	__models__TubeVase3DDiagram__00000001_.IsChecked = false
 	__models__TubeVase3DDiagram__00000001_.ComputedPrefix = ``
 	__models__TubeVase3DDiagram__00000001_.IsExpanded = true
 	__models__TubeVase3DDiagram__00000002_.Name = `Vase Trapeze-TubeVase3DDiagram`

@@ -677,6 +677,18 @@ type RotatedSeatAndLegs3DShape struct {
 	Name string
 }
 
+// CarvingTetons3DShape represents the sacrificial CNC solidarity tétons between stacked stools.
+// gong:omit
+type CarvingTetons3DShape struct {
+	Name string
+}
+
+// CarvingTrunk3DShape represents the bounding raw wooden trunk cylinder for stacked CNC carving.
+// gong:omit
+type CarvingTrunk3DShape struct {
+	Name string
+}
+
 // StackOfPartiallyRotatedTorusShape of a plant,
 // gong:omit
 type StackOfPartiallyRotatedTorusShape struct {

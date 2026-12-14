@@ -490,6 +490,20 @@ type stoolDossierMetrics struct {
 	SingleCartonM3     float64
 	Stack4CartonM3     float64
 
+	// Single-trunk stacked CNC carving insights
+	TrunkStoolCount           int
+	CarvingSeparationRatio    float64
+	CarvingSeparationMM       float64
+	CarvingPitchMM            float64
+	HasCarvingTetons          bool
+	TetonDiameterMM           float64
+	RawTrunkDiamMM            float64
+	RawTrunkLengthMM          float64
+	RawTrunkVolDM3            float64
+	AxialSeatUtilizationPct   float64
+	TrunkVolumetricYieldPct   float64
+	TrunkLengthSavedSinglePct float64
+
 	// Contours in CAD XY = (X, -Z) [mm]
 	SeatTopCAD            [][2]float64
 	SeatBotCAD            [][2]float64
@@ -825,6 +839,33 @@ func computeDossierMetrics(plant *models.PlantAbstract, res *StoolGeometriesResu
 	ch4 := (m.OverallHeightMM + 3.0*m.StackPitchHeightMM + cartonPadMM) * 1e-3
 	m.SingleCartonM3 = cw * cd * ch1
 	m.Stack4CartonM3 = cw * cd * ch4
+
+	// Single-trunk stacked CNC carving metrics (normalized to 450 mm reference stool height)
+	m.TrunkStoolCount = max(plant.StackHeight, 1)
+	m.CarvingSeparationRatio = math.Max(0.0, sa.CarvingSeparationRatio)
+	m.CarvingSeparationMM = m.CarvingSeparationRatio * m.SeatSkirtHeightMM
+	m.CarvingPitchMM = math.Max(m.StackPitchHeightMM, m.SeatSkirtHeightMM) + m.CarvingSeparationMM
+	m.HasCarvingTetons = m.TrunkStoolCount >= 2 && sa.HasCarvingTetons && m.CarvingSeparationMM > 1e-4
+	tRatio := sa.TetonDiameterRatio
+	if tRatio <= 0 {
+		tRatio = 0.25
+	}
+	m.TetonDiameterMM = tRatio * m.SeatSkirtHeightMM
+	maxFinishedDiam := math.Max(m.FootprintMaxDiamMM, math.Max(m.SeatTopMaxDiamMM, m.SeatBotMaxDiamMM))
+	m.RawTrunkDiamMM = maxFinishedDiam + 2.0*roughBlankAllowanceMM
+	m.RawTrunkLengthMM = (m.OverallHeightMM + float64(m.TrunkStoolCount-1)*m.CarvingPitchMM) + 2.0*roughBlankAllowanceMM
+	trunkRadM := 0.5 * m.RawTrunkDiamMM * 1e-3
+	m.RawTrunkVolDM3 = (math.Pi * trunkRadM * trunkRadM * (m.RawTrunkLengthMM * 1e-3)) * 1e3
+	if m.SeatSkirtHeightMM+m.CarvingSeparationMM > 1e-6 {
+		m.AxialSeatUtilizationPct = 100.0 * m.SeatSkirtHeightMM / (m.SeatSkirtHeightMM + m.CarvingSeparationMM)
+	}
+	if m.RawTrunkVolDM3 > 1e-6 {
+		m.TrunkVolumetricYieldPct = 100.0 * (float64(m.TrunkStoolCount) * m.TotalNetVolCM3 * 1e-3) / m.RawTrunkVolDM3
+	}
+	sepBlocksLen := float64(m.TrunkStoolCount) * (m.OverallHeightMM + 2.0*roughBlankAllowanceMM)
+	if sepBlocksLen > 1e-6 && m.TrunkStoolCount >= 2 {
+		m.TrunkLengthSavedSinglePct = math.Max(0.0, 100.0*(1.0-m.RawTrunkLengthMM/sepBlocksLen))
+	}
 
 	return m
 }
@@ -2380,7 +2421,24 @@ func buildSheet4BOMAndCostDrivers(doc *pdfDocument, m *stoolDossierMetrics) {
 		{"50", "Datum & Fine Sand", "Face Z=0.0 coplanar feet; orbital/hand sand P120-P240", fmt.Sprintf("%.2f m²", m.TotalAreaM2)},
 		{"60", "Matte Wax Finish", "Apply 2 thin coats ultra-matte raw-timber protector (<10 GU)", fmt.Sprintf("%.0f g", waxGrams)},
 	}
-	drawTableSection(p, 222, nextY-8, 180, "4. ONE-PIECE CAD/CAM CARVING COST-ESTIMATION WORKSHEET", opCols, opHdrs, opAlign, opRows)
+	yAfterOp := drawTableSection(p, 222, nextY-8, 180, "4. ONE-PIECE CAD/CAM CARVING COST-ESTIMATION WORKSHEET", opCols, opHdrs, opAlign, opRows)
+
+	// 5. Right lower table: Single-Trunk Stacked CNC Carving Insights (above Title Block y=44)
+	tetonDesc := "Disabled (0 bridges)"
+	if m.HasCarvingTetons {
+		tetonDesc = fmt.Sprintf("%d × Ø %.1f × %.1f mm", (m.TrunkStoolCount-1)*m.RadialReps, m.TetonDiameterMM, m.CarvingSeparationMM)
+	}
+	trCols := []float64{106, 74}
+	trHdrs := []string{"SINGLE-TRUNK STACKED CNC PARAMETER", "WORKSHOP INSIGHT"}
+	trAlign := []string{"left", "right"}
+	trRows := [][]string{
+		{"Stools Carved from Single Trunk / Separation:", fmt.Sprintf("%d pcs  |  %.0f%% (%.1f mm)", m.TrunkStoolCount, m.CarvingSeparationRatio*100.0, m.CarvingSeparationMM)},
+		{"Axial Seat-Column Wood Utilization:", fmt.Sprintf("%.1f%%  (Pitch +%.1f mm)", m.AxialSeatUtilizationPct, m.CarvingPitchMM)},
+		{"Solidarity Sacrificial Tetons (near leg roots):", tetonDesc},
+		{"Raw Trunk Cylinder (+6 mm) / Solid Yield:", fmt.Sprintf("Ø %.0f × %.0f mm (%.1f%%)", m.RawTrunkDiamMM, m.RawTrunkLengthMM, m.TrunkVolumetricYieldPct)},
+		{"Trunk Length Saved vs Separate Blocks:", fmt.Sprintf("-%.1f%%  (%.1f dm³ trunk)", m.TrunkLengthSavedSinglePct, m.RawTrunkVolDM3)},
+	}
+	drawTableSection(p, 222, yAfterOp-8, 180, "5. SINGLE-TRUNK STACKED CNC CARVING INSIGHTS", trCols, trHdrs, trAlign, trRows)
 }
 
 func scaleGeomUniform(geom *threejs.BufferGeometry, s float64) {
