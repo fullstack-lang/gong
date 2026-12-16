@@ -7,33 +7,88 @@ import (
 
 func (diagram *Diagram) computeStartAndEndDate(stage *Stage) {
 	firstTask := true
-	for _, taskGroupShape := range diagram.TaskGroupShapes {
-		taskGroup := taskGroupShape.TaskGroup
-		if taskGroup == nil {
-			log.Panic("TaskGroupShape has a no TaskGroup", taskGroupShape.Name)
-			continue
+	includeTaskDates := func(task *Task) {
+		if task == nil || task.Start.IsZero() {
+			return
 		}
-		for _, task := range taskGroup.GetTasks(stage) {
-			_, ok := diagram.map_Task_TaskShape[task]
-			if !ok {
+		taskEnd := task.End
+		if taskEnd.IsZero() {
+			taskEnd = task.Start
+		}
+		if task.IsAllDay && !task.IsMilestone {
+			taskEnd = taskEnd.AddDate(0, 0, 1)
+		}
+
+		if firstTask {
+			diagram.ComputedStart = task.Start
+			diagram.ComputedEnd = taskEnd
+			firstTask = false
+		} else {
+			if diagram.ComputedStart.After(task.Start) {
+				diagram.ComputedStart = task.Start
+			}
+			if diagram.ComputedEnd.Before(taskEnd) {
+				diagram.ComputedEnd = taskEnd
+			}
+		}
+	}
+
+	if diagram.IsResourceContributionTimeDiagram() {
+		for _, resourceShape := range diagram.Resource_Shapes {
+			if resourceShape.IsHidden || resourceShape.Resource == nil {
 				continue
 			}
-
-			taskEnd := task.End
-			if task.IsAllDay && !task.IsMilestone {
-				taskEnd = taskEnd.AddDate(0, 0, 1)
-			}
-
-			if firstTask {
-				diagram.ComputedStart = task.Start
-				diagram.ComputedEnd = taskEnd
-				firstTask = false
-			} else {
-				if diagram.ComputedStart.After(task.Start) {
-					diagram.ComputedStart = task.Start
+			for _, rt := range resourceShape.Resource.resourceTasks {
+				if rt == nil || rt.Task == nil || rt.ContributionPercentage <= 0 {
+					continue
 				}
-				if diagram.ComputedEnd.Before(taskEnd) {
+				taskShape, ok := diagram.map_Task_TaskShape[rt.Task]
+				if !ok || taskShape.IsHidden {
+					continue
+				}
+				if rtShape, hasRT := diagram.map_ResourceTask_ResourceTaskShape[rt]; hasRT && rtShape.GetIsHidden() {
+					continue
+				}
+				includeTaskDates(rt.Task)
+			}
+		}
+		if firstTask {
+			for _, taskShape := range diagram.Task_Shapes {
+				if taskShape.IsHidden || taskShape.Task == nil {
+					continue
+				}
+				includeTaskDates(taskShape.Task)
+			}
+		}
+	} else {
+		for _, taskGroupShape := range diagram.TaskGroupShapes {
+			taskGroup := taskGroupShape.TaskGroup
+			if taskGroup == nil {
+				log.Panic("TaskGroupShape has a no TaskGroup", taskGroupShape.Name)
+				continue
+			}
+			for _, task := range taskGroup.GetTasks(stage) {
+				_, ok := diagram.map_Task_TaskShape[task]
+				if !ok {
+					continue
+				}
+
+				taskEnd := task.End
+				if task.IsAllDay && !task.IsMilestone {
+					taskEnd = taskEnd.AddDate(0, 0, 1)
+				}
+
+				if firstTask {
+					diagram.ComputedStart = task.Start
 					diagram.ComputedEnd = taskEnd
+					firstTask = false
+				} else {
+					if diagram.ComputedStart.After(task.Start) {
+						diagram.ComputedStart = task.Start
+					}
+					if diagram.ComputedEnd.Before(taskEnd) {
+						diagram.ComputedEnd = taskEnd
+					}
 				}
 			}
 		}

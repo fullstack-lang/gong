@@ -24,6 +24,8 @@ type Diagram_WOP struct {
 
 	IsTimeDiagram bool
 
+	TimeDiagramType TimeDiagramTypeEnum
+
 	ComputedStart time.Time
 
 	ComputedEnd time.Time
@@ -124,6 +126,7 @@ func (from *Diagram) GongCopyBasicFields(to *Diagram) {
 	to.Width = from.Width
 	to.Height = from.Height
 	to.IsTimeDiagram = from.IsTimeDiagram
+	to.TimeDiagramType = from.TimeDiagramType
 	to.ComputedStart = from.ComputedStart
 	to.ComputedEnd = from.ComputedEnd
 	to.ComputedDuration = from.ComputedDuration

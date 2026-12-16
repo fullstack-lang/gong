@@ -9,6 +9,27 @@ func onCopyDiagram(stager *Stager, diagram *Diagram) func() {
 		newDiagram.LayoutIgnoreTasks = diagram.LayoutIgnoreTasks
 		newDiagram.LayoutIgnoreProducts = diagram.LayoutIgnoreProducts
 		newDiagram.LayoutIgnoreResources = diagram.LayoutIgnoreResources
+		newDiagram.IsTimeDiagram = diagram.IsTimeDiagram
+		newDiagram.TimeDiagramType = diagram.TimeDiagramType
+		newDiagram.DrawVerticalTimeLines = diagram.DrawVerticalTimeLines
+		newDiagram.DrawSecondaryVerticalTimeLines = diagram.DrawSecondaryVerticalTimeLines
+		newDiagram.HideWeekendsPeriod = diagram.HideWeekendsPeriod
+		newDiagram.UseManualStartAndEndDates = diagram.UseManualStartAndEndDates
+		newDiagram.ManualStart = diagram.ManualStart
+		newDiagram.ManualEnd = diagram.ManualEnd
+		newDiagram.TimeStep = diagram.TimeStep
+		newDiagram.TimeStepScale = diagram.TimeStepScale
+		newDiagram.SecondaryTimeStep = diagram.SecondaryTimeStep
+		newDiagram.SecondaryTimeStepScale = diagram.SecondaryTimeStepScale
+		newDiagram.LaneHeight = diagram.LaneHeight
+		newDiagram.RatioBarToLaneHeight = diagram.RatioBarToLaneHeight
+		newDiagram.YTopMargin = diagram.YTopMargin
+		newDiagram.XLeftText = diagram.XLeftText
+		newDiagram.TextHeight = diagram.TextHeight
+		newDiagram.XLeftLanes = diagram.XLeftLanes
+		newDiagram.XRightMargin = diagram.XRightMargin
+		newDiagram.DateYOffset = diagram.DateYOffset
+		newDiagram.AlignOnBeginningOfTimeScale = diagram.AlignOnBeginningOfTimeScale
 
 		library := stager.stage.Library_Diagrams_reverseMap[diagram]
 		Append(&library.Diagrams, newDiagram)

@@ -619,6 +619,85 @@ func (textpositionenum TextPositionEnum) CodeValues() (res []string) {
 	return
 }
 
+// Utility function for TimeDiagramTypeEnum
+// if enum values are string, it is stored with the value
+// if enum values are int, they are stored with the code of the value
+func (timediagramtypeenum TimeDiagramTypeEnum) ToString() (res string) {
+
+	// migration of former implementation of enum
+	switch timediagramtypeenum {
+	// insertion code per enum code
+	case TIME_DIAGRAM_TASK_GROUPS:
+		res = "TASK_GROUPS"
+	case TIME_DIAGRAM_RESOURCE_CONTRIBUTION:
+		res = "RESOURCE_CONTRIBUTION"
+	}
+	return
+}
+
+func (timediagramtypeenum *TimeDiagramTypeEnum) FromString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "TASK_GROUPS":
+		*timediagramtypeenum = TIME_DIAGRAM_TASK_GROUPS
+		return
+	case "RESOURCE_CONTRIBUTION":
+		*timediagramtypeenum = TIME_DIAGRAM_RESOURCE_CONTRIBUTION
+		return
+	default:
+		return errUnkownEnum
+	}
+}
+
+func (timediagramtypeenum *TimeDiagramTypeEnum) FromCodeString(input string) (err error) {
+
+	switch input {
+	// insertion code per enum code
+	case "TIME_DIAGRAM_TASK_GROUPS":
+		*timediagramtypeenum = TIME_DIAGRAM_TASK_GROUPS
+	case "TIME_DIAGRAM_RESOURCE_CONTRIBUTION":
+		*timediagramtypeenum = TIME_DIAGRAM_RESOURCE_CONTRIBUTION
+	default:
+		err = errUnkownEnum
+	}
+	return
+}
+
+func (timediagramtypeenum *TimeDiagramTypeEnum) ToCodeString() (res string) {
+
+	switch *timediagramtypeenum {
+	// insertion code per enum code
+	case TIME_DIAGRAM_TASK_GROUPS:
+		res = "TIME_DIAGRAM_TASK_GROUPS"
+	case TIME_DIAGRAM_RESOURCE_CONTRIBUTION:
+		res = "TIME_DIAGRAM_RESOURCE_CONTRIBUTION"
+	}
+	return
+}
+
+func (timediagramtypeenum TimeDiagramTypeEnum) Codes() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "TIME_DIAGRAM_TASK_GROUPS")
+	res = append(res, "TIME_DIAGRAM_RESOURCE_CONTRIBUTION")
+
+	return
+}
+
+func (timediagramtypeenum TimeDiagramTypeEnum) CodeValues() (res []string) {
+
+	res = make([]string, 0)
+
+	// insertion code per enum code
+	res = append(res, "TASK_GROUPS")
+	res = append(res, "RESOURCE_CONTRIBUTION")
+
+	return
+}
+
 // Utility function for TimeStepScaleEnum
 // if enum values are string, it is stored with the value
 // if enum values are int, they are stored with the code of the value

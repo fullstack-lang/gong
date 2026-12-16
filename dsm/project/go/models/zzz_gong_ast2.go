@@ -1095,6 +1095,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Height = GongExtractFloat(rhs)
 					case "IsTimeDiagram":
 						inst.IsTimeDiagram = GongExtractBool(rhs)
+					case "TimeDiagramType":
+						GongUnmarshallEnum(&inst.TimeDiagramType, rhs)
 					case "ComputedStart":
 						inst.ComputedStart = GongExtractDate(rhs)
 					case "ComputedEnd":
@@ -2228,6 +2230,8 @@ func (u *DiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.Height = GongExtractFloat(valueExpr)
 	case "IsTimeDiagram":
 		instance.IsTimeDiagram = GongExtractBool(valueExpr)
+	case "TimeDiagramType":
+		GongUnmarshallEnum(&instance.TimeDiagramType, valueExpr)
 	case "ComputedStart":
 		instance.ComputedStart = GongExtractDate(valueExpr)
 	case "ComputedEnd":

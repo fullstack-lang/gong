@@ -127,6 +127,8 @@ func saveDiagramFields(
 			FormDivBasicFieldToField(&(_instance.Height), formDiv)
 		case "IsTimeDiagram":
 			FormDivBasicFieldToField(&(_instance.IsTimeDiagram), formDiv)
+		case "TimeDiagramType":
+			FormDivEnumStringFieldToField(&(_instance.TimeDiagramType), formDiv)
 		case "ComputedStart":
 			FormDivTimeFieldToField(&(_instance.ComputedStart), formDiv, false)
 		case "ComputedEnd":

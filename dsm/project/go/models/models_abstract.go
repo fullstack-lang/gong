@@ -147,6 +147,14 @@ const (
 	DAYS   TimeStepScaleEnum = "DAYS"
 )
 
+// TimeDiagramTypeEnum defines the layout mode when IsTimeDiagram is true
+type TimeDiagramTypeEnum string
+
+const (
+	TIME_DIAGRAM_TASK_GROUPS           TimeDiagramTypeEnum = "TASK_GROUPS"
+	TIME_DIAGRAM_RESOURCE_CONTRIBUTION TimeDiagramTypeEnum = "RESOURCE_CONTRIBUTION"
+)
+
 // A TaskGroup is a set of task.
 // A task can belong to multiple task groups.
 // A TaskGroup is used to be displayed in a single lane when the diagram is a time diagram.

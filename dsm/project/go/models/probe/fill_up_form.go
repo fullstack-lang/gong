@@ -42,6 +42,7 @@ func FillUpForm(
 		}).Stage(probe.formStage))
 		BasicFieldtoForm("IsTimeDiagram", instanceWithInferedType.IsTimeDiagram, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
+		EnumTypeStringToForm("TimeDiagramType", instanceWithInferedType.TimeDiagramType, instanceWithInferedType, probe.formStage, formGroup)
 		BasicFieldtoForm("ComputedStart", instanceWithInferedType.ComputedStart, instanceWithInferedType, probe.formStage, formGroup,
 			false, false, 0, false, 0, false)
 		BasicFieldtoForm("ComputedEnd", instanceWithInferedType.ComputedEnd, instanceWithInferedType, probe.formStage, formGroup,

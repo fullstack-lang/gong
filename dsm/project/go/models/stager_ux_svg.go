@@ -71,7 +71,11 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) *svg.SVG {
 
 	var dependencyArrowsLayer *svg.Layer
 	if diagram.IsTimeDiagram {
-		stager.generateTimeDiagram(diagram, svgObject)
+		if diagram.IsResourceContributionTimeDiagram() {
+			stager.generateResourceContributionTimeDiagram(diagram, svgObject)
+		} else {
+			stager.generateTimeDiagram(diagram, svgObject)
+		}
 		dependencyArrowsLayer = (&svg.Layer{Name: "Dependency Arrows Layer"})
 		svgObject.Layers = append(svgObject.Layers, dependencyArrowsLayer)
 	}
@@ -479,6 +483,9 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) *svg.SVG {
 		if resourceShape.IsHidden {
 			continue
 		}
+		if diagram.IsResourceContributionTimeDiagram() {
+			continue
+		}
 
 		rect := svgRect(
 			stager,
@@ -561,6 +568,9 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) *svg.SVG {
 	}
 
 	for _, resourceCompositionShape := range diagram.ResourceComposition_Shapes {
+		if diagram.IsResourceContributionTimeDiagram() {
+			continue
+		}
 		if resourceCompositionShape.GetIsHidden() {
 			continue
 		}
@@ -585,6 +595,9 @@ func (stager *Stager) generateSvgObject(diagram *Diagram) *svg.SVG {
 	}
 
 	for _, resourceTaskShape := range diagram.ResourceTaskShapes {
+		if diagram.IsResourceContributionTimeDiagram() {
+			continue
+		}
 		if resourceTaskShape.GetIsHidden() {
 			continue
 		}

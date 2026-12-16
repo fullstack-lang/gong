@@ -92,25 +92,57 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 			Icon:            string(buttons.BUTTON_timer),
 			HasToolTip:      true,
 			ToolTipPosition: tree.Above,
-
-			OnClick: func() {
-				diagram.IsTimeDiagram = !diagram.IsTimeDiagram
-				stager.stage.Commit()
-			},
 		}
-		if !diagram.IsTimeDiagram {
+		if !diagram.IsTimeDiagram || diagram.IsResourceContributionTimeDiagram() {
 			timeDiagramButton.Icon = string(buttons.BUTTON_timer_off)
 			timeDiagramButton.Name = "Set as Time Diagram"
 			timeDiagramButton.ToolTipText = "Set as Time Diagram"
+			timeDiagramButton.OnClick = func() {
+				diagram.IsTimeDiagram = true
+				diagram.TimeDiagramType = TIME_DIAGRAM_TASK_GROUPS
+				stager.stage.Commit()
+			}
 		} else {
 			timeDiagramButton.Icon = string(buttons.BUTTON_timer)
 			timeDiagramButton.Name = "Unset Time Diagram"
 			timeDiagramButton.ToolTipText = "Unset Time Diagram"
+			timeDiagramButton.OnClick = func() {
+				diagram.IsTimeDiagram = false
+				stager.stage.Commit()
+			}
 		}
 		if diagramNode.Menu == nil {
 			diagramNode.Menu = &tree.Menu{Name: "Menu"}
 		}
 		diagramNode.Menu.Buttons = append(diagramNode.Menu.Buttons, timeDiagramButton)
+	}
+	{
+		resourceTimeDiagramButton := &tree.Button{
+			Name:            "Set as Resource Contribution Time Diagram",
+			Icon:            string(buttons.BUTTON_stacked_bar_chart),
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+		}
+		if !diagram.IsResourceContributionTimeDiagram() {
+			resourceTimeDiagramButton.Name = "Set as Resource Contribution Time Diagram"
+			resourceTimeDiagramButton.ToolTipText = "Display contribution per resource and per task over time"
+			resourceTimeDiagramButton.OnClick = func() {
+				diagram.IsTimeDiagram = true
+				diagram.TimeDiagramType = TIME_DIAGRAM_RESOURCE_CONTRIBUTION
+				stager.stage.Commit()
+			}
+		} else {
+			resourceTimeDiagramButton.Name = "Unset Resource Contribution Time Diagram"
+			resourceTimeDiagramButton.ToolTipText = "Unset Resource Contribution Time Diagram"
+			resourceTimeDiagramButton.OnClick = func() {
+				diagram.IsTimeDiagram = false
+				stager.stage.Commit()
+			}
+		}
+		if diagramNode.Menu == nil {
+			diagramNode.Menu = &tree.Menu{Name: "Menu"}
+		}
+		diagramNode.Menu.Buttons = append(diagramNode.Menu.Buttons, resourceTimeDiagramButton)
 	}
 	{
 		autoLayoutButton := &tree.Button{

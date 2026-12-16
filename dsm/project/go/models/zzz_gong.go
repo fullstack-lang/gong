@@ -5116,6 +5116,11 @@ func (diagram *Diagram) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
+			Name:                 "TimeDiagramType",
+			GongFieldValueType:   GongFieldValueTypeString,
+			TargetGongstructName: "TimeDiagramTypeEnum",
+		},
+		{
 			Name:               "ComputedStart",
 			GongFieldValueType: GongFieldValueTypeDate,
 		},
@@ -7204,6 +7209,9 @@ func (diagram *Diagram) GongGetFieldValue(fieldName string, stage *Stage) (res G
 		res.valueString = fmt.Sprintf("%t", diagram.IsTimeDiagram)
 		res.valueBool = diagram.IsTimeDiagram
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "TimeDiagramType":
+		enum := diagram.TimeDiagramType
+		res.valueString = enum.ToCodeString()
 	case "ComputedStart":
 		res.valueString = diagram.ComputedStart.String()
 	case "ComputedEnd":

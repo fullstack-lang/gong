@@ -2431,6 +2431,9 @@ func (diagram *Diagram) GongDiff(stage *Stage, diagramOther *Diagram) (diffs []s
 	if diagram.IsTimeDiagram != diagramOther.IsTimeDiagram {
 		diffs = append(diffs, diagram.GongMarshallField(stage, "IsTimeDiagram"))
 	}
+	if diagram.TimeDiagramType != diagramOther.TimeDiagramType {
+		diffs = append(diffs, diagram.GongMarshallField(stage, "TimeDiagramType"))
+	}
 	if diagram.ComputedStart != diagramOther.ComputedStart {
 		diffs = append(diffs, diagram.GongMarshallField(stage, "ComputedStart"))
 	}

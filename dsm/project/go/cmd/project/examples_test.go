@@ -14,7 +14,9 @@ import (
 
 var expectedProjectExamples = []string{
 	"cloud_platform_migration.go",
+	"complex_schedule.go",
 	"eurocontrol_nmd.go",
+	"resource_allocation_schedule.go",
 	"simple_product_launch.go",
 	"simple_sprint_release.go",
 	"starline_program.go",
@@ -1397,6 +1399,447 @@ func generateCloudPlatformMigration(t *testing.T) {
 	settleAndMarshallProjectExample(t, stack, ganttDiag, filepath.Join("data", "cloud_platform_migration.go"))
 }
 
+func generateResourceAllocationSchedule(t *testing.T) {
+	t.Helper()
+	stack := level1stack.NewLevel1StackDelta("gen_resource_allocation_schedule", "", "", true, false, false)
+	stage := stack.Stage
+
+	lib := (&models.Library{
+		Name:              "Real-Time Payment Gateway & Mobile SDK",
+		IsRootLibrary:     true,
+		IsExpanded:        true,
+		NbPixPerCharacter: 8,
+	}).Stage(stage)
+
+	// 1. Resources (RBS)
+	rTeam := (&models.Resource{
+		Name:            "Payment Platform Engineering Squad",
+		Description:     "Cross-functional engineering team delivering real-time ledger, risk scoring, and mobile SDKs",
+		LayoutDirection: models.Horizontal,
+		IsExpanded:      true,
+	}).Stage(stage)
+	rAlice := (&models.Resource{
+		Name:        "Alice Martin (Backend Lead)",
+		Description: "Core API schema, payment ledger microservice, event pipeline, and throughput tuning",
+	}).Stage(stage)
+	rBruno := (&models.Resource{
+		Name:        "Bruno Silva (Security & Risk)",
+		Description: "HSM key setup, real-time fraud scoring rules, and PCI-DSS remediation",
+	}).Stage(stage)
+	rClara := (&models.Resource{
+		Name:        "Clara Dubois (Mobile SDK)",
+		Description: "iOS & Android native payment sheets and biometric 3DS2 checkout",
+	}).Stage(stage)
+	rDavid := (&models.Resource{
+		Name:        "David Chen (QA & SRE)",
+		Description: "Chaos test harness, sandbox E2E regression, load benchmarking, and production canary",
+	}).Stage(stage)
+	rTeam.SubResources = []*models.Resource{rAlice, rBruno, rClara, rDavid}
+	lib.RootResources = []*models.Resource{rTeam}
+
+	// 2. Task Groups (for comparison on the companion Gantt diagram)
+	tgBackend := (&models.TaskGroup{Name: "1. Core Ledger & Event Platform"}).Stage(stage)
+	tgSecMobile := (&models.TaskGroup{Name: "2. Security, Fraud & Mobile SDKs"}).Stage(stage)
+	tgVerify := (&models.TaskGroup{Name: "3. Verification, Tuning & Cutover"}).Stage(stage)
+	lib.RootTaskGroups = []*models.TaskGroup{tgBackend, tgSecMobile, tgVerify}
+
+	// 3. Tasks across a 5-week schedule (May 4 - June 5, 2026)
+	tApiSchema := (&models.Task{
+		Name:                          "API Contracts & Domain Schema",
+		Description:                   "Define OpenAPI v3 payment intents, idempotency keys, and ledger schema",
+		Start:                         utcDate(2026, time.May, 4),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  5,
+		DependencyType:                models.FINISH_TO_START,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_100,
+		TaskGroups:                    []*models.TaskGroup{tgBackend},
+	}).Stage(stage)
+
+	tLedger := (&models.Task{
+		Name:                          "Payment Ledger Microservice",
+		Description:                   "Double-entry settlement ledger with optimistic locking and audit journal",
+		Start:                         utcDate(2026, time.May, 11),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  12,
+		Predecessors:                  []*models.Task{tApiSchema},
+		DependencyType:                models.FINISH_TO_START,
+		DependencyDurationDays:        2,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_075,
+		TaskGroups:                    []*models.TaskGroup{tgBackend},
+	}).Stage(stage)
+
+	tWebhooks := (&models.Task{
+		Name:                          "Webhook & Event Bus Pipeline",
+		Description:                   "Signed merchant webhook dispatcher with exponential retry and dead-letter queue",
+		Start:                         utcDate(2026, time.May, 11),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  12,
+		Predecessors:                  []*models.Task{tApiSchema},
+		DependencyType:                models.FINISH_TO_START,
+		DependencyDurationDays:        2,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_075,
+		TaskGroups:                    []*models.TaskGroup{tgBackend},
+	}).Stage(stage)
+
+	tThreatModel := (&models.Task{
+		Name:                          "Threat Model & HSM Key Setup",
+		Description:                   "STRIDE threat review, envelope encryption policies, and cloud HSM key ceremony",
+		Start:                         utcDate(2026, time.May, 4),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  5,
+		DependencyType:                models.FINISH_TO_START,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_100,
+		TaskGroups:                    []*models.TaskGroup{tgSecMobile},
+	}).Stage(stage)
+
+	tFraudEngine := (&models.Task{
+		Name:                          "Fraud Scoring & Velocity Rules",
+		Description:                   "Sub-15ms streaming risk evaluation engine and configurable card velocity rules",
+		Start:                         utcDate(2026, time.May, 11),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  12,
+		Predecessors:                  []*models.Task{tThreatModel},
+		DependencyType:                models.FINISH_TO_START,
+		DependencyDurationDays:        2,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_075,
+		TaskGroups:                    []*models.TaskGroup{tgSecMobile},
+	}).Stage(stage)
+
+	tIosSdk := (&models.Task{
+		Name:                          "iOS Payment Sheet SDK",
+		Description:                   "SwiftUI drop-in payment sheet, Apple Pay token bridge, and localization",
+		Start:                         utcDate(2026, time.May, 4),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  12,
+		DependencyType:                models.FINISH_TO_START,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_100,
+		TaskGroups:                    []*models.TaskGroup{tgSecMobile},
+	}).Stage(stage)
+
+	tAndroidSdk := (&models.Task{
+		Name:                          "Android Payment Sheet SDK",
+		Description:                   "Jetpack Compose payment sheet, Google Pay integration, and ProGuard rules",
+		Start:                         utcDate(2026, time.May, 4),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  12,
+		DependencyType:                models.FINISH_TO_START,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_100,
+		TaskGroups:                    []*models.TaskGroup{tgSecMobile},
+	}).Stage(stage)
+
+	t3dsCheckout := (&models.Task{
+		Name:                          "Biometric 3DS2 Checkout Flow",
+		Description:                   "Unified iOS/Android 3-D Secure 2.2 challenge flow with Passkey fallback",
+		Start:                         utcDate(2026, time.May, 18),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  12,
+		Predecessors:                  []*models.Task{tIosSdk, tAndroidSdk},
+		DependencyType:                models.FINISH_TO_START,
+		DependencyDurationDays:        2,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_050,
+		TaskGroups:                    []*models.TaskGroup{tgSecMobile},
+	}).Stage(stage)
+
+	tChaosHarness := (&models.Task{
+		Name:                          "Synthetic Chaos & Test Harness",
+		Description:                   "Acquirer latency injection simulator and contract test suite",
+		Start:                         utcDate(2026, time.May, 4),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  12,
+		DependencyType:                models.FINISH_TO_START,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_100,
+		TaskGroups:                    []*models.TaskGroup{tgVerify},
+	}).Stage(stage)
+
+	tSandboxE2E := (&models.Task{
+		Name:                          "End-to-End Sandbox Regression",
+		Description:                   "Full authorization, capture, refund, and webhook replay verification",
+		Start:                         utcDate(2026, time.May, 18),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  5,
+		Predecessors:                  []*models.Task{tChaosHarness},
+		DependencyType:                models.FINISH_TO_START,
+		DependencyDurationDays:        2,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_075,
+		TaskGroups:                    []*models.TaskGroup{tgVerify},
+	}).Stage(stage)
+
+	tLoadTuning := (&models.Task{
+		Name:                          "High-Throughput Load Tuning",
+		Description:                   "Sustained 10k TPS benchmark, DB connection pool tuning, and GC profiling",
+		Start:                         utcDate(2026, time.May, 25),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  5,
+		Predecessors:                  []*models.Task{tLedger, tSandboxE2E},
+		DependencyType:                models.FINISH_TO_START,
+		DependencyDurationDays:        2,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_025,
+		TaskGroups:                    []*models.TaskGroup{tgVerify},
+	}).Stage(stage)
+
+	tPartnerHotfix := (&models.Task{
+		Name:                          "Partner Sandbox Hotfix & PCI Audit",
+		Description:                   "Pilot merchant webhook edge-case fixes and PCI-DSS audit evidence sign-off",
+		Start:                         utcDate(2026, time.May, 25),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  5,
+		Predecessors:                  []*models.Task{tFraudEngine, tWebhooks},
+		DependencyType:                models.FINISH_TO_START,
+		DependencyDurationDays:        2,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_025,
+		TaskGroups:                    []*models.TaskGroup{tgVerify},
+	}).Stage(stage)
+
+	tCanaryCutover := (&models.Task{
+		Name:                          "Production Canary & SDK Release",
+		Description:                   "Progressive merchant traffic rollout, SLO monitoring, and public SDK publishing",
+		Start:                         utcDate(2026, time.June, 1),
+		IsAllDay:                      true,
+		IsEndDateComputedFromDuration: true,
+		DurationDays:                  5,
+		Predecessors:                  []*models.Task{tLoadTuning, tPartnerHotfix, t3dsCheckout},
+		DependencyType:                models.FINISH_TO_START,
+		DependencyDurationDays:        2,
+		IsWithCompletion:              true,
+		Completion:                    models.PERCENT_000,
+		TaskGroups:                    []*models.TaskGroup{tgVerify},
+	}).Stage(stage)
+
+	tgBackend.Tasks = []*models.Task{tApiSchema, tLedger, tWebhooks}
+	tgSecMobile.Tasks = []*models.Task{tThreatModel, tFraudEngine, tIosSdk, tAndroidSdk, t3dsCheckout}
+	tgVerify.Tasks = []*models.Task{tChaosHarness, tSandboxE2E, tLoadTuning, tPartnerHotfix, tCanaryCutover}
+
+	// WBS Hierarchy
+	wbsBackend := (&models.Task{
+		Name:            "Core Ledger & Event Platform",
+		LayoutDirection: models.Horizontal,
+		IsExpanded:      true,
+		SubTasks:        []*models.Task{tApiSchema, tLedger, tWebhooks},
+	}).Stage(stage)
+	wbsSecMobile := (&models.Task{
+		Name:            "Security, Fraud & Mobile SDKs",
+		LayoutDirection: models.Horizontal,
+		IsExpanded:      true,
+		SubTasks:        []*models.Task{tThreatModel, tFraudEngine, tIosSdk, tAndroidSdk, t3dsCheckout},
+	}).Stage(stage)
+	wbsVerify := (&models.Task{
+		Name:            "Verification, Tuning & Cutover",
+		LayoutDirection: models.Horizontal,
+		IsExpanded:      true,
+		SubTasks:        []*models.Task{tChaosHarness, tSandboxE2E, tLoadTuning, tPartnerHotfix, tCanaryCutover},
+	}).Stage(stage)
+	wbsRoot := (&models.Task{
+		Name:            "Payment Gateway & Mobile SDK Program",
+		LayoutDirection: models.Vertical,
+		IsExpanded:      true,
+		SubTasks:        []*models.Task{wbsBackend, wbsSecMobile, wbsVerify},
+	}).Stage(stage)
+	lib.RootTasks = []*models.Task{wbsRoot}
+
+	// 4. Resource-to-Task Allocations with 50% and 100% contributions:
+	// - Alice: 100% (W1) -> 50%+50%=100% stacked (W2-W3) -> 100%+50%=150% OVERLOAD (W4) -> 50% (W5)
+	// - Bruno: 50% (W1) -> 100% (W2-W3) -> 50% (W4) -> 50% (W5)
+	// - Clara: 50%+50%=100% stacked (W1-W2) -> 100% (W3-W4) -> 50% (W5)
+	// - David: 50% (W1-W2) -> 100% (W3) -> 50%+50%=100% stacked (W4) -> 100% (W5)
+	allAllocations := []*models.ResourceTask{
+		// Alice Martin
+		(&models.ResourceTask{Resource: rAlice, Task: tApiSchema, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 100}).Stage(stage),
+		(&models.ResourceTask{Resource: rAlice, Task: tLedger, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 50}).Stage(stage),
+		(&models.ResourceTask{Resource: rAlice, Task: tWebhooks, RACI: models.RACI_RESPONSIBLE, ContributionPercentage: 50}).Stage(stage),
+		(&models.ResourceTask{Resource: rAlice, Task: tLoadTuning, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 100}).Stage(stage),
+		(&models.ResourceTask{Resource: rAlice, Task: tPartnerHotfix, RACI: models.RACI_RESPONSIBLE, ContributionPercentage: 50}).Stage(stage),
+		(&models.ResourceTask{Resource: rAlice, Task: tCanaryCutover, RACI: models.RACI_CONSULTED, ContributionPercentage: 50}).Stage(stage),
+
+		// Bruno Silva
+		(&models.ResourceTask{Resource: rBruno, Task: tThreatModel, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 50}).Stage(stage),
+		(&models.ResourceTask{Resource: rBruno, Task: tFraudEngine, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 100}).Stage(stage),
+		(&models.ResourceTask{Resource: rBruno, Task: tPartnerHotfix, RACI: models.RACI_ACCOUNTABLE, ContributionPercentage: 50}).Stage(stage),
+		(&models.ResourceTask{Resource: rBruno, Task: tCanaryCutover, RACI: models.RACI_RESPONSIBLE, ContributionPercentage: 50}).Stage(stage),
+
+		// Clara Dubois
+		(&models.ResourceTask{Resource: rClara, Task: tIosSdk, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 50}).Stage(stage),
+		(&models.ResourceTask{Resource: rClara, Task: tAndroidSdk, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 50}).Stage(stage),
+		(&models.ResourceTask{Resource: rClara, Task: t3dsCheckout, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 100}).Stage(stage),
+		(&models.ResourceTask{Resource: rClara, Task: tCanaryCutover, RACI: models.RACI_RESPONSIBLE, ContributionPercentage: 50}).Stage(stage),
+
+		// David Chen
+		(&models.ResourceTask{Resource: rDavid, Task: tChaosHarness, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 50}).Stage(stage),
+		(&models.ResourceTask{Resource: rDavid, Task: tSandboxE2E, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 100}).Stage(stage),
+		(&models.ResourceTask{Resource: rDavid, Task: tLoadTuning, RACI: models.RACI_RESPONSIBLE, ContributionPercentage: 50}).Stage(stage),
+		(&models.ResourceTask{Resource: rDavid, Task: tPartnerHotfix, RACI: models.RACI_CONSULTED, ContributionPercentage: 50}).Stage(stage),
+		(&models.ResourceTask{Resource: rDavid, Task: tCanaryCutover, RACI: models.RACI_RESPONSIBLE_ACCOUNTABLE, ContributionPercentage: 100}).Stage(stage),
+	}
+	lib.ResourceTasks = allAllocations
+
+	noteStacking := (&models.Note{
+		Name: "Stacked Capacity Guide: Bar height is proportional to ContributionPercentage (50% = half capacity, 100% = full capacity). Concurrent 50% + 50% tasks stack neatly up to the 100% dashed reference line.",
+	}).Stage(stage)
+	noteOverload := (&models.Note{
+		Name:      "Week 4 Staffing Bottleneck: Alice Martin is allocated 100% on High-Throughput Load Tuning + 50% on Partner Sandbox Hotfix (150% peak). Click any bar to adjust ContributionPercentage in the form.",
+		Resources: []*models.Resource{rAlice},
+	}).Stage(stage)
+	lib.Notes = []*models.Note{noteStacking, noteOverload}
+
+	allLeafTasks := []*models.Task{
+		tApiSchema, tLedger, tWebhooks,
+		tThreatModel, tFraudEngine, tIosSdk, tAndroidSdk, t3dsCheckout,
+		tChaosHarness, tSandboxE2E, tLoadTuning, tPartnerHotfix, tCanaryCutover,
+	}
+
+	// Diagram 1: Resource Contribution Time Diagram (checked by default)
+	resContribDiag := (&models.Diagram{
+		Name:                           "Resource Contribution Schedule",
+		IsTimeDiagram:                  true,
+		TimeDiagramType:                models.TIME_DIAGRAM_RESOURCE_CONTRIBUTION,
+		IsChecked:                      true,
+		IsEditable_:                    true,
+		IsExpanded:                     true,
+		DrawVerticalTimeLines:          true,
+		DrawSecondaryVerticalTimeLines: true,
+		HideWeekendsPeriod:             true,
+		TimeStep:                       1,
+		TimeStepScale:                  models.WEEKS,
+		SecondaryTimeStep:              1,
+		SecondaryTimeStepScale:         models.DAYS,
+		LaneHeight:                     106.0,
+		RatioBarToLaneHeight:           0.78,
+		YTopMargin:                     45.0,
+		XLeftText:                      12.0,
+		TextHeight:                     15.0,
+		XLeftLanes:                     270.0,
+		XRightMargin:                   1480.0,
+		DateYOffset:                    16.0,
+		IsResourcesNodeExpanded:        true,
+		IsWBSNodeExpanded:              true,
+		IsNotesNodeExpanded:            true,
+		ResourcesWhoseNodeIsExpanded:   []*models.Resource{rTeam},
+	}).Stage(stage)
+
+	for _, res := range []*models.Resource{rAlice, rBruno, rClara, rDavid} {
+		rs := (&models.ResourceShape{
+			Name:     resContribDiag.Name + "-" + res.Name,
+			Resource: res,
+		}).Stage(stage)
+		resContribDiag.Resource_Shapes = append(resContribDiag.Resource_Shapes, rs)
+	}
+	for _, task := range allLeafTasks {
+		ts := (&models.TaskShape{
+			Name: resContribDiag.Name + "-" + task.Name,
+			Task: task,
+		}).Stage(stage)
+		resContribDiag.Task_Shapes = append(resContribDiag.Task_Shapes, ts)
+	}
+	resContribDiag.Note_Shapes = []*models.NoteShape{
+		(&models.NoteShape{
+			Name: resContribDiag.Name + "-StackingGuide",
+			Note: noteStacking,
+			RectShape: models.RectShape{
+				X: 270.0, Y: 620.0, Width: 580.0, Height: 86.0,
+			},
+		}).Stage(stage),
+		(&models.NoteShape{
+			Name: resContribDiag.Name + "-OverloadNote",
+			Note: noteOverload,
+			RectShape: models.RectShape{
+				X: 890.0, Y: 620.0, Width: 590.0, Height: 86.0,
+			},
+		}).Stage(stage),
+	}
+
+	// Diagram 2: Companion Task Groups Gantt Schedule
+	ganttDiag := (&models.Diagram{
+		Name:                     "Task Groups Gantt Schedule",
+		IsTimeDiagram:            true,
+		TimeDiagramType:          models.TIME_DIAGRAM_TASK_GROUPS,
+		IsChecked:                false,
+		IsEditable_:              true,
+		DrawVerticalTimeLines:    true,
+		HideWeekendsPeriod:       true,
+		TimeStep:                 1,
+		TimeStepScale:            models.WEEKS,
+		LaneHeight:               96.0,
+		RatioBarToLaneHeight:     0.64,
+		YTopMargin:               45.0,
+		XLeftText:                15.0,
+		TextHeight:               15.0,
+		XLeftLanes:               270.0,
+		XRightMargin:             1480.0,
+		DateYOffset:              16.0,
+		IsTaskGroupsNodeExpanded: true,
+		IsWBSNodeExpanded:        true,
+	}).Stage(stage)
+
+	ganttDiag.TaskGroupShapes = []*models.TaskGroupShape{
+		(&models.TaskGroupShape{Name: ganttDiag.Name + "-" + tgBackend.Name, TaskGroup: tgBackend}).Stage(stage),
+		(&models.TaskGroupShape{Name: ganttDiag.Name + "-" + tgSecMobile.Name, TaskGroup: tgSecMobile}).Stage(stage),
+		(&models.TaskGroupShape{Name: ganttDiag.Name + "-" + tgVerify.Name, TaskGroup: tgVerify}).Stage(stage),
+	}
+	for _, task := range allLeafTasks {
+		ts := (&models.TaskShape{
+			Name: ganttDiag.Name + "-" + task.Name,
+			Task: task,
+		}).Stage(stage)
+		ganttDiag.Task_Shapes = append(ganttDiag.Task_Shapes, ts)
+	}
+	addGanttPredecessorLink(stage, ganttDiag, tApiSchema, tLedger, true)
+	addGanttPredecessorLink(stage, ganttDiag, tThreatModel, tFraudEngine, true)
+	addGanttPredecessorLink(stage, ganttDiag, tIosSdk, t3dsCheckout, true)
+	addGanttPredecessorLink(stage, ganttDiag, tChaosHarness, tSandboxE2E, true)
+	addGanttPredecessorLink(stage, ganttDiag, tSandboxE2E, tLoadTuning, true)
+	addGanttPredecessorLink(stage, ganttDiag, tLoadTuning, tCanaryCutover, true)
+
+	// Diagram 3: Structural WBS & RBS Overview
+	allocGraphDiag := (&models.Diagram{
+		Name:                    "WBS & Squad Structure (RBS)",
+		IsTimeDiagram:           false,
+		IsChecked:               false,
+		IsEditable_:             true,
+		IsShowPrefix:            true,
+		IsInAutoLayoutMode:      true,
+		DefaultBoxWidth:         260.0,
+		DefaultBoxHeigth:        74.0,
+		IsWBSNodeExpanded:       true,
+		IsResourcesNodeExpanded: true,
+	}).Stage(stage)
+	addWBSRecursiveShapes(stage, allocGraphDiag, wbsRoot, 260.0, 74.0)
+	addRBSRecursiveShapes(stage, allocGraphDiag, rTeam, 260.0, 74.0)
+
+	lib.Diagrams = []*models.Diagram{resContribDiag, ganttDiag, allocGraphDiag}
+
+	settleAndMarshallProjectExample(t, stack, resContribDiag, filepath.Join("data", "resource_allocation_schedule.go"))
+}
+
+func TestGenerateResourceAllocationExample(t *testing.T) {
+	if os.Getenv("GENERATE_RESOURCE_EXAMPLE") != "1" {
+		t.Skip("skipping; set GENERATE_RESOURCE_EXAMPLE=1 to regenerate data/resource_allocation_schedule.go")
+	}
+	generateResourceAllocationSchedule(t)
+}
+
 func TestGenerateExamples(t *testing.T) {
 	if os.Getenv("GENERATE_EXAMPLES") != "1" {
 		t.Skip("skipping example generation; set GENERATE_EXAMPLES=1 to regenerate data/ examples")
@@ -1404,6 +1847,7 @@ func TestGenerateExamples(t *testing.T) {
 	generateSimpleProductLaunch(t)
 	generateSimpleSprintRelease(t)
 	generateCloudPlatformMigration(t)
+	generateResourceAllocationSchedule(t)
 }
 
 func TestExamplesLoadAndMenu(t *testing.T) {

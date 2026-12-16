@@ -23,7 +23,8 @@ type Diagram struct {
 
 	// The following field are used when the diagram is a time diagram
 	//gong:accordion-start "Time Diagram"
-	IsTimeDiagram bool
+	IsTimeDiagram   bool
+	TimeDiagramType TimeDiagramTypeEnum
 
 	// dates computed from tasks of the gantt
 	ComputedStart    time.Time
@@ -231,4 +232,12 @@ func (d *Diagram) SetIsInAutoLayoutMode(v bool) {
 func (d *Diagram) HasSecondaryTimeScale() bool {
 	return d.SecondaryTimeStepScale != "" &&
 		d.SecondaryTimeStepScale != NONE
+}
+
+func (d *Diagram) IsResourceContributionTimeDiagram() bool {
+	return d != nil && d.IsTimeDiagram && d.TimeDiagramType == TIME_DIAGRAM_RESOURCE_CONTRIBUTION
+}
+
+func (d *Diagram) IsTaskGroupTimeDiagram() bool {
+	return d != nil && d.IsTimeDiagram && d.TimeDiagramType != TIME_DIAGRAM_RESOURCE_CONTRIBUTION
 }

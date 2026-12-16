@@ -358,6 +358,11 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", diagramIdent, diagram.Width))
 			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", diagramIdent, diagram.Height))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsTimeDiagram = %t", diagramIdent, diagram.IsTimeDiagram))
+			if diagram.TimeDiagramType.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.TimeDiagramType = models.%s", diagramIdent, diagram.TimeDiagramType.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.TimeDiagramType = \"\"", diagramIdent))
+			}
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedStart, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.ComputedStart.String()))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedEnd, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.ComputedEnd.String()))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedDuration = time.Duration(%d)", diagramIdent, int64(diagram.ComputedDuration)))
@@ -2349,6 +2354,11 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Width = %f", diagramIdent, diagram.Width))
 			values.WriteString(fmt.Sprintf("\n\t%s.Height = %f", diagramIdent, diagram.Height))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsTimeDiagram = %t", diagramIdent, diagram.IsTimeDiagram))
+			if diagram.TimeDiagramType.ToCodeString() != "" {
+				values.WriteString(fmt.Sprintf("\n\t%s.TimeDiagramType = project.%s", diagramIdent, diagram.TimeDiagramType.ToCodeString()))
+			} else {
+				values.WriteString(fmt.Sprintf("\n\t%s.TimeDiagramType = \"\"", diagramIdent))
+			}
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedStart, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.ComputedStart.String()))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedEnd, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.ComputedEnd.String()))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedDuration = time.Duration(%d)", diagramIdent, int64(diagram.ComputedDuration)))
@@ -4346,6 +4356,8 @@ func (diagram *Diagram) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = __gong__marshallFloat(ident, "Height", diagram.Height)
 	case "IsTimeDiagram":
 		res = __gong__marshallBool(ident, "IsTimeDiagram", diagram.IsTimeDiagram)
+	case "TimeDiagramType":
+		res = __gong__marshallEnumString(ident, "TimeDiagramType", diagram.TimeDiagramType.ToCodeString())
 	case "ComputedStart":
 		res = __gong__marshallTime(ident, "ComputedStart", diagram.ComputedStart.String())
 	case "ComputedEnd":
@@ -5781,6 +5793,7 @@ func (diagram *Diagram) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "Width"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "Height"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "IsTimeDiagram"))
+		initializerStatements.WriteString(diagram.GongMarshallField(stage, "TimeDiagramType"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "ComputedStart"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "ComputedEnd"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "ComputedDuration"))

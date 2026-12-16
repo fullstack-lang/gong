@@ -222,6 +222,17 @@ func (d *Diagram) CanLocateElementOnDiagram(element AbstractType) (bool, string)
 			return false, "TaskGroup swimlanes are only displayed when Time Diagram mode is enabled"
 		}
 	}
+	if d.IsResourceContributionTimeDiagram() {
+		if _, ok := element.(*TaskGroup); ok {
+			return false, "TaskGroup swimlanes are only displayed on TaskGroup Time Diagrams"
+		}
+		if task, ok := element.(*Task); ok && task != nil {
+			if d.map_Task_Rect != nil && d.map_Task_Rect[task] == nil {
+				return false, "Task has no visible Resource contribution bar on this Resource Contribution Time Diagram"
+			}
+		}
+		return true, ""
+	}
 	if d.IsTimeDiagram {
 		if task, ok := element.(*Task); ok && task != nil {
 			if d.map_Task_Rect != nil {
@@ -322,6 +333,23 @@ func attachTimeDiagramTaskGroupLaneNavigation(
 	laneSVG *svg.Rect,
 ) {
 	attachRectNavigationAndContextMenu(stager, diagram, taskGroup, taskGroupShape, laneHeaderRect)
+	if laneSVG != nil && laneHeaderRect != nil {
+		laneSVG.MenuItems = laneHeaderRect.MenuItems
+		laneSVG.IsHighlighted = laneHeaderRect.IsHighlighted
+	}
+}
+
+// attachTimeDiagramResourceLaneNavigation wires Sonar Halo and RMB context menu
+// onto a Resource Contribution Time Diagram swimlane header and full-width lane rect.
+func attachTimeDiagramResourceLaneNavigation(
+	stager *Stager,
+	diagram *Diagram,
+	resource *Resource,
+	resourceShape *ResourceShape,
+	laneHeaderRect *svg.Rect,
+	laneSVG *svg.Rect,
+) {
+	attachRectNavigationAndContextMenu(stager, diagram, resource, resourceShape, laneHeaderRect)
 	if laneSVG != nil && laneHeaderRect != nil {
 		laneSVG.MenuItems = laneHeaderRect.MenuItems
 		laneSVG.IsHighlighted = laneHeaderRect.IsHighlighted

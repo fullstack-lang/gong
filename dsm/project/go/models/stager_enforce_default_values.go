@@ -42,6 +42,10 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 		}
 
 		if diagram.IsTimeDiagram {
+			if diagram.TimeDiagramType == "" {
+				diagram.TimeDiagramType = TIME_DIAGRAM_TASK_GROUPS
+				needCommit = true
+			}
 			if diagram.TimeStep <= 0 {
 				diagram.TimeStep = 1
 				needCommit = true

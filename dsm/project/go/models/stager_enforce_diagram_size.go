@@ -59,6 +59,61 @@ func (stager *Stager) enforceDiagramSize() (needCommit bool) {
 
 			width += margin
 			height += margin
+		} else if diagram.IsResourceContributionTimeDiagram() {
+			maxRight := diagram.XRightMargin
+			width = maxRight + margin
+
+			for _, shape := range diagram.Product_Shapes {
+				if shape.IsHidden {
+					continue
+				}
+				if shape.X+shape.Width+margin > width {
+					width = shape.X + shape.Width + margin
+				}
+			}
+			for _, shape := range diagram.Note_Shapes {
+				if shape.IsHidden {
+					continue
+				}
+				if shape.X+shape.Width+margin > width {
+					width = shape.X + shape.Width + margin
+				}
+			}
+
+			_, totalLanesHeight := diagram.computeResourceLaneLayouts()
+
+			dateYOffset := diagram.DateYOffset
+			if dateYOffset <= 0 {
+				dateYOffset = 15.0
+			}
+			textHeight := diagram.TextHeight
+			if textHeight <= 0 {
+				textHeight = 15.0
+			}
+			dateMargin := dateYOffset + textHeight + 5.0
+			yTimeLine := diagram.YTopMargin + totalLanesHeight
+			timeDiagramHeight := yTimeLine + dateMargin
+			if diagram.HasSecondaryTimeScale() {
+				timeDiagramHeight += dateMargin
+			}
+			height = timeDiagramHeight
+
+			for _, shape := range diagram.Product_Shapes {
+				if shape.IsHidden {
+					continue
+				}
+				if shape.Y+shape.Height+margin > height {
+					height = shape.Y + shape.Height + margin
+				}
+			}
+			for _, shape := range diagram.Note_Shapes {
+				if shape.IsHidden {
+					continue
+				}
+				if shape.Y+shape.Height+margin > height {
+					height = shape.Y + shape.Height + margin
+				}
+			}
 		} else {
 			maxRight := diagram.XRightMargin
 
