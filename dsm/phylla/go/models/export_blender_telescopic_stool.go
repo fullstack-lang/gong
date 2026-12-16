@@ -25,9 +25,10 @@ type telescopicPoseLayer struct {
 type telescopicPoseStrut struct {
 	layerIndex int
 	repIndex   int
-	j0         [3]float64 // lower hole center (Three.js coordinates, mm)
-	j1         [3]float64 // upper hole center (Three.js coordinates, mm)
-	w          [3]float64 // link plane outward horizontal unit vector (Three.js coordinates)
+	j0         [3]float64     // lower hole center (Three.js coordinates, mm)
+	j1         [3]float64     // upper hole center (Three.js coordinates, mm)
+	w          [3]float64     // link plane outward horizontal unit vector (Three.js coordinates)
+	cordPaths  [][][3]float64 // optional world-space Dyneema cord + inside simple knot polylines (Three.js mm)
 }
 
 type telescopicBlenderPose struct {
@@ -162,9 +163,30 @@ func writePyTelescopicPoseDict(
 		j1y := -st.j1[2] * normScaleMMToM
 		j1z := (st.j1[1] - minFloorY) * normScaleMMToM
 		sb.WriteString(fmt.Sprintf(
-			"            {\"layer\": %d, \"rep\": %d, \"j0\": (%.6f, %.6f, %.6f), \"j1\": (%.6f, %.6f, %.6f), \"w\": (%.6f, %.6f, %.6f)},\n",
+			"            {\"layer\": %d, \"rep\": %d, \"j0\": (%.6f, %.6f, %.6f), \"j1\": (%.6f, %.6f, %.6f), \"w\": (%.6f, %.6f, %.6f)",
 			st.layerIndex, st.repIndex, j0x, j0y, j0z, j1x, j1y, j1z, st.w[0], -st.w[2], st.w[1],
 		))
+		if len(st.cordPaths) > 0 {
+			sb.WriteString(", \"cord_paths\": [")
+			for pi, path := range st.cordPaths {
+				if pi > 0 {
+					sb.WriteString(", ")
+				}
+				sb.WriteByte('[')
+				for qi, pt := range path {
+					if qi > 0 {
+						sb.WriteString(", ")
+					}
+					bx := pt[0] * normScaleMMToM
+					by := -pt[2] * normScaleMMToM
+					bz := (pt[1] - minFloorY) * normScaleMMToM
+					sb.WriteString(fmt.Sprintf("(%.6f, %.6f, %.6f)", bx, by, bz))
+				}
+				sb.WriteByte(']')
+			}
+			sb.WriteByte(']')
+		}
+		sb.WriteString("},\n")
 	}
 	sb.WriteString("        ],\n")
 	sb.WriteString("    },\n")
@@ -302,13 +324,19 @@ func generateTelescopicStoolBlenderPy(plant *PlantAbstract, precision RenderingP
 					if !okFrame {
 						continue
 					}
-					pose.struts = append(pose.struts, telescopicPoseStrut{
+					st := telescopicPoseStrut{
 						layerIndex: h,
 						repIndex:   rep,
 						j0:         j0,
 						j1:         j1,
 						w:          w,
-					})
+					}
+					if kin.IsDyneemaCord {
+						if asm, okAsm := ComputeDyneemaCord3DAssembly(kin, plant, dxs[h], dys[h], dxs[h+1], dys[h+1], rep); okAsm {
+							st.cordPaths = [][][3]float64{asm.MainStrand, asm.KnotLeft, asm.KnotRight}
+						}
+					}
+					pose.struts = append(pose.struts, st)
 				}
 			}
 		}
@@ -449,6 +477,7 @@ PLANT_SLUG = %q
 # Include companion telescopic state(s) beside the hero stool to reveal full extended vs. collapsed kinematics:
 SHOW_COMPANION_STATES = True
 SHOW_STRUTS = %s
+IS_DYNEEMA_CORD = %s
 RANDOM_SEED = 42
 
 # Render settings (override via env vars for headless / Phylla precision presets)
@@ -481,7 +510,7 @@ HERO_YAW_RAD = %.6f
 		plant.Name, plant.N, plant.M, stackHeight, kin.RadialReps, plant.RhombusInsideAngle, plant.RhombusSideLength, activeRatio,
 		vase.ColorCombination,
 		plant.Name, slug,
-		pyBool(showStruts),
+		pyBool(showStruts), pyBool(kin.IsDyneemaCord),
 		string(precision), resX, resY, cyclesSamples,
 		stackHeight, kin.RadialReps, vase.ColorCombination, transparency, activeRatio,
 		extendedHeightM, collapsedHeightM, activeHeightM,
@@ -865,6 +894,27 @@ def create_brushed_titanium_strut_material():
     return mat
 
 
+def create_braided_dyneema_cord_material():
+    mat = bpy.data.materials.new("Phylla_Braided_Dyneema_Cord")
+    nt = ensure_node_tree(mat)
+    nodes = nt.nodes
+    links = nt.links
+    nodes.clear()
+
+    out = nodes.new("ShaderNodeOutputMaterial")
+    out.location = (420, 0)
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (140, 0)
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    # Matte braided silver-grey UHMWPE Dyneema cord (#dce4ec)
+    set_socket(bsdf, "Base Color", srgb_hex_to_linear_rgba("#dce4ec", 1.0))
+    set_socket(bsdf, "Metallic", 0.04)
+    set_socket(bsdf, "Roughness", 0.56)
+    set_socket(bsdf, ("Sheen Weight", "Sheen"), 0.28)
+    return mat
+
+
 def create_champagne_brass_ball_material():
     mat = bpy.data.materials.new("Phylla_Machined_Champagne_Brass")
     nt = ensure_node_tree(mat)
@@ -1096,12 +1146,39 @@ def build_telescopic_stool_assembly(prefix, pose_key, base_xy, yaw_rad, col_targ
         obj.location = (0.0, 0.0, layer["dz_m"])
         obj.rotation_euler = (0.0, 0.0, layer["rot_z_rad"])
 
-    # 2. Snap-fit split links threaded through the radial ring holes
-    if SHOW_STRUTS and pose["struts"] and mesh_bank.get("link") is not None:
-        link_mesh = mesh_bank["link"]
+    # 2. Snap-fit split links or braided Dyneema cords (with inside simple knot at J1) threaded through radial ring holes
+    if SHOW_STRUTS and pose["struts"]:
+        cord_mat = mesh_bank.get("dyneema_mat")
+        link_mesh = mesh_bank.get("link")
         for st in pose["struts"]:
             h_idx = st["layer"]
             rep_idx = st["rep"]
+            cord_paths = st.get("cord_paths")
+            if IS_DYNEEMA_CORD and cord_paths:
+                curve_data = bpy.data.curves.new(f"{prefix}_DyneemaCord_h{h_idx:02d}_r{rep_idx}_Curve", type="CURVE")
+                curve_data.dimensions = "3D"
+                curve_data.bevel_depth = LINK_WIRE_RADIUS_M
+                curve_data.bevel_resolution = 4
+                if hasattr(curve_data, "use_fill_caps"):
+                    curve_data.use_fill_caps = True
+                for pts in cord_paths:
+                    if len(pts) < 2:
+                        continue
+                    sp = curve_data.splines.new("NURBS")
+                    sp.points.add(len(pts) - 1)
+                    for pi, (px, py, pz) in enumerate(pts):
+                        sp.points[pi].co = (px, py, pz, 1.0)
+                    sp.use_endpoint_u = True
+                    sp.order_u = min(4, len(pts))
+                    sp.resolution_u = 6
+                if cord_mat is not None:
+                    curve_data.materials.append(cord_mat)
+                c_obj = bpy.data.objects.new(f"{prefix}_DyneemaCord_h{h_idx:02d}_r{rep_idx}", curve_data)
+                col_target.objects.link(c_obj)
+                c_obj.parent = parent_empty
+                continue
+            if link_mesh is None:
+                continue
             p0 = Vector(st["j0"])
             p1 = Vector(st["j1"])
             u = p1 - p0
@@ -1138,6 +1215,7 @@ def populate_telescopic_stools(col_stools):
 
     mat_titanium = create_brushed_titanium_strut_material()
     mat_brass = create_champagne_brass_ball_material()
+    mesh_bank["dyneema_mat"] = create_braided_dyneema_cord_material()
     if mesh_bank["link"] is not None:
         mesh_bank["link"].materials.append(mat_titanium)
 

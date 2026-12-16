@@ -724,13 +724,6 @@ func (k *TelescopicStoolStrutKinematics) Eval2DJointPositionsForRatio(plant *Pla
 	return
 }
 
-// DyneemaUpperHoleSpacing returns the center-to-center arc spacing (mm) between the 3 closely-spaced
-// upper anchor holes (J1L, J1C, J1R) used in Dyneema mode to belay-lock the exterior knot so it cannot slip.
-func (k *TelescopicStoolStrutKinematics) DyneemaUpperHoleSpacing() float64 {
-	edgeR := math.Max(k.HoleOuterEdgeRadius, k.HoleInnerEdgeRadius)
-	return math.Max(4.2*edgeR, 11.5)
-}
-
 // Joint3DPositions computes the 3D outer hole opening (wall) and hole center pivot (joint) positions for a pair of rings
 // at cumulative shifts (dxBottom, dyBottom) and (dxTop, dyTop) and radial repetition index rep.
 func (k *TelescopicStoolStrutKinematics) Joint3DPositions(dxBottom, dyBottom, dxTop, dyTop float64, rep int) (wall0, joint0, wall1, joint1 [3]float64) {

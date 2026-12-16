@@ -199,8 +199,8 @@ func TestTelescopicStoolDyneemaCordOption(t *testing.T) {
 			kin.DeployedContactPeakX, yTopExact, yWithDimple, yTopExact-yWithDimple, bestDth)
 	}
 
-	// 3. Verify 3D viewport renders taut cylinder-hugging Dyneema cord + exterior reef knot (-KnotL, -KnotR)
-	//    with zero floating outside OuterR + rCord on the main strand, and respects the hide toggle.
+	// 3. Verify 3D viewport renders taut cylinder-hugging Dyneema cord + simple knot on the inside face at J1
+	//    (-KnotL, -KnotR) with zero floating outside OuterR + rCord and respects the hide toggle.
 	var diag3D *models.TubeVase3DDiagram
 	for i, d := range plant.TubeVase3DDiagrams {
 		d.IsChecked = i == 0
@@ -219,7 +219,8 @@ func TestTelescopicStoolDyneemaCordOption(t *testing.T) {
 
 	var cordMeshCount, knotLCount, knotRCount int
 	maxMainStrandR := 0.0
-	maxKnotR := 0.0
+	maxInsideKnotBodyR := 0.0
+	minInsideKnotBodyR := math.MaxFloat64
 	for m := range *threejsStage.GetInstancesSet[*threejs.Mesh]() {
 		if !strings.Contains(m.Name, "DyneemaCord-h") || !strings.HasSuffix(m.Name, " Mesh") {
 			continue
@@ -230,16 +231,33 @@ func TestTelescopicStoolDyneemaCordOption(t *testing.T) {
 		switch {
 		case strings.HasSuffix(m.Name, "-KnotL Mesh"):
 			knotLCount++
-			for _, pt := range m.TubeGeometry.Path.Points {
-				if r := math.Hypot(pt.X, pt.Z); r > maxKnotR {
-					maxKnotR = r
+			// Points 0..1 exit the J1 bore onto the inside face; points >= 2 form the inside simple knot body.
+			for idx, pt := range m.TubeGeometry.Path.Points {
+				r := math.Hypot(pt.X, pt.Z)
+				if r > kin.OuterR {
+					t.Fatalf("inside knot strand %q protrudes onto outside face at idx=%d: r=%.2f > OuterR=%.2f",
+						m.Name, idx, r, kin.OuterR)
+				}
+				if idx >= 2 {
+					if r > maxInsideKnotBodyR {
+						maxInsideKnotBodyR = r
+					}
+					if r < minInsideKnotBodyR {
+						minInsideKnotBodyR = r
+					}
 				}
 			}
 		case strings.HasSuffix(m.Name, "-KnotR Mesh"):
 			knotRCount++
-			for _, pt := range m.TubeGeometry.Path.Points {
-				if r := math.Hypot(pt.X, pt.Z); r > maxKnotR {
-					maxKnotR = r
+			for idx, pt := range m.TubeGeometry.Path.Points {
+				r := math.Hypot(pt.X, pt.Z)
+				if idx >= 1 {
+					if r > maxInsideKnotBodyR {
+						maxInsideKnotBodyR = r
+					}
+					if r < minInsideKnotBodyR {
+						minInsideKnotBodyR = r
+					}
 				}
 			}
 		default:
@@ -261,11 +279,49 @@ func TestTelescopicStoolDyneemaCordOption(t *testing.T) {
 		t.Fatalf("Dyneema main strand floats outside ring wall: maxR=%.2f > OuterR+rCord=%.2f",
 			maxMainStrandR, kin.OuterR+kin.LinkWireRadius)
 	}
-	if maxKnotR > kin.OuterR+3.5*kin.LinkWireRadius {
-		t.Fatalf("exterior reef knot protrudes too far: maxKnotR=%.2f vs OuterR=%.2f", maxKnotR, kin.OuterR)
+	// Simple knot body must sit strictly on the inside face (r <= GlobalR - rCord) and stay compact!
+	if maxInsideKnotBodyR > kin.GlobalR-kin.LinkWireRadius+0.05 {
+		t.Fatalf("simple knot body penetrates inner ring wall: maxInsideKnotBodyR=%.2f > GlobalR-rCord=%.2f",
+			maxInsideKnotBodyR, kin.GlobalR-kin.LinkWireRadius)
+	}
+	if minInsideKnotBodyR < kin.GlobalR-3.5*kin.LinkWireRadius {
+		t.Fatalf("inside simple knot protrudes too far inward: minInsideKnotBodyR=%.2f vs GlobalR=%.2f",
+			minInsideKnotBodyR, kin.GlobalR)
 	}
 
-	// Verify 3-hole upper anchor cluster count (each Dyneema filleted hole = 7 bore strips x 32 x 2 tris = 448 tris).
+	// Verify knot is located right at the single upper hole J1 place on the inside face.
+	stepDX, stepDY, _ := models.ComputePartiallyGrowthCurveDYForRatio(plant, vase.RotationRatio)
+	asm0, okAsm0 := models.ComputeDyneemaCord3DAssembly(kin, plant, 0, 0, stepDX, stepDY, 0)
+	if !okAsm0 {
+		t.Fatalf("expected valid Dyneema cord assembly")
+	}
+	th1 := (kin.BottomLocalX + kin.UDiff + stepDX) / kin.GlobalR
+	y1 := kin.TopLocalY + stepDY
+	j1InsideMouth := [3]float64{kin.GlobalR * math.Cos(th1), y1, kin.GlobalR * math.Sin(th1)}
+	var cx, cy, cz float64
+	var nPts int
+	for _, pt := range asm0.KnotLeft[2:] {
+		cx += pt[0]
+		cy += pt[1]
+		cz += pt[2]
+		nPts++
+	}
+	for _, pt := range asm0.KnotRight[1:] {
+		cx += pt[0]
+		cy += pt[1]
+		cz += pt[2]
+		nPts++
+	}
+	cx /= float64(nPts)
+	cy /= float64(nPts)
+	cz /= float64(nPts)
+	distToJ1Inside := math.Sqrt((cx-j1InsideMouth[0])*(cx-j1InsideMouth[0]) + (cy-j1InsideMouth[1])*(cy-j1InsideMouth[1]) + (cz-j1InsideMouth[2])*(cz-j1InsideMouth[2]))
+	if distToJ1Inside > 3.5*kin.LinkWireRadius {
+		t.Fatalf("expected inside simple knot centered at J1 inside hole mouth (dist <= %.2f mm), got %.2f mm",
+			3.5*kin.LinkWireRadius, distToJ1Inside)
+	}
+
+	// Verify single upper hole count (1 bottom J0 + 1 top J1 per radial repetition; each Dyneema filleted hole = 7 bore strips x 32 x 2 tris = 448 tris).
 	const dyneemaBoreTrisPerHole = 7 * 32 * 2
 	countDyneemaHoles := func(hasJ0, hasJ1 bool) int {
 		nBore := 0
@@ -284,11 +340,11 @@ func TestTelescopicStoolDyneemaCordOption(t *testing.T) {
 	if hBot := countDyneemaHoles(true, false); hBot != reps {
 		t.Fatalf("expected %d lower holes on bottom ring, got %d", reps, hBot)
 	}
-	if hTop := countDyneemaHoles(false, true); hTop != 3*reps {
-		t.Fatalf("expected %d upper cluster holes (3 per rep) on top ring, got %d", 3*reps, hTop)
+	if hTop := countDyneemaHoles(false, true); hTop != reps {
+		t.Fatalf("expected %d single upper holes (1 per rep) on top ring, got %d", reps, hTop)
 	}
-	if hMid := countDyneemaHoles(true, true); hMid != 4*reps {
-		t.Fatalf("expected %d holes (1 lower + 3 upper per rep) on middle ring, got %d", 4*reps, hMid)
+	if hMid := countDyneemaHoles(true, true); hMid != 2*reps {
+		t.Fatalf("expected %d holes (1 lower + 1 upper per rep) on middle ring, got %d", 2*reps, hMid)
 	}
 
 	diag3D.IsHiddenStruts3DShape = true
@@ -299,6 +355,66 @@ func TestTelescopicStoolDyneemaCordOption(t *testing.T) {
 		}
 	}
 
-	t.Logf("Dyneema Ø2.0mm: hole=%.2fmm fillet=%.2fmm peakY=%.2f->%.2fmm maxStrandR=%.2f (OuterR+r=%.2f) maxKnotR=%.2f cords=%d",
-		2*kin.HoleThroatRadius, kin.HoleChamfer, yTopExact, yWithDimple, maxMainStrandR, kin.OuterR+kin.LinkWireRadius, maxKnotR, cordMeshCount)
+	t.Logf("Dyneema Ø2.0mm: hole=%.2fmm fillet=%.2fmm peakY=%.2f->%.2fmm maxStrandR=%.2f (OuterR+r=%.2f) insideKnotR=[%.2f..%.2f] (GlobalR=%.2f) distToJ1=%.2fmm cords=%d",
+		2*kin.HoleThroatRadius, kin.HoleChamfer, yTopExact, yWithDimple, maxMainStrandR, kin.OuterR+kin.LinkWireRadius, minInsideKnotBodyR, maxInsideKnotBodyR, kin.GlobalR, distToJ1Inside, cordMeshCount)
+}
+
+func TestTelescopicStoolBottomAndTopRingHoleCordAlignment(t *testing.T) {
+	_, plant := loadTelescopicStoolForTest(t)
+	vase := plant.TubeVaseAbstract
+	vase.IsDyneemaCord = true
+	if vase.CordDiameter < 3.0 {
+		vase.CordDiameter = 3.0
+	}
+
+	for _, fillVoid := range []bool{true, false} {
+		vase.IsTopBottomRingsVoidFilled = fillVoid
+		kin := models.ComputeTelescopicStoolStrutKinematics(plant)
+		if kin == nil || !kin.Valid {
+			t.Fatalf("expected valid kinematics (fillVoid=%v)", fillVoid)
+		}
+
+		// Check that emitted bore facet centroids on bottom ring (J0) and top ring (J1)
+		// sit at the exact same vertical height as kin.BottomLocalY and kin.TopLocalY.
+		measureBoreMeanY := func(hasBottomHoriz, hasTopHoriz, hasJ0, hasJ1 bool) float64 {
+			var sumY float64
+			var count int
+			ok := models.EmitTelescopicStoolRingFacets(
+				plant, 0, 0,
+				hasBottomHoriz, hasTopHoriz,
+				hasJ0, hasJ1,
+				1.5,
+				func(kind models.TelescopicRingFacetKind, v1, v2, v3 [3]float64) {
+					if kind != models.TelescopicFacetSocket {
+						return
+					}
+					sumY += v1[1] + v2[1] + v3[1]
+					count += 3
+				},
+			)
+			if !ok || count == 0 {
+				t.Fatalf("expected socket bore facets (botH=%v topH=%v j0=%v j1=%v fillVoid=%v)",
+					hasBottomHoriz, hasTopHoriz, hasJ0, hasJ1, fillVoid)
+			}
+			return sumY / float64(count)
+		}
+
+		botHoleY := measureBoreMeanY(true, false, true, false)
+		midJ0HoleY := measureBoreMeanY(false, false, true, false)
+		topHoleY := measureBoreMeanY(false, true, false, true)
+		midJ1HoleY := measureBoreMeanY(false, false, false, true)
+
+		if math.Abs(botHoleY-kin.BottomLocalY) > 0.05 || math.Abs(botHoleY-midJ0HoleY) > 0.05 {
+			t.Fatalf("bottom ring J0 hole misaligned vertically (fillVoid=%v): botHoleY=%.3f midJ0HoleY=%.3f expected=%.3f",
+				fillVoid, botHoleY, midJ0HoleY, kin.BottomLocalY)
+		}
+		if math.Abs(topHoleY-kin.TopLocalY) > 0.05 || math.Abs(topHoleY-midJ1HoleY) > 0.05 {
+			t.Fatalf("top ring J1 hole misaligned vertically (fillVoid=%v): topHoleY=%.3f midJ1HoleY=%.3f expected=%.3f",
+				fillVoid, topHoleY, midJ1HoleY, kin.TopLocalY)
+		}
+
+		assertWatertightASCIISTL(t, fmt.Sprintf("BottomRingSTL(fillVoid=%v)", fillVoid), models.GenerateBottomRingSTL(plant), true)
+		assertWatertightASCIISTL(t, fmt.Sprintf("OneRingSTL(fillVoid=%v)", fillVoid), models.GenerateOneRingSTL(plant), true)
+		assertWatertightASCIISTL(t, fmt.Sprintf("TopRingSTL(fillVoid=%v)", fillVoid), models.GenerateTopRingSTL(plant), true)
+	}
 }

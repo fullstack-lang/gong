@@ -170,19 +170,6 @@ func EmitTelescopicStoolRingFacets(
 	}
 	if hasJ1Sockets {
 		addSocketSet(kin.TopLocalX, kin.TopLocalY, true)
-		if kin.IsDyneemaCord {
-			// Add flanking holes J1L and J1R closely spaced around J1C so the Dyneema cord weaves
-			// through 3 holes (anti-slip belay lock) and the exterior knot rests cleanly between them.
-			dxCluster := kin.DyneemaUpperHoleSpacing()
-			for _, sign := range []float64{-1.0, 1.0} {
-				xSide := kin.TopLocalX + sign*dxCluster
-				_, _, yMidSide, okSide := EvalRingBottomTopCenterY(plant, xSide)
-				if !okSide {
-					yMidSide = kin.TopLocalY
-				}
-				addSocketSet(xSide, yMidSide, true)
-			}
-		}
 	}
 
 	// Sort and filter sockets that are too close in angle (e.g. if user manually set u0 == u1).
@@ -734,9 +721,59 @@ func EmitTelescopicStoolRingFacets(
 			outerFaceR := throatR + math.Max(0, rOut-chamf-rC)*tanF
 			innerFaceR := throatR + math.Max(0, rC-chamf-rIn)*tanF
 
-			// Fit the openings inside the patch window (vertical band and angular window).
-			marginY := math.Max(0.6, 0.08*(maxPatchTopY-minPatchBotY))
-			availHalfH := 0.5*(maxPatchTopY-minPatchBotY) - marginY
+			// Fit the openings inside the patch window (vertical band and angular window)
+			// while keeping the hole centered at sock.yCenter across bottom, middle, and top rings.
+			// Measure perpendicular 2D clearance in unrolled cylinder coordinates (tc, y) from the hole
+			// center (0, sock.yCenter) to the actual sloping top and bottom patch polylines (outT/inT, outB/inB),
+			// rather than comparing sock.yCenter against min_m(outT[m].Y) at the far patch corners.
+			bandSpan := maxPatchTopY - minPatchBotY
+			if kin.VertThickness > 0 && kin.VertThickness < bandSpan {
+				bandSpan = kin.VertThickness
+			}
+			marginY := math.Max(0.55, math.Min(1.0, 0.05*bandSpan))
+
+			ptSegDist2D := func(px, py, ax, ay, bx, by float64) float64 {
+				dx, dySeg := bx-ax, by-ay
+				l2 := dx*dx + dySeg*dySeg
+				if l2 <= 1e-12 {
+					return math.Hypot(px-ax, py-ay)
+				}
+				t := ((px-ax)*dx + (py-ay)*dySeg) / l2
+				if t < 0 {
+					t = 0
+				} else if t > 1 {
+					t = 1
+				}
+				return math.Hypot(px-(ax+t*dx), py-(ay+t*dySeg))
+			}
+
+			rMid := 0.5 * (rIn + rOut)
+			centerInsideBand := sock.yCenter > outB[M/2][1]+marginY && sock.yCenter < outT[M/2][1]-marginY
+			availPerpR := math.MaxFloat64
+			if centerInsideBand {
+				for m := 0; m < M; m++ {
+					idx0 := sock.startIdx + m
+					idx1 := sock.startIdx + m + 1
+					x0 := (thetas[idx0] - sock.thetaCenter) * rMid
+					x1 := (thetas[idx1] - sock.thetaCenter) * rMid
+					dT := ptSegDist2D(0, sock.yCenter, x0, outT[m][1], x1, outT[m+1][1]) - marginY
+					dB := ptSegDist2D(0, sock.yCenter, x0, outB[m][1], x1, outB[m+1][1]) - marginY
+					if dT < availPerpR {
+						availPerpR = dT
+					}
+					if dB < availPerpR {
+						availPerpR = dB
+					}
+				}
+			}
+			if !centerInsideBand {
+				availPerpR = 0
+			}
+
+			availHalfH := availPerpR
+			if availHalfH <= 0.5 {
+				availHalfH = 0.5*(maxPatchTopY-minPatchBotY) - marginY
+			}
 			halfAng := 0.5 * (sock.thetaR - sock.thetaL)
 			maxEdge := math.Min(availHalfH, 0.82*math.Min(rOut*math.Sin(halfAng), rIn*math.Sin(halfAng)))
 			if e := math.Max(outerFaceR, innerFaceR) + chamf; e > maxEdge && e > 0 {
@@ -750,12 +787,14 @@ func EmitTelescopicStoolRingFacets(
 			innerEdgeR := innerFaceR + chamf
 			maxEdgeR := math.Max(outerEdgeR, innerEdgeR)
 			yC := sock.yCenter
-			yLo := minPatchBotY + marginY + maxEdgeR
-			yHi := maxPatchTopY - marginY - maxEdgeR
-			if yLo <= yHi {
-				yC = math.Max(yLo, math.Min(yHi, yC))
-			} else {
-				yC = 0.5 * (minPatchBotY + maxPatchTopY)
+			if availPerpR <= 0.5 {
+				yLo := minPatchBotY + marginY + maxEdgeR
+				yHi := maxPatchTopY - marginY - maxEdgeR
+				if yLo <= yHi {
+					yC = math.Max(yLo, math.Min(yHi, yC))
+				} else {
+					yC = 0.5 * (minPatchBotY + maxPatchTopY)
+				}
 			}
 
 			// Loop angles matching the 32-point rectangular patch boundary ordering:
@@ -841,18 +880,38 @@ func EmitTelescopicStoolRingFacets(
 
 			// stitchPatch stitches the cylinder patch [thetaL, thetaR] x [bottom, top] at radius r to the
 			// opening loop. tri receives (a, b, c) counter-clockwise in (theta, y).
+			triSignedArea2D := func(a, b, c [3]float64) float64 {
+				ta := a[0]*tX + a[2]*tZ
+				tb := b[0]*tX + b[2]*tZ
+				tc := c[0]*tX + c[2]*tZ
+				return (tb-ta)*(c[1]-a[1]) - (b[1]-a[1])*(tc-ta)
+			}
 			stitchPatch := func(r float64, pB, pT, loop [][3]float64, tri func(a, b, c [3]float64)) {
 				for m := range M {
 					c0 := cIdx(idxTopLeft - m)
 					c1 := cIdx(idxTopLeft - (m + 1))
-					tri(loop[c0], loop[c1], pT[m])
-					tri(pT[m], loop[c1], pT[m+1])
+					minOpt1 := math.Min(triSignedArea2D(loop[c0], loop[c1], pT[m]), triSignedArea2D(pT[m], loop[c1], pT[m+1]))
+					minOpt2 := math.Min(triSignedArea2D(loop[c0], loop[c1], pT[m+1]), triSignedArea2D(loop[c0], pT[m+1], pT[m]))
+					if minOpt2 > minOpt1 {
+						tri(loop[c0], loop[c1], pT[m+1])
+						tri(loop[c0], pT[m+1], pT[m])
+					} else {
+						tri(loop[c0], loop[c1], pT[m])
+						tri(pT[m], loop[c1], pT[m+1])
+					}
 				}
 				for m := range M {
 					c0 := cIdx(idxBotLeft + m)
 					c1 := cIdx(idxBotLeft + m + 1)
-					tri(pB[m], pB[m+1], loop[c0])
-					tri(loop[c0], pB[m+1], loop[c1])
+					minOpt1 := math.Min(triSignedArea2D(pB[m], pB[m+1], loop[c0]), triSignedArea2D(loop[c0], pB[m+1], loop[c1]))
+					minOpt2 := math.Min(triSignedArea2D(pB[m], pB[m+1], loop[c1]), triSignedArea2D(pB[m], loop[c1], loop[c0]))
+					if minOpt2 > minOpt1 {
+						tri(pB[m], pB[m+1], loop[c1])
+						tri(pB[m], loop[c1], loop[c0])
+					} else {
+						tri(pB[m], pB[m+1], loop[c0])
+						tri(loop[c0], pB[m+1], loop[c1])
+					}
 				}
 				idxRightMid := idxRightStart + sideHalfSegs
 				rightCol := boundaryCol(r, sock.endIdx, pB[M], pT[M])
