@@ -144,6 +144,30 @@ func (stager *Stager) treeDiagram(library *Library, diagram *Diagram, libraryNod
 		}
 		diagramNode.Menu.Buttons = append(diagramNode.Menu.Buttons, resourceTimeDiagramButton)
 	}
+	if diagram.IsResourceContributionTimeDiagram() {
+		overloadButton := &tree.Button{
+			Name:            "Display Overload",
+			HasToolTip:      true,
+			ToolTipPosition: tree.Above,
+			OnClick: func() {
+				diagram.DisplayOverload = !diagram.DisplayOverload
+				stager.stage.Commit()
+			},
+		}
+		if !diagram.DisplayOverload {
+			overloadButton.Icon = string(buttons.BUTTON_report)
+			overloadButton.Name = "Display Overload"
+			overloadButton.ToolTipText = "Display Overload"
+		} else {
+			overloadButton.Icon = string(buttons.BUTTON_report_off)
+			overloadButton.Name = "Hide Overload"
+			overloadButton.ToolTipText = "Hide Overload"
+		}
+		if diagramNode.Menu == nil {
+			diagramNode.Menu = &tree.Menu{Name: "Menu"}
+		}
+		diagramNode.Menu.Buttons = append(diagramNode.Menu.Buttons, overloadButton)
+	}
 	{
 		autoLayoutButton := &tree.Button{
 			Name:            "Auto Layout",

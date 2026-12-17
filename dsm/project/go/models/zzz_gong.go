@@ -5145,6 +5145,10 @@ func (diagram *Diagram) GongGetFieldHeaders() (res []GongFieldHeader) {
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
 		{
+			Name:               "DisplayOverload",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
 			Name:               "UseManualStartAndEndDates",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
@@ -7268,6 +7272,10 @@ func (diagram *Diagram) GongGetFieldValue(fieldName string, stage *Stage) (res G
 	case "HideWeekendsPeriod":
 		res.valueString = fmt.Sprintf("%t", diagram.HideWeekendsPeriod)
 		res.valueBool = diagram.HideWeekendsPeriod
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "DisplayOverload":
+		res.valueString = fmt.Sprintf("%t", diagram.DisplayOverload)
+		res.valueBool = diagram.DisplayOverload
 		res.GongFieldValueType = GongFieldValueTypeBool
 	case "UseManualStartAndEndDates":
 		res.valueString = fmt.Sprintf("%t", diagram.UseManualStartAndEndDates)

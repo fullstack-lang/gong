@@ -11,7 +11,7 @@ const (
 	DefaultTelescopicStoolCordDiameter        = 2.0 // mm (Ø 2 mm braided Dyneema / UHMWPE cord)
 	DefaultTelescopicStoolCordHoleClearance   = 1.2 // mm (holeDiameter = 2.0 + 1.2 = 3.2 mm)
 	DefaultTelescopicStoolCordHoleChamfer     = 1.0 // mm (generous fillet/chamfer to prevent fiber snagging)
-	DefaultTelescopicStoolCordPeakDimpleDepth = 1.2 // mm (gravity self-locking indexing dimple at wave peaks)
+	DefaultTelescopicStoolCordPeakDimpleDepth = 0.0 // mm (0 = seamless flush ring contact matching 2D; > 0 carves an optional top-rim pocket)
 )
 
 type TubeVaseAbstract struct {

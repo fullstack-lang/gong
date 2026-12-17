@@ -208,10 +208,9 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				vase.CordHoleChamfer = DefaultTelescopicStoolCordHoleChamfer
 				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default CordHoleChamfer set to %.2f mm", plant.Name, DefaultTelescopicStoolCordHoleChamfer))
 			}
-			if vase.CordPeakDimpleDepth <= 0.0 {
+			if vase.CordPeakDimpleDepth < 0.0 {
 				needCommit = true
-				vase.CordPeakDimpleDepth = DefaultTelescopicStoolCordPeakDimpleDepth
-				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default CordPeakDimpleDepth set to %.2f mm", plant.Name, DefaultTelescopicStoolCordPeakDimpleDepth))
+				vase.CordPeakDimpleDepth = 0.0
 			}
 			if vase.StrutBottomJointPos < 0.0 {
 				needCommit = true

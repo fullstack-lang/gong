@@ -237,27 +237,70 @@ func EmitTelescopicStoolRingFacets(
 		}
 	}
 
-	// Build angular grid outside socket patches plus exact socket patch subdivisions.
-	// Keep at least 0.35 * baseStepRad clearance outside [thetaL, thetaR] so no tiny sliver slice
-	// (< 0.01 mm) forms adjacent to a socket boundary.
+	// Build a world-anchored angular grid outside socket patches, include exact 2D circular-arc
+	// junction/inflection angles, add exact socket patch subdivisions, and adaptively bisect
+	// steep/curved non-socket spans so 3D ring caps match the 2D arcs seamlessly across rings.
 	nbBaseSteps := max(int(math.Round(360.0/degreeStep)), 72)
 	baseStepRad := 2.0 * math.Pi / float64(nbBaseSteps)
 	winPad := 0.35 * baseStepRad
-	var baseThetas []float64
-	baseThetas = append(baseThetas, thetaOrigin, thetaOrigin+2.0*math.Pi)
-	for i := 1; i < nbBaseSteps; i++ {
-		th := thetaOrigin + float64(i)*baseStepRad
-		inWin := false
+	canInsertOutsideSockets := func(th, pad float64) bool {
+		if th <= thetaOrigin+pad || th >= thetaOrigin+2.0*math.Pi-pad {
+			return false
+		}
 		for _, s := range sockets {
-			if th > s.thetaL-winPad && th < s.thetaR+winPad {
-				inWin = true
-				break
+			if th > s.thetaL-pad && th < s.thetaR+pad {
+				return false
 			}
 		}
-		if !inWin {
+		return true
+	}
+
+	var baseThetas []float64
+	baseThetas = append(baseThetas, thetaOrigin, thetaOrigin+2.0*math.Pi)
+	for i := range nbBaseSteps {
+		th := normalizeAnglePositive(float64(i)*baseStepRad, thetaOrigin)
+		if canInsertOutsideSockets(th, winPad) {
 			baseThetas = append(baseThetas, th)
 		}
 	}
+
+	// Include exact 2D arc-endpoint / inflection local X positions across all radial repetitions.
+	arcPad := math.Max(1.5e-3, 0.2*winPad)
+	var arcLocalXs []float64
+	if plant.GrowthCurve2D != nil {
+		if plant.GrowthCurve2D.StartHalfwayArcShapeGrid != nil {
+			for _, sa := range plant.GrowthCurve2D.StartHalfwayArcShapeGrid.StartHalfwayArcShapes {
+				arcLocalXs = append(arcLocalXs, sa.StartX, sa.EndX)
+			}
+		}
+		if plant.GrowthCurve2D.EndHalfwayArcShapeGrid != nil {
+			for _, ea := range plant.GrowthCurve2D.EndHalfwayArcShapeGrid.EndHalfwayArcShapes {
+				arcLocalXs = append(arcLocalXs, ea.StartX, ea.EndX)
+			}
+		}
+	}
+	if plant.TubeVaseAbstract.TopGrowthCurve2D != nil {
+		if plant.TubeVaseAbstract.TopGrowthCurve2D.TopStartHalfwayArcShapeGrid != nil {
+			for _, sa := range plant.TubeVaseAbstract.TopGrowthCurve2D.TopStartHalfwayArcShapeGrid.TopStartHalfwayArcShapes {
+				arcLocalXs = append(arcLocalXs, sa.StartX, sa.EndX)
+			}
+		}
+		if plant.TubeVaseAbstract.TopGrowthCurve2D.TopEndHalfwayArcShapeGrid != nil {
+			for _, ea := range plant.TubeVaseAbstract.TopGrowthCurve2D.TopEndHalfwayArcShapeGrid.TopEndHalfwayArcShapes {
+				arcLocalXs = append(arcLocalXs, ea.StartX, ea.EndX)
+			}
+		}
+	}
+	for _, lx := range arcLocalXs {
+		for rep := range radialReps {
+			baseTheta := float64(rep) * 2.0 * math.Pi / float64(radialReps)
+			th := normalizeAnglePositive(lx/rIn+thetaOffset+baseTheta, thetaOrigin)
+			if canInsertOutsideSockets(th, arcPad) {
+				baseThetas = append(baseThetas, th)
+			}
+		}
+	}
+
 	for _, s := range sockets {
 		for m := 0; m <= patchGridSubdivs; m++ {
 			th := s.thetaL + float64(m)*(s.thetaR-s.thetaL)/float64(patchGridSubdivs)
@@ -269,21 +312,70 @@ func EmitTelescopicStoolRingFacets(
 			pk := normalizeAnglePositive(pkRaw, thetaOrigin)
 			for k := -3; k <= 3; k++ {
 				th := normalizeAnglePositive(pk+float64(k)/3.0*dimpleHalfTheta, thetaOrigin)
-				inWin := false
-				for _, s := range sockets {
-					if th > s.thetaL-winPad && th < s.thetaR+winPad {
-						inWin = true
-						break
-					}
-				}
-				if !inWin {
+				if canInsertOutsideSockets(th, winPad) {
 					baseThetas = append(baseThetas, th)
 				}
 			}
 		}
 	}
 	sort.Float64s(baseThetas)
-	thetas := dedupSortedAngles(baseThetas, 5e-4)
+	seedThetas := dedupSortedAngles(baseThetas, 5e-4)
+
+	// Adaptively bisect non-socket angular spans whose chordal sagitta on yBot or yTop exceeds
+	// sagittaTol (checking midpoint and quarter-points so steep S-curve inflections are resolved).
+	sagittaTol := math.Max(0.005, 4e-5*rIn*degreeStep)
+	const minRefineSpanRad = 1.6e-3
+	const maxRefineDepth = 5
+	isInsideSocketSpan := func(mid float64) bool {
+		for _, s := range sockets {
+			if mid >= s.thetaL-1e-6 && mid <= s.thetaR+1e-6 {
+				return true
+			}
+		}
+		return false
+	}
+	refinedThetas := make([]float64, 0, len(seedThetas)*2)
+	var refineSpan func(t0, yb0, yt0, t1, yb1, yt1 float64, depth int)
+	refineSpan = func(t0, yb0, yt0, t1, yb1, yt1 float64, depth int) {
+		if depth < maxRefineDepth && t1-t0 >= minRefineSpanRad {
+			tm := 0.5 * (t0 + t1)
+			ybm, ytm := evalLocalBotTop(tm)
+			needsSplit := math.Abs(ybm-0.5*(yb0+yb1)) > sagittaTol || math.Abs(ytm-0.5*(yt0+yt1)) > sagittaTol
+			if !needsSplit {
+				for _, u := range [2]float64{0.25, 0.75} {
+					tu := t0 + u*(t1-t0)
+					ybu, ytu := evalLocalBotTop(tu)
+					if math.Abs(ybu-(yb0+u*(yb1-yb0))) > sagittaTol || math.Abs(ytu-(yt0+u*(yt1-yt0))) > sagittaTol {
+						needsSplit = true
+						break
+					}
+				}
+			}
+			if needsSplit {
+				refineSpan(t0, yb0, yt0, tm, ybm, ytm, depth+1)
+				refineSpan(tm, ybm, ytm, t1, yb1, yt1, depth+1)
+				return
+			}
+		}
+		refinedThetas = append(refinedThetas, t0)
+	}
+	if len(seedThetas) >= 2 {
+		ybPrev, ytPrev := evalLocalBotTop(seedThetas[0])
+		for i := 0; i < len(seedThetas)-1; i++ {
+			t0, t1 := seedThetas[i], seedThetas[i+1]
+			yb1, yt1 := evalLocalBotTop(t1)
+			if isInsideSocketSpan(0.5 * (t0 + t1)) {
+				refinedThetas = append(refinedThetas, t0)
+			} else {
+				refineSpan(t0, ybPrev, ytPrev, t1, yb1, yt1, 0)
+			}
+			ybPrev, ytPrev = yb1, yt1
+		}
+		refinedThetas = append(refinedThetas, seedThetas[len(seedThetas)-1])
+	} else {
+		refinedThetas = seedThetas
+	}
+	thetas := refinedThetas
 
 	minYBot := math.MaxFloat64
 	maxYTop := -math.MaxFloat64

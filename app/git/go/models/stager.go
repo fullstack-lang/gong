@@ -48,10 +48,11 @@ type Stager struct {
 	engine   *gitengine.Engine
 	provider fsbridge.Provider
 
-	nativeDirInput    string
-	defaultBranch     string
-	hasPreparedGitDir bool
-	isBusy            bool
+	nativeDirInput       string
+	defaultBranch        string
+	hasPreparedGitDir    bool
+	isRecentNodeExpanded bool
+	isBusy               bool
 }
 
 func NewStager(
@@ -69,11 +70,17 @@ func NewStagerWithProvider(
 	provider fsbridge.Provider,
 ) *Stager {
 	stager := &Stager{
-		stage:         stage,
-		probeForm:     probeForm,
-		engine:        gitengine.NewEngine(),
-		provider:      provider,
-		defaultBranch: "main",
+		stage:                stage,
+		probeForm:            probeForm,
+		engine:               gitengine.NewEngine(),
+		provider:             provider,
+		defaultBranch:        "main",
+		isRecentNodeExpanded: true,
+	}
+	if provider != nil && !provider.SupportsInteractivePicker() {
+		if recent := provider.RecentDirectories(); len(recent) > 0 && recent[0].Path != "" {
+			stager.nativeDirInput = recent[0].Path
+		}
 	}
 
 	stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
@@ -88,6 +95,14 @@ func NewStagerWithProvider(
 	stager.stage.RegisterAfterCommit(func(*Stage) {
 		stager.refreshViews()
 	})
+
+	if provider != nil {
+		provider.SetOnRecentDirectoriesChanged(func() {
+			stager.mu.Lock()
+			defer stager.mu.Unlock()
+			stager.refreshViews()
+		})
+	}
 
 	stager.refreshViews()
 	return stager
@@ -334,8 +349,53 @@ func (stager *Stager) handleOpenNativePath(dirPath string) {
 	stager.mu.Unlock()
 
 	stager.provider.SetNativePath(dirPath, func(res fsbridge.DirectoryReadResult) {
+		if res.Err == nil && !res.Aborted {
+			if activePath := stager.provider.ActiveDirectoryID(); activePath != "" {
+				stager.mu.Lock()
+				stager.nativeDirInput = activePath
+				stager.mu.Unlock()
+			}
+		}
 		stager.handleDirectoryLoaded(res, "Opened")
 	})
+}
+
+func (stager *Stager) handleOpenRecentDirectory(id string) {
+	if stager.provider == nil || strings.TrimSpace(id) == "" {
+		return
+	}
+	// OpenRecentDirectory MUST be invoked synchronously before spawning goroutines so WASM
+	// preserves transient user activation for FileSystemDirectoryHandle.requestPermission().
+	stager.provider.OpenRecentDirectory(id, func(res fsbridge.DirectoryReadResult) {
+		if res.Err == nil && !res.Aborted && !stager.provider.SupportsInteractivePicker() {
+			if activePath := stager.provider.ActiveDirectoryID(); activePath != "" {
+				stager.mu.Lock()
+				stager.nativeDirInput = activePath
+				stager.mu.Unlock()
+			}
+		}
+		stager.handleDirectoryLoaded(res, "Opened")
+	})
+}
+
+func (stager *Stager) handleForgetRecentDirectory(id string) {
+	if stager.provider == nil {
+		return
+	}
+	stager.provider.ForgetRecentDirectory(id)
+	stager.mu.Lock()
+	defer stager.mu.Unlock()
+	stager.refreshViews()
+}
+
+func (stager *Stager) handleClearRecentDirectories() {
+	if stager.provider == nil {
+		return
+	}
+	stager.provider.ClearRecentDirectories()
+	stager.mu.Lock()
+	defer stager.mu.Unlock()
+	stager.refreshViews()
 }
 
 func (stager *Stager) handleDirectoryLoaded(res fsbridge.DirectoryReadResult, verb string) {
@@ -538,6 +598,33 @@ func (stager *Stager) handleDiscardFile(relPath string) {
 	stager.applyEngineDeltaAndRefresh(delta, fmt.Sprintf("Discarded working-tree changes in %s.", relPath), nil)
 }
 
+func (stager *Stager) handleAutoCommit() {
+	stager.mu.Lock()
+	repo := stager.ensureRepositoryObjectLocked()
+	authorName := strings.TrimSpace(repo.AuthorName)
+	authorEmail := strings.TrimSpace(repo.AuthorEmail)
+	autoStageAll := repo.AutoStageAll
+	stager.mu.Unlock()
+
+	if authorName == "" {
+		authorName = "Browser User"
+	}
+	if authorEmail == "" {
+		authorEmail = "user@browser.local"
+	}
+
+	commitMsg, err := stager.engine.GenerateCommitMessage(autoStageAll)
+	if err != nil {
+		stager.mu.Lock()
+		stager.ensureRepositoryObjectLocked().StatusBanner = fmt.Sprintf("⚠️ Auto-commit aborted: %v", err)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+
+	stager.handleCommit(authorName, authorEmail, commitMsg, autoStageAll)
+}
+
 func (stager *Stager) handleCommit(authorName, authorEmail, commitMsg string, autoStageAll bool) {
 	authorName = strings.TrimSpace(authorName)
 	authorEmail = strings.TrimSpace(authorEmail)
@@ -569,7 +656,11 @@ func (stager *Stager) handleCommit(authorName, authorEmail, commitMsg string, au
 	if len(shortHash) > 7 {
 		shortHash = shortHash[:7]
 	}
-	banner := fmt.Sprintf("✅ Created commit %s (%d .git files synced to disk).", shortHash, len(delta.Writes))
+	subject := commitMsg
+	if nl := strings.IndexByte(subject, '\n'); nl >= 0 {
+		subject = strings.TrimSpace(subject[:nl])
+	}
+	banner := fmt.Sprintf("✅ Created commit %s — %s (%d .git files synced to disk).", shortHash, subject, len(delta.Writes))
 	stager.applyEngineDeltaAndRefresh(delta, banner, func(r *Repository) {
 		r.CommitMessage = ""
 		r.SelectionKind = SelectionCommit

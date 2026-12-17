@@ -125,7 +125,10 @@ func TestResourceContributionTimeDiagramStackingAndOverload(t *testing.T) {
 		rectsByName[r.Name] = r
 	}
 
-	// 2. Verify Alice's lane expanded dynamically for 150% overload while Bob's lane stayed at base LaneHeight (100)
+	// 2. Verify default DisplayOverload is false: Alice's lane expands for 150% stacked bars (100 + 40 = 140, without 20px badge headroom)
+	if diag.DisplayOverload {
+		t.Fatal("expected DisplayOverload to default to false")
+	}
 	aliceLane := rectsByName["Alice"]
 	bobLane := rectsByName["Bob"]
 	if aliceLane == nil || bobLane == nil {
@@ -134,9 +137,9 @@ func TestResourceContributionTimeDiagramStackingAndOverload(t *testing.T) {
 	if math.Abs(bobLane.Height-100.0) > 0.01 {
 		t.Errorf("expected Bob lane height 100.0 (peak <= 100%%), got %.2f", bobLane.Height)
 	}
-	// Base 100 + 50% of capacityHeight (0.5 * 80 = 40) + 20 headroom = 160
-	if aliceLane.Height <= bobLane.Height+35.0 {
-		t.Errorf("expected Alice overloaded lane height (>135) to exceed Bob's lane height (100), got %.2f", aliceLane.Height)
+	// Base 100 + 50% of capacityHeight (0.5 * 80 = 40) = 140 when DisplayOverload is false
+	if math.Abs(aliceLane.Height-140.0) > 0.01 {
+		t.Errorf("expected Alice lane height 140.0 when DisplayOverload is false, got %.2f", aliceLane.Height)
 	}
 
 	// 3. Verify two concurrent 50% bars on Alice stack without vertical overlap and sum to 100% capacityHeight (80px)
@@ -170,9 +173,76 @@ func TestResourceContributionTimeDiagramStackingAndOverload(t *testing.T) {
 		t.Errorf("expected 100%% bar height = 80.0, got %.2f", bobT3.Height)
 	}
 
-	// 5. Verify overload window highlight and 150% callout text are rendered for Alice
+	// 5. Verify overload indicators are NOT displayed when DisplayOverload is false
+	if rectsByName["Alice Overload Window 1"] != nil {
+		t.Error("did not expect 'Alice Overload Window 1' highlight rect when DisplayOverload is false")
+	}
+	for _, txt := range layer0.Texts {
+		if strings.Contains(txt.Content, "OVERLOAD") || strings.Contains(txt.Content, "150%") {
+			t.Errorf("did not expect overload callout text when DisplayOverload is false, got %q", txt.Content)
+		}
+	}
+	foundNeutralAlicePeakHeader := false
+	for _, rat := range aliceLane.RectAnchoredTexts {
+		if strings.Contains(rat.Content, "Overload") {
+			t.Errorf("did not expect '(Overload)' in Alice lane header when DisplayOverload is false, got %q", rat.Content)
+		}
+		if rat.Content == "Peak load: 150%" && rat.Color == "#455A64" {
+			foundNeutralAlicePeakHeader = true
+		}
+	}
+	if !foundNeutralAlicePeakHeader {
+		t.Error("expected Alice lane header to display neutral 'Peak load: 150%' when DisplayOverload is false")
+	}
+	aliceHotfixBar := rectsByName["Alice - Hotfix Support (50%)"]
+	if aliceHotfixBar == nil {
+		t.Fatal("expected 'Alice - Hotfix Support (50%)' bar")
+	}
+	if aliceHotfixBar.Color == "#EF5350" {
+		t.Errorf("did not expect red overload bar color #EF5350 when DisplayOverload is false, got %s", aliceHotfixBar.Color)
+	}
+	for _, ln := range layer0.Lines {
+		if ln.Name == "Alice 100% Capacity" && ln.Stroke != "#78909C" {
+			t.Errorf("expected neutral 100%% capacity line stroke #78909C when DisplayOverload is false, got %s", ln.Stroke)
+		}
+	}
+
+	// 6. Toggle DisplayOverload ON via diagram tree menu button and verify all overload indicators appear
+	findMenuBtn := func(diagName, btnName string) *tree_models.Button {
+		ts := stager.GetTreeStage()
+		for node := range *ts.GetInstancesSet[*tree_models.Node]() {
+			if node.Name == diagName && node.Menu != nil {
+				for _, btn := range node.Menu.Buttons {
+					if btn.Name == btnName {
+						return btn
+					}
+				}
+			}
+		}
+		return nil
+	}
+
+	displayOverloadBtn := findMenuBtn(diag.Name, "Display Overload")
+	if displayOverloadBtn == nil || displayOverloadBtn.OnClick == nil {
+		t.Fatal("expected 'Display Overload' button on Resource Contribution Time Diagram tree node")
+	}
+	displayOverloadBtn.OnClick()
+	if !diag.DisplayOverload {
+		t.Fatal("expected clicking 'Display Overload' to set DisplayOverload = true")
+	}
+
+	layer0 = stager.GetSvgObject().Layers[0]
+	rectsByName = make(map[string]*svg_models.Rect)
+	for _, r := range layer0.Rects {
+		rectsByName[r.Name] = r
+	}
+	aliceLane = rectsByName["Alice"]
+	// Base 100 + 50% of capacityHeight (40) + 20 badge headroom = 160
+	if math.Abs(aliceLane.Height-160.0) > 0.01 {
+		t.Errorf("expected Alice overloaded lane height 160.0 when DisplayOverload is true, got %.2f", aliceLane.Height)
+	}
 	if rectsByName["Alice Overload Window 1"] == nil {
-		t.Error("expected 'Alice Overload Window 1' highlight rect in SVG")
+		t.Error("expected 'Alice Overload Window 1' highlight rect in SVG when DisplayOverload is true")
 	}
 	foundOverloadText := false
 	for _, txt := range layer0.Texts {
@@ -182,33 +252,56 @@ func TestResourceContributionTimeDiagramStackingAndOverload(t *testing.T) {
 		}
 	}
 	if !foundOverloadText {
-		t.Error("expected 150% overload callout text in SVG layer")
+		t.Error("expected 150% overload callout text in SVG layer when DisplayOverload is true")
 	}
-
 	foundAlicePeakHeader := false
 	for _, rat := range aliceLane.RectAnchoredTexts {
-		if strings.Contains(rat.Content, "150%") && strings.Contains(rat.Content, "Overload") {
+		if strings.Contains(rat.Content, "150%") && strings.Contains(rat.Content, "Overload") && rat.Color == "#C62828" {
 			foundAlicePeakHeader = true
 			break
 		}
 	}
 	if !foundAlicePeakHeader {
-		t.Error("expected Alice lane header to display 'Peak: 150% (Overload)'")
+		t.Error("expected Alice lane header to display red 'Peak: 150% (Overload)' when DisplayOverload is true")
 	}
-
-	// 6. Verify diagram tree menu button can toggle Resource Contribution Time Diagram mode
-	treeStage := stager.GetTreeStage()
-	var unsetBtn *tree_models.Button
-	for node := range *treeStage.GetInstancesSet[*tree_models.Node]() {
-		if node.Name == diag.Name && node.Menu != nil {
-			for _, btn := range node.Menu.Buttons {
-				if btn.Name == "Unset Resource Contribution Time Diagram" {
-					unsetBtn = btn
-					break
-				}
-			}
+	if rectsByName["Alice - Hotfix Support (50%)"].Color != "#EF5350" {
+		t.Errorf("expected red overload bar color #EF5350 when DisplayOverload is true, got %s", rectsByName["Alice - Hotfix Support (50%)"].Color)
+	}
+	for _, ln := range layer0.Lines {
+		if ln.Name == "Alice 100% Capacity" && ln.Stroke != "#D32F2F" {
+			t.Errorf("expected red 100%% capacity line stroke #D32F2F when DisplayOverload is true, got %s", ln.Stroke)
 		}
 	}
+
+	// Verify Copy Diagram preserves DisplayOverload
+	copyBtn := findMenuBtn(diag.Name, "Copy Diagram")
+	if copyBtn == nil || copyBtn.OnClick == nil {
+		t.Fatal("expected 'Copy Diagram' button on diagram tree node")
+	}
+	copyBtn.OnClick()
+	var copiedDiag *models.Diagram
+	for _, d := range stage.GetInstancesSorted[*models.Diagram]() {
+		if d.Name == diag.Name+" copy" {
+			copiedDiag = d
+			break
+		}
+	}
+	if copiedDiag == nil || !copiedDiag.DisplayOverload {
+		t.Errorf("expected copied diagram to preserve DisplayOverload = true, got %v", copiedDiag)
+	}
+
+	// Toggle DisplayOverload back OFF via 'Hide Overload' button
+	hideOverloadBtn := findMenuBtn(diag.Name, "Hide Overload")
+	if hideOverloadBtn == nil || hideOverloadBtn.OnClick == nil {
+		t.Fatal("expected 'Hide Overload' button on diagram tree node when DisplayOverload is true")
+	}
+	hideOverloadBtn.OnClick()
+	if diag.DisplayOverload {
+		t.Error("expected clicking 'Hide Overload' to set DisplayOverload = false")
+	}
+
+	// 7. Verify diagram tree menu button can toggle Resource Contribution Time Diagram mode
+	unsetBtn := findMenuBtn(diag.Name, "Unset Resource Contribution Time Diagram")
 	if unsetBtn == nil || unsetBtn.OnClick == nil {
 		t.Fatal("expected 'Unset Resource Contribution Time Diagram' button on diagram tree node")
 	}

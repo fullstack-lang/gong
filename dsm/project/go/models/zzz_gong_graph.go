@@ -2452,6 +2452,9 @@ func (diagram *Diagram) GongDiff(stage *Stage, diagramOther *Diagram) (diffs []s
 	if diagram.HideWeekendsPeriod != diagramOther.HideWeekendsPeriod {
 		diffs = append(diffs, diagram.GongMarshallField(stage, "HideWeekendsPeriod"))
 	}
+	if diagram.DisplayOverload != diagramOther.DisplayOverload {
+		diffs = append(diffs, diagram.GongMarshallField(stage, "DisplayOverload"))
+	}
 	if diagram.UseManualStartAndEndDates != diagramOther.UseManualStartAndEndDates {
 		diffs = append(diffs, diagram.GongMarshallField(stage, "UseManualStartAndEndDates"))
 	}

@@ -36,6 +36,8 @@ type Diagram struct {
 
 	HideWeekendsPeriod bool
 
+	DisplayOverload bool
+
 	// start and end dates if manual setup is true
 	UseManualStartAndEndDates bool
 	ManualStart               time.Time

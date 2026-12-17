@@ -1109,6 +1109,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.DrawSecondaryVerticalTimeLines = GongExtractBool(rhs)
 					case "HideWeekendsPeriod":
 						inst.HideWeekendsPeriod = GongExtractBool(rhs)
+					case "DisplayOverload":
+						inst.DisplayOverload = GongExtractBool(rhs)
 					case "UseManualStartAndEndDates":
 						inst.UseManualStartAndEndDates = GongExtractBool(rhs)
 					case "ManualStart":
@@ -2244,6 +2246,8 @@ func (u *DiagramUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fiel
 		instance.DrawSecondaryVerticalTimeLines = GongExtractBool(valueExpr)
 	case "HideWeekendsPeriod":
 		instance.HideWeekendsPeriod = GongExtractBool(valueExpr)
+	case "DisplayOverload":
+		instance.DisplayOverload = GongExtractBool(valueExpr)
 	case "UseManualStartAndEndDates":
 		instance.UseManualStartAndEndDates = GongExtractBool(valueExpr)
 	case "ManualStart":

@@ -42,9 +42,9 @@ func (stager *Stager) buildMarkdownForRepo(repo *Repository) string {
 		sb.WriteString("# Browser Git Explorer\n\n")
 		sb.WriteString("Manage a local `.git` repository directly from your browser using WebAssembly + pure-Go `go-git`.\n\n")
 		sb.WriteString("### Quick Start\n")
-		sb.WriteString("1. Click **Open Folder** in the top-left toolbar and grant read/write access to a local directory.\n")
+		sb.WriteString("1. Click **Open Folder** in the top-left toolbar (or pick one of your **Recent Folders** in the left tree) and grant read/write access to a local directory.\n")
 		sb.WriteString("2. If the directory has no `.git` folder yet, click **Create `'git'` Folder**, rename `git` to `.git` in your file manager, and click **Refresh**.\n")
-		sb.WriteString("3. Inspect unified file diffs, stage or unstage files via checkboxes, and **Commit** directly from the right-hand panel.\n")
+		sb.WriteString("3. Click **Auto Commit** in the left toolbar to automatically generate a descriptive commit message from pending changes and commit in one click — or inspect diffs, stage individual files, and commit from the right-hand panel.\n")
 		sb.WriteString("4. Use **Refresh** anytime after saving changes from another browser tab (e.g., a portable Gong DSM).\n")
 		return sb.String()
 

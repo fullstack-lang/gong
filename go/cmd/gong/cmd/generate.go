@@ -43,6 +43,7 @@ var (
 	withProbe                    bool
 	dsm                          bool
 	skipNonUpdateFromControllers bool
+	alignGoMod                   bool
 )
 
 var generateCmd = &cobra.Command{
@@ -75,6 +76,16 @@ var generateCmd = &cobra.Command{
 			pkgPath = args[0]
 		} else {
 			pkgPath = "."
+		}
+
+		alignedGoModBeforeLoad := false
+		if alignGoMod {
+			if goModPath, errFind := FindNearestGoModFile(pkgPath); errFind == nil {
+				if errAlign := AlignGoModOnGongVersion(goModPath); errAlign != nil {
+					log.Fatalf("Failed aligning go.mod: %v", errAlign)
+				}
+				alignedGoModBeforeLoad = true
+			}
 		}
 
 		if dsm {
@@ -167,6 +178,16 @@ var generateCmd = &cobra.Command{
 		modelPkg, errLoadRoot := gong_models.LoadSource(modelStage, pkgPath)
 		if errLoadRoot != nil {
 			log.Fatalf("Failed loading model package %s: %v", pkgPath, errLoadRoot)
+		}
+
+		if alignGoMod && !alignedGoModBeforeLoad {
+			goModPath, errFind := FindNearestGoModFile(pkgPath)
+			if errFind != nil {
+				log.Fatalf("Failed finding go.mod after initialization: %v", errFind)
+			}
+			if errAlign := AlignGoModOnGongVersion(goModPath); errAlign != nil {
+				log.Fatalf("Failed aligning go.mod: %v", errAlign)
+			}
 		}
 
 		// check wether the package name follows gong naming convention
@@ -568,4 +589,5 @@ func init() {
 	generateCmd.Flags().BoolVarP(&withProbe, "with-probe", "p", true, "generate probe")
 	generateCmd.Flags().BoolVar(&dsm, "dsm", false, "copy zzz_ files from dsm/process/go/models into the target package")
 	generateCmd.Flags().BoolVar(&skipNonUpdateFromControllers, "skipNonUpdateFromControllers", true, "skip generating non-update (GET, POST, DELETE) CRUD operations in controllers and frontend services")
+	generateCmd.Flags().BoolVar(&alignGoMod, "alignGoMod", false, "align github.com/fullstack-lang/gong in go.mod with the running gong version")
 }

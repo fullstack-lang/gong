@@ -141,6 +141,8 @@ func saveDiagramFields(
 			FormDivBasicFieldToField(&(_instance.DrawSecondaryVerticalTimeLines), formDiv)
 		case "HideWeekendsPeriod":
 			FormDivBasicFieldToField(&(_instance.HideWeekendsPeriod), formDiv)
+		case "DisplayOverload":
+			FormDivBasicFieldToField(&(_instance.DisplayOverload), formDiv)
 		case "UseManualStartAndEndDates":
 			FormDivBasicFieldToField(&(_instance.UseManualStartAndEndDates), formDiv)
 		case "ManualStart":

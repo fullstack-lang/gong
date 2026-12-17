@@ -14,6 +14,7 @@ func onCopyDiagram(stager *Stager, diagram *Diagram) func() {
 		newDiagram.DrawVerticalTimeLines = diagram.DrawVerticalTimeLines
 		newDiagram.DrawSecondaryVerticalTimeLines = diagram.DrawSecondaryVerticalTimeLines
 		newDiagram.HideWeekendsPeriod = diagram.HideWeekendsPeriod
+		newDiagram.DisplayOverload = diagram.DisplayOverload
 		newDiagram.UseManualStartAndEndDates = diagram.UseManualStartAndEndDates
 		newDiagram.ManualStart = diagram.ManualStart
 		newDiagram.ManualEnd = diagram.ManualEnd

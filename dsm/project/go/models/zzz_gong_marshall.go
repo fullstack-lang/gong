@@ -369,6 +369,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.DrawVerticalTimeLines = %t", diagramIdent, diagram.DrawVerticalTimeLines))
 			values.WriteString(fmt.Sprintf("\n\t%s.DrawSecondaryVerticalTimeLines = %t", diagramIdent, diagram.DrawSecondaryVerticalTimeLines))
 			values.WriteString(fmt.Sprintf("\n\t%s.HideWeekendsPeriod = %t", diagramIdent, diagram.HideWeekendsPeriod))
+			values.WriteString(fmt.Sprintf("\n\t%s.DisplayOverload = %t", diagramIdent, diagram.DisplayOverload))
 			values.WriteString(fmt.Sprintf("\n\t%s.UseManualStartAndEndDates = %t", diagramIdent, diagram.UseManualStartAndEndDates))
 			values.WriteString(fmt.Sprintf("\n\t%s.ManualStart, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.ManualStart.String()))
 			values.WriteString(fmt.Sprintf("\n\t%s.ManualEnd, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.ManualEnd.String()))
@@ -2365,6 +2366,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.DrawVerticalTimeLines = %t", diagramIdent, diagram.DrawVerticalTimeLines))
 			values.WriteString(fmt.Sprintf("\n\t%s.DrawSecondaryVerticalTimeLines = %t", diagramIdent, diagram.DrawSecondaryVerticalTimeLines))
 			values.WriteString(fmt.Sprintf("\n\t%s.HideWeekendsPeriod = %t", diagramIdent, diagram.HideWeekendsPeriod))
+			values.WriteString(fmt.Sprintf("\n\t%s.DisplayOverload = %t", diagramIdent, diagram.DisplayOverload))
 			values.WriteString(fmt.Sprintf("\n\t%s.UseManualStartAndEndDates = %t", diagramIdent, diagram.UseManualStartAndEndDates))
 			values.WriteString(fmt.Sprintf("\n\t%s.ManualStart, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.ManualStart.String()))
 			values.WriteString(fmt.Sprintf("\n\t%s.ManualEnd, _ = time.Parse(\"2006-01-02 15:04:05.999999999 -0700 MST\", \"%s\")", diagramIdent, diagram.ManualEnd.String()))
@@ -4370,6 +4372,8 @@ func (diagram *Diagram) GongMarshallField(stage *Stage, fieldName string) (res s
 		res = __gong__marshallBool(ident, "DrawSecondaryVerticalTimeLines", diagram.DrawSecondaryVerticalTimeLines)
 	case "HideWeekendsPeriod":
 		res = __gong__marshallBool(ident, "HideWeekendsPeriod", diagram.HideWeekendsPeriod)
+	case "DisplayOverload":
+		res = __gong__marshallBool(ident, "DisplayOverload", diagram.DisplayOverload)
 	case "UseManualStartAndEndDates":
 		res = __gong__marshallBool(ident, "UseManualStartAndEndDates", diagram.UseManualStartAndEndDates)
 	case "ManualStart":
@@ -5800,6 +5804,7 @@ func (diagram *Diagram) GongMarshallAllFields(stage *Stage) (initRes string, ptr
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "DrawVerticalTimeLines"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "DrawSecondaryVerticalTimeLines"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "HideWeekendsPeriod"))
+		initializerStatements.WriteString(diagram.GongMarshallField(stage, "DisplayOverload"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "UseManualStartAndEndDates"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "ManualStart"))
 		initializerStatements.WriteString(diagram.GongMarshallField(stage, "ManualEnd"))

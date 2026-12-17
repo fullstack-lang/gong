@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -150,11 +151,11 @@ func TestTelescopicStoolDyneemaCordOption(t *testing.T) {
 		t.Fatalf("expected straight perpendicular bore (flare=0) with 1.0 mm fillet, got flare=%.3f chamfer=%.3f",
 			kin.HoleFlareRad, kin.HoleChamfer)
 	}
-	if math.Abs(kin.CordPeakDimpleDepth-1.2) > 1e-9 {
-		t.Fatalf("expected default CordPeakDimpleDepth=1.2 mm, got %.3f", kin.CordPeakDimpleDepth)
+	if math.Abs(kin.CordPeakDimpleDepth) > 1e-9 {
+		t.Fatalf("expected default CordPeakDimpleDepth=0.0 mm for seamless flush ring contact, got %.3f", kin.CordPeakDimpleDepth)
 	}
 
-	// 1. All 3 ring STLs (with 3.2 mm filleted holes + 1.2 mm peak locking dimples) must be strict 2-manifold watertight.
+	// 1. All 3 ring STLs (with 3.2 mm filleted holes and flush top/bottom contact) must be strict 2-manifold watertight.
 	topSTL := models.GenerateTopRingSTL(plant)
 	oneSTL := models.GenerateOneRingSTL(plant)
 	botSTL := models.GenerateBottomRingSTL(plant)
@@ -167,12 +168,15 @@ func TestTelescopicStoolDyneemaCordOption(t *testing.T) {
 		t.Fatalf("expected no cord triangles in STL export when IsDyneemaCord=true")
 	}
 
-	// 2. Verify wave-peak locking dimple lowers the ring top surface at DeployedContactPeakX by CordPeakDimpleDepth.
-	_, yTopExact, _, okPeak := models.EvalRingBottomTopCenterY(plant, kin.DeployedContactPeakX)
+	// 2. Verify opt-in wave-peak locking dimple (CordPeakDimpleDepth > 0) lowers the ring top surface
+	//    at DeployedContactPeakX by CordPeakDimpleDepth while remaining watertight.
+	vase.CordPeakDimpleDepth = 1.2
+	kinDimple := models.ComputeTelescopicStoolStrutKinematics(plant)
+	_, yTopExact, _, okPeak := models.EvalRingBottomTopCenterY(plant, kinDimple.DeployedContactPeakX)
 	if !okPeak {
-		t.Fatalf("failed evaluating ring top at DeployedContactPeakX=%.2f", kin.DeployedContactPeakX)
+		t.Fatalf("failed evaluating ring top at DeployedContactPeakX=%.2f", kinDimple.DeployedContactPeakX)
 	}
-	peakTheta := kin.DeployedContactPeakX / kin.GlobalR
+	peakTheta := kinDimple.DeployedContactPeakX / kinDimple.GlobalR
 	bestDth := math.MaxFloat64
 	yWithDimple := 0.0
 	models.EmitTelescopicStoolRingFacets(plant, 0, 0, false, false, true, true, 1.0,
@@ -196,8 +200,10 @@ func TestTelescopicStoolDyneemaCordOption(t *testing.T) {
 		})
 	if math.Abs((yTopExact-yWithDimple)-1.2) > 0.05 {
 		t.Fatalf("expected 1.2 mm wave-peak dimple at DeployedContactPeakX (%.2f): exact=%.3f withDimple=%.3f (delta=%.3f, dth=%.5f)",
-			kin.DeployedContactPeakX, yTopExact, yWithDimple, yTopExact-yWithDimple, bestDth)
+			kinDimple.DeployedContactPeakX, yTopExact, yWithDimple, yTopExact-yWithDimple, bestDth)
 	}
+	assertWatertightASCIISTL(t, "Dyneema OneRingSTL (1.2mm dimple)", models.GenerateOneRingSTL(plant), true)
+	vase.CordPeakDimpleDepth = models.DefaultTelescopicStoolCordPeakDimpleDepth
 
 	// 3. Verify 3D viewport renders taut cylinder-hugging Dyneema cord + simple knot on the inside face at J1
 	//    (-KnotL, -KnotR) with zero floating outside OuterR + rCord and respects the hide toggle.
@@ -416,5 +422,146 @@ func TestTelescopicStoolBottomAndTopRingHoleCordAlignment(t *testing.T) {
 		assertWatertightASCIISTL(t, fmt.Sprintf("BottomRingSTL(fillVoid=%v)", fillVoid), models.GenerateBottomRingSTL(plant), true)
 		assertWatertightASCIISTL(t, fmt.Sprintf("OneRingSTL(fillVoid=%v)", fillVoid), models.GenerateOneRingSTL(plant), true)
 		assertWatertightASCIISTL(t, fmt.Sprintf("TopRingSTL(fillVoid=%v)", fillVoid), models.GenerateTopRingSTL(plant), true)
+	}
+}
+
+// TestTelescopicStool3DAdjacentRingsNoGap verifies that consecutive 3D rings emitted at the
+// Three.js viewport angular resolution (1.5°) mate flush without gaps across the entire 360°
+// circumference when collapsed (RotationRatio = 0.0) and across the entire mating arc when deployed
+// (RotationRatio = 1.0), matching the 2D ribbon contact.
+func TestTelescopicStool3DAdjacentRingsNoGap(t *testing.T) {
+	_, plant := loadTelescopicStoolForTest(t)
+	kin := models.ComputeTelescopicStoolStrutKinematics(plant)
+	if kin == nil || !kin.Valid {
+		t.Fatalf("expected valid kinematics")
+	}
+
+	type arcSeg struct {
+		th0, y0, th1, y1 float64
+	}
+	extractCapPolyline := func(h, stackH int, dx, dy, radius float64, wantKind models.TelescopicRingFacetKind) []arcSeg {
+		thetaOffset := dx / kin.GlobalR
+		hasBotH := h == 0
+		hasTopH := h == stackH-1
+		hasJ0 := h < stackH-1
+		hasJ1 := h > 0
+
+		var segs []arcSeg
+		ok := models.EmitTelescopicStoolRingFacets(plant, thetaOffset, dy, hasBotH, hasTopH, hasJ0, hasJ1, 1.5,
+			func(kind models.TelescopicRingFacetKind, v1, v2, v3 [3]float64) {
+				if kind != wantKind {
+					return
+				}
+				var wallPts [][3]float64
+				for _, v := range [3][3]float64{v1, v2, v3} {
+					if math.Abs(math.Hypot(v[0], v[2])-radius) < 1e-2 {
+						wallPts = append(wallPts, v)
+					}
+				}
+				if len(wallPts) == 2 {
+					t0 := math.Atan2(wallPts[0][2], wallPts[0][0])
+					t1 := math.Atan2(wallPts[1][2], wallPts[1][0])
+					if t0 < 0 {
+						t0 += 2 * math.Pi
+					}
+					if t1 < 0 {
+						t1 += 2 * math.Pi
+					}
+					if math.Abs(t1-t0) > math.Pi {
+						if t0 < t1 {
+							t0 += 2 * math.Pi
+						} else {
+							t1 += 2 * math.Pi
+						}
+					}
+					if t0 > t1 {
+						t0, t1 = t1, t0
+						wallPts[0], wallPts[1] = wallPts[1], wallPts[0]
+					}
+					segs = append(segs, arcSeg{t0, wallPts[0][1], t1, wallPts[1][1]})
+				}
+			})
+		if !ok || len(segs) == 0 {
+			t.Fatalf("failed extracting %v polyline for ring %d", wantKind, h)
+		}
+		sort.Slice(segs, func(i, j int) bool { return segs[i].th0 < segs[j].th0 })
+		return segs
+	}
+
+	evalPolyline := func(segs []arcSeg, th float64) (float64, bool) {
+		for _, shift := range [2]float64{0, 2 * math.Pi} {
+			tq := th + shift
+			for _, s := range segs {
+				if tq >= s.th0-1e-9 && tq <= s.th1+1e-9 && s.th1 > s.th0+1e-12 {
+					u := (tq - s.th0) / (s.th1 - s.th0)
+					return s.y0 + u*(s.y1-s.y0), true
+				}
+			}
+		}
+		return 0, false
+	}
+
+	stackH := max(plant.StackHeight, 3)
+	stepDX0, stepDY0, _ := models.ComputePartiallyGrowthCurveDYForRatio(plant, 0.0)
+	for _, rCheck := range []float64{kin.OuterR, kin.GlobalR} {
+		for h := 0; h < 2; h++ {
+			topSegs := extractCapPolyline(h, stackH, float64(h)*stepDX0, float64(h)*stepDY0, rCheck, models.TelescopicFacetTop)
+			botSegs := extractCapPolyline(h+1, stackH, float64(h+1)*stepDX0, float64(h+1)*stepDY0, rCheck, models.TelescopicFacetBottom)
+			maxAbsGap := 0.0
+			worstDeg := 0.0
+			for k := range 3600 {
+				deg := float64(k) * 0.1
+				th := deg * math.Pi / 180.0
+				yt, ok1 := evalPolyline(topSegs, th)
+				yb, ok2 := evalPolyline(botSegs, th)
+				if !ok1 || !ok2 {
+					t.Fatalf("missing cap polyline coverage at %.2f° (r=%.2f, h=%d)", deg, rCheck, h)
+				}
+				if g := math.Abs(yb - yt); g > maxAbsGap {
+					maxAbsGap = g
+					worstDeg = deg
+				}
+			}
+			t.Logf("Collapsed 3D seam h=%d->%d (r=%.1f mm): max |yBotNext - yTop| = %.4f mm at %.2f°",
+				h, h+1, rCheck, maxAbsGap, worstDeg)
+			if maxAbsGap > 0.15 {
+				t.Fatalf("expected seamless 3D ring contact (<= 0.15 mm) for h=%d->%d at r=%.1f, got %.4f mm at %.2f°",
+					h, h+1, rCheck, maxAbsGap, worstDeg)
+			}
+		}
+	}
+
+	// Deployed state (RotationRatio = 1.0): anywhere 2D curves are in flush contact (2D gap < 1e-3 mm),
+	// 3D ring surfaces must also mate flush without gaps.
+	stepDX1, stepDY1, cdx1 := models.ComputePartiallyGrowthCurveDYForRatio(plant, 1.0)
+	top0 := extractCapPolyline(0, stackH, 0, 0, kin.OuterR, models.TelescopicFacetTop)
+	bot1 := extractCapPolyline(1, stackH, stepDX1, stepDY1, kin.OuterR, models.TelescopicFacetBottom)
+	maxDeployedContactGap := 0.0
+	contactSamples := 0
+	for k := range 3600 {
+		th := float64(k) * 0.1 * math.Pi / 180.0
+		x := th * kin.GlobalR
+		_, yt2D, _, ok0 := models.EvalRingBottomTopCenterY(plant, x)
+		yb2D, _, _, ok1 := models.EvalRingBottomTopCenterY(plant, x-cdx1)
+		if !ok0 || !ok1 || math.Abs((yb2D+stepDY1)-yt2D) > 1e-3 {
+			continue
+		}
+		contactSamples++
+		yt3D, okT := evalPolyline(top0, th)
+		yb3D, okB := evalPolyline(bot1, th)
+		if !okT || !okB {
+			continue
+		}
+		if g := math.Abs(yb3D - yt3D); g > maxDeployedContactGap {
+			maxDeployedContactGap = g
+		}
+	}
+	if contactSamples == 0 {
+		t.Fatalf("expected flush 2D contact samples at RotationRatio=1.0")
+	}
+	t.Logf("Deployed 3D seam (Rot=1.0, %d contact samples): max |yBot1 - yTop0| = %.4f mm",
+		contactSamples, maxDeployedContactGap)
+	if maxDeployedContactGap > 0.15 {
+		t.Fatalf("expected seamless deployed 3D contact (<= 0.15 mm), got %.4f mm", maxDeployedContactGap)
 	}
 }

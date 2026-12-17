@@ -2,7 +2,9 @@ package models
 
 import (
 	"fmt"
+	"path/filepath"
 
+	"github.com/fullstack-lang/gong/app/git/go/fsbridge"
 	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
 )
 
@@ -302,8 +304,118 @@ func (stager *Stager) uxTree() {
 		repoRootNode.Children = append(repoRootNode.Children, commitsFolder)
 	}
 
+	stager.appendRecentDirectoriesNode(treeInstance)
+
 	stager.treeStage.StageBranch(treeInstance)
 	stager.treeStage.Commit()
+}
+
+func (stager *Stager) appendRecentDirectoriesNode(treeInstance *tree.Tree) {
+	if stager.provider == nil {
+		return
+	}
+	recent := stager.provider.RecentDirectories()
+	if len(recent) == 0 {
+		return
+	}
+
+	activeID := stager.provider.ActiveDirectoryID()
+	supportsPicker := stager.provider.SupportsInteractivePicker()
+
+	nameCounts := make(map[string]int, len(recent))
+	for _, r := range recent {
+		nameCounts[r.Name]++
+	}
+
+	recentFolder := &tree.Node{
+		Name:                 fmt.Sprintf("Recent Folders (%d)", len(recent)),
+		IsExpanded:           stager.isRecentNodeExpanded,
+		IsNodeClickable:      false,
+		IsWithPreceedingIcon: true,
+		PreceedingIcon:       "history",
+		OnIsExpandedChange: func(expanded bool) {
+			stager.mu.Lock()
+			defer stager.mu.Unlock()
+			stager.isRecentNodeExpanded = expanded
+			stager.uxTree()
+		},
+		Buttons: []*tree.Button{
+			{
+				Name:            "clear-recent-folders",
+				Icon:            "delete_sweep",
+				HasToolTip:      true,
+				ToolTipText:     "Clear recent folders list",
+				ToolTipPosition: tree.Left,
+				OnClick: func() {
+					stager.handleClearRecentDirectories()
+				},
+			},
+		},
+	}
+
+	for _, entry := range recent {
+		entryRef := entry
+		isActive := activeID != "" && entryRef.ID == activeID
+
+		label := entryRef.Name + "/"
+		if !supportsPicker && entryRef.Path != "" && nameCounts[entryRef.Name] > 1 {
+			parent := filepath.Base(filepath.Dir(entryRef.Path))
+			if parent != "" && parent != "." && parent != string(filepath.Separator) {
+				label = parent + "/" + entryRef.Name + "/"
+			}
+		}
+		if isActive {
+			label += " (current)"
+		}
+
+		icon := "folder"
+		bg := ""
+		if isActive {
+			icon = "folder_open"
+		}
+
+		tip := formatRecentFolderTooltip(entryRef, supportsPicker)
+
+		rNode := &tree.Node{
+			Name:                 label,
+			IsNodeClickable:      true,
+			IsWithPreceedingIcon: true,
+			PreceedingIcon:       icon,
+			BackgroundColor:      bg,
+			HasToolTip:           true,
+			ToolTipText:          tip,
+			ToolTipPosition:      tree.Right,
+			OnClick: func(_ *tree.Node) {
+				stager.handleOpenRecentDirectory(entryRef.ID)
+			},
+			Buttons: []*tree.Button{
+				{
+					Name:            "forget-recent-" + entryRef.ID,
+					Icon:            "close",
+					HasToolTip:      true,
+					ToolTipText:     "Remove from recent folders",
+					ToolTipPosition: tree.Left,
+					OnClick: func() {
+						stager.handleForgetRecentDirectory(entryRef.ID)
+					},
+				},
+			},
+		}
+		recentFolder.Children = append(recentFolder.Children, rNode)
+	}
+
+	treeInstance.RootNodes = append(treeInstance.RootNodes, recentFolder)
+}
+
+func formatRecentFolderTooltip(entry fsbridge.RecentDirectory, supportsPicker bool) string {
+	target := entry.Name + "/"
+	if !supportsPicker && entry.Path != "" {
+		target = entry.Path
+	}
+	if !entry.AccessedAt.IsZero() {
+		return fmt.Sprintf("Folder %s — last accessed %s", target, entry.AccessedAt.Local().Format("2006-01-02 15:04"))
+	}
+	return fmt.Sprintf("Open folder %s", target)
 }
 
 func formatFileNodeLabel(f *FileStatus) string {

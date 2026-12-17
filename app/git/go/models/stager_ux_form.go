@@ -127,6 +127,7 @@ func (stager *Stager) uxForm() {
 				Label:     "Open Local Directory",
 				TypeLabel: "Native Server Mode",
 			}).Stage(stager.formStage)
+			stager.appendNativeRecentSelectIfAny(fg)
 			pathField := appendStringFormField(
 				stager.formStage,
 				fg,
@@ -211,6 +212,7 @@ func (stager *Stager) uxForm() {
 
 		var pathField *form.FormFieldString
 		if !supportsPicker {
+			stager.appendNativeRecentSelectIfAny(fg)
 			pathField = appendStringFormField(
 				stager.formStage,
 				fg,
@@ -253,6 +255,7 @@ func (stager *Stager) uxForm() {
 
 		var pathField *form.FormFieldString
 		if !supportsPicker {
+			stager.appendNativeRecentSelectIfAny(fg)
 			pathField = appendStringFormField(
 				stager.formStage,
 				fg,
@@ -267,11 +270,18 @@ func (stager *Stager) uxForm() {
 			form.AppendDivider(stager.formStage, fg)
 		}
 
-		autoStageBox := appendCheckBoxField(
+		autoStageBox := appendLiveCheckBoxField(
 			stager.formStage,
 			fg,
 			"Stage all changes before commit",
 			repo.AutoStageAll,
+			func(newVal bool) {
+				stager.mu.Lock()
+				defer stager.mu.Unlock()
+				r := stager.ensureRepositoryObjectLocked()
+				r.AutoStageAll = newVal
+				stager.uxButtons()
+			},
 		)
 
 		msgField := appendStringFormField(
@@ -361,11 +371,68 @@ func appendStringFormField(
 	return strField
 }
 
-func appendCheckBoxField(
+func (stager *Stager) appendNativeRecentSelectIfAny(fg *form.FormGroup) {
+	if stager.provider == nil || stager.provider.SupportsInteractivePicker() {
+		return
+	}
+	recent := stager.provider.RecentDirectories()
+	if len(recent) == 0 {
+		return
+	}
+	options := make([]string, 0, len(recent))
+	current := ""
+	activeID := stager.provider.ActiveDirectoryID()
+	for _, r := range recent {
+		p := r.Path
+		if p == "" {
+			p = r.ID
+		}
+		if p == "" {
+			continue
+		}
+		options = append(options, p)
+		if activeID != "" && (r.ID == activeID || p == activeID) {
+			current = p
+		}
+	}
+	if len(options) == 0 {
+		return
+	}
+	selField := form.AppendSelect(
+		stager.formStage,
+		fg,
+		"recent-directories",
+		"Recent Directories",
+		options,
+		current,
+		func(selected string) {
+			if strings.TrimSpace(selected) != "" {
+				stager.handleOpenRecentDirectory(selected)
+			}
+		},
+	)
+	if selField != nil && selField.FormFieldSelect != nil {
+		selField.FormFieldSelect.CanBeEmpty = true
+	}
+}
+
+type liveBoolCheckBoxProxy struct {
+	cb       *form.CheckBox
+	onChange func(bool)
+}
+
+func (p *liveBoolCheckBoxProxy) Updated() {
+	if p.cb != nil && p.onChange != nil {
+		p.onChange(p.cb.Value)
+	}
+}
+
+func appendLiveCheckBoxField(
 	formStage *form.Stage,
 	fg *form.FormGroup,
 	label string,
 	value bool,
+	onChange func(bool),
 ) *form.CheckBox {
 	div := (&form.FormDiv{
 		Name: label + "-div",
@@ -373,9 +440,14 @@ func appendCheckBoxField(
 	fg.FormDivs = append(fg.FormDivs, div)
 
 	cb := (&form.CheckBox{
-		Name:  label,
-		Value: value,
+		Name:         label,
+		Value:        value,
+		IsLiveUpdate: true,
 	}).Stage(formStage)
+	cb.Proxy = &liveBoolCheckBoxProxy{
+		cb:       cb,
+		onChange: onChange,
+	}
 	div.CheckBoxs = append(div.CheckBoxs, cb)
 	return cb
 }

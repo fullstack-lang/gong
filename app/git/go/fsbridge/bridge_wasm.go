@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"syscall/js"
+	"time"
 
 	"github.com/fullstack-lang/gong/app/git/go/gitengine"
 )
@@ -23,11 +24,117 @@ var installHelpersOnce sync.Once
 
 func ensureJsHelpersInstalled() {
 	installHelpersOnce.Do(func() {
-		js.Global().Call("eval", `
+		js.Global().Call("eval", fmt.Sprintf(`
 (function() {
   if (window.__gongGitFS) return;
 
   const SKIP_DIRS = new Set(['node_modules', '.tmp_build']);
+  const DB_NAME = 'gong_fs_store';
+  const STORE_NAME = 'handles';
+  const KEY_LAST_DIR = 'git_last_dir_handle';
+  const KEY_RECENT_DIRS = 'git_recent_dir_entries';
+  const MAX_RECENT = %d;
+
+  let lastDirHandle = null;
+  let recentEntries = [];
+  let idSeq = 1;
+
+  function makeEntryId() {
+    return 'git_dir_' + Date.now() + '_' + (idSeq++);
+  }
+
+  function getStoredIDB(key) {
+    return new Promise(function(resolve) {
+      if (typeof indexedDB === 'undefined') {
+        resolve(null);
+        return;
+      }
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = function() {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = function() {
+          const db = req.result;
+          try {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const getReq = store.get(key);
+            getReq.onsuccess = function() { resolve(getReq.result || null); };
+            getReq.onerror = function() { resolve(null); };
+          } catch (e) {
+            resolve(null);
+          }
+        };
+        req.onerror = function() { resolve(null); };
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  function putStoredIDB(key, value) {
+    return new Promise(function(resolve) {
+      if (typeof indexedDB === 'undefined') {
+        resolve();
+        return;
+      }
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = function() {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = function() {
+          const db = req.result;
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            if (value === null || value === undefined) {
+              store.delete(key);
+            } else {
+              store.put(value, key);
+            }
+            tx.oncomplete = function() { resolve(); };
+            tx.onerror = function() { resolve(); };
+          } catch (e) {
+            resolve();
+          }
+        };
+        req.onerror = function() { resolve(); };
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  async function isSameDirHandle(a, b) {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    if (typeof a.isSameEntry === 'function') {
+      try {
+        return await a.isSameEntry(b);
+      } catch (e) {
+        // Fall back to name comparison
+      }
+    }
+    return a.name === b.name;
+  }
+
+  function exportRecentMeta() {
+    return recentEntries.map(function(e) {
+      return {
+        id: e.id,
+        name: e.name || 'folder',
+        accessedAtMs: e.accessedAt || Date.now()
+      };
+    });
+  }
 
   async function walkDir(dirHandle, prefix, insideGit, maxWorkBytes, maxGitBytes, out) {
     for await (const [name, entry] of dirHandle.entries()) {
@@ -80,14 +187,133 @@ func ensureJsHelpersInstalled() {
     isSupported: function() {
       return typeof window.showDirectoryPicker === 'function';
     },
+    initRecentFromIDB: async function() {
+      const storedList = await getStoredIDB(KEY_RECENT_DIRS);
+      const storedLast = await getStoredIDB(KEY_LAST_DIR);
+      const loaded = [];
+      if (Array.isArray(storedList)) {
+        for (let i = 0; i < storedList.length && loaded.length < MAX_RECENT; i++) {
+          const item = storedList[i];
+          if (item && item.handle) {
+            loaded.push({
+              id: item.id || makeEntryId(),
+              name: item.name || item.handle.name || 'folder',
+              handle: item.handle,
+              accessedAt: item.accessedAt || Date.now()
+            });
+          }
+        }
+      }
+      if (loaded.length === 0 && storedLast) {
+        loaded.push({
+          id: makeEntryId(),
+          name: storedLast.name || 'folder',
+          handle: storedLast,
+          accessedAt: Date.now()
+        });
+        putStoredIDB(KEY_RECENT_DIRS, loaded);
+      }
+      recentEntries = loaded;
+      lastDirHandle = storedLast || (loaded.length > 0 ? loaded[0].handle : null);
+      return exportRecentMeta();
+    },
+    recordRecentHandle: async function(dirHandle) {
+      if (!dirHandle) {
+        return { activeId: '', recent: exportRecentMeta() };
+      }
+      lastDirHandle = dirHandle;
+      putStoredIDB(KEY_LAST_DIR, dirHandle);
+
+      let matchedId = '';
+      const kept = [];
+      for (let i = 0; i < recentEntries.length; i++) {
+        const entry = recentEntries[i];
+        if (!matchedId && await isSameDirHandle(entry.handle, dirHandle)) {
+          matchedId = entry.id;
+          continue;
+        }
+        kept.push(entry);
+      }
+      const activeId = matchedId || makeEntryId();
+      kept.unshift({
+        id: activeId,
+        name: dirHandle.name || 'repository',
+        handle: dirHandle,
+        accessedAt: Date.now()
+      });
+      recentEntries = kept.slice(0, MAX_RECENT);
+      await putStoredIDB(KEY_RECENT_DIRS, recentEntries);
+      return {
+        activeId: activeId,
+        recent: exportRecentMeta()
+      };
+    },
+    forgetRecentById: function(id) {
+      recentEntries = recentEntries.filter(function(e) { return e.id !== id; });
+      putStoredIDB(KEY_RECENT_DIRS, recentEntries);
+      if (recentEntries.length > 0) {
+        lastDirHandle = recentEntries[0].handle;
+        putStoredIDB(KEY_LAST_DIR, lastDirHandle);
+      } else {
+        lastDirHandle = null;
+        putStoredIDB(KEY_LAST_DIR, null);
+      }
+      return exportRecentMeta();
+    },
+    clearRecent: function() {
+      recentEntries = [];
+      lastDirHandle = null;
+      putStoredIDB(KEY_RECENT_DIRS, []);
+      putStoredIDB(KEY_LAST_DIR, null);
+      return exportRecentMeta();
+    },
     pickDirectorySyncStart: function() {
       if (typeof window.showDirectoryPicker !== 'function') {
         return Promise.reject(new Error('This browser does not support window.showDirectoryPicker (use Chrome or Edge).'));
       }
-      return window.showDirectoryPicker({
+      const opts = {
         id: 'gong-git-dir-picker',
         mode: 'readwrite'
+      };
+      if (lastDirHandle) {
+        opts.startIn = lastDirHandle;
+      }
+      return window.showDirectoryPicker(opts).catch(function(err) {
+        if (err && err.name === 'AbortError') {
+          throw err;
+        }
+        if (opts.startIn) {
+          delete opts.startIn;
+          return window.showDirectoryPicker(opts);
+        }
+        throw err;
       });
+    },
+    openRecentSyncStart: function(id) {
+      let target = null;
+      for (let i = 0; i < recentEntries.length; i++) {
+        if (recentEntries[i].id === id) {
+          target = recentEntries[i];
+          break;
+        }
+      }
+      if (!target || !target.handle) {
+        return Promise.reject(new Error('Recent folder entry is no longer available.'));
+      }
+      const handle = target.handle;
+      if (typeof handle.requestPermission === 'function') {
+        // Call requestPermission synchronously inside the user gesture before any await.
+        const permPromise = handle.requestPermission({ mode: 'readwrite' });
+        return permPromise.then(function(perm) {
+          if (perm !== 'granted') {
+            const err = new Error('Read/write permission was not granted for "' + (target.name || 'folder') + '/".');
+            err.name = 'NotAllowedError';
+            throw err;
+          }
+          return handle;
+        });
+      }
+      return Promise.resolve(handle);
     },
     readDirectoryHandle: async function(dirHandle, maxWorkBytes, maxGitBytes) {
       if (typeof dirHandle.queryPermission === 'function') {
@@ -170,7 +396,7 @@ func ensureJsHelpersInstalled() {
     }
   };
 })();
-`)
+`, MaxRecentDirectories))
 	})
 }
 
@@ -218,17 +444,84 @@ func awaitPromise(p js.Value) promiseOutcome {
 	return res
 }
 
+func parseJSRecentDirectories(arr js.Value) []RecentDirectory {
+	if arr.IsUndefined() || arr.IsNull() {
+		return nil
+	}
+	n := arr.Length()
+	out := make([]RecentDirectory, 0, n)
+	for i := 0; i < n; i++ {
+		item := arr.Index(i)
+		id := ""
+		if v := item.Get("id"); v.Type() == js.TypeString {
+			id = v.String()
+		}
+		name := "folder"
+		if v := item.Get("name"); v.Type() == js.TypeString && v.String() != "" {
+			name = v.String()
+		}
+		var accessed time.Time
+		if v := item.Get("accessedAtMs"); v.Type() == js.TypeNumber {
+			ms := int64(v.Float())
+			if ms > 0 {
+				accessed = time.UnixMilli(ms)
+			}
+		}
+		if id != "" {
+			out = append(out, RecentDirectory{
+				ID:         id,
+				Name:       name,
+				AccessedAt: accessed,
+			})
+		}
+	}
+	return out
+}
+
 type wasmProvider struct {
 	mu              sync.Mutex
 	activeDirHandle js.Value
 	hasHandle       bool
 	dirName         string
+	activeID        string
+	recentDirs      []RecentDirectory
+	recentLoaded    bool
+	onRecentChanged func()
 }
 
-// NewDefaultProvider returns the browser FileSystemDirectoryHandle provider under WASM.
+// NewDefaultProvider returns the browser FileSystemDirectoryHandle provider under WASM
+// and asynchronously loads remembered recent directory handles from IndexedDB.
 func NewDefaultProvider(initialPath string) Provider {
 	ensureJsHelpersInstalled()
-	return &wasmProvider{}
+	p := &wasmProvider{}
+	go p.loadInitialRecentFromIDB()
+	return p
+}
+
+func (p *wasmProvider) loadInitialRecentFromIDB() {
+	helper := js.Global().Get("__gongGitFS")
+	if helper.IsUndefined() || helper.IsNull() {
+		return
+	}
+	out := awaitPromise(helper.Call("initRecentFromIDB"))
+	if out.err != nil {
+		return
+	}
+	parsed := parseJSRecentDirectories(out.val)
+
+	p.mu.Lock()
+	// Only adopt initial snapshot if user hasn't already interacted with recentDirs
+	if !p.recentLoaded && len(p.recentDirs) == 0 {
+		p.recentDirs = parsed
+	}
+	p.recentLoaded = true
+	cb := p.onRecentChanged
+	hasItems := len(p.recentDirs) > 0
+	p.mu.Unlock()
+
+	if cb != nil && hasItems {
+		cb()
+	}
 }
 
 func (p *wasmProvider) HasActiveDirectory() bool {
@@ -243,6 +536,12 @@ func (p *wasmProvider) ActiveDirectoryName() string {
 	return p.dirName
 }
 
+func (p *wasmProvider) ActiveDirectoryID() string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.activeID
+}
+
 func (p *wasmProvider) SupportsInteractivePicker() bool {
 	ensureJsHelpersInstalled()
 	helper := js.Global().Get("__gongGitFS")
@@ -252,10 +551,61 @@ func (p *wasmProvider) SupportsInteractivePicker() bool {
 	return helper.Call("isSupported").Bool()
 }
 
+func (p *wasmProvider) RecentDirectories() []RecentDirectory {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	cp := make([]RecentDirectory, len(p.recentDirs))
+	copy(cp, p.recentDirs)
+	return cp
+}
+
+func (p *wasmProvider) SetOnRecentDirectoriesChanged(fn func()) {
+	p.mu.Lock()
+	p.onRecentChanged = fn
+	alreadyLoaded := p.recentLoaded && len(p.recentDirs) > 0
+	p.mu.Unlock()
+
+	if alreadyLoaded && fn != nil {
+		go fn()
+	}
+}
+
+func (p *wasmProvider) ForgetRecentDirectory(id string) {
+	ensureJsHelpersInstalled()
+	helper := js.Global().Get("__gongGitFS")
+	if helper.IsUndefined() || helper.IsNull() {
+		return
+	}
+	meta := helper.Call("forgetRecentById", id)
+	parsed := parseJSRecentDirectories(meta)
+
+	p.mu.Lock()
+	p.recentDirs = parsed
+	if p.activeID == id {
+		p.activeID = ""
+	}
+	p.mu.Unlock()
+}
+
+func (p *wasmProvider) ClearRecentDirectories() {
+	ensureJsHelpersInstalled()
+	helper := js.Global().Get("__gongGitFS")
+	if helper.IsUndefined() || helper.IsNull() {
+		return
+	}
+	meta := helper.Call("clearRecent")
+	parsed := parseJSRecentDirectories(meta)
+
+	p.mu.Lock()
+	p.recentDirs = parsed
+	p.activeID = ""
+	p.mu.Unlock()
+}
+
 func (p *wasmProvider) SetNativePath(dirPath string, onComplete func(DirectoryReadResult)) {
 	go func() {
 		onComplete(DirectoryReadResult{
-			Err: errors.New("direct OS paths are unavailable in browser WASM mode; click 'Open Directory' instead"),
+			Err: errors.New("direct OS paths are unavailable in browser WASM mode; click 'Open Folder' instead"),
 		})
 	}()
 }
@@ -279,45 +629,65 @@ func (p *wasmProvider) OpenDirectory(onComplete func(DirectoryReadResult)) {
 		}
 
 		dirHandle := pickOut.val
-		name := "repository"
-		if n := dirHandle.Get("name"); n.Type() == js.TypeString && n.String() != "" {
-			name = n.String()
-		}
-
-		p.mu.Lock()
-		p.activeDirHandle = dirHandle
-		p.hasHandle = true
-		p.dirName = name
-		p.mu.Unlock()
-
-		p.readFromHandle(dirHandle, onComplete)
+		p.activateAndReadHandle(dirHandle, "", onComplete)
 	}()
 }
 
-func (p *wasmProvider) RefreshDirectory(onComplete func(DirectoryReadResult)) {
+func (p *wasmProvider) OpenRecentDirectory(id string, onComplete func(DirectoryReadResult)) {
+	ensureJsHelpersInstalled()
+	helper := js.Global().Get("__gongGitFS")
+
 	p.mu.Lock()
-	has := p.hasHandle
-	handle := p.activeDirHandle
+	entryName := id
+	for _, r := range p.recentDirs {
+		if r.ID == id {
+			entryName = r.Name
+			break
+		}
+	}
 	p.mu.Unlock()
 
-	if !has {
-		go func() {
-			onComplete(DirectoryReadResult{Err: errors.New("no directory is currently open; click 'Open Directory' first")})
-		}()
-		return
-	}
+	// Invoke requestPermission synchronously inside the UI click callback!
+	openPromise := helper.Call("openRecentSyncStart", id)
 
 	go func() {
-		p.readFromHandle(handle, onComplete)
+		openOut := awaitPromise(openPromise)
+		if openOut.err != nil {
+			if openOut.errName == "AbortError" {
+				onComplete(DirectoryReadResult{Aborted: true})
+				return
+			}
+			if openOut.errName == "NotFoundError" {
+				p.ForgetRecentDirectory(id)
+				onComplete(DirectoryReadResult{
+					Err: fmt.Errorf("folder '%s/' no longer exists and was removed from recent folders", entryName),
+				})
+				return
+			}
+			onComplete(DirectoryReadResult{Err: openOut.err})
+			return
+		}
+
+		p.activateAndReadHandle(openOut.val, id, onComplete)
 	}()
 }
 
-func (p *wasmProvider) readFromHandle(dirHandle js.Value, onComplete func(DirectoryReadResult)) {
-	ensureJsHelpersInstalled()
+func (p *wasmProvider) activateAndReadHandle(dirHandle js.Value, recentIDIfAny string, onComplete func(DirectoryReadResult)) {
 	helper := js.Global().Get("__gongGitFS")
 	readPromise := helper.Call("readDirectoryHandle", dirHandle, maxWorktreeFileBytes, maxGitObjectFileBytes)
 	out := awaitPromise(readPromise)
 	if out.err != nil {
+		if out.errName == "NotFoundError" && recentIDIfAny != "" {
+			p.ForgetRecentDirectory(recentIDIfAny)
+			name := "folder"
+			if n := dirHandle.Get("name"); n.Type() == js.TypeString && n.String() != "" {
+				name = n.String()
+			}
+			onComplete(DirectoryReadResult{
+				Err: fmt.Errorf("folder '%s/' no longer exists and was removed from recent folders", name),
+			})
+			return
+		}
 		onComplete(DirectoryReadResult{Err: fmt.Errorf("failed reading directory: %w", out.err)})
 		return
 	}
@@ -342,14 +712,51 @@ func (p *wasmProvider) readFromHandle(dirHandle js.Value, onComplete func(Direct
 		files[relPath] = buf
 	}
 
+	// Record handle in MRU recent list & IndexedDB
+	recOut := awaitPromise(helper.Call("recordRecentHandle", dirHandle))
+	activeID := recentIDIfAny
+	var updatedRecent []RecentDirectory
+	if recOut.err == nil && !recOut.val.IsUndefined() && !recOut.val.IsNull() {
+		if aid := recOut.val.Get("activeId"); aid.Type() == js.TypeString && aid.String() != "" {
+			activeID = aid.String()
+		}
+		updatedRecent = parseJSRecentDirectories(recOut.val.Get("recent"))
+	}
+
 	p.mu.Lock()
+	p.activeDirHandle = dirHandle
+	p.hasHandle = true
 	p.dirName = dirName
+	p.activeID = activeID
+	if updatedRecent != nil {
+		p.recentDirs = updatedRecent
+		p.recentLoaded = true
+	}
 	p.mu.Unlock()
 
 	onComplete(DirectoryReadResult{
 		DirName: dirName,
 		Files:   files,
 	})
+}
+
+func (p *wasmProvider) RefreshDirectory(onComplete func(DirectoryReadResult)) {
+	p.mu.Lock()
+	has := p.hasHandle
+	handle := p.activeDirHandle
+	activeID := p.activeID
+	p.mu.Unlock()
+
+	if !has {
+		go func() {
+			onComplete(DirectoryReadResult{Err: errors.New("no directory is currently open; click 'Open Folder' first")})
+		}()
+		return
+	}
+
+	go func() {
+		p.activateAndReadHandle(handle, activeID, onComplete)
+	}()
 }
 
 func (p *wasmProvider) ApplyDelta(delta gitengine.DiskDelta, onComplete func(error)) {

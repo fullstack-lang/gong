@@ -38,6 +38,8 @@ type Diagram_WOP struct {
 
 	HideWeekendsPeriod bool
 
+	DisplayOverload bool
+
 	UseManualStartAndEndDates bool
 
 	ManualStart time.Time
@@ -133,6 +135,7 @@ func (from *Diagram) GongCopyBasicFields(to *Diagram) {
 	to.DrawVerticalTimeLines = from.DrawVerticalTimeLines
 	to.DrawSecondaryVerticalTimeLines = from.DrawSecondaryVerticalTimeLines
 	to.HideWeekendsPeriod = from.HideWeekendsPeriod
+	to.DisplayOverload = from.DisplayOverload
 	to.UseManualStartAndEndDates = from.UseManualStartAndEndDates
 	to.ManualStart = from.ManualStart
 	to.ManualEnd = from.ManualEnd

@@ -2,6 +2,7 @@ package models
 
 import (
 	"fmt"
+	"strings"
 
 	button "github.com/fullstack-lang/gong/lib/button/go/models"
 	split "github.com/fullstack-lang/gong/lib/split/go/models"
@@ -39,7 +40,7 @@ func (stager *Stager) createViews() {
 									{
 										Name:             "Actions",
 										ShowNameInHeader: false,
-										Size:             15,
+										Size:             30,
 										Button: &split.Button{
 											Name:      buttonStackName,
 											StackName: buttonStackName,
@@ -48,7 +49,7 @@ func (stager *Stager) createViews() {
 									{
 										Name:             "Repository Tree",
 										ShowNameInHeader: false,
-										Size:             85,
+										Size:             70,
 										Tree: &split.Tree{
 											Name:      treeStackName,
 											StackName: treeStackName,
@@ -279,6 +280,52 @@ func (stager *Stager) uxButtons() {
 			},
 		}
 		groups = append(groups, stageGroup)
+
+		canAutoCommit := len(repo.StagedFiles) > 0 || (repo.AutoStageAll && len(repo.UnstagedFiles) > 0)
+		autoCommitTooltip := "No pending changes to commit"
+		if !canAutoCommit && len(repo.UnstagedFiles) > 0 && !repo.AutoStageAll {
+			autoCommitTooltip = "No staged files — stage files first or enable 'Stage all changes before commit'"
+		} else if canAutoCommit {
+			if preview, err := stager.engine.GenerateCommitMessage(repo.AutoStageAll); err == nil && preview != "" {
+				subject := preview
+				if nl := strings.IndexByte(subject, '\n'); nl >= 0 {
+					subject = strings.TrimSpace(subject[:nl])
+				}
+				autoCommitTooltip = fmt.Sprintf("Auto-generate message & commit immediately: %s", subject)
+			} else {
+				autoCommitTooltip = "Auto-generate a descriptive commit message from pending changes and commit immediately"
+			}
+		}
+
+		commitGroup := &button.Group{
+			Name:      "Commit",
+			NbColumns: 1,
+			Buttons: []*button.Button{
+				{
+					Name:                "auto-commit",
+					Label:               "Auto Commit",
+					Icon:                "bolt",
+					IsDisabled:          !canAutoCommit,
+					Color:               button.MatButtonPaletteTypeAccent,
+					MatButtonType:       button.MatButtonTypeBasic,
+					MatButtonAppearance: button.MatButtonAppearanceFilled,
+					HasToolTip:          true,
+					ToolTipText:         autoCommitTooltip,
+					ToolTipPosition:     button.Below,
+					OnClick: func() {
+						stager.handleAutoCommit()
+					},
+				},
+			},
+		}
+		groups = append(groups, commitGroup)
+	}
+
+	if len(groups) > 0 {
+		pct := 100.0 / float64(len(groups))
+		for _, g := range groups {
+			g.Percentage = pct
+		}
 	}
 
 	stager.buttonStage.StageBranch(&button.Layout{

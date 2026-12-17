@@ -241,7 +241,11 @@ func (diagram *Diagram) computeResourceLaneLayouts() ([]resourceLaneLayout, floa
 		laneHeight := baseLaneHeight
 		if maxVisualPct > 100.001 {
 			extraHeight := ((maxVisualPct - 100.0) / 100.0) * capacityHeight
-			laneHeight = baseLaneHeight + extraHeight + 20.0
+			headroom := 0.0
+			if diagram.DisplayOverload {
+				headroom = 20.0
+			}
+			laneHeight = baseLaneHeight + extraHeight + headroom
 		}
 
 		yBottom := currentY + laneHeight - verticalMargin
@@ -475,7 +479,7 @@ func (stager *Stager) generateResourceContributionTimeDiagram(diagram *Diagram, 
 		peakText.Y_Offset = 12
 		peakText.FontSize = "12px"
 		peakText.FillOpacity = 1.0
-		if layout.peakLoadPct > 100.001 {
+		if diagram.DisplayOverload && layout.peakLoadPct > 100.001 {
 			peakText.Content = fmt.Sprintf("Peak: %g%% (Overload)", layout.peakLoadPct)
 			peakText.Color = "#C62828"
 			peakText.FontWeight = "bold"
@@ -489,25 +493,27 @@ func (stager *Stager) generateResourceContributionTimeDiagram(diagram *Diagram, 
 		laneSVG.RectAnchoredTexts = append(laneSVG.RectAnchoredTexts, peakText)
 
 		// Background shading for overloaded time windows (>100%)
-		for idx, ow := range layout.overloadWindows {
-			ox1 := math.Max(diagram.XLeftLanes, diagram.dateToX(ow.start))
-			ox2 := math.Min(diagram.XRightMargin, diagram.dateToX(ow.end))
-			if ox2 <= ox1 {
-				continue
+		if diagram.DisplayOverload {
+			for idx, ow := range layout.overloadWindows {
+				ox1 := math.Max(diagram.XLeftLanes, diagram.dateToX(ow.start))
+				ox2 := math.Min(diagram.XRightMargin, diagram.dateToX(ow.end))
+				if ox2 <= ox1 {
+					continue
+				}
+				overloadZone := new(svg.Rect)
+				overloadZone.Name = fmt.Sprintf("%s Overload Window %d", resource.Name, idx+1)
+				overloadZone.X = ox1
+				overloadZone.Y = layout.yTop + 2.0
+				overloadZone.Width = ox2 - ox1
+				overloadZone.Height = layout.laneHeight - 4.0
+				overloadZone.Color = "#FFEBEE"
+				overloadZone.FillOpacity = 0.7
+				overloadZone.Stroke = "#EF5350"
+				overloadZone.StrokeWidth = 1.0
+				overloadZone.StrokeOpacity = 0.75
+				overloadZone.StrokeDashArray = "4 3"
+				layer.Rects = append(layer.Rects, overloadZone)
 			}
-			overloadZone := new(svg.Rect)
-			overloadZone.Name = fmt.Sprintf("%s Overload Window %d", resource.Name, idx+1)
-			overloadZone.X = ox1
-			overloadZone.Y = layout.yTop + 2.0
-			overloadZone.Width = ox2 - ox1
-			overloadZone.Height = layout.laneHeight - 4.0
-			overloadZone.Color = "#FFEBEE"
-			overloadZone.FillOpacity = 0.7
-			overloadZone.Stroke = "#EF5350"
-			overloadZone.StrokeWidth = 1.0
-			overloadZone.StrokeOpacity = 0.75
-			overloadZone.StrokeDashArray = "4 3"
-			layer.Rects = append(layer.Rects, overloadZone)
 		}
 
 		// 100% Capacity Reference Line across the lane
@@ -519,7 +525,7 @@ func (stager *Stager) generateResourceContributionTimeDiagram(diagram *Diagram, 
 		capLine.Y2 = layout.yCapacityTop
 		capLine.StrokeWidth = 1.0
 		capLine.StrokeDashArray = "4 4"
-		if layout.peakLoadPct > 100.001 {
+		if diagram.DisplayOverload && layout.peakLoadPct > 100.001 {
 			capLine.Stroke = "#D32F2F"
 			capLine.StrokeOpacity = 0.85
 		} else {
@@ -534,7 +540,7 @@ func (stager *Stager) generateResourceContributionTimeDiagram(diagram *Diagram, 
 		capLabel.X = diagram.XRightMargin + 6.0
 		capLabel.Y = layout.yCapacityTop + 4.0
 		capLabel.FontSize = "11px"
-		if layout.peakLoadPct > 100.001 {
+		if diagram.DisplayOverload && layout.peakLoadPct > 100.001 {
 			capLabel.Color = "#C62828"
 		} else {
 			capLabel.Color = "#607D8B"
@@ -548,30 +554,32 @@ func (stager *Stager) generateResourceContributionTimeDiagram(diagram *Diagram, 
 		}
 
 		// Overload percentage callout above overloaded time windows
-		for idx, ow := range layout.overloadWindows {
-			ox1 := math.Max(diagram.XLeftLanes, diagram.dateToX(ow.start))
-			ox2 := math.Min(diagram.XRightMargin, diagram.dateToX(ow.end))
-			if ox2 <= ox1 {
-				continue
+		if diagram.DisplayOverload {
+			for idx, ow := range layout.overloadWindows {
+				ox1 := math.Max(diagram.XLeftLanes, diagram.dateToX(ow.start))
+				ox2 := math.Min(diagram.XRightMargin, diagram.dateToX(ow.end))
+				if ox2 <= ox1 {
+					continue
+				}
+				label := fmt.Sprintf("OVERLOAD %g%%", ow.loadPct)
+				if ox2-ox1 < 110.0 {
+					label = fmt.Sprintf("%g%%!", ow.loadPct)
+				}
+				badgeY := layout.yBottom - (ow.loadPct/100.0)*layout.capacityHeight - 5.0
+				if badgeY < layout.yTop+13.0 {
+					badgeY = layout.yTop + 13.0
+				}
+				badgeText := new(svg.Text)
+				badgeText.Name = fmt.Sprintf("%s Overload Badge %d", resource.Name, idx+1)
+				badgeText.Content = label
+				badgeText.X = (ox1+ox2)/2.0 - float64(len(label))*3.5
+				badgeText.Y = badgeY
+				badgeText.Color = "#B71C1C"
+				badgeText.FillOpacity = 1.0
+				badgeText.FontSize = "11px"
+				badgeText.FontWeight = "bold"
+				layer.Texts = append(layer.Texts, badgeText)
 			}
-			label := fmt.Sprintf("OVERLOAD %g%%", ow.loadPct)
-			if ox2-ox1 < 110.0 {
-				label = fmt.Sprintf("%g%%!", ow.loadPct)
-			}
-			badgeY := layout.yBottom - (ow.loadPct/100.0)*layout.capacityHeight - 5.0
-			if badgeY < layout.yTop+13.0 {
-				badgeY = layout.yTop + 13.0
-			}
-			badgeText := new(svg.Text)
-			badgeText.Name = fmt.Sprintf("%s Overload Badge %d", resource.Name, idx+1)
-			badgeText.Content = label
-			badgeText.X = (ox1+ox2)/2.0 - float64(len(label))*3.5
-			badgeText.Y = badgeY
-			badgeText.Color = "#B71C1C"
-			badgeText.FillOpacity = 1.0
-			badgeText.FontSize = "11px"
-			badgeText.FontWeight = "bold"
-			layer.Texts = append(layer.Texts, badgeText)
 		}
 	}
 }
@@ -615,7 +623,7 @@ func (stager *Stager) displayResourceContributionBar(
 	rect4Bar.RX = 4.0
 
 	// Distinct default colors for baseline vs stacked vs overload bars
-	if bar.topPct > 100.001 {
+	if diagram.DisplayOverload && bar.topPct > 100.001 {
 		rect4Bar.Color = "#EF5350"
 		rect4Bar.FillOpacity = 0.78
 		rect4Bar.Stroke = "#B71C1C"
@@ -867,7 +875,7 @@ func (stager *Stager) displayResourceContributionBar(
 	barText.X_Offset = leftPad
 	barText.Y_Offset = 0
 	barText.Color = "black"
-	if bar.topPct > 100.001 || bar.bottomPct > 0.001 {
+	if (diagram.DisplayOverload && bar.topPct > 100.001) || bar.bottomPct > 0.001 {
 		barText.Color = "#111111"
 	}
 	barText.FillOpacity = 1.0
