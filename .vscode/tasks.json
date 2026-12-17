@@ -70,7 +70,7 @@
         {
             "label": "gong generate --dsm go/models in all dsm projects but project",
             "type": "shell",
-            "command": "for p in barrgraph book capture floss phylla process req scenario statemachines structure archi mmp; do cd ${workspaceFolder}/dsm/$p/go/models && gong generate --dsm --skipGoModCommands; done",
+            "command": "for p in barrgraph book capture floss phylla process req scenario statemachines structure archi archimate mmp; do cd ${workspaceFolder}/dsm/$p/go/models && gong generate --dsm --skipGoModCommands; done",
             "windows": {
                 "options": {
                     "shell": {
@@ -181,6 +181,73 @@
                 ".",
                 "edit",
                 "data/stage.go"
+            ],
+            "group": "build"
+        },
+        {
+            "label": "dsm - archimate: gong generate --dsm",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/dsm/archimate/go/models"
+            },
+            "command": "gong",
+            "group": "build",
+            "args": [
+                "generate",
+                "--skipGoModCommands",
+                "--dsm"
+            ]
+        },
+        {
+            "label": "dsm - archimate: gong portable",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/dsm/archimate"
+            },
+            "command": "gong portable go/cmd/archimate",
+            "group": "build"
+        },
+        {
+            "label": "dsm - archimate: go run . edit data/stage.go",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/archimate/go/cmd/archimate"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+                "data/stage.go"
+            ],
+            "group": "build"
+        },
+                {
+            "label": "dsm - archimate: go run . edit",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/archimate/go/cmd/archimate"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+            ],
+            "group": "build"
+        },
+        {
+            "label": "dsm - archimate: go run . edit data/archisurance_enterprise.go",
+            "type": "shell",
+            "options": {
+                "cwd": "./dsm/archimate/go/cmd/archimate"
+            },
+            "command": "go",
+            "args": [
+                "run",
+                ".",
+                "edit",
+                "data/archisurance_enterprise.go"
             ],
             "group": "build"
         },

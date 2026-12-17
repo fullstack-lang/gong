@@ -8,6 +8,8 @@ import (
 
 	archi_level1 "github.com/fullstack-lang/gong/dsm/archi/go/level1stack"
 	archi "github.com/fullstack-lang/gong/dsm/archi/go/models"
+	archimate_level1 "github.com/fullstack-lang/gong/dsm/archimate/go/level1stack"
+	archimate "github.com/fullstack-lang/gong/dsm/archimate/go/models"
 	barrgraph_level1 "github.com/fullstack-lang/gong/dsm/barrgraph/go/level1stack"
 	barrgraph "github.com/fullstack-lang/gong/dsm/barrgraph/go/models"
 	book_level1 "github.com/fullstack-lang/gong/dsm/book/go/level1stack"
@@ -149,6 +151,13 @@ func TestAllDSMHaveSpecificTabTitles(t *testing.T) {
 		stack := archi_level1.NewLevel1Stack("archi", "", p, true, true)
 		stager := archi.NewStager(stack.R, stack.Stage, stack.Probe)
 		assertSpecificSplitTitle(t, "archi", stager.GetSplitStage(), "Archi", p)
+	})
+
+	t.Run("archimate", func(t *testing.T) {
+		p := filepath.Join(tmp, "archimate_stage.go")
+		stack := archimate_level1.NewLevel1Stack("archimate", "", p, true, true, true)
+		stager := archimate.NewStager(stack.R, stack.Stage, stack.Probe)
+		assertSpecificSplitTitle(t, "archimate", stager.GetSplitStage(), "Archimate", p)
 	})
 
 	t.Run("mmp", func(t *testing.T) {

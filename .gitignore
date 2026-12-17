@@ -149,3 +149,4 @@ dsm/process/go/cmd/process/process
 dsm/archi/go/cmd/archi/archi
 dsm/req/go/cmd/req/req
 dsm/req/trace/go/cmd/trace/trace
+dsm/archimate/go/cmd/archimate/archimate

@@ -146,6 +146,28 @@
             ]
         },
         {
+            "name": "dsm - archimate: go run archisurance_enterprise",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/dsm/archimate/go/cmd/archimate",
+            "args": [
+                "edit",
+                "data/archisurance_enterprise.go"
+            ]
+        },
+        {
+            "name": "dsm - archimate: go run simple_layered_webapp",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/dsm/archimate/go/cmd/archimate",
+            "args": [
+                "edit",
+                "data/simple_layered_webapp.go"
+            ]
+        },
+        {
             "name": "dsm - barrgraph: go run aviva_stool",
             "type": "go",
             "request": "launch",

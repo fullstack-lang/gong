@@ -1,0 +1,604 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/3.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengroup.org/xsd/archimate/3.0/ http://www.opengroup.org/xsd/archimate/3.1/archimate3_Diagram.xsd" identifier="id-model-archisurance" version="5.0.0">
+  <name xml:lang="en">ArchiSurance Digital Transformation</name>
+  <documentation xml:lang="en">Comprehensive multi-layer ArchiMate 3.2 enterprise architecture covering Strategy, Motivation, Business, Application, and Technology viewpoints after the ArchiSurance post-merger integration.</documentation>
+  <properties>
+    <property propertyDefinitionRef="propid-1">
+      <value xml:lang="en">The Open Group ArchiMate 3.2</value>
+    </property>
+    <property propertyDefinitionRef="propid-2">
+      <value xml:lang="en">Insurance Enterprise Architecture</value>
+    </property>
+  </properties>
+  <elements>
+    <element identifier="id-as-board" xsi:type="Stakeholder">
+      <name xml:lang="en">ArchiSurance Board</name>
+      <documentation xml:lang="en">Executive board overseeing post-merger synergy.</documentation>
+    </element>
+    <element identifier="id-as-drv-churn" xsi:type="Driver">
+      <name xml:lang="en">Fragmented Back-Office Silos</name>
+      <documentation xml:lang="en">Three legacy policy admin stacks after merger.</documentation>
+    </element>
+    <element identifier="id-as-assess" xsi:type="Assessment">
+      <name xml:lang="en">Duplicate Policy Data &amp; Slow Claims</name>
+      <documentation xml:lang="en">Manual re-keying causes 6-day claim cycle.</documentation>
+    </element>
+    <element identifier="id-as-goal-cost" xsi:type="Goal">
+      <name xml:lang="en">Reduce Operational IT Cost by 25%</name>
+      <documentation xml:lang="en">Consolidate redundant policy platforms.</documentation>
+    </element>
+    <element identifier="id-as-goal-cx" xsi:type="Goal">
+      <name xml:lang="en">Same-Day Automated Claims Triage</name>
+      <documentation xml:lang="en">Straight-through processing for standard claims.</documentation>
+    </element>
+    <element identifier="id-as-prin" xsi:type="Principle">
+      <name xml:lang="en">Single Source of Customer Truth</name>
+      <documentation xml:lang="en">Golden customer and policy master record.</documentation>
+    </element>
+    <element identifier="id-as-req-crm" xsi:type="Requirement">
+      <name xml:lang="en">Unified Policy &amp; Claims Platform</name>
+      <documentation xml:lang="en">Shared CRM and automated claims rules engine.</documentation>
+    </element>
+    <element identifier="id-as-cap-claims" xsi:type="Capability">
+      <name xml:lang="en">Automated Claims Management</name>
+      <documentation xml:lang="en">End-to-end digital claim intake and settlement.</documentation>
+    </element>
+    <element identifier="id-as-cap-risk" xsi:type="Capability">
+      <name xml:lang="en"> Telematics Actuarial Pricing</name>
+      <documentation xml:lang="en">Real-time risk scoring from IoT/telematics.</documentation>
+    </element>
+    <element identifier="id-as-vs-claim" xsi:type="ValueStream">
+      <name xml:lang="en">Acquire-to-Settle Insurance Value Stream</name>
+      <documentation xml:lang="en">Customer journey from quote to claim payout.</documentation>
+    </element>
+    <element identifier="id-as-coa" xsi:type="CourseOfAction">
+      <name xml:lang="en">Back-Office Platform Consolidation</name>
+      <documentation xml:lang="en">Retire legacy Home/Auto silos onto shared core.</documentation>
+    </element>
+    <element identifier="id-as-res" xsi:type="Resource">
+      <name xml:lang="en">Actuarial Data Science Team</name>
+      <documentation xml:lang="en"> Quantitative risk modeling specialists.</documentation>
+    </element>
+    <element identifier="id-as-holder" xsi:type="BusinessActor">
+      <name xml:lang="en">Policyholder</name>
+      <documentation xml:lang="en">Insured retail or commercial customer.</documentation>
+    </element>
+    <element identifier="id-as-front" xsi:type="BusinessRole">
+      <name xml:lang="en">Customer Service &amp; Portal Desk</name>
+      <documentation xml:lang="en">Omnichannel customer engagement.</documentation>
+    </element>
+    <element identifier="id-as-uw" xsi:type="BusinessRole">
+      <name xml:lang="en">Claims &amp; Underwriting Specialist</name>
+      <documentation xml:lang="en">Reviews high-value or flagged claims.</documentation>
+    </element>
+    <element identifier="id-as-bsvc-claim" xsi:type="BusinessService">
+      <name xml:lang="en">Online Claim Submission Service</name>
+      <documentation xml:lang="en">24/7 digital claim filing service.</documentation>
+    </element>
+    <element identifier="id-as-bp-intake" xsi:type="BusinessProcess">
+      <name xml:lang="en">1. Register &amp; Validate Claim</name>
+      <documentation xml:lang="en">Verifies policy coverage and loss details.</documentation>
+    </element>
+    <element identifier="id-as-bp-assess" xsi:type="BusinessProcess">
+      <name xml:lang="en">2. Automated Fraud &amp; Risk Scoring</name>
+      <documentation xml:lang="en">Evaluates claim rules and fraud indicators.</documentation>
+    </element>
+    <element identifier="id-as-bp-settle" xsi:type="BusinessProcess">
+      <name xml:lang="en">3. Approve &amp; Disburse Settlement</name>
+      <documentation xml:lang="en">Executes SEPA payout to policyholder.</documentation>
+    </element>
+    <element identifier="id-as-bo-claim" xsi:type="BusinessObject">
+      <name xml:lang="en">Claim Dossier</name>
+      <documentation xml:lang="en">Structured claim evidence and adjudication record.</documentation>
+    </element>
+    <element identifier="id-as-contract" xsi:type="Contract">
+      <name xml:lang="en">Insurance Policy Contract</name>
+      <documentation xml:lang="en">Legally binding coverage policy.</documentation>
+    </element>
+    <element identifier="id-as-app-portal" xsi:type="ApplicationComponent">
+      <name xml:lang="en">MyArchiSurance Web &amp; Mobile Portal</name>
+      <documentation xml:lang="en">Omnichannel self-service portal.</documentation>
+    </element>
+    <element identifier="id-as-app-crm" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Enterprise CRM System</name>
+      <documentation xml:lang="en">Master customer profile &amp; interaction history.</documentation>
+    </element>
+    <element identifier="id-as-app-policy" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Shared Policy Administration Core</name>
+      <documentation xml:lang="en">Consolidated policy lifecycle engine.</documentation>
+    </element>
+    <element identifier="id-as-app-claims" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Claims Adjudication Engine</name>
+      <documentation xml:lang="en">BPMN + DMN automated claims workflow.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-3">
+          <value xml:lang="en">Claims Architecture Tribe</value>
+        </property>
+        <property propertyDefinitionRef="propid-4">
+          <value xml:lang="en">99.95% Gold</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-as-asvc-risk" xsi:type="ApplicationService">
+      <name xml:lang="en">Fraud &amp; Risk Scoring API</name>
+      <documentation xml:lang="en">Real-time claim risk evaluation API.</documentation>
+    </element>
+    <element identifier="id-as-app-pay" xsi:type="ApplicationComponent">
+      <name xml:lang="en">SEPA Financial Disbursement</name>
+      <documentation xml:lang="en">Core treasury &amp; payment gateway.</documentation>
+    </element>
+    <element identifier="id-as-do-cust" xsi:type="DataObject">
+      <name xml:lang="en">Golden Customer Master</name>
+      <documentation xml:lang="en">Canonical MDM customer record.</documentation>
+    </element>
+    <element identifier="id-as-do-claim" xsi:type="DataObject">
+      <name xml:lang="en">Adjudicated Claim Record</name>
+      <documentation xml:lang="en">JSON/relational claim state.</documentation>
+    </element>
+    <element identifier="id-as-node-aks" xsi:type="Node">
+      <name xml:lang="en">EU-Central Production Cloud Cluster</name>
+      <documentation xml:lang="en">High-availability Kubernetes cluster.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-5">
+          <value xml:lang="en">eu-central-1</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-as-sw-jvm" xsi:type="SystemSoftware">
+      <name xml:lang="en">Java 21 / Quarkus Service Mesh</name>
+      <documentation xml:lang="en">Istio mTLS + JVM microservice runtime.</documentation>
+    </element>
+    <element identifier="id-as-node-db" xsi:type="Node">
+      <name xml:lang="en">HA PostgreSQL &amp; Kafka Data Platform</name>
+      <documentation xml:lang="en">Primary/standby RDBMS + event streaming.</documentation>
+    </element>
+    <element identifier="id-as-sw-pg" xsi:type="SystemSoftware">
+      <name xml:lang="en">PostgreSQL 16 HA Cluster</name>
+      <documentation xml:lang="en">Synchronous replication across AZs.</documentation>
+    </element>
+    <element identifier="id-as-sw-kafka" xsi:type="SystemSoftware">
+      <name xml:lang="en">Apache Kafka Event Broker</name>
+      <documentation xml:lang="en">Domain event backbone.</documentation>
+    </element>
+    <element identifier="id-as-net" xsi:type="CommunicationNetwork">
+      <name xml:lang="en">Zero-Trust Corporate &amp; Cloud WAN</name>
+      <documentation xml:lang="en">Encrypted TLS 1.3 mesh network.</documentation>
+    </element>
+    <element identifier="id-as-art-claims" xsi:type="Artifact">
+      <name xml:lang="en">claims-engine-3.8.jar</name>
+      <documentation xml:lang="en">Deployable claims adjudication archive.</documentation>
+    </element>
+  </elements>
+  <relationships>
+    <relationship identifier="id-as-mr1" source="id-as-board" target="id-as-drv-churn" xsi:type="Association">
+    </relationship>
+    <relationship identifier="id-as-mr2" source="id-as-drv-churn" target="id-as-assess" xsi:type="Association">
+    </relationship>
+    <relationship identifier="id-as-mr3" source="id-as-assess" target="id-as-goal-cost" xsi:type="Influence" modifier="+">
+      <name xml:lang="en">+</name>
+    </relationship>
+    <relationship identifier="id-as-mr4" source="id-as-assess" target="id-as-goal-cx" xsi:type="Influence" modifier="++">
+      <name xml:lang="en">+</name>
+    </relationship>
+    <relationship identifier="id-as-mr5" source="id-as-prin" target="id-as-goal-cost" xsi:type="Realization">
+    </relationship>
+    <relationship identifier="id-as-mr6" source="id-as-req-crm" target="id-as-prin" xsi:type="Realization">
+    </relationship>
+    <relationship identifier="id-as-mr7" source="id-as-coa" target="id-as-goal-cost" xsi:type="Realization">
+    </relationship>
+    <relationship identifier="id-as-mr8" source="id-as-cap-claims" target="id-as-coa" xsi:type="Realization">
+    </relationship>
+    <relationship identifier="id-as-mr9" source="id-as-cap-claims" target="id-as-vs-claim" xsi:type="Serving">
+    </relationship>
+    <relationship identifier="id-as-mr10" source="id-as-res" target="id-as-cap-risk" xsi:type="Assignment">
+    </relationship>
+    <relationship identifier="id-as-mr11" source="id-as-cap-risk" target="id-as-vs-claim" xsi:type="Serving">
+    </relationship>
+    <relationship identifier="id-as-mr12" source="id-as-app-claims" target="id-as-req-crm" xsi:type="Realization">
+    </relationship>
+    <relationship identifier="id-as-br1" source="id-as-bsvc-claim" target="id-as-holder" xsi:type="Serving">
+      <name xml:lang="en">submits claim</name>
+    </relationship>
+    <relationship identifier="id-as-br2" source="id-as-front" target="id-as-bp-intake" xsi:type="Assignment">
+    </relationship>
+    <relationship identifier="id-as-br3" source="id-as-uw" target="id-as-bp-assess" xsi:type="Assignment">
+    </relationship>
+    <relationship identifier="id-as-br4" source="id-as-bp-intake" target="id-as-bsvc-claim" xsi:type="Realization">
+    </relationship>
+    <relationship identifier="id-as-br5" source="id-as-bp-intake" target="id-as-bp-assess" xsi:type="Triggering">
+    </relationship>
+    <relationship identifier="id-as-br6" source="id-as-bp-assess" target="id-as-bp-settle" xsi:type="Triggering">
+      <name xml:lang="en">approved</name>
+    </relationship>
+    <relationship identifier="id-as-br7" source="id-as-bp-assess" target="id-as-bo-claim" xsi:type="Access" accessType="Write">
+      <name xml:lang="en">updates</name>
+    </relationship>
+    <relationship identifier="id-as-br8" source="id-as-bo-claim" target="id-as-contract" xsi:type="Association">
+      <name xml:lang="en">governed by</name>
+    </relationship>
+    <relationship identifier="id-as-br9" source="id-as-bp-intake" target="id-as-cap-claims" xsi:type="Realization">
+    </relationship>
+    <relationship identifier="id-as-ar1" source="id-as-app-portal" target="id-as-bp-intake" xsi:type="Serving">
+      <name xml:lang="en">supports</name>
+    </relationship>
+    <relationship identifier="id-as-ar2" source="id-as-app-portal" target="id-as-app-crm" xsi:type="Flow">
+      <name xml:lang="en">customer lookup</name>
+    </relationship>
+    <relationship identifier="id-as-ar3" source="id-as-app-portal" target="id-as-app-claims" xsi:type="Flow">
+      <name xml:lang="en">claim intake</name>
+    </relationship>
+    <relationship identifier="id-as-ar4" source="id-as-app-claims" target="id-as-app-policy" xsi:type="Flow">
+      <name xml:lang="en">coverage check</name>
+    </relationship>
+    <relationship identifier="id-as-ar5" source="id-as-app-claims" target="id-as-asvc-risk" xsi:type="Realization">
+    </relationship>
+    <relationship identifier="id-as-ar6" source="id-as-asvc-risk" target="id-as-bp-assess" xsi:type="Serving">
+      <name xml:lang="en">scores</name>
+    </relationship>
+    <relationship identifier="id-as-ar7" source="id-as-app-claims" target="id-as-app-pay" xsi:type="Flow">
+      <name xml:lang="en">payout instruction</name>
+    </relationship>
+    <relationship identifier="id-as-ar8" source="id-as-app-pay" target="id-as-bp-settle" xsi:type="Serving">
+      <name xml:lang="en">disburses</name>
+    </relationship>
+    <relationship identifier="id-as-ar9" source="id-as-app-crm" target="id-as-do-cust" xsi:type="Access" accessType="ReadWrite">
+      <name xml:lang="en">reads/writes</name>
+    </relationship>
+    <relationship identifier="id-as-ar10" source="id-as-app-claims" target="id-as-do-claim" xsi:type="Access" accessType="Write">
+      <name xml:lang="en">writes</name>
+    </relationship>
+    <relationship identifier="id-as-ar11" source="id-as-do-claim" target="id-as-bo-claim" xsi:type="Realization">
+    </relationship>
+    <relationship identifier="id-as-tr1" source="id-as-node-aks" target="id-as-sw-jvm" xsi:type="Composition">
+    </relationship>
+    <relationship identifier="id-as-tr2" source="id-as-sw-jvm" target="id-as-art-claims" xsi:type="Assignment">
+    </relationship>
+    <relationship identifier="id-as-tr3" source="id-as-art-claims" target="id-as-app-claims" xsi:type="Realization">
+    </relationship>
+    <relationship identifier="id-as-tr4" source="id-as-node-aks" target="id-as-app-portal" xsi:type="Serving">
+    </relationship>
+    <relationship identifier="id-as-tr5" source="id-as-node-db" target="id-as-sw-pg" xsi:type="Composition">
+    </relationship>
+    <relationship identifier="id-as-tr6" source="id-as-node-db" target="id-as-sw-kafka" xsi:type="Composition">
+    </relationship>
+    <relationship identifier="id-as-tr7" source="id-as-sw-pg" target="id-as-app-policy" xsi:type="Serving">
+    </relationship>
+    <relationship identifier="id-as-tr8" source="id-as-sw-kafka" target="id-as-app-claims" xsi:type="Serving">
+    </relationship>
+    <relationship identifier="id-as-tr9" source="id-as-node-aks" target="id-as-net" xsi:type="Association">
+    </relationship>
+    <relationship identifier="id-as-tr10" source="id-as-node-db" target="id-as-net" xsi:type="Association">
+    </relationship>
+  </relationships>
+  <organizations>
+    <item>
+      <label xml:lang="en">Strategy</label>
+      <item identifierRef="id-as-cap-claims"/>
+      <item identifierRef="id-as-cap-risk"/>
+      <item identifierRef="id-as-vs-claim"/>
+      <item identifierRef="id-as-coa"/>
+      <item identifierRef="id-as-res"/>
+    </item>
+    <item>
+      <label xml:lang="en">Business</label>
+      <item identifierRef="id-as-holder"/>
+      <item identifierRef="id-as-front"/>
+      <item identifierRef="id-as-uw"/>
+      <item identifierRef="id-as-bsvc-claim"/>
+      <item identifierRef="id-as-bp-intake"/>
+      <item identifierRef="id-as-bp-assess"/>
+      <item identifierRef="id-as-bp-settle"/>
+      <item identifierRef="id-as-bo-claim"/>
+      <item identifierRef="id-as-contract"/>
+    </item>
+    <item>
+      <label xml:lang="en">Application</label>
+      <item identifierRef="id-as-app-portal"/>
+      <item identifierRef="id-as-app-crm"/>
+      <item identifierRef="id-as-app-policy"/>
+      <item identifierRef="id-as-app-claims"/>
+      <item identifierRef="id-as-asvc-risk"/>
+      <item identifierRef="id-as-app-pay"/>
+      <item identifierRef="id-as-do-cust"/>
+      <item identifierRef="id-as-do-claim"/>
+    </item>
+    <item>
+      <label xml:lang="en">Technology &amp; Physical</label>
+      <item identifierRef="id-as-node-aks"/>
+      <item identifierRef="id-as-sw-jvm"/>
+      <item identifierRef="id-as-node-db"/>
+      <item identifierRef="id-as-sw-pg"/>
+      <item identifierRef="id-as-sw-kafka"/>
+      <item identifierRef="id-as-net"/>
+      <item identifierRef="id-as-art-claims"/>
+    </item>
+    <item>
+      <label xml:lang="en">Motivation</label>
+      <item identifierRef="id-as-board"/>
+      <item identifierRef="id-as-drv-churn"/>
+      <item identifierRef="id-as-assess"/>
+      <item identifierRef="id-as-goal-cost"/>
+      <item identifierRef="id-as-goal-cx"/>
+      <item identifierRef="id-as-prin"/>
+      <item identifierRef="id-as-req-crm"/>
+    </item>
+    <item>
+      <label xml:lang="en">Relations</label>
+      <item identifierRef="id-as-mr1"/>
+      <item identifierRef="id-as-mr2"/>
+      <item identifierRef="id-as-mr3"/>
+      <item identifierRef="id-as-mr4"/>
+      <item identifierRef="id-as-mr5"/>
+      <item identifierRef="id-as-mr6"/>
+      <item identifierRef="id-as-mr7"/>
+      <item identifierRef="id-as-mr8"/>
+      <item identifierRef="id-as-mr9"/>
+      <item identifierRef="id-as-mr10"/>
+      <item identifierRef="id-as-mr11"/>
+      <item identifierRef="id-as-mr12"/>
+      <item identifierRef="id-as-br1"/>
+      <item identifierRef="id-as-br2"/>
+      <item identifierRef="id-as-br3"/>
+      <item identifierRef="id-as-br4"/>
+      <item identifierRef="id-as-br5"/>
+      <item identifierRef="id-as-br6"/>
+      <item identifierRef="id-as-br7"/>
+      <item identifierRef="id-as-br8"/>
+      <item identifierRef="id-as-br9"/>
+      <item identifierRef="id-as-ar1"/>
+      <item identifierRef="id-as-ar2"/>
+      <item identifierRef="id-as-ar3"/>
+      <item identifierRef="id-as-ar4"/>
+      <item identifierRef="id-as-ar5"/>
+      <item identifierRef="id-as-ar6"/>
+      <item identifierRef="id-as-ar7"/>
+      <item identifierRef="id-as-ar8"/>
+      <item identifierRef="id-as-ar9"/>
+      <item identifierRef="id-as-ar10"/>
+      <item identifierRef="id-as-ar11"/>
+      <item identifierRef="id-as-tr1"/>
+      <item identifierRef="id-as-tr2"/>
+      <item identifierRef="id-as-tr3"/>
+      <item identifierRef="id-as-tr4"/>
+      <item identifierRef="id-as-tr5"/>
+      <item identifierRef="id-as-tr6"/>
+      <item identifierRef="id-as-tr7"/>
+      <item identifierRef="id-as-tr8"/>
+      <item identifierRef="id-as-tr9"/>
+      <item identifierRef="id-as-tr10"/>
+    </item>
+    <item>
+      <label xml:lang="en">Views</label>
+      <item identifierRef="id-as-v-layered"/>
+      <item identifierRef="id-as-v-strat"/>
+      <item identifierRef="id-as-v-app"/>
+      <item identifierRef="id-as-v-tech"/>
+    </item>
+  </organizations>
+  <propertyDefinitions>
+    <propertyDefinition identifier="propid-1" type="string">
+      <name xml:lang="en">Standard</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="propid-2" type="string">
+      <name xml:lang="en">Domain</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="propid-3" type="string">
+      <name xml:lang="en">Owner</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="propid-4" type="string">
+      <name xml:lang="en">SLA</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="propid-5" type="string">
+      <name xml:lang="en">Region</name>
+    </propertyDefinition>
+  </propertyDefinitions>
+  <views>
+    <diagrams>
+      <view identifier="id-as-v-layered" xsi:type="Diagram" viewpoint="Layered">
+        <name xml:lang="en">01 - Enterprise Layered View</name>
+        <node identifier="id-as-gl1" xsi:type="Container" x="40" y="55" w="980" h="200">
+          <label xml:lang="en">Business &amp; Customer Channels</label>
+          <node identifier="id-as-l1" elementRef="id-as-holder" xsi:type="Element" x="70" y="95" w="165" h="55">
+          </node>
+          <node identifier="id-as-l2" elementRef="id-as-bsvc-claim" xsi:type="Element" x="290" y="95" w="190" h="55">
+          </node>
+          <node identifier="id-as-l3" elementRef="id-as-bp-intake" xsi:type="Element" x="290" y="178" w="190" h="58">
+          </node>
+          <node identifier="id-as-l4" elementRef="id-as-bp-assess" xsi:type="Element" x="535" y="178" w="200" h="58">
+          </node>
+          <node identifier="id-as-l5" elementRef="id-as-bp-settle" xsi:type="Element" x="785" y="178" w="200" h="58">
+          </node>
+          <node identifier="id-as-l6" elementRef="id-as-bo-claim" xsi:type="Element" x="545" y="95" w="180" h="55">
+          </node>
+        </node>
+        <node identifier="id-as-gl2" xsi:type="Container" x="40" y="285" w="980" h="210">
+          <label xml:lang="en">Consolidated Application Landscape</label>
+          <node identifier="id-as-l7" elementRef="id-as-app-portal" xsi:type="Element" x="70" y="335" w="190" h="65">
+          </node>
+          <node identifier="id-as-l8" elementRef="id-as-app-crm" xsi:type="Element" x="70" y="420" w="190" h="58">
+          </node>
+          <node identifier="id-as-l9" elementRef="id-as-app-claims" xsi:type="Element" x="330" y="385" w="210" h="68">
+          </node>
+          <node identifier="id-as-l10" elementRef="id-as-asvc-risk" xsi:type="Element" x="535" y="315" w="195" h="55">
+          </node>
+          <node identifier="id-as-l11" elementRef="id-as-app-policy" xsi:type="Element" x="585" y="415" w="185" h="62">
+          </node>
+          <node identifier="id-as-l12" elementRef="id-as-app-pay" xsi:type="Element" x="800" y="385" w="190" h="65">
+          </node>
+        </node>
+        <node identifier="id-as-gl3" xsi:type="Container" x="40" y="525" w="980" h="185">
+          <label xml:lang="en">Cloud Infrastructure &amp; Event Platform</label>
+          <node identifier="id-as-l13" elementRef="id-as-node-aks" xsi:type="Element" x="70" y="570" w="360" h="115">
+            <node identifier="id-as-l14" elementRef="id-as-art-claims" xsi:type="Element" x="100" y="615" w="220" h="52">
+            </node>
+          </node>
+          <node identifier="id-as-l15" elementRef="id-as-node-db" xsi:type="Element" x="510" y="570" w="470" h="115">
+            <node identifier="id-as-l16" elementRef="id-as-sw-pg" xsi:type="Element" x="535" y="615" w="200" h="52">
+            </node>
+            <node identifier="id-as-l17" elementRef="id-as-sw-kafka" xsi:type="Element" x="760" y="615" w="195" h="52">
+            </node>
+          </node>
+        </node>
+        <node identifier="id-as-ref1" viewRef="id-as-v-strat" xsi:type="Label" x="1050" y="90" w="230" h="58">
+          <label xml:lang="en">↗ 02 - Strategy &amp; Motivation</label>
+        </node>
+        <node identifier="id-as-ref2" viewRef="id-as-v-app" xsi:type="Label" x="1050" y="170" w="230" h="58">
+          <label xml:lang="en">↗ 03 - Application Cooperation</label>
+        </node>
+        <node identifier="id-as-ref3" viewRef="id-as-v-tech" xsi:type="Label" x="1050" y="250" w="230" h="58">
+          <label xml:lang="en">↗ 04 - Technology Deployment</label>
+        </node>
+        <connection identifier="id-as-lc1" relationshipRef="id-as-br1" xsi:type="Relationship" source="id-as-l2" target="id-as-l1">
+          <label xml:lang="en">submits claim</label>
+        </connection>
+        <connection identifier="id-as-lc2" relationshipRef="id-as-br4" xsi:type="Relationship" source="id-as-l3" target="id-as-l2">
+        </connection>
+        <connection identifier="id-as-lc3" relationshipRef="id-as-br5" xsi:type="Relationship" source="id-as-l3" target="id-as-l4">
+        </connection>
+        <connection identifier="id-as-lc4" relationshipRef="id-as-br6" xsi:type="Relationship" source="id-as-l4" target="id-as-l5">
+          <label xml:lang="en">approved</label>
+        </connection>
+        <connection identifier="id-as-lc5" relationshipRef="id-as-br7" xsi:type="Relationship" source="id-as-l4" target="id-as-l6">
+          <label xml:lang="en">updates</label>
+        </connection>
+        <connection identifier="id-as-lc6" relationshipRef="id-as-ar1" xsi:type="Relationship" source="id-as-l7" target="id-as-l3">
+          <label xml:lang="en">supports</label>
+        </connection>
+        <connection identifier="id-as-lc7" relationshipRef="id-as-ar2" xsi:type="Relationship" source="id-as-l7" target="id-as-l8">
+          <label xml:lang="en">customer lookup</label>
+        </connection>
+        <connection identifier="id-as-lc8" relationshipRef="id-as-ar3" xsi:type="Relationship" source="id-as-l7" target="id-as-l9">
+          <label xml:lang="en">claim intake</label>
+        </connection>
+        <connection identifier="id-as-lc9" relationshipRef="id-as-ar5" xsi:type="Relationship" source="id-as-l9" target="id-as-l10">
+        </connection>
+        <connection identifier="id-as-lc10" relationshipRef="id-as-ar6" xsi:type="Relationship" source="id-as-l10" target="id-as-l4">
+          <label xml:lang="en">scores</label>
+        </connection>
+        <connection identifier="id-as-lc11" relationshipRef="id-as-ar4" xsi:type="Relationship" source="id-as-l9" target="id-as-l11">
+          <label xml:lang="en">coverage check</label>
+        </connection>
+        <connection identifier="id-as-lc12" relationshipRef="id-as-ar7" xsi:type="Relationship" source="id-as-l9" target="id-as-l12">
+          <label xml:lang="en">payout instruction</label>
+        </connection>
+        <connection identifier="id-as-lc13" relationshipRef="id-as-ar8" xsi:type="Relationship" source="id-as-l12" target="id-as-l5">
+          <label xml:lang="en">disburses</label>
+        </connection>
+        <connection identifier="id-as-lc14" relationshipRef="id-as-tr3" xsi:type="Relationship" source="id-as-l14" target="id-as-l9">
+        </connection>
+        <connection identifier="id-as-lc15" relationshipRef="id-as-tr7" xsi:type="Relationship" source="id-as-l16" target="id-as-l11">
+        </connection>
+        <connection identifier="id-as-lc16" relationshipRef="id-as-tr8" xsi:type="Relationship" source="id-as-l17" target="id-as-l9">
+          <bendpoint x="455" y="515"/>
+        </connection>
+      </view>
+      <view identifier="id-as-v-strat" xsi:type="Diagram" viewpoint="Motivation">
+        <name xml:lang="en">02 - Strategy &amp; Motivation View</name>
+        <node identifier="id-as-s1" elementRef="id-as-board" xsi:type="Element" x="60" y="70" w="170" h="60">
+        </node>
+        <node identifier="id-as-s2" elementRef="id-as-drv-churn" xsi:type="Element" x="290" y="70" w="195" h="60">
+        </node>
+        <node identifier="id-as-s3" elementRef="id-as-assess" xsi:type="Element" x="550" y="70" w="215" h="60">
+        </node>
+        <node identifier="id-as-s4" elementRef="id-as-goal-cost" xsi:type="Element" x="360" y="190" w="215" h="60">
+        </node>
+        <node identifier="id-as-s5" elementRef="id-as-goal-cx" xsi:type="Element" x="640" y="190" w="220" h="60">
+        </node>
+        <node identifier="id-as-s6" elementRef="id-as-prin" xsi:type="Element" x="360" y="305" w="215" h="60">
+        </node>
+        <node identifier="id-as-s7" elementRef="id-as-req-crm" xsi:type="Element" x="360" y="420" w="215" h="60">
+        </node>
+        <node identifier="id-as-s8" elementRef="id-as-coa" xsi:type="Element" x="80" y="305" w="220" h="60">
+        </node>
+        <node identifier="id-as-s9" elementRef="id-as-cap-claims" xsi:type="Element" x="80" y="420" w="220" h="60">
+        </node>
+        <node identifier="id-as-s10" elementRef="id-as-cap-risk" xsi:type="Element" x="640" y="420" w="220" h="60">
+        </node>
+        <node identifier="id-as-s11" elementRef="id-as-vs-claim" xsi:type="Element" x="350" y="545" w="260" h="65">
+        </node>
+        <node identifier="id-as-s12" elementRef="id-as-res" xsi:type="Element" x="920" y="420" w="200" h="60">
+        </node>
+        <connection identifier="id-as-sc1" relationshipRef="id-as-mr1" xsi:type="Relationship" source="id-as-s1" target="id-as-s2">
+        </connection>
+        <connection identifier="id-as-sc2" relationshipRef="id-as-mr2" xsi:type="Relationship" source="id-as-s2" target="id-as-s3">
+        </connection>
+        <connection identifier="id-as-sc3" relationshipRef="id-as-mr3" xsi:type="Relationship" source="id-as-s3" target="id-as-s4">
+          <label xml:lang="en">+</label>
+        </connection>
+        <connection identifier="id-as-sc4" relationshipRef="id-as-mr4" xsi:type="Relationship" source="id-as-s3" target="id-as-s5">
+          <label xml:lang="en">+</label>
+        </connection>
+        <connection identifier="id-as-sc5" relationshipRef="id-as-mr5" xsi:type="Relationship" source="id-as-s6" target="id-as-s4">
+        </connection>
+        <connection identifier="id-as-sc6" relationshipRef="id-as-mr6" xsi:type="Relationship" source="id-as-s7" target="id-as-s6">
+        </connection>
+        <connection identifier="id-as-sc7" relationshipRef="id-as-mr7" xsi:type="Relationship" source="id-as-s8" target="id-as-s4">
+        </connection>
+        <connection identifier="id-as-sc8" relationshipRef="id-as-mr8" xsi:type="Relationship" source="id-as-s9" target="id-as-s8">
+        </connection>
+        <connection identifier="id-as-sc9" relationshipRef="id-as-mr9" xsi:type="Relationship" source="id-as-s9" target="id-as-s11">
+        </connection>
+        <connection identifier="id-as-sc10" relationshipRef="id-as-mr10" xsi:type="Relationship" source="id-as-s12" target="id-as-s10">
+        </connection>
+        <connection identifier="id-as-sc11" relationshipRef="id-as-mr11" xsi:type="Relationship" source="id-as-s10" target="id-as-s11">
+        </connection>
+      </view>
+      <view identifier="id-as-v-app" xsi:type="Diagram" viewpoint="Application Cooperation">
+        <name xml:lang="en">03 - Application Cooperation View</name>
+        <node identifier="id-as-ac1" elementRef="id-as-app-portal" xsi:type="Element" x="70" y="170" w="210" h="65">
+        </node>
+        <node identifier="id-as-ac2" elementRef="id-as-app-crm" xsi:type="Element" x="70" y="330" w="210" h="65">
+        </node>
+        <node identifier="id-as-ac3" elementRef="id-as-app-claims" xsi:type="Element" x="370" y="170" w="220" h="65">
+        </node>
+        <node identifier="id-as-ac4" elementRef="id-as-app-policy" xsi:type="Element" x="370" y="330" w="220" h="65">
+        </node>
+        <node identifier="id-as-ac5" elementRef="id-as-app-pay" xsi:type="Element" x="690" y="170" w="210" h="65">
+        </node>
+        <node identifier="id-as-ac6" elementRef="id-as-do-cust" xsi:type="Element" x="70" y="470" w="210" h="58">
+        </node>
+        <node identifier="id-as-ac7" elementRef="id-as-do-claim" xsi:type="Element" x="370" y="470" w="220" h="58">
+        </node>
+        <connection identifier="id-as-acc1" relationshipRef="id-as-ar2" xsi:type="Relationship" source="id-as-ac1" target="id-as-ac2">
+          <label xml:lang="en">customer lookup</label>
+        </connection>
+        <connection identifier="id-as-acc2" relationshipRef="id-as-ar3" xsi:type="Relationship" source="id-as-ac1" target="id-as-ac3">
+          <label xml:lang="en">claim intake</label>
+        </connection>
+        <connection identifier="id-as-acc3" relationshipRef="id-as-ar4" xsi:type="Relationship" source="id-as-ac3" target="id-as-ac4">
+          <label xml:lang="en">coverage check</label>
+        </connection>
+        <connection identifier="id-as-acc4" relationshipRef="id-as-ar7" xsi:type="Relationship" source="id-as-ac3" target="id-as-ac5">
+          <label xml:lang="en">payout instruction</label>
+        </connection>
+        <connection identifier="id-as-acc5" relationshipRef="id-as-ar9" xsi:type="Relationship" source="id-as-ac2" target="id-as-ac6">
+          <label xml:lang="en">reads/writes</label>
+        </connection>
+        <connection identifier="id-as-acc6" relationshipRef="id-as-ar10" xsi:type="Relationship" source="id-as-ac3" target="id-as-ac7">
+          <label xml:lang="en">writes</label>
+        </connection>
+      </view>
+      <view identifier="id-as-v-tech" xsi:type="Diagram" viewpoint="Technology">
+        <name xml:lang="en">04 - Technology Deployment View</name>
+        <node identifier="id-as-td1" elementRef="id-as-node-aks" xsi:type="Element" x="70" y="90" w="430" h="250">
+          <node identifier="id-as-td2" elementRef="id-as-sw-jvm" xsi:type="Element" x="105" y="145" w="360" h="170">
+            <node identifier="id-as-td3" elementRef="id-as-art-claims" xsi:type="Element" x="140" y="215" w="280" h="70">
+            </node>
+          </node>
+        </node>
+        <node identifier="id-as-td4" elementRef="id-as-node-db" xsi:type="Element" x="600" y="90" w="430" h="250">
+          <node identifier="id-as-td5" elementRef="id-as-sw-pg" xsi:type="Element" x="635" y="145" w="360" h="75">
+          </node>
+          <node identifier="id-as-td6" elementRef="id-as-sw-kafka" xsi:type="Element" x="635" y="240" w="360" h="75">
+          </node>
+        </node>
+        <node identifier="id-as-td7" elementRef="id-as-net" xsi:type="Element" x="360" y="430" w="380" h="65">
+        </node>
+        <connection identifier="id-as-tdc1" relationshipRef="id-as-tr9" xsi:type="Relationship" source="id-as-td1" target="id-as-td7">
+        </connection>
+        <connection identifier="id-as-tdc2" relationshipRef="id-as-tr10" xsi:type="Relationship" source="id-as-td4" target="id-as-td7">
+        </connection>
+      </view>
+    </diagrams>
+  </views>
+</model>

@@ -21,6 +21,8 @@
 
 - **Process-to-structure architecture correspondence**: [Archi](https://fullstack-lang.github.io/gong/archi-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/archi-app-portable.zip)) composes operational process (`Process`) and system architecture (`Structure`) viewpoints in a unified multi-DSM workbench, managing resource allocations and data correspondences across viewpoints in accordance with ISO/IEC/IEEE 42010.
 
+- **ArchiMate 3.2 enterprise architecture modeling**: [Archimate](https://fullstack-lang.github.io/gong/archimate-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/archimate-app-portable.zip)) supports authoring and editing ArchiMate 3.2 models across all layers, viewpoints, Sketch views, and Canvas views, with bidirectional import and export for both Archi native XML (`.archimate`) and The Open Group ArchiMate 3.x Model Exchange XML (`.xml`).
+
 - **State machine modeling**: [Statemachines](https://fullstack-lang.github.io/gong/statemachines-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/statemachines-app-portable.zip)) supports specifying discrete state machines, composite states, transitions, events, and actions (analogous to UML State Machine diagrams).
 
 - **Requirements interchange format inspection**: [Reqif](https://fullstack-lang.github.io/gong/reqif-app-portable.html) ([zip](https://fullstack-lang.github.io/gong/reqif-app-portable.zip)) provides an inspection tool for files conforming to the Requirements Interchange Format (ReqIF).

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" name="E-Commerce Checkout Architecture" id="id-model-simple-checkout" version="5.0.0">
+  <folder name="Strategy" id="id-folder-strategy" type="strategy">
+  </folder>
+  <folder name="Business" id="id-folder-business" type="business">
+    <element xsi:type="archimate:BusinessActor" name="Online Customer" id="id-el-customer">
+      <documentation>Retail shopper placing an online order.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessService" name="Order Checkout Service" id="id-el-ordersvc">
+      <documentation>Externally visible checkout capability.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessProcess" name="Checkout &amp; Payment Process" id="id-el-checkoutproc">
+      <documentation>Validates cart, authorizes payment, and confirms order.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessObject" name="Order Invoice" id="id-el-invoice">
+      <documentation>Commercial order confirmation record.</documentation>
+    </element>
+  </folder>
+  <folder name="Application" id="id-folder-application" type="application">
+    <element xsi:type="archimate:ApplicationComponent" name="Web Storefront SPA" id="id-el-storefront">
+      <documentation>Customer-facing web application.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationService" name="Order API Service" id="id-el-orderapi">
+      <documentation>REST/gRPC checkout API.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Order Management Service" id="id-el-ordercomp">
+      <documentation>Core order orchestrator microservice.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Payment Gateway Adapter" id="id-el-paycomp">
+      <documentation>PCI-compliant payment authorization adapter.</documentation>
+    </element>
+    <element xsi:type="archimate:DataObject" name="Order Record" id="id-el-orderdata">
+      <documentation>Persisted relational order payload.</documentation>
+    </element>
+  </folder>
+  <folder name="Technology &amp; Physical" id="id-folder-technology" type="technology">
+    <element xsi:type="archimate:Node" name="Cloud Kubernetes Cluster" id="id-el-k8s">
+      <documentation>Managed production container runtime.</documentation>
+    </element>
+    <element xsi:type="archimate:SystemSoftware" name="PostgreSQL 16 Engine" id="id-el-pg">
+      <documentation>Transactional RDBMS engine.</documentation>
+    </element>
+    <element xsi:type="archimate:TechnologyService" name="Managed SQL Storage Service" id="id-el-dbsvc">
+      <documentation>ACID relational persistence service.</documentation>
+    </element>
+    <element xsi:type="archimate:Artifact" name="order-service:v2.4.oci" id="id-el-jar">
+      <documentation>Signed OCI container image.</documentation>
+    </element>
+  </folder>
+  <folder name="Motivation" id="id-folder-motivation" type="motivation">
+  </folder>
+  <folder name="Implementation &amp; Migration" id="id-folder-implementation_migration" type="implementation_migration">
+  </folder>
+  <folder name="Other" id="id-folder-other" type="other">
+  </folder>
+  <folder name="Relations" id="id-folder-relations" type="relations">
+    <element xsi:type="archimate:ServingRelationship" name="uses" id="id-rel-1" source="id-el-ordersvc" target="id-el-customer"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-2" source="id-el-checkoutproc" target="id-el-ordersvc"/>
+    <element xsi:type="archimate:AccessRelationship" name="creates" id="id-rel-3" source="id-el-checkoutproc" target="id-el-invoice"/>
+    <element xsi:type="archimate:ServingRelationship" name="supports" id="id-rel-4" source="id-el-orderapi" target="id-el-checkoutproc"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-5" source="id-el-ordercomp" target="id-el-orderapi"/>
+    <element xsi:type="archimate:ServingRelationship" name="calls" id="id-rel-6" source="id-el-paycomp" target="id-el-ordercomp"/>
+    <element xsi:type="archimate:FlowRelationship" name="UI calls" id="id-rel-7" source="id-el-storefront" target="id-el-ordercomp"/>
+    <element xsi:type="archimate:AccessRelationship" name="persists" id="id-rel-8" source="id-el-ordercomp" target="id-el-orderdata"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-9" source="id-el-orderdata" target="id-el-invoice"/>
+    <element xsi:type="archimate:ServingRelationship" id="id-rel-10" source="id-el-dbsvc" target="id-el-ordercomp"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-11" source="id-el-pg" target="id-el-dbsvc"/>
+    <element xsi:type="archimate:CompositionRelationship" id="id-rel-12" source="id-el-k8s" target="id-el-pg"/>
+    <element xsi:type="archimate:AssignmentRelationship" name="deployed as" id="id-rel-13" source="id-el-k8s" target="id-el-jar"/>
+    <element xsi:type="archimate:RealizationRelationship" id="id-rel-14" source="id-el-jar" target="id-el-ordercomp"/>
+  </folder>
+  <folder name="Views" id="id-folder-diagrams" type="diagrams">
+    <element xsi:type="archimate:ArchimateDiagramModel" name="01 - Layered Checkout Architecture" id="id-view-layered" viewpoint="layered">
+      <child xsi:type="archimate:Group" id="id-grp-biz" name="Business Layer">
+        <bounds x="40" y="60" width="860" height="210"/>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-cust" targetConnections="id-c-1" archimateElement="id-el-customer">
+          <bounds x="30" y="45" width="160" height="60"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-osvc" targetConnections="id-c-2" archimateElement="id-el-ordersvc">
+          <bounds x="250" y="45" width="180" height="60"/>
+          <sourceConnection xsi:type="archimate:Connection" id="id-c-1" name="uses" source="id-sh-osvc" target="id-sh-cust" archimateRelationship="id-rel-1"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-proc" targetConnections="id-c-4" archimateElement="id-el-checkoutproc">
+          <bounds x="250" y="130" width="200" height="60"/>
+          <sourceConnection xsi:type="archimate:Connection" id="id-c-2" source="id-sh-proc" target="id-sh-osvc" archimateRelationship="id-rel-2"/>
+          <sourceConnection xsi:type="archimate:Connection" id="id-c-3" name="creates" source="id-sh-proc" target="id-sh-inv" archimateRelationship="id-rel-3"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-inv" targetConnections="id-c-3 id-c-9" archimateElement="id-el-invoice">
+          <bounds x="610" y="130" width="170" height="60"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:Group" id="id-grp-app" name="Application Layer">
+        <bounds x="40" y="300" width="860" height="220"/>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-store" archimateElement="id-el-storefront">
+          <bounds x="30" y="125" width="170" height="60"/>
+          <sourceConnection xsi:type="archimate:Connection" id="id-c-7" name="UI calls" source="id-sh-store" target="id-sh-ocomp" archimateRelationship="id-rel-7"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-api" targetConnections="id-c-5" archimateElement="id-el-orderapi">
+          <bounds x="250" y="40" width="180" height="55"/>
+          <sourceConnection xsi:type="archimate:Connection" id="id-c-4" name="supports" source="id-sh-api" target="id-sh-proc" archimateRelationship="id-rel-4"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-ocomp" targetConnections="id-c-6 id-c-7 id-c-10 id-c-14" archimateElement="id-el-ordercomp">
+          <bounds x="250" y="125" width="200" height="60"/>
+          <sourceConnection xsi:type="archimate:Connection" id="id-c-5" source="id-sh-ocomp" target="id-sh-api" archimateRelationship="id-rel-5"/>
+          <sourceConnection xsi:type="archimate:Connection" id="id-c-8" name="persists" source="id-sh-ocomp" target="id-sh-data" archimateRelationship="id-rel-8"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-pcomp" archimateElement="id-el-paycomp">
+          <bounds x="495" y="40" width="180" height="55"/>
+          <sourceConnection xsi:type="archimate:Connection" id="id-c-6" name="calls" source="id-sh-pcomp" target="id-sh-ocomp" archimateRelationship="id-rel-6"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-data" targetConnections="id-c-8" archimateElement="id-el-orderdata">
+          <bounds x="610" y="125" width="170" height="60"/>
+          <sourceConnection xsi:type="archimate:Connection" id="id-c-9" source="id-sh-data" target="id-sh-inv" archimateRelationship="id-rel-9"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:Group" id="id-grp-tech" name="Technology Layer">
+        <bounds x="40" y="555" width="860" height="220"/>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-node" archimateElement="id-el-k8s">
+          <bounds x="30" y="40" width="560" height="160"/>
+          <child xsi:type="archimate:DiagramObject" id="id-sh-pg" archimateElement="id-el-pg">
+            <bounds x="30" y="55" width="210" height="70"/>
+            <sourceConnection xsi:type="archimate:Connection" id="id-c-11" source="id-sh-pg" target="id-sh-dbsvc" archimateRelationship="id-rel-11"/>
+          </child>
+          <child xsi:type="archimate:DiagramObject" id="id-sh-jar" archimateElement="id-el-jar">
+            <bounds x="300" y="55" width="220" height="70"/>
+            <sourceConnection xsi:type="archimate:Connection" id="id-c-14" source="id-sh-jar" target="id-sh-ocomp" archimateRelationship="id-rel-14"/>
+          </child>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="id-sh-dbsvc" targetConnections="id-c-11" archimateElement="id-el-dbsvc">
+          <bounds x="630" y="85" width="190" height="65"/>
+          <sourceConnection xsi:type="archimate:Connection" id="id-c-10" source="id-sh-dbsvc" target="id-sh-ocomp" archimateRelationship="id-rel-10"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:DiagramModelReference" id="id-ref-appcoop" model="id-view-appcoop">
+        <bounds x="940" y="300" width="220" height="65"/>
+      </child>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="02 - Application Cooperation" id="id-view-appcoop" viewpoint="application_cooperation">
+      <child xsi:type="archimate:DiagramObject" id="id-ac-store" archimateElement="id-el-storefront">
+        <bounds x="80" y="140" width="190" height="65"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-ac-c1" name="UI calls" source="id-ac-store" target="id-ac-ocomp" archimateRelationship="id-rel-7"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-ac-ocomp" targetConnections="id-ac-c1 id-ac-c2" archimateElement="id-el-ordercomp">
+        <bounds x="360" y="140" width="210" height="65"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-ac-c3" name="persists" source="id-ac-ocomp" target="id-ac-data" archimateRelationship="id-rel-8"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-ac-pcomp" archimateElement="id-el-paycomp">
+        <bounds x="660" y="140" width="200" height="65"/>
+        <sourceConnection xsi:type="archimate:Connection" id="id-ac-c2" name="calls" source="id-ac-pcomp" target="id-ac-ocomp" archimateRelationship="id-rel-6"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="id-ac-data" targetConnections="id-ac-c3" archimateElement="id-el-orderdata">
+        <bounds x="360" y="280" width="210" height="60"/>
+      </child>
+    </element>
+  </folder>
+  <purpose>Three-layer ArchiMate 3.2 reference model illustrating Business, Application, and Technology alignment for an online checkout workflow.</purpose>
+</archimate:model>
