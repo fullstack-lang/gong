@@ -21,4 +21,10 @@ type MirrorAbstract struct {
 	Thickness             float64
 	Scale                 float64
 	UseDistinctPetalColor bool
+
+	// Sculpted support onto which all mirror pieces are glued (z = 0),
+	// rising smoothly between the mirror pieces and along the outer bezel to SupportAltitude * Scale.
+	SupportAltitude      float64
+	SupportBorderWidth   float64
+	SupportBackThickness float64
 }

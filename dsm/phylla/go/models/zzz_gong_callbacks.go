@@ -1457,6 +1457,32 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongAfterDeleteFromFront(stage *
 	}
 }
 
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongAfterCreateFromFront(stage *Stage) {
+	if stage.OnAfterMirrorSupport3DShapeCreateCallback != nil {
+		stage.OnAfterMirrorSupport3DShapeCreateCallback.OnAfterCreate(stage, mirrorsupport3dshape)
+	}
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongOnAfterUpdateFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterMirrorSupport3DShapeUpdateCallback != nil {
+		var frontMirrorSupport3DShape *MirrorSupport3DShape
+		if front != nil {
+			frontMirrorSupport3DShape, _ = front.(*MirrorSupport3DShape)
+		}
+		stage.OnAfterMirrorSupport3DShapeUpdateCallback.OnAfterUpdate(stage, mirrorsupport3dshape, frontMirrorSupport3DShape)
+	}
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongAfterDeleteFromFront(stage *Stage, front GongstructIF) {
+	if stage.OnAfterMirrorSupport3DShapeDeleteCallback != nil {
+		var frontMirrorSupport3DShape *MirrorSupport3DShape
+		if front != nil {
+			frontMirrorSupport3DShape, _ = front.(*MirrorSupport3DShape)
+		}
+		stage.OnAfterMirrorSupport3DShapeDeleteCallback.OnAfterDelete(stage, mirrorsupport3dshape, frontMirrorSupport3DShape)
+	}
+}
+
 func (originalpoints3dshape *OriginalPoints3DShape) GongAfterCreateFromFront(stage *Stage) {
 	if stage.OnAfterOriginalPoints3DShapeCreateCallback != nil {
 		stage.OnAfterOriginalPoints3DShapeCreateCallback.OnAfterCreate(stage, originalpoints3dshape)

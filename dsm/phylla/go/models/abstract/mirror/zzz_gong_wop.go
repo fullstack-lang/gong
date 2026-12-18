@@ -35,6 +35,12 @@ type MirrorAbstract_WOP struct {
 	Scale float64
 
 	UseDistinctPetalColor bool
+
+	SupportAltitude float64
+
+	SupportBorderWidth float64
+
+	SupportBackThickness float64
 }
 
 func (from *MirrorAbstract) GongCopyBasicFields(to *MirrorAbstract) {

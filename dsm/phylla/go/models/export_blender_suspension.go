@@ -54,10 +54,12 @@ func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 	}
 	relativeHorizontalRingsHeight := vase.RelativeHorizontalRingsHeight
 
-	globalR, thickness, resampledBaseBottom, resampledBaseTop, ok := ComputeTubeVaseResampledBaseCurves(plant)
-	if !ok {
+	globalR, thickness, ringBottoms, ringTops, ok := ComputeTubeVaseResampledRingCurves(plant)
+	if !ok || len(ringBottoms) == 0 || len(ringTops) == 0 {
 		return ""
 	}
+	resampledBaseBottom := ringBottoms[0]
+	resampledBaseTop := ringTops[0]
 
 	var checkedDiagram *TubeVase3DDiagram
 	for _, diagram := range plant.TubeVase3DDiagrams {
@@ -96,12 +98,12 @@ func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 		voidLampDiameter = DefaultTubeVaseVoidLampDiameter
 	}
 
-	voidLamps := ComputeTubeVaseVoidLampsFromCurves(
+	voidLamps := ComputeTubeVaseVoidLampsFromRingCurves(
 		radialRepetitions,
 		globalR,
 		thickness,
-		resampledBaseBottom,
-		resampledBaseTop,
+		ringBottoms,
+		ringTops,
 		layerConfigs,
 		voidLampDiameter,
 	)
@@ -136,7 +138,8 @@ func GenerateTubeVaseSuspensionBlenderPy(plant *PlantAbstract) string {
 		})
 
 		lastIdx := len(layerConfigs) - 1
-		_, massiveTopLast := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, layerConfigs[lastIdx].ThetaOffset)
+		lastCurveIdx := min(max(layerConfigs[lastIdx].Index, 0), len(ringBottoms)-1)
+		_, massiveTopLast := buildBaseRingSTL(ringBottoms[lastCurveIdx], ringTops[lastCurveIdx], radialRepetitions, layerConfigs[lastIdx].ThetaOffset)
 		maxYTop := -math.MaxFloat64
 		for _, p := range massiveTopLast {
 			if p.Y+layerConfigs[lastIdx].DY > maxYTop {
@@ -282,6 +285,38 @@ REF_CAM_DZ = %.6f
 		sb.WriteString(fmt.Sprintf("    (%.6f, %.4f, %.4f),\n", th, r, p.Y))
 	}
 	sb.WriteString("]\n\n")
+
+	if IsTubeVaseVariableVerticalThicknessActive(plant) {
+		sb.WriteString("RING_BOTTOMS = [\n")
+		for _, rb := range ringBottoms {
+			sb.WriteString("    [\n")
+			nPts := min(nBase, len(rb))
+			for i := range nPts {
+				p := rb[i]
+				th := math.Atan2(p.Z, p.X)
+				r := math.Hypot(p.X, p.Z)
+				sb.WriteString(fmt.Sprintf("        (%.6f, %.4f, %.4f),\n", th, r, p.Y))
+			}
+			sb.WriteString("    ],\n")
+		}
+		sb.WriteString("]\n\n")
+
+		sb.WriteString("RING_TOPS = [\n")
+		for _, rt := range ringTops {
+			sb.WriteString("    [\n")
+			nPts := min(nBase, len(rt))
+			for i := range nPts {
+				p := rt[i]
+				th := math.Atan2(p.Z, p.X)
+				r := math.Hypot(p.X, p.Z)
+				sb.WriteString(fmt.Sprintf("        (%.6f, %.4f, %.4f),\n", th, r, p.Y))
+			}
+			sb.WriteString("    ],\n")
+		}
+		sb.WriteString("]\n\n")
+	} else {
+		sb.WriteString("RING_BOTTOMS = []\nRING_TOPS = []\n\n")
+	}
 
 	// Emit LAYERS
 	sb.WriteString("LAYERS = [\n")
@@ -748,12 +783,21 @@ def create_boucle_rug_material():
 # SUSPENSION MESH GENERATION (PURE RINGS + PHYLLOTACTIC VOID LAMPS + CABLES)
 # ------------------------------------------------------------------------------
 
-def build_repetition_loops(theta_offset):
+def get_ring_base_curves(ring_idx):
+    ring_bots = globals().get("RING_BOTTOMS", [])
+    ring_tops = globals().get("RING_TOPS", [])
+    b = ring_bots[ring_idx] if 0 <= ring_idx < len(ring_bots) else BASE_BOTTOM
+    t = ring_tops[ring_idx] if 0 <= ring_idx < len(ring_tops) else BASE_TOP
+    return b, t
+
+
+def build_repetition_loops(theta_offset, ring_idx=0):
     """Builds 1 closed loop (when continuous around 360°) or RADIAL_REPETITIONS open segments."""
     reps = max(1, RADIAL_REPETITIONS)
+    base_bot, base_top = get_ring_base_curves(ring_idx)
     raw_bot = []
     raw_top = []
-    n_pts = min(len(BASE_BOTTOM), len(BASE_TOP))
+    n_pts = min(len(base_bot), len(base_top))
 
     for k in range(reps):
         base_off = k * 2.0 * math.pi / reps
@@ -761,8 +805,8 @@ def build_repetition_loops(theta_offset):
         seg_b = []
         seg_t = []
         for i in range(n_pts):
-            th_b, r_b, y_b = BASE_BOTTOM[i]
-            th_t, r_t, y_t = BASE_TOP[i]
+            th_b, r_b, y_b = base_bot[i]
+            th_t, r_t, y_t = base_top[i]
             seg_b.append((th_b + tot_off, r_b, y_b))
             seg_t.append((th_t + tot_off, r_t, y_t))
         raw_bot.append(seg_b)
@@ -880,10 +924,13 @@ def build_suspension_geometry(col_rings, col_lamps_day, col_lamps_lit, col_hardw
             max_y_mm = max(max_y_mm, layer["horiz_max_y"])
         else:
             dy = layer["dy_mm"]
-            for _, _, yb in BASE_BOTTOM:
+            layer_bot, layer_top = get_ring_base_curves(layer["index"])
+            for _, r_b, yb in layer_bot:
+                max_r_out_mm = max(max_r_out_mm, r_b + RADIAL_THICKNESS_MM)
                 min_y_mm = min(min_y_mm, yb + dy)
                 max_y_mm = max(max_y_mm, yb + dy)
-            for _, _, yt in BASE_TOP:
+            for _, r_t, yt in layer_top:
+                max_r_out_mm = max(max_r_out_mm, r_t + RADIAL_THICKNESS_MM)
                 min_y_mm = min(min_y_mm, yt + dy)
                 max_y_mm = max(max_y_mm, yt + dy)
 
@@ -929,7 +976,7 @@ def build_suspension_geometry(col_rings, col_lamps_day, col_lamps_lit, col_hardw
                 )
             ring_mat = material_cache[mat_key]
 
-        loops = build_repetition_loops(layer["theta_rad"])
+        loops = build_repetition_loops(layer["theta_rad"], h)
         dy_mm = layer["dy_mm"]
 
         ring_verts = []
@@ -1069,11 +1116,12 @@ def build_suspension_geometry(col_rings, col_lamps_day, col_lamps_lit, col_hardw
             wy = r_wire_m * math.sin(wire_phi)
 
             z_wire_bottom = top_most_z - 0.004
-            if anchor_layer is not None and BASE_TOP:
+            anchor_top = get_ring_base_curves(anchor_layer["index"])[1] if anchor_layer is not None else BASE_TOP
+            if anchor_layer is not None and anchor_top:
                 th_target = -(wire_phi - delta_alpha)
                 best_diff = float("inf")
-                best_y = BASE_TOP[0][2]
-                for th_t, _, yt in BASE_TOP:
+                best_y = anchor_top[0][2]
+                for th_t, _, yt in anchor_top:
                     diff = (th_t + anchor_layer["theta_rad"] - th_target + math.pi) % (2.0 * math.pi) - math.pi
                     if abs(diff) < best_diff:
                         best_diff = abs(diff)

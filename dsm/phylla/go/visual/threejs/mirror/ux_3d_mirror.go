@@ -56,7 +56,22 @@ func (u *Mirror3DStageUpdater) ux_3d_mirror(stager *models.Stager) {
 	)
 
 	opacity := math.Max(0.05, math.Min(1.0, 1.0-plant.MirrorAbstract.Transparency))
-	coreGeom, petalsGeom := buildMirrorGeometries(mirror3dStage, m)
+	coreGeom, petalsGeom, supportGeom, _ := buildMirrorGeometries(mirror3dStage, m, mirrorSupportPreviewGridRes)
+
+	if checkedDiagram == nil || !checkedDiagram.IsHiddenMirrorSupport3DShape {
+		if supportGeom != nil && len(supportGeom.Faces) > 0 {
+			canvas.Meshs = append(canvas.Meshs, (&threejs.Mesh{
+				Name:           "Mirror Glazed Ceramic Support Mesh",
+				BufferGeometry: supportGeom,
+				MeshPhysicalMaterial: (&threejs.MeshPhysicalMaterial{
+					Name:                 "Mirror Fired Clay Blue Glaze Material",
+					MeshMaterialAbstract: threejs.MeshMaterialAbstract{Color: "#1c5d99"},
+					Transparent:          opacity < 0.999,
+					Opacity:              opacity,
+				}).Stage(mirror3dStage),
+			}).Stage(mirror3dStage))
+		}
+	}
 
 	if checkedDiagram == nil || !checkedDiagram.IsHiddenMirrorCore3DShape {
 		if len(coreGeom.Faces) > 0 {

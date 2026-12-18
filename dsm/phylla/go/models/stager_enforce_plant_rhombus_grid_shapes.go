@@ -101,7 +101,7 @@ func (stager *Stager) enforcePlantRhombusGridShapeHasRhombuses() (needCommit boo
 		{
 			vThicknessMid := 0.0
 			if plant.PlantType.UsesTubeVaseAbstract() && plant.TubeVaseAbstract != nil {
-				vThicknessMid = plant.TubeVaseAbstract.RelativeVerticalThickness * plant.RhombusSideLength
+				vThicknessMid = TubeVaseRingVerticalThickness(plant, 0)
 			}
 			needCommit = enforceMidArcVectorShapeGridHasShapes(stage, plant.MidArcVectorShapeGrid, plant.PerpendicularVectorGrid, vThicknessMid) || needCommit
 		}
@@ -114,7 +114,7 @@ func (stager *Stager) enforcePlantRhombusGridShapeHasRhombuses() (needCommit boo
 
 		if plant.PlantType.UsesTubeVaseAbstract() && plant.TubeVaseAbstract != nil {
 			vase := plant.TubeVaseAbstract
-			vThickness := vase.RelativeVerticalThickness * plant.RhombusSideLength
+			vThickness := TubeVaseRingVerticalThickness(plant, 0)
 			cHeight := vase.RelativeCuttedStackFloorHeight * plant.RhombusSideLength
 
 			{
@@ -206,17 +206,22 @@ func (stager *Stager) enforcePlantRhombusGridShapeHasRhombuses() (needCommit boo
 				circLen = plant.RhombusStuff.PlantCircumferenceShape.Length
 			}
 
-			{
-				needCommit = enforceStackOfGrowthCurveV2HasShapes(stage, vase.StackOfRotatedGrowthCurve2D, vase.StartHalfwayArcShapeGrid, vase.EndHalfwayArcShapeGrid, plant.PerpendicularVectorGrid, plant.GrowthVectorShape, plant.StackHeight, circLen, vThickness) || needCommit
-			}
-			if vase.TopStackOfRotatedGrowthCurve2D != nil {
-				needCommit = enforceTopStackOfGrowthCurveV2HasShapes(stage, vase.TopStackOfRotatedGrowthCurve2D, vase.TopStartHalfwayArcShapeGrid, vase.TopEndHalfwayArcShapeGrid, plant.PerpendicularVectorGrid, plant.GrowthVectorShape, plant.StackHeight, circLen, vThickness) || needCommit
-			}
-			if vase.StackOfGrowthCurve2D != nil {
-				needCommit = enforceStackOfGrowthCurve2DHasShapes(stage, vase.StackOfGrowthCurve2D, vase.StartHalfwayArcShapeGrid, vase.EndHalfwayArcShapeGrid, plant.PerpendicularVectorGrid, plant.StackHeight, circLen, cHeight) || needCommit
-			}
-			if vase.TopStackOfGrowthCurve2D != nil {
-				needCommit = enforceTopStackOfGrowthCurve2DHasShapes(stage, vase.TopStackOfGrowthCurve2D, vase.TopStartHalfwayArcShapeGrid, vase.TopEndHalfwayArcShapeGrid, plant.PerpendicularVectorGrid, plant.StackHeight, circLen, cHeight) || needCommit
+			if IsTubeVaseVariableVerticalThicknessActive(plant) {
+				needCommit = enforceVariableStackOfRotatedGrowthCurve2DHasShapes(stage, plant, circLen) || needCommit
+				needCommit = enforceVariableStackOfGrowthCurve2DHasShapes(stage, plant, circLen, cHeight) || needCommit
+			} else {
+				{
+					needCommit = enforceStackOfGrowthCurveV2HasShapes(stage, vase.StackOfRotatedGrowthCurve2D, vase.StartHalfwayArcShapeGrid, vase.EndHalfwayArcShapeGrid, plant.PerpendicularVectorGrid, plant.GrowthVectorShape, plant.StackHeight, circLen, vThickness) || needCommit
+				}
+				if vase.TopStackOfRotatedGrowthCurve2D != nil {
+					needCommit = enforceTopStackOfGrowthCurveV2HasShapes(stage, vase.TopStackOfRotatedGrowthCurve2D, vase.TopStartHalfwayArcShapeGrid, vase.TopEndHalfwayArcShapeGrid, plant.PerpendicularVectorGrid, plant.GrowthVectorShape, plant.StackHeight, circLen, vThickness) || needCommit
+				}
+				if vase.StackOfGrowthCurve2D != nil {
+					needCommit = enforceStackOfGrowthCurve2DHasShapes(stage, vase.StackOfGrowthCurve2D, vase.StartHalfwayArcShapeGrid, vase.EndHalfwayArcShapeGrid, plant.PerpendicularVectorGrid, plant.StackHeight, circLen, cHeight) || needCommit
+				}
+				if vase.TopStackOfGrowthCurve2D != nil {
+					needCommit = enforceTopStackOfGrowthCurve2DHasShapes(stage, vase.TopStackOfGrowthCurve2D, vase.TopStartHalfwayArcShapeGrid, vase.TopEndHalfwayArcShapeGrid, plant.PerpendicularVectorGrid, plant.StackHeight, circLen, cHeight) || needCommit
+				}
 			}
 			if vase.StackOfGrowthCurve2DRibbon != nil {
 				needCommit = enforceStackOfGrowthCurve2DRibbonHasShapes(stage, vase.StackOfGrowthCurve2DRibbon, vase.StackOfGrowthCurve2D, vase.TopStackOfGrowthCurve2D) || needCommit

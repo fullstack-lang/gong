@@ -875,6 +875,7 @@ func (stager *Stager) treeMirror3DDiagram(plant *PlantAbstract, diagram *Mirror3
 	if is3DView {
 		appendDiagramNode(stager, node, "Central Mirror Core", diagram.MirrorCore3DShape, &diagram.IsHiddenMirrorCore3DShape)
 		appendDiagramNode(stager, node, "Surrounding Crescent Petals", diagram.MirrorPetals3DShape, &diagram.IsHiddenMirrorPetals3DShape)
+		appendDiagramNode(stager, node, "Glazed Ceramic Support", diagram.MirrorSupport3DShape, &diagram.IsHiddenMirrorSupport3DShape)
 		appendDiagramNode(stager, node, "3D Tiled Floor", diagram.TiledFloor3DShape, &diagram.IsHiddenTiledFloor3DShape)
 	}
 }

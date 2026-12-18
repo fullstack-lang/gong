@@ -598,6 +598,16 @@ func (stage *Stage) SerializeStageCSVAsBytes(addIDs bool) ([]byte, error) {
 		}
 		{
 			var instances []GongstructIF
+			for instance := range stage.MirrorSupport3DShapes {
+				instances = append(instances, instance)
+			}
+			if err := stage.SerializeCSVZip(zw, "MirrorSupport3DShape", instances, (*MirrorSupport3DShape)(nil).GongGetFieldHeaders(), addIDs); err != nil {
+				_ = zw.Close()
+				return nil, err
+			}
+		}
+		{
+			var instances []GongstructIF
 			for instance := range stage.OriginalPoints3DShapes {
 				instances = append(instances, instance)
 			}
@@ -2171,6 +2181,13 @@ func (stage *Stage) __gong__buildExcelizeFile(addIDs bool) *excelize.File {
 				instances = append(instances, instance)
 			}
 			stage.SerializeExcelize(f, "MirrorPetals3DShape", instances, (*MirrorPetals3DShape)(nil).GongGetFieldHeaders(), addIDs)
+		}
+		{
+			var instances []GongstructIF
+			for instance := range stage.MirrorSupport3DShapes {
+				instances = append(instances, instance)
+			}
+			stage.SerializeExcelize(f, "MirrorSupport3DShape", instances, (*MirrorSupport3DShape)(nil).GongGetFieldHeaders(), addIDs)
 		}
 		{
 			var instances []GongstructIF

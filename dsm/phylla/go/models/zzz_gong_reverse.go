@@ -431,6 +431,11 @@ func (inst *MirrorPetals3DShape) GongGetReverseFieldOwnerName(stage *Stage, reve
 	return
 }
 
+func (inst *MirrorSupport3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
+	res = ""
+	return
+}
+
 func (inst *OriginalPoints3DShape) GongGetReverseFieldOwnerName(stage *Stage, reverseField *GongReverseField) (res string) {
 	res = ""
 	return

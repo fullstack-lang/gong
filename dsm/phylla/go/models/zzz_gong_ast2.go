@@ -2066,6 +2066,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Scale = GongExtractFloat(rhs)
 					case "UseDistinctPetalColor":
 						inst.UseDistinctPetalColor = GongExtractBool(rhs)
+					case "SupportAltitude":
+						inst.SupportAltitude = GongExtractFloat(rhs)
+					case "SupportBorderWidth":
+						inst.SupportBorderWidth = GongExtractFloat(rhs)
+					case "SupportBackThickness":
+						inst.SupportBackThickness = GongExtractFloat(rhs)
 					}
 				case *music.MusicAbstract:
 					switch fieldName {
@@ -2329,6 +2335,8 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.IsHiddenMirrorCore3DShape = GongExtractBool(rhs)
 					case "IsHiddenMirrorPetals3DShape":
 						inst.IsHiddenMirrorPetals3DShape = GongExtractBool(rhs)
+					case "IsHiddenMirrorSupport3DShape":
+						inst.IsHiddenMirrorSupport3DShape = GongExtractBool(rhs)
 					case "IsHiddenTiledFloor3DShape":
 						inst.IsHiddenTiledFloor3DShape = GongExtractBool(rhs)
 					case "Rendered3DShape":
@@ -2861,6 +2869,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.FootRimWidth = GongExtractFloat(rhs)
 					case "RelativeVerticalThickness":
 						inst.RelativeVerticalThickness = GongExtractFloat(rhs)
+					case "HasVariableVerticalThickness":
+						inst.HasVariableVerticalThickness = GongExtractBool(rhs)
+					case "VerticalThicknessVariation":
+						inst.VerticalThicknessVariation = GongExtractFloat(rhs)
+					case "VerticalThicknessRandomSeed":
+						inst.VerticalThicknessRandomSeed = GongExtractInt(rhs)
 					case "RelativeRadialThickness":
 						inst.RelativeRadialThickness = GongExtractFloat(rhs)
 					case "RelativeCuttedStackFloorHeight":
@@ -4414,6 +4428,10 @@ func (u *Mirror3DDiagramUnmarshaller) UnmarshallField(stage *Stage, i Gongstruct
 		instance.IsHiddenMirrorPetals3DShape = GongExtractBool(valueExpr)
 	case "MirrorPetals3DShape":
 		GongUnmarshallPointer(&instance.MirrorPetals3DShape, valueExpr, identifierMap)
+	case "IsHiddenMirrorSupport3DShape":
+		instance.IsHiddenMirrorSupport3DShape = GongExtractBool(valueExpr)
+	case "MirrorSupport3DShape":
+		GongUnmarshallPointer(&instance.MirrorSupport3DShape, valueExpr, identifierMap)
 	case "IsHiddenTiledFloor3DShape":
 		instance.IsHiddenTiledFloor3DShape = GongExtractBool(valueExpr)
 	case "TiledFloor3DShape":
@@ -4455,6 +4473,23 @@ func (u *MirrorPetals3DShapeUnmarshaller) Initialize(stage *Stage, identifier st
 
 func (u *MirrorPetals3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
 	instance := i.(*MirrorPetals3DShape)
+	_ = instance
+	switch fieldName {
+	// insertion point per field
+	case "Name":
+		instance.Name = GongExtractString(valueExpr)
+	}
+	return nil
+}
+
+type MirrorSupport3DShapeUnmarshaller struct{}
+
+func (u *MirrorSupport3DShapeUnmarshaller) Initialize(stage *Stage, identifier string, instanceName string, preserveOrder bool) (GongstructIF, error) {
+	return GongInitialize(new(MirrorSupport3DShape), stage, identifier, instanceName, preserveOrder)
+}
+
+func (u *MirrorSupport3DShapeUnmarshaller) UnmarshallField(stage *Stage, i GongstructIF, fieldName string, valueExpr ast.Expr, identifierMap map[string]GongstructIF) error {
+	instance := i.(*MirrorSupport3DShape)
 	_ = instance
 	switch fieldName {
 	// insertion point per field
@@ -7834,6 +7869,12 @@ func (u *TubeVaseAbstractUnmarshaller) UnmarshallField(stage *Stage, i Gongstruc
 		instance.FootRimWidth = GongExtractFloat(valueExpr)
 	case "RelativeVerticalThickness":
 		instance.RelativeVerticalThickness = GongExtractFloat(valueExpr)
+	case "HasVariableVerticalThickness":
+		instance.HasVariableVerticalThickness = GongExtractBool(valueExpr)
+	case "VerticalThicknessVariation":
+		instance.VerticalThicknessVariation = GongExtractFloat(valueExpr)
+	case "VerticalThicknessRandomSeed":
+		instance.VerticalThicknessRandomSeed = GongExtractInt(valueExpr)
 	case "RelativeRadialThickness":
 		instance.RelativeRadialThickness = GongExtractFloat(valueExpr)
 	case "RelativeCuttedStackFloorHeight":

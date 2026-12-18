@@ -197,6 +197,7 @@ func FillUpForm(
 		StageSetBasicFieldtoFormWithOptions("Name", inst.Name, probe.formStage, formGroup, true, false, 0, false, 0, false)
 		StageSetBasicFieldtoForm("IsHiddenMirrorCore3DShape", inst.IsHiddenMirrorCore3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenMirrorPetals3DShape", inst.IsHiddenMirrorPetals3DShape, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("IsHiddenMirrorSupport3DShape", inst.IsHiddenMirrorSupport3DShape, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("IsHiddenTiledFloor3DShape", inst.IsHiddenTiledFloor3DShape, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Rendered3DShape", inst.Rendered3DShape, formGroup, probe.stageOfInterest.GetInstancesSet[*models.Rendered3DShape](), probe.formStage)
 		StageSetBasicFieldtoForm("IsChecked", inst.IsChecked, probe.formStage, formGroup)
@@ -670,6 +671,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("FootRimHeight", inst.FootRimHeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("FootRimWidth", inst.FootRimWidth, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RelativeVerticalThickness", inst.RelativeVerticalThickness, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("HasVariableVerticalThickness", inst.HasVariableVerticalThickness, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("VerticalThicknessVariation", inst.VerticalThicknessVariation, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("VerticalThicknessRandomSeed", inst.VerticalThicknessRandomSeed, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RelativeRadialThickness", inst.RelativeRadialThickness, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RelativeCuttedStackFloorHeight", inst.RelativeCuttedStackFloorHeight, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("RelativeRotatedTorusSeparation", inst.RelativeRotatedTorusSeparation, probe.formStage, formGroup)
@@ -894,6 +898,9 @@ func FillUpForm(
 		StageSetBasicFieldtoForm("Thickness", inst.Thickness, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("Scale", inst.Scale, probe.formStage, formGroup)
 		StageSetBasicFieldtoForm("UseDistinctPetalColor", inst.UseDistinctPetalColor, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("SupportAltitude", inst.SupportAltitude, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("SupportBorderWidth", inst.SupportBorderWidth, probe.formStage, formGroup)
+		StageSetBasicFieldtoForm("SupportBackThickness", inst.SupportBackThickness, probe.formStage, formGroup)
 
 		{
 			var refNames []string

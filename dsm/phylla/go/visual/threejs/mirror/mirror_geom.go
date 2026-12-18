@@ -10,18 +10,29 @@ import (
 )
 
 type mirrorBuiltContours struct {
-	coreLoop   []expogeom.Pt2D
-	petalLoops [][]expogeom.Pt2D
-	thickness  float64
-	yLift      float64
-	centerY    float64
-	maxRadius  float64
+	coreLoop         []expogeom.Pt2D
+	petalLoops       [][]expogeom.Pt2D
+	discCenter       expogeom.Pt2D
+	discRadius       float64
+	thickness        float64
+	supportAltitude  float64
+	supportBorder    float64
+	supportBackThick float64
+	gapScaled        float64
+	filletScaled     float64
+	yLift            float64
+	centerY          float64
+	maxRadius        float64
 }
 
 type MirrorMeshesResult struct {
 	CoreGeom              *threejs.BufferGeometry
 	PetalsGeom            *threejs.BufferGeometry
+	SupportGeom           *threejs.BufferGeometry
 	Thickness             float64
+	SupportAltitude       float64
+	SupportBorderWidth    float64
+	SupportBackThickness  float64
 	YLift                 float64
 	CenterY               float64
 	MaxRadius             float64
@@ -37,11 +48,15 @@ func ComputeMirrorMeshes(stage3d *threejs.Stage, plant *models.PlantAbstract) *M
 	if stage3d == nil {
 		stage3d = threejs.NewStage("mirror_meshes")
 	}
-	coreG, petalsG := buildMirrorGeometries(stage3d, m)
+	coreG, petalsG, supportG, _ := buildMirrorGeometries(stage3d, m, mirrorSupportExportGridRes)
 	return &MirrorMeshesResult{
 		CoreGeom:              coreG,
 		PetalsGeom:            petalsG,
+		SupportGeom:           supportG,
 		Thickness:             m.thickness,
+		SupportAltitude:       m.supportAltitude,
+		SupportBorderWidth:    m.supportBorder,
+		SupportBackThickness:  m.supportBackThick,
 		YLift:                 m.yLift,
 		CenterY:               m.centerY,
 		MaxRadius:             m.maxRadius,
@@ -119,51 +134,77 @@ func computeMirrorContours(plant *models.PlantAbstract) *mirrorBuiltContours {
 		}
 	}
 
-	minY := math.MaxFloat64
-	maxY := -math.MaxFloat64
-	maxR := 80.0
-	updateBounds := func(pts []expogeom.Pt2D) {
-		for _, p := range pts {
-			if p.Y < minY {
-				minY = p.Y
-			}
-			if p.Y > maxY {
-				maxY = p.Y
-			}
-			r := math.Hypot(p.X, p.Y)
-			if r > maxR {
-				maxR = r
-			}
+	suppBackUnit := ma.SupportBackThickness
+	suppBorderUnit := ma.SupportBorderWidth
+	suppAltUnit := ma.SupportAltitude
+	if suppBackUnit <= 0.0 {
+		suppBackUnit = 0.08
+		if suppBorderUnit <= 0.0 {
+			suppBorderUnit = 0.18
+		}
+		if suppAltUnit <= 0.0 {
+			suppAltUnit = 0.14
 		}
 	}
-	updateBounds(coreLoop)
+	if suppBorderUnit <= 0.0 {
+		suppBorderUnit = 0.18
+	}
+
+	supportBorder := math.Max(suppBorderUnit*scale, 1.5)
+	supportBackThick := math.Max(suppBackUnit*scale, 1.5)
+	supportAltitude := math.Max(0.0, suppAltUnit*scale)
+
+	allPts := make([]expogeom.Pt2D, 0, len(coreLoop)+len(petalLoops)*128)
+	allPts = append(allPts, coreLoop...)
 	for _, pl := range petalLoops {
-		updateBounds(pl)
+		allPts = append(allPts, pl...)
 	}
-	if minY == math.MaxFloat64 {
-		minY, maxY = -100, 100
+	discCenter, minEnclosingR := computeMinEnclosingCircle(allPts)
+	if minEnclosingR < 40.0 {
+		minEnclosingR = 100.0
 	}
+	discRadius := minEnclosingR + supportBorder
+
+	minY := discCenter.Y - discRadius
+	maxY := discCenter.Y + discRadius
+	maxR := math.Max(80.0, math.Hypot(discCenter.X, discCenter.Y)+discRadius)
+
 	yLift := 35.0 - minY
 	centerY := yLift + 0.5*(minY+maxY)
 
 	return &mirrorBuiltContours{
-		coreLoop:   coreLoop,
-		petalLoops: petalLoops,
-		thickness:  math.Max(ma.Thickness*scale, 1.0),
-		yLift:      yLift,
-		centerY:    centerY,
-		maxRadius:  maxR,
+		coreLoop:         coreLoop,
+		petalLoops:       petalLoops,
+		discCenter:       discCenter,
+		discRadius:       discRadius,
+		thickness:        math.Max(ma.Thickness*scale, 1.0),
+		supportAltitude:  supportAltitude,
+		supportBorder:    supportBorder,
+		supportBackThick: supportBackThick,
+		gapScaled:        math.Max(0.0, ma.GapOffset*scale),
+		filletScaled:     math.Max(0.0, ma.TipFilletRadius*scale),
+		yLift:            yLift,
+		centerY:          centerY,
+		maxRadius:        maxR,
 	}
 }
 
-func buildMirrorGeometries(stage3d *threejs.Stage, m *mirrorBuiltContours) (coreGeom, petalsGeom *threejs.BufferGeometry) {
+func buildMirrorGeometries(
+	stage3d *threejs.Stage,
+	m *mirrorBuiltContours,
+	supportGridRes int,
+) (coreGeom, petalsGeom, supportGeom *threejs.BufferGeometry, supportOuterLoop []expogeom.Pt2D) {
 	coreGeom = (&threejs.BufferGeometry{Name: "Mirror Core Geom"}).Stage(stage3d)
 	petalsGeom = (&threejs.BufferGeometry{Name: "Mirror Petals Geom"}).Stage(stage3d)
 
-	expogeom.AppendExtrudedXYPlate(stage3d, coreGeom, "MirrorCore", m.coreLoop, nil, 0.0, m.thickness, m.yLift)
+	zMirrorBack := mirrorGlueFilmOffsetMM
+	zMirrorFront := mirrorGlueFilmOffsetMM + m.thickness
+	expogeom.AppendExtrudedXYPlate(stage3d, coreGeom, "MirrorCore", m.coreLoop, nil, zMirrorBack, zMirrorFront, m.yLift)
 	for i, pl := range m.petalLoops {
-		expogeom.AppendExtrudedXYPlate(stage3d, petalsGeom, fmt.Sprintf("MirrorPetal%d", i), pl, nil, 0.0, m.thickness, m.yLift)
+		expogeom.AppendExtrudedXYPlate(stage3d, petalsGeom, fmt.Sprintf("MirrorPetal%d", i), pl, nil, zMirrorBack, zMirrorFront, m.yLift)
 	}
+
+	supportGeom, supportOuterLoop = buildSupportGeometryAndOutline(stage3d, m, supportGridRes)
 	return
 }
 
@@ -173,10 +214,11 @@ func GenerateMirrorOBJ(_ *models.Stager, plant *models.PlantAbstract) string {
 		return ""
 	}
 	tmpStage := threejs.NewStage("")
-	coreG, petalsG := buildMirrorGeometries(tmpStage, m)
+	coreG, petalsG, supportG, _ := buildMirrorGeometries(tmpStage, m, mirrorSupportExportGridRes)
 	return expogeom.WriteOBJ(
 		fmt.Sprintf("Mirror %s (units: mm)", plant.Name),
 		[]expogeom.NamedGeomPart{
+			{Name: "Mirror_Ceramic_Support", Geom: supportG},
 			{Name: "Mirror_Central_Core", Geom: coreG},
 			{Name: "Mirror_Crescent_Petals", Geom: petalsG},
 		},
@@ -189,8 +231,8 @@ func GenerateMirrorSTL(_ *models.Stager, plant *models.PlantAbstract) string {
 		return ""
 	}
 	tmpStage := threejs.NewStage("")
-	coreG, petalsG := buildMirrorGeometries(tmpStage, m)
-	return expogeom.WriteSTL("Phylla_Mirror", []*threejs.BufferGeometry{coreG, petalsG})
+	coreG, petalsG, supportG, _ := buildMirrorGeometries(tmpStage, m, mirrorSupportExportGridRes)
+	return expogeom.WriteSTL("Phylla_Mirror", []*threejs.BufferGeometry{supportG, coreG, petalsG})
 }
 
 func GenerateMirror2DDXF(_ *models.Stager, plant *models.PlantAbstract) string {
@@ -198,8 +240,17 @@ func GenerateMirror2DDXF(_ *models.Stager, plant *models.PlantAbstract) string {
 	if m == nil {
 		return ""
 	}
-	return expogeom.Write2DDXF([]expogeom.DXFLayerLoops{
+	supportOuter := expogeom.MakeCircleLoop(m.discCenter.X, m.discCenter.Y, m.discRadius, 256)
+	layers := []expogeom.DXFLayerLoops{
 		{LayerName: "MIRROR_CORE", ColorACI: 4, Loops: [][]expogeom.Pt2D{m.coreLoop}},
 		{LayerName: "MIRROR_PETALS", ColorACI: 6, Loops: m.petalLoops},
-	})
+	}
+	if len(supportOuter) >= 3 {
+		layers = append(layers, expogeom.DXFLayerLoops{
+			LayerName: "MIRROR_SUPPORT_OUTLINE",
+			ColorACI:  5, // Blue ACI layer for blue-glazed ceramic support perimeter
+			Loops:     [][]expogeom.Pt2D{supportOuter},
+		})
+	}
+	return expogeom.Write2DDXF(layers)
 }

@@ -197,6 +197,15 @@ func (stager *Stager) ux_slider() {
 		form.StartAccordion(stager.sliderStage, formGroup, "Vase Core", true)
 
 		form.AppendSlider(stager.sliderStage, formGroup, "Thickness", 0.01, 0.3, 0.01, &plant.TubeVaseAbstract.RelativeVerticalThickness, onUpdate)
+		if plant.PlantType == Suspension {
+			form.AppendCheckBox(stager.sliderStage, formGroup, "Variable Thickness", &plant.TubeVaseAbstract.HasVariableVerticalThickness, func() {
+				stager.stage.Commit()
+			})
+			if plant.TubeVaseAbstract.HasVariableVerticalThickness {
+				form.AppendSlider(stager.sliderStage, formGroup, "Thickness Variation", 0.0, 1.0, 0.01, &plant.TubeVaseAbstract.VerticalThicknessVariation, onUpdate)
+				form.AppendSlider(stager.sliderStage, formGroup, "Random Seed", 1, 100, 1, &plant.TubeVaseAbstract.VerticalThicknessRandomSeed, onUpdate)
+			}
+		}
 
 		if plant.PlantType.IsCylindricalRingStack() {
 			form.AppendSlider(stager.sliderStage, formGroup, "2D Separation", 0.0, 0.1, 0.002, &plant.TubeVaseAbstract.RelativeCuttedStackFloorHeight, onUpdate)
@@ -569,6 +578,11 @@ func (stager *Stager) ux_slider_mirror() {
 	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Thickness", 0.01, 0.4, 0.005, &ma.Thickness, onUpdate)
 	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Scale", 20.0, 250.0, 1.0, &ma.Scale, onUpdate)
 	form.AppendCheckBox(stager.sliderMirrorStage, formGroup, "Distinct Petal Frame Material", &ma.UseDistinctPetalColor, onUpdate)
+
+	form.StartAccordion(stager.sliderMirrorStage, formGroup, "Glazed Ceramic Support", true)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Support Altitude", 0.0, 0.5, 0.005, &ma.SupportAltitude, onUpdate)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Support Border Width", 0.02, 0.6, 0.005, &ma.SupportBorderWidth, onUpdate)
+	form.AppendSlider(stager.sliderMirrorStage, formGroup, "Support Back Thickness", 0.02, 0.4, 0.005, &ma.SupportBackThickness, onUpdate)
 	form.EndAccordion(stager.sliderMirrorStage, formGroup)
 
 	stager.sliderMirrorStage.Commit()

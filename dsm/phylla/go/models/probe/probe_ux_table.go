@@ -1853,6 +1853,11 @@ func updateStageSetTable_Mirror3DDiagram_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "IsHiddenMirrorSupport3DShape"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "IsHiddenTiledFloor3DShape"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -1939,6 +1944,12 @@ func updateStageSetTable_Mirror3DDiagram_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "IsHiddenMirrorPetals3DShape"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenMirrorPetals3DShape}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "IsHiddenMirrorSupport3DShape"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.IsHiddenMirrorSupport3DShape}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -6265,6 +6276,21 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "HasVariableVerticalThickness"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "VerticalThicknessVariation"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "VerticalThicknessRandomSeed"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "RelativeRadialThickness"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -6640,6 +6666,24 @@ func updateStageSetTable_TubeVaseAbstract_Stage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "RelativeVerticalThickness"}
 			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.RelativeVerticalThickness)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "HasVariableVerticalThickness"}
+			cell.CellBool = &table_models.CellBoolean{Value: structInstance.HasVariableVerticalThickness}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "VerticalThicknessVariation"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.VerticalThicknessVariation)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "VerticalThicknessRandomSeed"}
+			cell.CellInt = &table_models.CellInt{Value: int(structInstance.VerticalThicknessRandomSeed)}
 			row.Cells = append(row.Cells, cell)
 		}
 
@@ -8586,6 +8630,21 @@ func updateStageSetTable_MirrorAbstract_MirrorStage(probe *Probe) {
 	}
 	{
 		col := new(table_models.DisplayedColumn)
+		col.Name = "SupportAltitude"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "SupportBorderWidth"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
+		col.Name = "SupportBackThickness"
+		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
+	}
+	{
+		col := new(table_models.DisplayedColumn)
 		col.Name = "(models.PlantAbstract) -> MirrorAbstract"
 		tbl.DisplayedColumns = append(tbl.DisplayedColumns, col)
 	}
@@ -8707,6 +8766,24 @@ func updateStageSetTable_MirrorAbstract_MirrorStage(probe *Probe) {
 		{
 			cell := &table_models.Cell{Name: "UseDistinctPetalColor"}
 			cell.CellBool = &table_models.CellBoolean{Value: structInstance.UseDistinctPetalColor}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "SupportAltitude"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.SupportAltitude)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "SupportBorderWidth"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.SupportBorderWidth)}
+			row.Cells = append(row.Cells, cell)
+		}
+
+		{
+			cell := &table_models.Cell{Name: "SupportBackThickness"}
+			cell.CellFloat64 = &table_models.CellFloat64{Value: float64(structInstance.SupportBackThickness)}
 			row.Cells = append(row.Cells, cell)
 		}
 

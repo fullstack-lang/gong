@@ -260,6 +260,8 @@ func (stage *Stage) GetInstances() (res []GongstructIF) {
 
 	res = __gong__appendInstances(res, stage.MirrorPetals3DShapes)
 
+	res = __gong__appendInstances(res, stage.MirrorSupport3DShapes)
+
 	res = __gong__appendInstances(res, stage.OriginalPoints3DShapes)
 
 	res = __gong__appendInstances(res, stage.ParastichyMCurves3DShapes)
@@ -827,6 +829,12 @@ func (mirrorcore3dshape *MirrorCore3DShape) GongCopy() GongstructIF {
 func (mirrorpetals3dshape *MirrorPetals3DShape) GongCopy() GongstructIF {
 	newInstance := new(MirrorPetals3DShape)
 	mirrorpetals3dshape.GongCopyBasicFields(newInstance)
+	return newInstance
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongCopy() GongstructIF {
+	newInstance := new(MirrorSupport3DShape)
+	mirrorsupport3dshape.GongCopyBasicFields(newInstance)
 	return newInstance
 }
 
@@ -1757,6 +1765,10 @@ func (mirrorcore3dshape *MirrorCore3DShape) GongGetUUID(stage *Stage) string {
 
 func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetUUID(stage *Stage) string {
 	return __gong__getUUID(stage, mirrorpetals3dshape)
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongGetUUID(stage *Stage) string {
+	return __gong__getUUID(stage, mirrorsupport3dshape)
 }
 
 func (originalpoints3dshape *OriginalPoints3DShape) GongGetUUID(stage *Stage) string {
@@ -3092,6 +3104,8 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 
 	__gong__computeReferencePass1(stage, stage.MirrorPetals3DShapes, &stage.MirrorPetals3DShapes_reference, &stage.MirrorPetals3DShapes_referenceOrder, &stage.MirrorPetals3DShapes_instance)
 
+	__gong__computeReferencePass1(stage, stage.MirrorSupport3DShapes, &stage.MirrorSupport3DShapes_reference, &stage.MirrorSupport3DShapes_referenceOrder, &stage.MirrorSupport3DShapes_instance)
+
 	__gong__computeReferencePass1(stage, stage.OriginalPoints3DShapes, &stage.OriginalPoints3DShapes_reference, &stage.OriginalPoints3DShapes_referenceOrder, &stage.OriginalPoints3DShapes_instance)
 
 	__gong__computeReferencePass1(stage, stage.ParastichyMCurves3DShapes, &stage.ParastichyMCurves3DShapes_reference, &stage.ParastichyMCurves3DShapes_referenceOrder, &stage.ParastichyMCurves3DShapes_instance)
@@ -3438,6 +3452,8 @@ func (stage *Stage) ComputeReferenceAndOrders() {
 	__gong__computeReferencePass2(stage.MirrorCore3DShapes, stage.MirrorCore3DShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.MirrorPetals3DShapes, stage.MirrorPetals3DShapes_reference, stage)
+
+	__gong__computeReferencePass2(stage.MirrorSupport3DShapes, stage.MirrorSupport3DShapes_reference, stage)
 
 	__gong__computeReferencePass2(stage.OriginalPoints3DShapes, stage.OriginalPoints3DShapes_reference, stage)
 
@@ -3903,6 +3919,10 @@ func (mirrorcore3dshape *MirrorCore3DShape) GongGetOrder(stage *Stage) uint {
 
 func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetOrder(stage *Stage) uint {
 	return __gong__getOrder(stage.MirrorPetals3DShape_stagedOrder, stage.MirrorPetals3DShapes_referenceOrder, mirrorpetals3dshape, "MirrorPetals3DShape")
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongGetOrder(stage *Stage) uint {
+	return __gong__getOrder(stage.MirrorSupport3DShape_stagedOrder, stage.MirrorSupport3DShapes_referenceOrder, mirrorsupport3dshape, "MirrorSupport3DShape")
 }
 
 func (originalpoints3dshape *OriginalPoints3DShape) GongGetOrder(stage *Stage) uint {
@@ -4875,6 +4895,15 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetIdentifier(stage *Stage) 
 // GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
 func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetReferenceIdentifier(stage *Stage) string {
 	return mirrorpetals3dshape.GongGetIdentifier(stage)
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongGetIdentifier(stage *Stage) string {
+	return __gong__formatIdentifier(mirrorsupport3dshape, mirrorsupport3dshape.GongGetOrder(stage))
+}
+
+// GongGetReferenceIdentifier returns an identifier when it was staged (it may have been unstaged since)
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongGetReferenceIdentifier(stage *Stage) string {
+	return mirrorsupport3dshape.GongGetIdentifier(stage)
 }
 
 func (originalpoints3dshape *OriginalPoints3DShape) GongGetIdentifier(stage *Stage) string {
@@ -6162,6 +6191,10 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongMarshallIdentifier(stage *St
 	return __gong__marshallIdentifier(mirrorpetals3dshape.GongGetIdentifier(stage), "MirrorPetals3DShape", mirrorpetals3dshape.Name)
 }
 
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongMarshallIdentifier(stage *Stage) string {
+	return __gong__marshallIdentifier(mirrorsupport3dshape.GongGetIdentifier(stage), "MirrorSupport3DShape", mirrorsupport3dshape.Name)
+}
+
 func (originalpoints3dshape *OriginalPoints3DShape) GongMarshallIdentifier(stage *Stage) string {
 	return __gong__marshallIdentifier(originalpoints3dshape.GongGetIdentifier(stage), "OriginalPoints3DShape", originalpoints3dshape.Name)
 }
@@ -6853,6 +6886,10 @@ func (mirrorcore3dshape *MirrorCore3DShape) GongMarshallUnstaging(stage *Stage) 
 
 func (mirrorpetals3dshape *MirrorPetals3DShape) GongMarshallUnstaging(stage *Stage) string {
 	return __gong__marshallUnstaging(mirrorpetals3dshape.GongGetReferenceIdentifier(stage))
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongMarshallUnstaging(stage *Stage) string {
+	return __gong__marshallUnstaging(mirrorsupport3dshape.GongGetReferenceIdentifier(stage))
 }
 
 func (originalpoints3dshape *OriginalPoints3DShape) GongMarshallUnstaging(stage *Stage) string {

@@ -143,6 +143,7 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	refClockMinutesDisc3DShape := make(map[*ClockMinutesDisc3DShape]bool)
 	refMirrorCore3DShape := make(map[*MirrorCore3DShape]bool)
 	refMirrorPetals3DShape := make(map[*MirrorPetals3DShape]bool)
+	refMirrorSupport3DShape := make(map[*MirrorSupport3DShape]bool)
 	refTableInner3DShape := make(map[*TableInner3DShape]bool)
 	refTableExtensions3DShape := make(map[*TableExtensions3DShape]bool)
 	refTableLegs3DShape := make(map[*TableLegs3DShape]bool)
@@ -679,6 +680,9 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 		}
 		if diagram.MirrorPetals3DShape != nil {
 			refMirrorPetals3DShape[diagram.MirrorPetals3DShape] = true
+		}
+		if diagram.MirrorSupport3DShape != nil {
+			refMirrorSupport3DShape[diagram.MirrorSupport3DShape] = true
 		}
 		if diagram.TiledFloor3DShape != nil {
 			refTiledFloor3DShape[diagram.TiledFloor3DShape] = true
@@ -1644,6 +1648,12 @@ func (stager *Stager) enforceOrphanShapeRemove() (needCommit bool) {
 	}
 	for shape := range *stage.GetInstancesSet[*MirrorPetals3DShape]() {
 		if !refMirrorPetals3DShape[shape] {
+			shape.Unstage(stage)
+			needCommit = true
+		}
+	}
+	for shape := range *stage.GetInstancesSet[*MirrorSupport3DShape]() {
+		if !refMirrorSupport3DShape[shape] {
 			shape.Unstage(stage)
 			needCommit = true
 		}

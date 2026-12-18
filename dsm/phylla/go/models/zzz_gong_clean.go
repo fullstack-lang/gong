@@ -188,6 +188,7 @@ func (mirror3ddiagram *Mirror3DDiagram) GongClean(stage *Stage) (modified bool) 
 	// insertion point per field
 	modified = stage.CleanPointer(&mirror3ddiagram.MirrorCore3DShape) || modified
 	modified = stage.CleanPointer(&mirror3ddiagram.MirrorPetals3DShape) || modified
+	modified = stage.CleanPointer(&mirror3ddiagram.MirrorSupport3DShape) || modified
 	modified = stage.CleanPointer(&mirror3ddiagram.TiledFloor3DShape) || modified
 	modified = stage.CleanPointer(&mirror3ddiagram.Rendered3DShape) || modified
 	return

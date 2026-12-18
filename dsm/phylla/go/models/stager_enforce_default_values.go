@@ -83,6 +83,21 @@ func (stager *Stager) enforceDefaultValues() (needCommit bool) {
 				vase.RelativeVerticalThickness = 0.1
 				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default RelativeVerticalThickness set to 0.1", plant.Name))
 			}
+			if vase.VerticalThicknessRandomSeed <= 0 {
+				needCommit = true
+				vase.VerticalThicknessRandomSeed = DefaultTubeVaseVerticalThicknessRandomSeed
+				if vase.VerticalThicknessVariation <= 0.0 {
+					vase.VerticalThicknessVariation = DefaultTubeVaseVerticalThicknessVariation
+				}
+				stager.logAndNotify(fmt.Sprintf("Plant %s TubeVase: default VerticalThicknessRandomSeed set to %d", plant.Name, DefaultTubeVaseVerticalThicknessRandomSeed))
+			}
+			if vase.VerticalThicknessVariation < 0.0 {
+				needCommit = true
+				vase.VerticalThicknessVariation = 0.0
+			} else if vase.VerticalThicknessVariation > 1.0 {
+				needCommit = true
+				vase.VerticalThicknessVariation = 1.0
+			}
 			if vase.RadialRepetitions < 1 {
 				needCommit = true
 				vase.RadialRepetitions = 1

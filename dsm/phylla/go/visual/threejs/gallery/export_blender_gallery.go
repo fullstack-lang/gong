@@ -2673,16 +2673,25 @@ def build_mirror_and_clock_on_wall(col_wall_art):
 # 4B. TUBE VASE CEILING SUSPENSION WITH PHYLLOTACTIC VOID LAMPS
 # ==============================================================================
 
-def build_suspension_repetition_loops(theta_offset):
+def get_suspension_ring_base_curves(ring_idx):
+    ring_bots = globals().get("SUSP_RING_BOTTOMS", [])
+    ring_tops = globals().get("SUSP_RING_TOPS", [])
+    b = ring_bots[ring_idx] if 0 <= ring_idx < len(ring_bots) else SUSP_BASE_BOTTOM
+    t = ring_tops[ring_idx] if 0 <= ring_idx < len(ring_tops) else SUSP_BASE_TOP
+    return b, t
+
+
+def build_suspension_repetition_loops(theta_offset, ring_idx=0):
     reps = max(1, SUSP_RADIAL_REPETITIONS)
+    base_bot, base_top = get_suspension_ring_base_curves(ring_idx)
     raw_bot, raw_top = [], []
-    n_pts = min(len(SUSP_BASE_BOTTOM), len(SUSP_BASE_TOP))
+    n_pts = min(len(base_bot), len(base_top))
     for k in range(reps):
         tot_off = theta_offset + k * 2.0 * math.pi / reps
         seg_b, seg_t = [], []
         for i in range(n_pts):
-            th_b, r_b, y_b = SUSP_BASE_BOTTOM[i]
-            th_t, r_t, y_t = SUSP_BASE_TOP[i]
+            th_b, r_b, y_b = base_bot[i]
+            th_t, r_t, y_t = base_top[i]
             seg_b.append((th_b + tot_off, r_b, y_b))
             seg_t.append((th_t + tot_off, r_t, y_t))
         raw_bot.append(seg_b)
@@ -2798,10 +2807,13 @@ def build_tube_vase_suspension_in_gallery(cam_xy, col_susp, col_lights):
             max_y_mm = max(max_y_mm, layer["horiz_max_y"])
         else:
             dy = layer["dy_mm"]
-            for _, _, yb in SUSP_BASE_BOTTOM:
+            layer_bot, layer_top = get_suspension_ring_base_curves(layer["index"])
+            for _, r_b, yb in layer_bot:
+                max_r_out_mm = max(max_r_out_mm, r_b + SUSP_RADIAL_THICKNESS_MM)
                 min_y_mm = min(min_y_mm, yb + dy)
                 max_y_mm = max(max_y_mm, yb + dy)
-            for _, _, yt in SUSP_BASE_TOP:
+            for _, r_t, yt in layer_top:
+                max_r_out_mm = max(max_r_out_mm, r_t + SUSP_RADIAL_THICKNESS_MM)
                 min_y_mm = min(min_y_mm, yt + dy)
                 max_y_mm = max(max_y_mm, yt + dy)
 
@@ -2832,7 +2844,7 @@ def build_tube_vase_suspension_in_gallery(cam_xy, col_susp, col_lights):
             material_cache[layer_idx] = create_suspension_matte_aluminium_material(layer_idx)
         ring_mat = material_cache[layer_idx]
 
-        loops = build_suspension_repetition_loops(layer["theta_rad"])
+        loops = build_suspension_repetition_loops(layer["theta_rad"], h)
         dy_mm = layer["dy_mm"]
         ring_verts, ring_faces = [], []
 
@@ -2957,11 +2969,12 @@ def build_tube_vase_suspension_in_gallery(cam_xy, col_susp, col_lights):
             wy = oy + r_wire_m * math.sin(wire_phi)
 
             z_wire_bottom = top_most_z - 0.004
-            if anchor_layer is not None and SUSP_BASE_TOP:
+            anchor_top = get_suspension_ring_base_curves(anchor_layer["index"])[1] if anchor_layer is not None else SUSP_BASE_TOP
+            if anchor_layer is not None and anchor_top:
                 th_target = -(wire_phi - delta_alpha)
                 best_diff = float("inf")
-                best_y = SUSP_BASE_TOP[0][2]
-                for th_t, _, yt in SUSP_BASE_TOP:
+                best_y = anchor_top[0][2]
+                for th_t, _, yt in anchor_top:
                     diff = (th_t + anchor_layer["theta_rad"] - th_target + math.pi) % (2.0 * math.pi) - math.pi
                     if abs(diff) < best_diff:
                         best_diff = abs(diff)

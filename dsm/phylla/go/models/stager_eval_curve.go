@@ -105,6 +105,11 @@ func evalArcY(x0, y0, x1, y1, cx, cy, R, x float64) float64 {
 }
 
 func ComputeContactGrowthCurveDYForRatio(plant *PlantAbstract, rotationRatio float64) (dx float64, dy float64, currentDX float64) {
+	if IsTubeVaseVariableVerticalThicknessActive(plant) {
+		t0 := TubeVaseRingVerticalThickness(plant, 0)
+		t1 := TubeVaseRingVerticalThickness(plant, 1)
+		return ComputeContactGrowthCurveDYBetweenThicknesses(plant, t0, t1, rotationRatio, true)
+	}
 	if plant == nil || plant.RhombusStuff == nil || plant.RhombusStuff.PlantCircumferenceShape == nil || plant.GrowthVectorShape == nil || plant.PerpendicularVectorGrid == nil || len(plant.PerpendicularVectorGrid.PerpendicularVectors) == 0 {
 		return 0, 0, 0
 	}
@@ -205,7 +210,13 @@ func ComputeStackHeightForRotationRatio(plant *PlantAbstract, rotationRatio floa
 	if stackHeight <= 0 {
 		return 0.0
 	}
-	_, baseDY, _ := ComputePartiallyGrowthCurveDYForRatio(plant, 0.0)
+	var baseDY float64
+	if IsTubeVaseVariableVerticalThicknessActive(plant) {
+		t0 := TubeVaseRingVerticalThickness(plant, 0)
+		_, baseDY, _ = ComputeContactGrowthCurveDYBetweenThicknesses(plant, t0, t0, 0.0, true)
+	} else {
+		_, baseDY, _ = ComputePartiallyGrowthCurveDYForRatio(plant, 0.0)
+	}
 	cumDY := baseDY
 
 	numSteps := stackHeight - 1
@@ -221,7 +232,7 @@ func ComputeStackHeightForRotationRatio(plant *PlantAbstract, rotationRatio floa
 			} else {
 				r_k = totalProgress - (kFloat - 1.0)
 			}
-			_, stepDY, _ := ComputePartiallyGrowthCurveDYForRatio(plant, r_k)
+			_, stepDY, _ := ComputePartiallyGrowthCurveDYForStep(plant, k-1, k, r_k)
 			cumDY += stepDY
 		}
 	}

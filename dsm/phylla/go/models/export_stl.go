@@ -558,6 +558,19 @@ func GenerateSTLWithPart(plant *PlantAbstract, part STLExportPart) string {
 			resampledBaseBottom := resampleCurveAtAnglesSTL(anglesBottom, bottomPoints, targetAngles, expectedDegrees)
 			resampledBaseTop := resampleCurveAtAnglesSTL(anglesTop, topPoints, targetAngles, expectedDegrees)
 
+			var perRingBottoms, perRingTops [][]vector3
+			if IsTubeVaseVariableVerticalThicknessActive(plant) {
+				_, _, perRingBottoms, perRingTops, _ = ComputeTubeVaseResampledRingCurves(plant)
+			}
+			getRingCurvesSTL := func(ringIdx int) ([]vector3, []vector3) {
+				if len(perRingBottoms) > 0 && len(perRingTops) > 0 {
+					bi := min(max(ringIdx, 0), len(perRingBottoms)-1)
+					ti := min(max(ringIdx, 0), len(perRingTops)-1)
+					return perRingBottoms[bi], perRingTops[ti]
+				}
+				return resampledBaseBottom, resampledBaseTop
+			}
+
 			h_horiz := relativeHorizontalRingsHeight * sideLength
 
 			if plant.PlantType == VaseTrapeze && plant.TubeVaseAbstract != nil {
@@ -606,7 +619,8 @@ func GenerateSTLWithPart(plant *PlantAbstract, part STLExportPart) string {
 				massiveBottom, massiveTop := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, 0.0)
 				writeRibbonLayerSTL(&sb, massiveBottom, massiveTop, 0.0, thickness, radialRepetitions)
 			} else if part == STLExportTopRing {
-				massiveBottom, massiveTop := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, 0.0)
+				topBot, topTop := getRingCurvesSTL(max(plant.StackHeight-1, 0))
+				massiveBottom, massiveTop := buildBaseRingSTL(topBot, topTop, radialRepetitions, 0.0)
 				writeRibbonLayerSTL(&sb, massiveBottom, massiveTop, 0.0, thickness, radialRepetitions)
 
 				if h_horiz > 0 && len(massiveTop) > 0 {
@@ -640,32 +654,43 @@ func GenerateSTLWithPart(plant *PlantAbstract, part STLExportPart) string {
 
 				if checkedDiagram != nil {
 					if !checkedDiagram.IsHiddenTorusStackShape {
-						var growthVectorX, growthVectorY float64
-						if plant.GrowthVectorShape != nil {
-							growthVectorX = plant.GrowthVectorShape.X
-							growthVectorY = plant.GrowthVectorShape.Y
-						}
-						var vx, vy float64
-						if plant.PerpendicularVectorGrid != nil && len(plant.PerpendicularVectorGrid.PerpendicularVectors) > 0 {
-							pGrid := plant.PerpendicularVectorGrid
-							vFirst := pGrid.PerpendicularVectors[0]
-							vx = vFirst.EndX - vFirst.StartX
-							vy = vFirst.EndY - vFirst.StartY
-							vLen := math.Hypot(vx, vy)
-							if vLen == 0 {
-								vLen = 1
-							}
-							vx, vy = vx/vLen, vy/vLen
-						}
-						verticalThickness := relativeVerticalThickness * sideLength
-						rotatedSeparation := relativeRotatedTorusSeparation * sideLength
-
 						var run []stlLayerConfig
-						for h := range stackHeight {
-							dx := float64(h)*growthVectorX + float64(h)*verticalThickness*vx
-							dy := float64(h)*growthVectorY + float64(h)*verticalThickness*vy + float64(h)*rotatedSeparation
-							thetaOffset := dx / globalR
-							run = append(run, stlLayerConfig{dx: dx, dy: dy, thetaOffset: thetaOffset})
+						if IsTubeVaseVariableVerticalThicknessActive(plant) {
+							var cumDX, cumDY float64
+							run = append(run, stlLayerConfig{dx: 0, dy: 0, thetaOffset: 0})
+							for h := 1; h < stackHeight; h++ {
+								stepDX, stepDY, _ := ComputePartiallyGrowthCurveDYForStep(plant, h-1, h, 1.0)
+								cumDX += stepDX
+								cumDY += stepDY
+								run = append(run, stlLayerConfig{dx: cumDX, dy: cumDY, thetaOffset: cumDX / globalR})
+							}
+						} else {
+							var growthVectorX, growthVectorY float64
+							if plant.GrowthVectorShape != nil {
+								growthVectorX = plant.GrowthVectorShape.X
+								growthVectorY = plant.GrowthVectorShape.Y
+							}
+							var vx, vy float64
+							if plant.PerpendicularVectorGrid != nil && len(plant.PerpendicularVectorGrid.PerpendicularVectors) > 0 {
+								pGrid := plant.PerpendicularVectorGrid
+								vFirst := pGrid.PerpendicularVectors[0]
+								vx = vFirst.EndX - vFirst.StartX
+								vy = vFirst.EndY - vFirst.StartY
+								vLen := math.Hypot(vx, vy)
+								if vLen == 0 {
+									vLen = 1
+								}
+								vx, vy = vx/vLen, vy/vLen
+							}
+							verticalThickness := relativeVerticalThickness * sideLength
+							rotatedSeparation := relativeRotatedTorusSeparation * sideLength
+
+							for h := range stackHeight {
+								dx := float64(h)*growthVectorX + float64(h)*verticalThickness*vx
+								dy := float64(h)*growthVectorY + float64(h)*verticalThickness*vy + float64(h)*rotatedSeparation
+								thetaOffset := dx / globalR
+								run = append(run, stlLayerConfig{dx: dx, dy: dy, thetaOffset: thetaOffset})
+							}
 						}
 						activeShapeRuns = append(activeShapeRuns, run)
 					}
@@ -710,7 +735,7 @@ func GenerateSTLWithPart(plant *PlantAbstract, part STLExportPart) string {
 								} else {
 									r_k = totalProgress - (kFloat - 1.0)
 								}
-								stepDX, stepDY, _ := ComputePartiallyGrowthCurveDYForRatio(plant, r_k)
+								stepDX, stepDY, _ := ComputePartiallyGrowthCurveDYForStep(plant, k-1, k, r_k)
 								cumDX += stepDX
 								cumDY += stepDY
 								dxs[k] = cumDX
@@ -754,7 +779,8 @@ func GenerateSTLWithPart(plant *PlantAbstract, part STLExportPart) string {
 						continue
 					}
 					for h, cfg := range run {
-						massiveBottom, massiveTop := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, cfg.thetaOffset)
+						ringBotH, ringTopH := getRingCurvesSTL(h)
+						massiveBottom, massiveTop := buildBaseRingSTL(ringBotH, ringTopH, radialRepetitions, cfg.thetaOffset)
 						writeRibbonLayerSTL(&sb, massiveBottom, massiveTop, cfg.dy, thickness, radialRepetitions)
 
 						if h_horiz > 0 && h == 0 && len(massiveBottom) > 0 {

@@ -28,6 +28,9 @@ func (stager *Stager) enforcePlantHasMirrorAbstract() (needCommit bool) {
 					Thickness:             0.085,
 					Scale:                 102.0,
 					UseDistinctPetalColor: true,
+					SupportAltitude:       0.14,
+					SupportBorderWidth:    0.18,
+					SupportBackThickness:  0.08,
 				}).Stage(mirrorStage)
 				plant.MirrorAbstract = ma
 				needCommit = true

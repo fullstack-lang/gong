@@ -364,6 +364,9 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Thickness = %f", mirrorabstractIdent, mirrorabstract.Thickness))
 			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", mirrorabstractIdent, mirrorabstract.Scale))
 			values.WriteString(fmt.Sprintf("\n\t%s.UseDistinctPetalColor = %t", mirrorabstractIdent, mirrorabstract.UseDistinctPetalColor))
+			values.WriteString(fmt.Sprintf("\n\t%s.SupportAltitude = %f", mirrorabstractIdent, mirrorabstract.SupportAltitude))
+			values.WriteString(fmt.Sprintf("\n\t%s.SupportBorderWidth = %f", mirrorabstractIdent, mirrorabstract.SupportBorderWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.SupportBackThickness = %f", mirrorabstractIdent, mirrorabstract.SupportBackThickness))
 		}
 	}
 
@@ -720,6 +723,9 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Thickness = %f", mirrorabstractIdent, mirrorabstract.Thickness))
 			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", mirrorabstractIdent, mirrorabstract.Scale))
 			values.WriteString(fmt.Sprintf("\n\t%s.UseDistinctPetalColor = %t", mirrorabstractIdent, mirrorabstract.UseDistinctPetalColor))
+			values.WriteString(fmt.Sprintf("\n\t%s.SupportAltitude = %f", mirrorabstractIdent, mirrorabstract.SupportAltitude))
+			values.WriteString(fmt.Sprintf("\n\t%s.SupportBorderWidth = %f", mirrorabstractIdent, mirrorabstract.SupportBorderWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.SupportBackThickness = %f", mirrorabstractIdent, mirrorabstract.SupportBackThickness))
 		}
 	}
 	validLocalStructs := map[string]bool{"MirrorAbstract": true}
@@ -853,6 +859,12 @@ func (mirrorabstract *MirrorAbstract) GongMarshallField(stage *Stage, fieldName 
 		res = __gong__marshallFloat(ident, "Scale", mirrorabstract.Scale)
 	case "UseDistinctPetalColor":
 		res = __gong__marshallBool(ident, "UseDistinctPetalColor", mirrorabstract.UseDistinctPetalColor)
+	case "SupportAltitude":
+		res = __gong__marshallFloat(ident, "SupportAltitude", mirrorabstract.SupportAltitude)
+	case "SupportBorderWidth":
+		res = __gong__marshallFloat(ident, "SupportBorderWidth", mirrorabstract.SupportBorderWidth)
+	case "SupportBackThickness":
+		res = __gong__marshallFloat(ident, "SupportBackThickness", mirrorabstract.SupportBackThickness)
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct MirrorAbstract", fieldName)
@@ -879,6 +891,9 @@ func (mirrorabstract *MirrorAbstract) GongMarshallAllFields(stage *Stage) (initR
 		initializerStatements.WriteString(mirrorabstract.GongMarshallField(stage, "Thickness"))
 		initializerStatements.WriteString(mirrorabstract.GongMarshallField(stage, "Scale"))
 		initializerStatements.WriteString(mirrorabstract.GongMarshallField(stage, "UseDistinctPetalColor"))
+		initializerStatements.WriteString(mirrorabstract.GongMarshallField(stage, "SupportAltitude"))
+		initializerStatements.WriteString(mirrorabstract.GongMarshallField(stage, "SupportBorderWidth"))
+		initializerStatements.WriteString(mirrorabstract.GongMarshallField(stage, "SupportBackThickness"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()

@@ -1257,6 +1257,11 @@ type MirrorPetals3DShape struct {
 }
 
 // gong:omit
+type MirrorSupport3DShape struct {
+	Name string
+}
+
+// gong:omit
 type TableInner3DShape struct {
 	Name string
 }

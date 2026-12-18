@@ -834,6 +834,8 @@ type Mirror3DDiagram_WOP struct {
 
 	IsHiddenMirrorPetals3DShape bool
 
+	IsHiddenMirrorSupport3DShape bool
+
 	IsHiddenTiledFloor3DShape bool
 
 	IsChecked bool
@@ -848,6 +850,7 @@ func (from *Mirror3DDiagram) GongCopyBasicFields(to *Mirror3DDiagram) {
 	to.Name = from.Name
 	to.IsHiddenMirrorCore3DShape = from.IsHiddenMirrorCore3DShape
 	to.IsHiddenMirrorPetals3DShape = from.IsHiddenMirrorPetals3DShape
+	to.IsHiddenMirrorSupport3DShape = from.IsHiddenMirrorSupport3DShape
 	to.IsHiddenTiledFloor3DShape = from.IsHiddenTiledFloor3DShape
 	to.IsChecked = from.IsChecked
 	to.ComputedPrefix = from.ComputedPrefix
@@ -872,6 +875,17 @@ type MirrorPetals3DShape_WOP struct {
 }
 
 func (from *MirrorPetals3DShape) GongCopyBasicFields(to *MirrorPetals3DShape) {
+	// insertion point
+	*to = *from
+}
+
+type MirrorSupport3DShape_WOP struct {
+	// insertion point
+
+	Name string
+}
+
+func (from *MirrorSupport3DShape) GongCopyBasicFields(to *MirrorSupport3DShape) {
 	// insertion point
 	*to = *from
 }
@@ -3394,6 +3408,12 @@ type TubeVaseAbstract_WOP struct {
 
 	RelativeVerticalThickness float64
 
+	HasVariableVerticalThickness bool
+
+	VerticalThicknessVariation float64
+
+	VerticalThicknessRandomSeed int
+
 	RelativeRadialThickness float64
 
 	RelativeCuttedStackFloorHeight float64
@@ -3492,6 +3512,9 @@ func (from *TubeVaseAbstract) GongCopyBasicFields(to *TubeVaseAbstract) {
 	to.FootRimHeight = from.FootRimHeight
 	to.FootRimWidth = from.FootRimWidth
 	to.RelativeVerticalThickness = from.RelativeVerticalThickness
+	to.HasVariableVerticalThickness = from.HasVariableVerticalThickness
+	to.VerticalThicknessVariation = from.VerticalThicknessVariation
+	to.VerticalThicknessRandomSeed = from.VerticalThicknessRandomSeed
 	to.RelativeRadialThickness = from.RelativeRadialThickness
 	to.RelativeCuttedStackFloorHeight = from.RelativeCuttedStackFloorHeight
 	to.RelativeRotatedTorusSeparation = from.RelativeRotatedTorusSeparation

@@ -465,6 +465,9 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Thickness = %f", mirrorabstractIdent, mirrorabstract.Thickness))
 			values.WriteString(fmt.Sprintf("\n\t%s.Scale = %f", mirrorabstractIdent, mirrorabstract.Scale))
 			values.WriteString(fmt.Sprintf("\n\t%s.UseDistinctPetalColor = %t", mirrorabstractIdent, mirrorabstract.UseDistinctPetalColor))
+			values.WriteString(fmt.Sprintf("\n\t%s.SupportAltitude = %f", mirrorabstractIdent, mirrorabstract.SupportAltitude))
+			values.WriteString(fmt.Sprintf("\n\t%s.SupportBorderWidth = %f", mirrorabstractIdent, mirrorabstract.SupportBorderWidth))
+			values.WriteString(fmt.Sprintf("\n\t%s.SupportBackThickness = %f", mirrorabstractIdent, mirrorabstract.SupportBackThickness))
 		}
 	}
 	if stage.MusicStage != nil {
@@ -926,6 +929,7 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorCore3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorCore3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorPetals3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorPetals3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorSupport3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorSupport3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenTiledFloor3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", mirror3ddiagramIdent, mirror3ddiagram.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.ComputedPrefix)))
@@ -1915,6 +1919,9 @@ func (stage *Stage) MarshallToString(args ...string) (res string, err error) {
 			values.WriteString(fmt.Sprintf("\n\t%s.FootRimHeight = %f", tubevaseabstractIdent, tubevaseabstract.FootRimHeight))
 			values.WriteString(fmt.Sprintf("\n\t%s.FootRimWidth = %f", tubevaseabstractIdent, tubevaseabstract.FootRimWidth))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeVerticalThickness = %f", tubevaseabstractIdent, tubevaseabstract.RelativeVerticalThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasVariableVerticalThickness = %t", tubevaseabstractIdent, tubevaseabstract.HasVariableVerticalThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.VerticalThicknessVariation = %f", tubevaseabstractIdent, tubevaseabstract.VerticalThicknessVariation))
+			values.WriteString(fmt.Sprintf("\n\t%s.VerticalThicknessRandomSeed = %d", tubevaseabstractIdent, tubevaseabstract.VerticalThicknessRandomSeed))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeRadialThickness = %f", tubevaseabstractIdent, tubevaseabstract.RelativeRadialThickness))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeCuttedStackFloorHeight = %f", tubevaseabstractIdent, tubevaseabstract.RelativeCuttedStackFloorHeight))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeRotatedTorusSeparation = %f", tubevaseabstractIdent, tubevaseabstract.RelativeRotatedTorusSeparation))
@@ -3196,6 +3203,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.Name = %s", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.Name)))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorCore3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorCore3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorPetals3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorPetals3DShape))
+			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenMirrorSupport3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenMirrorSupport3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsHiddenTiledFloor3DShape = %t", mirror3ddiagramIdent, mirror3ddiagram.IsHiddenTiledFloor3DShape))
 			values.WriteString(fmt.Sprintf("\n\t%s.IsChecked = %t", mirror3ddiagramIdent, mirror3ddiagram.IsChecked))
 			values.WriteString(fmt.Sprintf("\n\t%s.ComputedPrefix = %s", mirror3ddiagramIdent, __gong__toRawStringLiteral(mirror3ddiagram.ComputedPrefix)))
@@ -4278,6 +4286,9 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 			values.WriteString(fmt.Sprintf("\n\t%s.FootRimHeight = %f", tubevaseabstractIdent, tubevaseabstract.FootRimHeight))
 			values.WriteString(fmt.Sprintf("\n\t%s.FootRimWidth = %f", tubevaseabstractIdent, tubevaseabstract.FootRimWidth))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeVerticalThickness = %f", tubevaseabstractIdent, tubevaseabstract.RelativeVerticalThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.HasVariableVerticalThickness = %t", tubevaseabstractIdent, tubevaseabstract.HasVariableVerticalThickness))
+			values.WriteString(fmt.Sprintf("\n\t%s.VerticalThicknessVariation = %f", tubevaseabstractIdent, tubevaseabstract.VerticalThicknessVariation))
+			values.WriteString(fmt.Sprintf("\n\t%s.VerticalThicknessRandomSeed = %d", tubevaseabstractIdent, tubevaseabstract.VerticalThicknessRandomSeed))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeRadialThickness = %f", tubevaseabstractIdent, tubevaseabstract.RelativeRadialThickness))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeCuttedStackFloorHeight = %f", tubevaseabstractIdent, tubevaseabstract.RelativeCuttedStackFloorHeight))
 			values.WriteString(fmt.Sprintf("\n\t%s.RelativeRotatedTorusSeparation = %f", tubevaseabstractIdent, tubevaseabstract.RelativeRotatedTorusSeparation))
@@ -5470,6 +5481,8 @@ func (mirror3ddiagram *Mirror3DDiagram) GongMarshallField(stage *Stage, fieldNam
 		res = __gong__marshallBool(ident, "IsHiddenMirrorCore3DShape", mirror3ddiagram.IsHiddenMirrorCore3DShape)
 	case "IsHiddenMirrorPetals3DShape":
 		res = __gong__marshallBool(ident, "IsHiddenMirrorPetals3DShape", mirror3ddiagram.IsHiddenMirrorPetals3DShape)
+	case "IsHiddenMirrorSupport3DShape":
+		res = __gong__marshallBool(ident, "IsHiddenMirrorSupport3DShape", mirror3ddiagram.IsHiddenMirrorSupport3DShape)
 	case "IsHiddenTiledFloor3DShape":
 		res = __gong__marshallBool(ident, "IsHiddenTiledFloor3DShape", mirror3ddiagram.IsHiddenTiledFloor3DShape)
 	case "IsChecked":
@@ -5513,6 +5526,19 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongMarshallField(stage *Stage, 
 
 	default:
 		log.Panicf("Unknown field %s for Gongstruct MirrorPetals3DShape", fieldName)
+	}
+	return
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongMarshallField(stage *Stage, fieldName string) (res string) {
+	ident := mirrorsupport3dshape.GongGetIdentifier(stage)
+	_ = ident
+	switch fieldName {
+	case "Name":
+		res = __gong__marshallString(ident, "Name", mirrorsupport3dshape.Name)
+
+	default:
+		log.Panicf("Unknown field %s for Gongstruct MirrorSupport3DShape", fieldName)
 	}
 	return
 }
@@ -8382,6 +8408,12 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallField(stage *Stage, fieldN
 		res = __gong__marshallFloat(ident, "FootRimWidth", tubevaseabstract.FootRimWidth)
 	case "RelativeVerticalThickness":
 		res = __gong__marshallFloat(ident, "RelativeVerticalThickness", tubevaseabstract.RelativeVerticalThickness)
+	case "HasVariableVerticalThickness":
+		res = __gong__marshallBool(ident, "HasVariableVerticalThickness", tubevaseabstract.HasVariableVerticalThickness)
+	case "VerticalThicknessVariation":
+		res = __gong__marshallFloat(ident, "VerticalThicknessVariation", tubevaseabstract.VerticalThicknessVariation)
+	case "VerticalThicknessRandomSeed":
+		res = __gong__marshallInt(ident, "VerticalThicknessRandomSeed", tubevaseabstract.VerticalThicknessRandomSeed)
 	case "RelativeRadialThickness":
 		res = __gong__marshallFloat(ident, "RelativeRadialThickness", tubevaseabstract.RelativeRadialThickness)
 	case "RelativeCuttedStackFloorHeight":
@@ -9312,6 +9344,7 @@ func (mirror3ddiagram *Mirror3DDiagram) GongMarshallAllFields(stage *Stage) (ini
 		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "Name"))
 		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "IsHiddenMirrorCore3DShape"))
 		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "IsHiddenMirrorPetals3DShape"))
+		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "IsHiddenMirrorSupport3DShape"))
 		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
 		pointersInitializesStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "Rendered3DShape"))
 		initializerStatements.WriteString(mirror3ddiagram.GongMarshallField(stage, "IsChecked"))
@@ -9339,6 +9372,17 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongMarshallAllFields(stage *Sta
 	var pointersInitializesStatements strings.Builder
 	{ // Insertion point for basic fields value assignment
 		initializerStatements.WriteString(mirrorpetals3dshape.GongMarshallField(stage, "Name"))
+	}
+	initRes = initializerStatements.String()
+	ptrRes = pointersInitializesStatements.String()
+	return
+}
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongMarshallAllFields(stage *Stage) (initRes string, ptrRes string) {
+
+	var initializerStatements strings.Builder
+	var pointersInitializesStatements strings.Builder
+	{ // Insertion point for basic fields value assignment
+		initializerStatements.WriteString(mirrorsupport3dshape.GongMarshallField(stage, "Name"))
 	}
 	initRes = initializerStatements.String()
 	ptrRes = pointersInitializesStatements.String()
@@ -11203,6 +11247,9 @@ func (tubevaseabstract *TubeVaseAbstract) GongMarshallAllFields(stage *Stage) (i
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "FootRimHeight"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "FootRimWidth"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeVerticalThickness"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "HasVariableVerticalThickness"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "VerticalThicknessVariation"))
+		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "VerticalThicknessRandomSeed"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeRadialThickness"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeCuttedStackFloorHeight"))
 		initializerStatements.WriteString(tubevaseabstract.GongMarshallField(stage, "RelativeRotatedTorusSeparation"))

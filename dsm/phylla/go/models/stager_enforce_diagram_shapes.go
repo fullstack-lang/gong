@@ -92,6 +92,7 @@ func (stager *Stager) enforceDiagramShapes() bool {
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.Rendered3DShape, "Rendered3DShape", func() *Rendered3DShape { return new(Rendered3DShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.MirrorCore3DShape, "MirrorCore3DShape", func() *MirrorCore3DShape { return new(MirrorCore3DShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.MirrorPetals3DShape, "MirrorPetals3DShape", func() *MirrorPetals3DShape { return new(MirrorPetals3DShape) }) || modified
+		modified = ensureDiagramShape(stager, diagram.Name, &diagram.MirrorSupport3DShape, "MirrorSupport3DShape", func() *MirrorSupport3DShape { return new(MirrorSupport3DShape) }) || modified
 		modified = ensureDiagramShape(stager, diagram.Name, &diagram.TiledFloor3DShape, "TiledFloor3DShape", func() *TiledFloor3DShape { return new(TiledFloor3DShape) }) || modified
 	}
 

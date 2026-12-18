@@ -163,6 +163,15 @@ func (mirrorabstract *MirrorAbstract) GongDiff(stage *Stage, mirrorabstractOther
 	if mirrorabstract.UseDistinctPetalColor != mirrorabstractOther.UseDistinctPetalColor {
 		diffs = append(diffs, mirrorabstract.GongMarshallField(stage, "UseDistinctPetalColor"))
 	}
+	if mirrorabstract.SupportAltitude != mirrorabstractOther.SupportAltitude {
+		diffs = append(diffs, mirrorabstract.GongMarshallField(stage, "SupportAltitude"))
+	}
+	if mirrorabstract.SupportBorderWidth != mirrorabstractOther.SupportBorderWidth {
+		diffs = append(diffs, mirrorabstract.GongMarshallField(stage, "SupportBorderWidth"))
+	}
+	if mirrorabstract.SupportBackThickness != mirrorabstractOther.SupportBackThickness {
+		diffs = append(diffs, mirrorabstract.GongMarshallField(stage, "SupportBackThickness"))
+	}
 
 	return
 }

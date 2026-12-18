@@ -396,7 +396,7 @@ func (u *ThreeJSStageUpdater) generateRibbonMesh(
 				r_h1 = rotRatio
 			}
 
-			_, dyStep, currentDXStep := models.ComputePartiallyGrowthCurveDYForRatio(plant, r_h1)
+			_, dyStep, currentDXStep := models.ComputePartiallyGrowthCurveDYForStep(plant, h, h+1, r_h1)
 			pxx = baseShape.BottomStartX + currentDXStep + trajOffsetX
 			pxy = baseShape.BottomStartY + dyStep + trajOffsetY
 		}

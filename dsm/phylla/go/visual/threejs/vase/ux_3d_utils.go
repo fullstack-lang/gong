@@ -203,7 +203,7 @@ func (u *ThreeJSStageUpdater) addFloorTiles(stager *models.Stager, floorMinY flo
 	} else {
 		thickness := 0.0
 		if plant.PlantType.IsCylindricalRingStack() && plant.TubeVaseAbstract != nil {
-			thickness = plant.TubeVaseAbstract.RelativeVerticalThickness * plant.RhombusSideLength
+			thickness = models.TubeVaseRingVerticalThickness(plant, 0)
 		}
 		if thickness == 0 {
 			thickness = 5.0

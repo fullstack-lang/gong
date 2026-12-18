@@ -210,6 +210,61 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 	resampledBaseBottom := u.resampleCurveAtAngles(stager, anglesBottom, bottomPoints, targetAngles, "Base Bottom", expectedDegrees)
 	resampledBaseTop := u.resampleCurveAtAngles(stager, anglesTop, topPoints, targetAngles, "Base Top", expectedDegrees)
 
+	var cachedRingBottoms, cachedRingTops []*threejs.Curve
+	getRingResampledCurves := func(ringIdx int) (*threejs.Curve, *threejs.Curve) {
+		if ringIdx <= 0 || !models.IsTubeVaseVariableVerticalThicknessActive(plant) || plant.PerpendicularVectorGrid == nil {
+			return resampledBaseBottom, resampledBaseTop
+		}
+		needLen := max(stackHeight, ringIdx+1)
+		if len(cachedRingBottoms) < needLen {
+			oldLen := len(cachedRingBottoms)
+			nextBots := make([]*threejs.Curve, needLen)
+			nextTops := make([]*threejs.Curve, needLen)
+			copy(nextBots, cachedRingBottoms)
+			copy(nextTops, cachedRingTops)
+			if oldLen == 0 {
+				nextBots[0] = resampledBaseBottom
+				nextTops[0] = resampledBaseTop
+				oldLen = 1
+			}
+			for hIdx := oldLen; hIdx < needLen; hIdx++ {
+				botS, botE, topS, topE := models.ComputeTubeVaseHalfwayArcsForThickness(
+					plant.PerpendicularVectorGrid,
+					models.TubeVaseRingVerticalThickness(plant, hIdx),
+				)
+				if len(botS) == 0 || len(topS) == 0 {
+					nextBots[hIdx] = resampledBaseBottom
+					nextTops[hIdx] = resampledBaseTop
+					continue
+				}
+				cBot := (&threejs.Curve{Name: fmt.Sprintf("Torus Continuous Curve Base h%d", hIdx)}).Stage(threejsStage)
+				cTop := (&threejs.Curve{Name: fmt.Sprintf("Torus Continuous Curve Top h%d", hIdx)}).Stage(threejsStage)
+				for i := range botS {
+					sa := botS[i]
+					u.appendArcPoints(stager, cBot, sa.StartX, sa.StartY, sa.EndX, sa.EndY, sa.RadiusX, !sa.SweepFlag, sa.LargeArcFlag, globalR, &floorMinY)
+					if i < len(botE) {
+						ea := botE[i]
+						u.appendArcPoints(stager, cBot, ea.StartX, ea.StartY, ea.EndX, ea.EndY, ea.RadiusX, !ea.SweepFlag, ea.LargeArcFlag, globalR, &floorMinY)
+					}
+				}
+				for i := range topS {
+					tsa := topS[i]
+					u.appendArcPoints(stager, cTop, tsa.StartX, tsa.StartY, tsa.EndX, tsa.EndY, tsa.RadiusX, !tsa.SweepFlag, tsa.LargeArcFlag, globalR, &floorMinY)
+					if i < len(topE) {
+						ea := topE[i]
+						u.appendArcPoints(stager, cTop, ea.StartX, ea.StartY, ea.EndX, ea.EndY, ea.RadiusX, !ea.SweepFlag, ea.LargeArcFlag, globalR, &floorMinY)
+					}
+				}
+				_, angBotH, ptsBotH, angTopH, ptsTopH := u.getTargetAngles(cBot, cTop, 0.5, radialRepetitions)
+				nextBots[hIdx] = u.resampleCurveAtAngles(stager, angBotH, ptsBotH, targetAngles, fmt.Sprintf("Base Bottom h%d", hIdx), expectedDegrees)
+				nextTops[hIdx] = u.resampleCurveAtAngles(stager, angTopH, ptsTopH, targetAngles, fmt.Sprintf("Base Top h%d", hIdx), expectedDegrees)
+			}
+			cachedRingBottoms = nextBots
+			cachedRingTops = nextTops
+		}
+		return cachedRingBottoms[ringIdx], cachedRingTops[ringIdx]
+	}
+
 	var trapezeUnrotatedStepDY, trapezeRotatedStepDX, trapezeRotatedStepDY float64
 	var hasTrapezeConstantThickness bool
 	if plant.PlantType == models.VaseTrapeze && len(resampledBaseBottom.Points) == len(targetAngles) && len(resampledBaseTop.Points) == len(targetAngles) {
@@ -238,6 +293,18 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 	if !checkedDiagram.IsHiddenTorusStackShape {
 		if plant.PlantType == models.VaseTrapeze {
 			trapezeBottomCurve, trapezeTopCurve = u.generateLayerWithModulo(stager, 0, 1, 0, 0, 0, "Trapeze 3D Ribbon", plant, checkedDiagram, resampledBaseBottom, resampledBaseTop, thickness, globalR, canvas)
+		} else if models.IsTubeVaseVariableVerticalThicknessActive(plant) {
+			var cumDX, cumDY float64
+			for h := range stackHeight {
+				if h > 0 {
+					stepDX, stepDY, _ := models.ComputePartiallyGrowthCurveDYForStep(plant, h-1, h, 1.0)
+					cumDX += stepDX
+					cumDY += stepDY
+				}
+				thetaOffset := cumDX / globalR
+				resBotH, resTopH := getRingResampledCurves(h)
+				u.generateLayerWithModulo(stager, h, stackHeight, cumDX, cumDY, thetaOffset, "Torus Continuous", plant, checkedDiagram, resBotH, resTopH, thickness, globalR, canvas)
+			}
 		} else {
 			var growthVectorX, growthVectorY float64
 			if plant.GrowthVectorShape != nil {
@@ -2042,7 +2109,8 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 			dy := float64(h) * relativeCuttedStackFloorHeight * sideLength
 			thetaOffset := 0.0
 
-			u.generateLayerWithModulo(stager, h, stackHeight, dx, dy, thetaOffset, "Vertical Torus Continuous", plant, checkedDiagram, resampledBaseBottom, resampledBaseTop, thickness, globalR, canvas)
+			resBotH, resTopH := getRingResampledCurves(h)
+			u.generateLayerWithModulo(stager, h, stackHeight, dx, dy, thetaOffset, "Vertical Torus Continuous", plant, checkedDiagram, resBotH, resTopH, thickness, globalR, canvas)
 		}
 	}
 
@@ -2054,7 +2122,8 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 		// but here the dy from ComputePartiallyGrowthCurveDY ALREADY includes the Y-shift
 		// required to perfectly rest on the first ribbon (h=0).
 
-		u.generateLayerWithModulo(stager, 1, 2, dx, dy, thetaOffset, "Partially Rotated Torus", plant, checkedDiagram, resampledBaseBottom, resampledBaseTop, thickness, globalR, canvas)
+		resBot1, resTop1 := getRingResampledCurves(1)
+		u.generateLayerWithModulo(stager, 1, 2, dx, dy, thetaOffset, "Partially Rotated Torus", plant, checkedDiagram, resBot1, resTop1, thickness, globalR, canvas)
 	}
 
 	if !checkedDiagram.IsHiddenStackOfPartiallyRotatedTorusShape && stackHeight > 0 && plant.PlantType != models.VaseTrapeze {
@@ -2077,7 +2146,7 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 				} else {
 					r_k = totalProgress - (kFloat - 1.0)
 				}
-				stepDX, stepDY, _ := models.ComputePartiallyGrowthCurveDYForRatio(plant, r_k)
+				stepDX, stepDY, _ := models.ComputePartiallyGrowthCurveDYForStep(plant, k-1, k, r_k)
 				cumDX += stepDX
 				cumDY += stepDY
 				dxs[k] = cumDX
@@ -2090,7 +2159,8 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 			dy := dys[h]
 			thetaOffset := dx / globalR
 
-			u.generateLayerWithModulo(stager, h, stackHeight, dx, dy, thetaOffset, "Stack Of Partially Rotated Torus", plant, checkedDiagram, resampledBaseBottom, resampledBaseTop, thickness, globalR, canvas)
+			resBotH, resTopH := getRingResampledCurves(h)
+			u.generateLayerWithModulo(stager, h, stackHeight, dx, dy, thetaOffset, "Stack Of Partially Rotated Torus", plant, checkedDiagram, resBotH, resTopH, thickness, globalR, canvas)
 		}
 	}
 
@@ -2125,7 +2195,7 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 				} else {
 					r_k = totalProgress - (kFloat - 1.0)
 				}
-				stepDX, stepDY, _ := models.ComputePartiallyGrowthCurveDYForRatio(plant, r_k)
+				stepDX, stepDY, _ := models.ComputePartiallyGrowthCurveDYForStep(plant, k-1, k, r_k)
 				cumDX += stepDX
 				cumDY += stepDY
 				dxs3D[k] = cumDX
@@ -2202,7 +2272,7 @@ func (u *ThreeJSStageUpdater) ux_3d_plant_diagram(stager *models.Stager) {
 						vF_BL, vF_BR, vF_TR, vF_TL, vB_BL, vB_BR, vB_TR, vB_TL, color,
 					))
 
-					verticalThickness := relativeVerticalThickness * sideLength
+					verticalThickness := models.TubeVaseRingVerticalThickness(plant, max(h-1, 0))
 					append_y_top := vk_y_bottom
 					append_y_bottom := vk_y_bottom - verticalThickness
 

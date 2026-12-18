@@ -10,6 +10,9 @@ type Mirror3DDiagram struct {
 	IsHiddenMirrorPetals3DShape bool
 	MirrorPetals3DShape         *MirrorPetals3DShape
 
+	IsHiddenMirrorSupport3DShape bool
+	MirrorSupport3DShape         *MirrorSupport3DShape
+
 	IsHiddenTiledFloor3DShape bool
 	TiledFloor3DShape         *TiledFloor3DShape
 

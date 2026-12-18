@@ -3,6 +3,8 @@ package models
 const (
 	DefaultTubeVaseVoidLampIntensity               = 1.0
 	DefaultTubeVaseVoidLampDiameter                = 1.22
+	DefaultTubeVaseVerticalThicknessVariation      = 0.50
+	DefaultTubeVaseVerticalThicknessRandomSeed     = 42
 	DefaultTelescopicStoolLinkCrossSectionDiameter = 3.5  // mm
 	DefaultTelescopicStoolLinkHoleClearance        = 0.8  // mm
 	DefaultTelescopicStoolLinkSnapTolerance        = 0.25 // mm
@@ -112,6 +114,19 @@ type TubeVaseAbstract struct {
 	// RelativeVerticalThickness of the growth curve. when growth curve are stacked, each is separate from the next
 	// the vertical thickness is RelativeVerticalThickness x RhombusSideLength
 	RelativeVerticalThickness float64
+
+	// HasVariableVerticalThickness when true assigns each stacked ring h its own
+	// deterministic pseudo-random vertical thickness around RelativeVerticalThickness
+	// (used for Suspension luminaires to break visual regularity).
+	HasVariableVerticalThickness bool
+
+	// VerticalThicknessVariation in [0.0, 1.0] is the relative variation amplitude around
+	// RelativeVerticalThickness when HasVariableVerticalThickness is true.
+	VerticalThicknessVariation float64
+
+	// VerticalThicknessRandomSeed (1..100, default 42) is the deterministic seed for
+	// per-ring vertical thickness generation when HasVariableVerticalThickness is true.
+	VerticalThicknessRandomSeed int
 
 	// thickness allong the radius
 	// radial with of the solid torus is RelativeRadialThickness x RhombusSideLength

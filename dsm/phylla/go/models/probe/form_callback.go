@@ -277,6 +277,8 @@ func saveStageSet_Mirror3DDiagram_Stage(
 			FormDivBasicFieldToField(&inst.IsHiddenMirrorCore3DShape, formDiv)
 		case "IsHiddenMirrorPetals3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenMirrorPetals3DShape, formDiv)
+		case "IsHiddenMirrorSupport3DShape":
+			FormDivBasicFieldToField(&inst.IsHiddenMirrorSupport3DShape, formDiv)
 		case "IsHiddenTiledFloor3DShape":
 			FormDivBasicFieldToField(&inst.IsHiddenTiledFloor3DShape, formDiv)
 		case "Rendered3DShape":
@@ -971,6 +973,12 @@ func saveStageSet_TubeVaseAbstract_Stage(
 			FormDivBasicFieldToField(&inst.FootRimWidth, formDiv)
 		case "RelativeVerticalThickness":
 			FormDivBasicFieldToField(&inst.RelativeVerticalThickness, formDiv)
+		case "HasVariableVerticalThickness":
+			FormDivBasicFieldToField(&inst.HasVariableVerticalThickness, formDiv)
+		case "VerticalThicknessVariation":
+			FormDivBasicFieldToField(&inst.VerticalThicknessVariation, formDiv)
+		case "VerticalThicknessRandomSeed":
+			FormDivBasicFieldToField(&inst.VerticalThicknessRandomSeed, formDiv)
 		case "RelativeRadialThickness":
 			FormDivBasicFieldToField(&inst.RelativeRadialThickness, formDiv)
 		case "RelativeCuttedStackFloorHeight":
@@ -1348,6 +1356,12 @@ func saveStageSet_MirrorAbstract_MirrorStage(
 			FormDivBasicFieldToField(&inst.Scale, formDiv)
 		case "UseDistinctPetalColor":
 			FormDivBasicFieldToField(&inst.UseDistinctPetalColor, formDiv)
+		case "SupportAltitude":
+			FormDivBasicFieldToField(&inst.SupportAltitude, formDiv)
+		case "SupportBorderWidth":
+			FormDivBasicFieldToField(&inst.SupportBorderWidth, formDiv)
+		case "SupportBackThickness":
+			FormDivBasicFieldToField(&inst.SupportBackThickness, formDiv)
 		}
 	}
 }

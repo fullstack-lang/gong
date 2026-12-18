@@ -56,34 +56,67 @@ func enforcePartiallyGrowthCurve2DRibbonHasShapes(
 	var expectedStart []expectedStartShape
 	var expectedEnd []expectedStartShape
 
-	for i := range expectedLen {
-		b := baseRibbonStack.StackGrowthCurve2DRibbonStartShapes[i]
-		expectedStart = append(expectedStart, expectedStartShape{
-			name:         fmt.Sprintf("%s-start-%d", ribbon.Name, i),
-			bottomStartX: b.BottomStartX + currentDX, bottomStartY: b.BottomStartY + dy,
-			bottomEndX: b.BottomEndX + currentDX, bottomEndY: b.BottomEndY + dy,
-			bottomRadiusX: b.BottomRadiusX, bottomRadiusY: b.BottomRadiusY,
-			bottomXAxisRotation: b.BottomXAxisRotation, bottomLargeArcFlag: b.BottomLargeArcFlag, bottomSweepFlag: b.BottomSweepFlag,
+	if IsTubeVaseVariableVerticalThicknessActive(plant) {
+		botStart1, botEnd1, topStart1, topEnd1 := ComputeTubeVaseHalfwayArcsForThickness(plant.PerpendicularVectorGrid, TubeVaseRingVerticalThickness(plant, 1))
+		if len(botStart1) != expectedLen || len(botEnd1) != expectedLen || len(topStart1) != expectedLen || len(topEnd1) != expectedLen {
+			return false
+		}
+		for i := range expectedLen {
+			bs, ts := botStart1[i], topStart1[i]
+			expectedStart = append(expectedStart, expectedStartShape{
+				name:         fmt.Sprintf("%s-start-%d", ribbon.Name, i),
+				bottomStartX: bs.StartX + currentDX, bottomStartY: bs.StartY + dy,
+				bottomEndX: bs.EndX + currentDX, bottomEndY: bs.EndY + dy,
+				bottomRadiusX: bs.RadiusX, bottomRadiusY: bs.RadiusY,
+				bottomXAxisRotation: bs.XAxisRotation, bottomLargeArcFlag: bs.LargeArcFlag, bottomSweepFlag: bs.SweepFlag,
+				topStartX: ts.StartX + currentDX, topStartY: ts.StartY + dy,
+				topEndX: ts.EndX + currentDX, topEndY: ts.EndY + dy,
+				topRadiusX: ts.RadiusX, topRadiusY: ts.RadiusY,
+				topXAxisRotation: ts.XAxisRotation, topLargeArcFlag: ts.LargeArcFlag, topSweepFlag: ts.SweepFlag,
+			})
+			be, te := botEnd1[i], topEnd1[i]
+			expectedEnd = append(expectedEnd, expectedStartShape{
+				name:         fmt.Sprintf("%s-end-%d", ribbon.Name, i),
+				bottomStartX: be.StartX + currentDX, bottomStartY: be.StartY + dy,
+				bottomEndX: be.EndX + currentDX, bottomEndY: be.EndY + dy,
+				bottomRadiusX: be.RadiusX, bottomRadiusY: be.RadiusY,
+				bottomXAxisRotation: be.XAxisRotation, bottomLargeArcFlag: be.LargeArcFlag, bottomSweepFlag: be.SweepFlag,
+				topStartX: te.StartX + currentDX, topStartY: te.StartY + dy,
+				topEndX: te.EndX + currentDX, topEndY: te.EndY + dy,
+				topRadiusX: te.RadiusX, topRadiusY: te.RadiusY,
+				topXAxisRotation: te.XAxisRotation, topLargeArcFlag: te.LargeArcFlag, topSweepFlag: te.SweepFlag,
+			})
+		}
+	} else {
+		for i := range expectedLen {
+			b := baseRibbonStack.StackGrowthCurve2DRibbonStartShapes[i]
+			expectedStart = append(expectedStart, expectedStartShape{
+				name:         fmt.Sprintf("%s-start-%d", ribbon.Name, i),
+				bottomStartX: b.BottomStartX + currentDX, bottomStartY: b.BottomStartY + dy,
+				bottomEndX: b.BottomEndX + currentDX, bottomEndY: b.BottomEndY + dy,
+				bottomRadiusX: b.BottomRadiusX, bottomRadiusY: b.BottomRadiusY,
+				bottomXAxisRotation: b.BottomXAxisRotation, bottomLargeArcFlag: b.BottomLargeArcFlag, bottomSweepFlag: b.BottomSweepFlag,
 
-			topStartX: b.TopStartX + currentDX, topStartY: b.TopStartY + dy,
-			topEndX: b.TopEndX + currentDX, topEndY: b.TopEndY + dy,
-			topRadiusX: b.TopRadiusX, topRadiusY: b.TopRadiusY,
-			topXAxisRotation: b.TopXAxisRotation, topLargeArcFlag: b.TopLargeArcFlag, topSweepFlag: b.TopSweepFlag,
-		})
+				topStartX: b.TopStartX + currentDX, topStartY: b.TopStartY + dy,
+				topEndX: b.TopEndX + currentDX, topEndY: b.TopEndY + dy,
+				topRadiusX: b.TopRadiusX, topRadiusY: b.TopRadiusY,
+				topXAxisRotation: b.TopXAxisRotation, topLargeArcFlag: b.TopLargeArcFlag, topSweepFlag: b.TopSweepFlag,
+			})
 
-		e := baseRibbonStack.StackGrowthCurve2DRibbonEndShapes[i]
-		expectedEnd = append(expectedEnd, expectedStartShape{
-			name:         fmt.Sprintf("%s-end-%d", ribbon.Name, i),
-			bottomStartX: e.BottomStartX + currentDX, bottomStartY: e.BottomStartY + dy,
-			bottomEndX: e.BottomEndX + currentDX, bottomEndY: e.BottomEndY + dy,
-			bottomRadiusX: e.BottomRadiusX, bottomRadiusY: e.BottomRadiusY,
-			bottomXAxisRotation: e.BottomXAxisRotation, bottomLargeArcFlag: e.BottomLargeArcFlag, bottomSweepFlag: e.BottomSweepFlag,
+			e := baseRibbonStack.StackGrowthCurve2DRibbonEndShapes[i]
+			expectedEnd = append(expectedEnd, expectedStartShape{
+				name:         fmt.Sprintf("%s-end-%d", ribbon.Name, i),
+				bottomStartX: e.BottomStartX + currentDX, bottomStartY: e.BottomStartY + dy,
+				bottomEndX: e.BottomEndX + currentDX, bottomEndY: e.BottomEndY + dy,
+				bottomRadiusX: e.BottomRadiusX, bottomRadiusY: e.BottomRadiusY,
+				bottomXAxisRotation: e.BottomXAxisRotation, bottomLargeArcFlag: e.BottomLargeArcFlag, bottomSweepFlag: e.BottomSweepFlag,
 
-			topStartX: e.TopStartX + currentDX, topStartY: e.TopStartY + dy,
-			topEndX: e.TopEndX + currentDX, topEndY: e.TopEndY + dy,
-			topRadiusX: e.TopRadiusX, topRadiusY: e.TopRadiusY,
-			topXAxisRotation: e.TopXAxisRotation, topLargeArcFlag: e.TopLargeArcFlag, topSweepFlag: e.TopSweepFlag,
-		})
+				topStartX: e.TopStartX + currentDX, topStartY: e.TopStartY + dy,
+				topEndX: e.TopEndX + currentDX, topEndY: e.TopEndY + dy,
+				topRadiusX: e.TopRadiusX, topRadiusY: e.TopRadiusY,
+				topXAxisRotation: e.TopXAxisRotation, topLargeArcFlag: e.TopLargeArcFlag, topSweepFlag: e.TopSweepFlag,
+			})
+		}
 	}
 
 	if len(ribbon.PartiallyGrowthCurve2DRibbonStartShapes) != len(expectedStart) {
@@ -123,8 +156,10 @@ func enforcePartiallyGrowthCurve2DRibbonHasShapes(
 			if b.Name != exp.name ||
 				b.BottomStartX != exp.bottomStartX || b.BottomStartY != exp.bottomStartY ||
 				b.BottomEndX != exp.bottomEndX || b.BottomEndY != exp.bottomEndY ||
+				b.BottomRadiusX != exp.bottomRadiusX || b.BottomSweepFlag != exp.bottomSweepFlag ||
 				b.TopStartX != exp.topStartX || b.TopStartY != exp.topStartY ||
-				b.TopEndX != exp.topEndX || b.TopEndY != exp.topEndY {
+				b.TopEndX != exp.topEndX || b.TopEndY != exp.topEndY ||
+				b.TopRadiusX != exp.topRadiusX || b.TopSweepFlag != exp.topSweepFlag {
 
 				b.Name = exp.name
 				b.BottomStartX = exp.bottomStartX
@@ -188,8 +223,10 @@ func enforcePartiallyGrowthCurve2DRibbonHasShapes(
 			if b.Name != exp.name ||
 				b.BottomStartX != exp.bottomStartX || b.BottomStartY != exp.bottomStartY ||
 				b.BottomEndX != exp.bottomEndX || b.BottomEndY != exp.bottomEndY ||
+				b.BottomRadiusX != exp.bottomRadiusX || b.BottomSweepFlag != exp.bottomSweepFlag ||
 				b.TopStartX != exp.topStartX || b.TopStartY != exp.topStartY ||
-				b.TopEndX != exp.topEndX || b.TopEndY != exp.topEndY {
+				b.TopEndX != exp.topEndX || b.TopEndY != exp.topEndY ||
+				b.TopRadiusX != exp.topRadiusX || b.TopSweepFlag != exp.topSweepFlag {
 
 				b.Name = exp.name
 				b.BottomStartX = exp.bottomStartX
@@ -276,34 +313,67 @@ func enforceShiftedLeftPartiallyGrowthCurve2DRibbonHasShapes(
 	var expectedStart []expectedStartShape
 	var expectedEnd []expectedStartShape
 
-	for i := range expectedLen {
-		b := baseRibbonStack.StackGrowthCurve2DRibbonStartShapes[i]
-		expectedStart = append(expectedStart, expectedStartShape{
-			name:         fmt.Sprintf("%s-start-%d", ribbon.Name, i),
-			bottomStartX: b.BottomStartX + currentDX, bottomStartY: b.BottomStartY + dy,
-			bottomEndX: b.BottomEndX + currentDX, bottomEndY: b.BottomEndY + dy,
-			bottomRadiusX: b.BottomRadiusX, bottomRadiusY: b.BottomRadiusY,
-			bottomXAxisRotation: b.BottomXAxisRotation, bottomLargeArcFlag: b.BottomLargeArcFlag, bottomSweepFlag: b.BottomSweepFlag,
+	if IsTubeVaseVariableVerticalThicknessActive(plant) {
+		botStart1, botEnd1, topStart1, topEnd1 := ComputeTubeVaseHalfwayArcsForThickness(plant.PerpendicularVectorGrid, TubeVaseRingVerticalThickness(plant, 1))
+		if len(botStart1) != expectedLen || len(botEnd1) != expectedLen || len(topStart1) != expectedLen || len(topEnd1) != expectedLen {
+			return false
+		}
+		for i := range expectedLen {
+			bs, ts := botStart1[i], topStart1[i]
+			expectedStart = append(expectedStart, expectedStartShape{
+				name:         fmt.Sprintf("%s-start-%d", ribbon.Name, i),
+				bottomStartX: bs.StartX + currentDX, bottomStartY: bs.StartY + dy,
+				bottomEndX: bs.EndX + currentDX, bottomEndY: bs.EndY + dy,
+				bottomRadiusX: bs.RadiusX, bottomRadiusY: bs.RadiusY,
+				bottomXAxisRotation: bs.XAxisRotation, bottomLargeArcFlag: bs.LargeArcFlag, bottomSweepFlag: bs.SweepFlag,
+				topStartX: ts.StartX + currentDX, topStartY: ts.StartY + dy,
+				topEndX: ts.EndX + currentDX, topEndY: ts.EndY + dy,
+				topRadiusX: ts.RadiusX, topRadiusY: ts.RadiusY,
+				topXAxisRotation: ts.XAxisRotation, topLargeArcFlag: ts.LargeArcFlag, topSweepFlag: ts.SweepFlag,
+			})
+			be, te := botEnd1[i], topEnd1[i]
+			expectedEnd = append(expectedEnd, expectedStartShape{
+				name:         fmt.Sprintf("%s-end-%d", ribbon.Name, i),
+				bottomStartX: be.StartX + currentDX, bottomStartY: be.StartY + dy,
+				bottomEndX: be.EndX + currentDX, bottomEndY: be.EndY + dy,
+				bottomRadiusX: be.RadiusX, bottomRadiusY: be.RadiusY,
+				bottomXAxisRotation: be.XAxisRotation, bottomLargeArcFlag: be.LargeArcFlag, bottomSweepFlag: be.SweepFlag,
+				topStartX: te.StartX + currentDX, topStartY: te.StartY + dy,
+				topEndX: te.EndX + currentDX, topEndY: te.EndY + dy,
+				topRadiusX: te.RadiusX, topRadiusY: te.RadiusY,
+				topXAxisRotation: te.XAxisRotation, topLargeArcFlag: te.LargeArcFlag, topSweepFlag: te.SweepFlag,
+			})
+		}
+	} else {
+		for i := range expectedLen {
+			b := baseRibbonStack.StackGrowthCurve2DRibbonStartShapes[i]
+			expectedStart = append(expectedStart, expectedStartShape{
+				name:         fmt.Sprintf("%s-start-%d", ribbon.Name, i),
+				bottomStartX: b.BottomStartX + currentDX, bottomStartY: b.BottomStartY + dy,
+				bottomEndX: b.BottomEndX + currentDX, bottomEndY: b.BottomEndY + dy,
+				bottomRadiusX: b.BottomRadiusX, bottomRadiusY: b.BottomRadiusY,
+				bottomXAxisRotation: b.BottomXAxisRotation, bottomLargeArcFlag: b.BottomLargeArcFlag, bottomSweepFlag: b.BottomSweepFlag,
 
-			topStartX: b.TopStartX + currentDX, topStartY: b.TopStartY + dy,
-			topEndX: b.TopEndX + currentDX, topEndY: b.TopEndY + dy,
-			topRadiusX: b.TopRadiusX, topRadiusY: b.TopRadiusY,
-			topXAxisRotation: b.TopXAxisRotation, topLargeArcFlag: b.TopLargeArcFlag, topSweepFlag: b.TopSweepFlag,
-		})
+				topStartX: b.TopStartX + currentDX, topStartY: b.TopStartY + dy,
+				topEndX: b.TopEndX + currentDX, topEndY: b.TopEndY + dy,
+				topRadiusX: b.TopRadiusX, topRadiusY: b.TopRadiusY,
+				topXAxisRotation: b.TopXAxisRotation, topLargeArcFlag: b.TopLargeArcFlag, topSweepFlag: b.TopSweepFlag,
+			})
 
-		e := baseRibbonStack.StackGrowthCurve2DRibbonEndShapes[i]
-		expectedEnd = append(expectedEnd, expectedStartShape{
-			name:         fmt.Sprintf("%s-end-%d", ribbon.Name, i),
-			bottomStartX: e.BottomStartX + currentDX, bottomStartY: e.BottomStartY + dy,
-			bottomEndX: e.BottomEndX + currentDX, bottomEndY: e.BottomEndY + dy,
-			bottomRadiusX: e.BottomRadiusX, bottomRadiusY: e.BottomRadiusY,
-			bottomXAxisRotation: e.BottomXAxisRotation, bottomLargeArcFlag: e.BottomLargeArcFlag, bottomSweepFlag: e.BottomSweepFlag,
+			e := baseRibbonStack.StackGrowthCurve2DRibbonEndShapes[i]
+			expectedEnd = append(expectedEnd, expectedStartShape{
+				name:         fmt.Sprintf("%s-end-%d", ribbon.Name, i),
+				bottomStartX: e.BottomStartX + currentDX, bottomStartY: e.BottomStartY + dy,
+				bottomEndX: e.BottomEndX + currentDX, bottomEndY: e.BottomEndY + dy,
+				bottomRadiusX: e.BottomRadiusX, bottomRadiusY: e.BottomRadiusY,
+				bottomXAxisRotation: e.BottomXAxisRotation, bottomLargeArcFlag: e.BottomLargeArcFlag, bottomSweepFlag: e.BottomSweepFlag,
 
-			topStartX: e.TopStartX + currentDX, topStartY: e.TopStartY + dy,
-			topEndX: e.TopEndX + currentDX, topEndY: e.TopEndY + dy,
-			topRadiusX: e.TopRadiusX, topRadiusY: e.TopRadiusY,
-			topXAxisRotation: e.TopXAxisRotation, topLargeArcFlag: e.TopLargeArcFlag, topSweepFlag: e.TopSweepFlag,
-		})
+				topStartX: e.TopStartX + currentDX, topStartY: e.TopStartY + dy,
+				topEndX: e.TopEndX + currentDX, topEndY: e.TopEndY + dy,
+				topRadiusX: e.TopRadiusX, topRadiusY: e.TopRadiusY,
+				topXAxisRotation: e.TopXAxisRotation, topLargeArcFlag: e.TopLargeArcFlag, topSweepFlag: e.TopSweepFlag,
+			})
+		}
 	}
 
 	if len(ribbon.ShiftedLeftPartiallyGrowthCurve2DRibbonStartShapes) != len(expectedStart) {
@@ -343,8 +413,10 @@ func enforceShiftedLeftPartiallyGrowthCurve2DRibbonHasShapes(
 			if b.Name != exp.name ||
 				b.BottomStartX != exp.bottomStartX || b.BottomStartY != exp.bottomStartY ||
 				b.BottomEndX != exp.bottomEndX || b.BottomEndY != exp.bottomEndY ||
+				b.BottomRadiusX != exp.bottomRadiusX || b.BottomSweepFlag != exp.bottomSweepFlag ||
 				b.TopStartX != exp.topStartX || b.TopStartY != exp.topStartY ||
-				b.TopEndX != exp.topEndX || b.TopEndY != exp.topEndY {
+				b.TopEndX != exp.topEndX || b.TopEndY != exp.topEndY ||
+				b.TopRadiusX != exp.topRadiusX || b.TopSweepFlag != exp.topSweepFlag {
 
 				b.Name = exp.name
 				b.BottomStartX = exp.bottomStartX
@@ -408,8 +480,10 @@ func enforceShiftedLeftPartiallyGrowthCurve2DRibbonHasShapes(
 			if b.Name != exp.name ||
 				b.BottomStartX != exp.bottomStartX || b.BottomStartY != exp.bottomStartY ||
 				b.BottomEndX != exp.bottomEndX || b.BottomEndY != exp.bottomEndY ||
+				b.BottomRadiusX != exp.bottomRadiusX || b.BottomSweepFlag != exp.bottomSweepFlag ||
 				b.TopStartX != exp.topStartX || b.TopStartY != exp.topStartY ||
-				b.TopEndX != exp.topEndX || b.TopEndY != exp.topEndY {
+				b.TopEndX != exp.topEndX || b.TopEndY != exp.topEndY ||
+				b.TopRadiusX != exp.topRadiusX || b.TopSweepFlag != exp.topSweepFlag {
 
 				b.Name = exp.name
 				b.BottomStartX = exp.bottomStartX

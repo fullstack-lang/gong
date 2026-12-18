@@ -919,11 +919,13 @@ func WritePyGallerySuspensionData(sb *strings.Builder, plant *PlantAbstract) boo
 		sideLength = 200.0
 	}
 
-	globalR, thickness, resampledBaseBottom, resampledBaseTop, ok := ComputeTubeVaseResampledBaseCurves(plant)
-	if !ok {
+	globalR, thickness, ringBottoms, ringTops, ok := ComputeTubeVaseResampledRingCurves(plant)
+	if !ok || len(ringBottoms) == 0 || len(ringTops) == 0 {
 		sb.WriteString("SUSP_HAS_DATA = False\n\n")
 		return false
 	}
+	resampledBaseBottom := ringBottoms[0]
+	resampledBaseTop := ringTops[0]
 
 	var checkedDiagram *TubeVase3DDiagram
 	for _, diagram := range plant.TubeVase3DDiagrams {
@@ -961,12 +963,12 @@ func WritePyGallerySuspensionData(sb *strings.Builder, plant *PlantAbstract) boo
 		voidLampDiameter = DefaultTubeVaseVoidLampDiameter
 	}
 
-	voidLamps := ComputeTubeVaseVoidLampsFromCurves(
+	voidLamps := ComputeTubeVaseVoidLampsFromRingCurves(
 		radialRepetitions,
 		globalR,
 		thickness,
-		resampledBaseBottom,
-		resampledBaseTop,
+		ringBottoms,
+		ringTops,
 		layerConfigs,
 		voidLampDiameter,
 	)
@@ -1001,7 +1003,8 @@ func WritePyGallerySuspensionData(sb *strings.Builder, plant *PlantAbstract) boo
 		})
 
 		lastIdx := len(layerConfigs) - 1
-		_, massiveTopLast := buildBaseRingSTL(resampledBaseBottom, resampledBaseTop, radialRepetitions, layerConfigs[lastIdx].ThetaOffset)
+		lastCurveIdx := min(max(layerConfigs[lastIdx].Index, 0), len(ringBottoms)-1)
+		_, massiveTopLast := buildBaseRingSTL(ringBottoms[lastCurveIdx], ringTops[lastCurveIdx], radialRepetitions, layerConfigs[lastIdx].ThetaOffset)
 		maxYTop := -math.MaxFloat64
 		for _, p := range massiveTopLast {
 			if p.Y+layerConfigs[lastIdx].DY > maxYTop {
@@ -1069,6 +1072,38 @@ SUSP_REF_CAM_DZ = %.6f
 		sb.WriteString(fmt.Sprintf("    (%.6f, %.4f, %.4f),\n", th, r, p.Y))
 	}
 	sb.WriteString("]\n\n")
+
+	if IsTubeVaseVariableVerticalThicknessActive(plant) {
+		sb.WriteString("SUSP_RING_BOTTOMS = [\n")
+		for _, rb := range ringBottoms {
+			sb.WriteString("    [\n")
+			nPts := min(nBase, len(rb))
+			for i := range nPts {
+				p := rb[i]
+				th := math.Atan2(p.Z, p.X)
+				r := math.Hypot(p.X, p.Z)
+				sb.WriteString(fmt.Sprintf("        (%.6f, %.4f, %.4f),\n", th, r, p.Y))
+			}
+			sb.WriteString("    ],\n")
+		}
+		sb.WriteString("]\n\n")
+
+		sb.WriteString("SUSP_RING_TOPS = [\n")
+		for _, rt := range ringTops {
+			sb.WriteString("    [\n")
+			nPts := min(nBase, len(rt))
+			for i := range nPts {
+				p := rt[i]
+				th := math.Atan2(p.Z, p.X)
+				r := math.Hypot(p.X, p.Z)
+				sb.WriteString(fmt.Sprintf("        (%.6f, %.4f, %.4f),\n", th, r, p.Y))
+			}
+			sb.WriteString("    ],\n")
+		}
+		sb.WriteString("]\n\n")
+	} else {
+		sb.WriteString("SUSP_RING_BOTTOMS = []\nSUSP_RING_TOPS = []\n\n")
+	}
 
 	sb.WriteString("SUSP_LAYERS = [\n")
 	for _, l := range layers {

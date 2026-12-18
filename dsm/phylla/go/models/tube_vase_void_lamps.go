@@ -183,6 +183,111 @@ func ComputeTubeVaseResampledBaseCurves(plant *PlantAbstract) (globalR, radialTh
 	return globalR, radialThickness, resampledBottom, resampledTop, true
 }
 
+// ComputeTubeVaseResampledRingCurves returns per-ring resampled 3D bottom and top curves
+// on the cylinder of radius globalR for rings h = 0 .. max(plant.StackHeight, 1)-1.
+// When variable vertical thickness is inactive, all rings share Ring 0's resampled curves.
+func ComputeTubeVaseResampledRingCurves(plant *PlantAbstract) (globalR, radialThickness float64, ringBottoms, ringTops [][]vector3, ok bool) {
+	globalR, radialThickness, resBot0, resTop0, ok := ComputeTubeVaseResampledBaseCurves(plant)
+	if !ok {
+		return 0, 0, nil, nil, false
+	}
+	ringCount := max(plant.StackHeight, 1)
+	ringBottoms = make([][]vector3, ringCount)
+	ringTops = make([][]vector3, ringCount)
+	ringBottoms[0] = resBot0
+	ringTops[0] = resTop0
+
+	if !IsTubeVaseVariableVerticalThicknessActive(plant) || plant.PerpendicularVectorGrid == nil {
+		for h := 1; h < ringCount; h++ {
+			ringBottoms[h] = resBot0
+			ringTops[h] = resTop0
+		}
+		return globalR, radialThickness, ringBottoms, ringTops, true
+	}
+
+	radialRepetitions := max(plant.TubeVaseAbstract.RadialRepetitions, 1)
+	expectedDegrees := 360.0 / float64(radialRepetitions)
+	radInterval := 0.5 * math.Pi / 180.0
+	nbPoints := int(math.Round(expectedDegrees / 0.5))
+	targetAngles := make([]float64, nbPoints+1)
+	for i := 0; i <= nbPoints; i++ {
+		targetAngles[i] = float64(i) * radInterval
+	}
+
+	appendArcPts := func(targetCurve *[]vector3, x1, y1, x2, y2, r float64, sweepFlag bool, largeArcFlag bool) {
+		cx, cy, rad := computeArcCenterFromEndpoints(x1, y1, x2, y2, r, sweepFlag, largeArcFlag)
+		startAngle := math.Atan2(y1-cy, x1-cx)
+		endAngle := math.Atan2(y2-cy, x2-cx)
+		if sweepFlag {
+			for endAngle < startAngle {
+				endAngle += 2.0 * math.Pi
+			}
+		} else {
+			for endAngle > startAngle {
+				endAngle -= 2.0 * math.Pi
+			}
+		}
+		const steps = 50
+		for i := 0; i <= steps; i++ {
+			if i == 0 && len(*targetCurve) > 0 {
+				continue
+			}
+			t := float64(i) / float64(steps)
+			angle := startAngle + t*(endAngle-startAngle)
+			x2d := cx + rad*math.Cos(angle)
+			y2d := cy + rad*math.Sin(angle)
+			theta := x2d / globalR
+			*targetCurve = append(*targetCurve, vector3{
+				X: globalR * math.Cos(theta),
+				Y: y2d,
+				Z: globalR * math.Sin(theta),
+			})
+		}
+	}
+
+	for h := 1; h < ringCount; h++ {
+		botStart, botEnd, topStart, topEnd := ComputeTubeVaseHalfwayArcsForThickness(
+			plant.PerpendicularVectorGrid,
+			TubeVaseRingVerticalThickness(plant, h),
+		)
+		if len(botStart) == 0 || len(topStart) == 0 {
+			ringBottoms[h] = resBot0
+			ringTops[h] = resTop0
+			continue
+		}
+		var curvePoints, topCurvePoints []vector3
+		for i := range botStart {
+			sa := botStart[i]
+			appendArcPts(&curvePoints, sa.StartX, sa.StartY, sa.EndX, sa.EndY, sa.RadiusX, !sa.SweepFlag, sa.LargeArcFlag)
+			if i < len(botEnd) {
+				ea := botEnd[i]
+				appendArcPts(&curvePoints, ea.StartX, ea.StartY, ea.EndX, ea.EndY, ea.RadiusX, !ea.SweepFlag, ea.LargeArcFlag)
+			}
+		}
+		for i := range topStart {
+			tsa := topStart[i]
+			appendArcPts(&topCurvePoints, tsa.StartX, tsa.StartY, tsa.EndX, tsa.EndY, tsa.RadiusX, !tsa.SweepFlag, tsa.LargeArcFlag)
+			if i < len(topEnd) {
+				ea := topEnd[i]
+				appendArcPts(&topCurvePoints, ea.StartX, ea.StartY, ea.EndX, ea.EndY, ea.RadiusX, !ea.SweepFlag, ea.LargeArcFlag)
+			}
+		}
+		anglesBottom, bottomPoints := unwrapAnglesSTL(curvePoints)
+		anglesTop, topPoints := unwrapAnglesSTL(topCurvePoints)
+		rb := resampleCurveAtAnglesSTL(anglesBottom, bottomPoints, targetAngles, expectedDegrees)
+		rt := resampleCurveAtAnglesSTL(anglesTop, topPoints, targetAngles, expectedDegrees)
+		if len(rb) == len(resBot0) && len(rt) == len(resTop0) {
+			ringBottoms[h] = rb
+			ringTops[h] = rt
+		} else {
+			ringBottoms[h] = resBot0
+			ringTops[h] = resTop0
+		}
+	}
+
+	return globalR, radialThickness, ringBottoms, ringTops, true
+}
+
 // ComputeTubeVaseActiveLayerConfigs returns the active stacked ring configurations for a TubeVase
 // according to the checked 3D diagram (defaulting to the partially rotated stack).
 func ComputeTubeVaseActiveLayerConfigs(plant *PlantAbstract, checkedDiagram *TubeVase3DDiagram, globalR float64) []TubeVaseLayerConfig {
@@ -213,7 +318,7 @@ func ComputeTubeVaseActiveLayerConfigs(plant *PlantAbstract, checkedDiagram *Tub
 				} else {
 					rK = totalProgress - (kFloat - 1.0)
 				}
-				stepDX, stepDY, _ := ComputePartiallyGrowthCurveDYForRatio(plant, rK)
+				stepDX, stepDY, _ := ComputePartiallyGrowthCurveDYForStep(plant, k-1, k, rK)
 				cumDX += stepDX
 				cumDY += stepDY
 				dxs[k] = cumDX
@@ -230,6 +335,18 @@ func ComputeTubeVaseActiveLayerConfigs(plant *PlantAbstract, checkedDiagram *Tub
 	}
 
 	computeTorusStack := func() []TubeVaseLayerConfig {
+		if IsTubeVaseVariableVerticalThicknessActive(plant) {
+			out := make([]TubeVaseLayerConfig, 0, stackHeight)
+			var cumDX, cumDY float64
+			out = append(out, TubeVaseLayerConfig{Index: 0, DX: 0, DY: 0, ThetaOffset: 0})
+			for h := 1; h < stackHeight; h++ {
+				stepDX, stepDY, _ := ComputePartiallyGrowthCurveDYForStep(plant, h-1, h, 1.0)
+				cumDX += stepDX
+				cumDY += stepDY
+				out = append(out, TubeVaseLayerConfig{Index: h, DX: cumDX, DY: cumDY, ThetaOffset: cumDX / globalR})
+			}
+			return out
+		}
 		var growthVectorX, growthVectorY float64
 		if plant.GrowthVectorShape != nil {
 			growthVectorX = plant.GrowthVectorShape.X
@@ -291,7 +408,7 @@ func ComputeTubeVaseVoidLamps(plant *PlantAbstract, checkedDiagram *TubeVase3DDi
 	if plant == nil || plant.PlantType != Suspension || plant.TubeVaseAbstract == nil {
 		return nil
 	}
-	globalR, radialThickness, resBot, resTop, ok := ComputeTubeVaseResampledBaseCurves(plant)
+	globalR, radialThickness, ringBots, ringTops, ok := ComputeTubeVaseResampledRingCurves(plant)
 	if !ok {
 		return nil
 	}
@@ -300,12 +417,12 @@ func ComputeTubeVaseVoidLamps(plant *PlantAbstract, checkedDiagram *TubeVase3DDi
 	if diamRatio <= 0 {
 		diamRatio = DefaultTubeVaseVoidLampDiameter
 	}
-	return ComputeTubeVaseVoidLampsFromCurves(
+	return ComputeTubeVaseVoidLampsFromRingCurves(
 		max(plant.TubeVaseAbstract.RadialRepetitions, 1),
 		globalR,
 		radialThickness,
-		resBot,
-		resTop,
+		ringBots,
+		ringTops,
 		layerConfigs,
 		diamRatio,
 	)
@@ -322,7 +439,32 @@ func ComputeTubeVaseVoidLampsFromCurves(
 	layerConfigs []TubeVaseLayerConfig,
 	lampDiameterRatio ...float64,
 ) []TubeVaseVoidLamp {
-	if len(layerConfigs) < 2 || globalR <= 0 {
+	if len(resampledBottom) == 0 || len(resampledTop) == 0 {
+		return nil
+	}
+	return ComputeTubeVaseVoidLampsFromRingCurves(
+		radialRepetitions,
+		globalR,
+		radialThickness,
+		[][]vector3{resampledBottom},
+		[][]vector3{resampledTop},
+		layerConfigs,
+		lampDiameterRatio...,
+	)
+}
+
+// ComputeTubeVaseVoidLampsFromRingCurves computes all spherical white void lamps from per-ring
+// resampled bottom and top curves, layer configurations, and lamp-to-void diameter ratio.
+func ComputeTubeVaseVoidLampsFromRingCurves(
+	radialRepetitions int,
+	globalR float64,
+	radialThickness float64,
+	ringBottoms [][]vector3,
+	ringTops [][]vector3,
+	layerConfigs []TubeVaseLayerConfig,
+	lampDiameterRatio ...float64,
+) []TubeVaseVoidLamp {
+	if len(layerConfigs) < 2 || globalR <= 0 || len(ringBottoms) == 0 || len(ringTops) == 0 {
 		return nil
 	}
 	diamRatio := DefaultTubeVaseVoidLampDiameter
@@ -331,7 +473,10 @@ func ComputeTubeVaseVoidLampsFromCurves(
 	}
 
 	reps := max(radialRepetitions, 1)
-	nBase := min(len(resampledBottom), len(resampledTop))
+	nBase := min(len(ringBottoms[0]), len(ringTops[0]))
+	for h := range min(len(ringBottoms), len(ringTops)) {
+		nBase = min(nBase, len(ringBottoms[h]), len(ringTops[h]))
+	}
 	if nBase < 3 {
 		return nil
 	}
@@ -341,14 +486,25 @@ func ComputeTubeVaseVoidLampsFromCurves(
 		ptsPerRep = nBase
 	}
 	M := ptsPerRep * reps
-	baseBotY := make([]float64, M)
-	baseTopY := make([]float64, M)
-	for k := range reps {
-		for i := range ptsPerRep {
-			idx := k*ptsPerRep + i
-			baseBotY[idx] = resampledBottom[i].Y
-			baseTopY[idx] = resampledTop[i].Y
+
+	buildPeriodicRingY := func(src []vector3) []float64 {
+		ys := make([]float64, M)
+		for k := range reps {
+			for i := range ptsPerRep {
+				ys[k*ptsPerRep+i] = src[i].Y
+			}
 		}
+		return ys
+	}
+
+	numLayers := len(layerConfigs)
+	layerBotY := make([][]float64, numLayers)
+	layerTopY := make([][]float64, numLayers)
+	for idx, cfg := range layerConfigs {
+		bIdx := min(max(cfg.Index, 0), len(ringBottoms)-1)
+		tIdx := min(max(cfg.Index, 0), len(ringTops)-1)
+		layerBotY[idx] = buildPeriodicRingY(ringBottoms[bIdx])
+		layerTopY[idx] = buildPeriodicRingY(ringTops[tIdx])
 	}
 
 	evalPeriodicY := func(ringY []float64, thetaRad, thetaOffset, dy float64) float64 {
@@ -379,8 +535,8 @@ func ComputeTubeVaseVoidLampsFromCurves(
 
 		for j := range M {
 			th := 2.0 * math.Pi * float64(j) / float64(M)
-			yLow := evalPeriodicY(baseTopY, th, lowCfg.ThetaOffset, lowCfg.DY)
-			yHigh := evalPeriodicY(baseBotY, th, highCfg.ThetaOffset, highCfg.DY)
+			yLow := evalPeriodicY(layerTopY[h], th, lowCfg.ThetaOffset, lowCfg.DY)
+			yHigh := evalPeriodicY(layerBotY[h+1], th, highCfg.ThetaOffset, highCfg.DY)
 			g := yHigh - yLow
 			gaps[j] = g
 			if g < minGap {
@@ -431,8 +587,8 @@ func ComputeTubeVaseVoidLampsFromCurves(
 			}
 
 			thetaCenter := posMod2Pi((float64(jPeak) + sub) * 2.0 * math.Pi / float64(M))
-			yLowC := evalPeriodicY(baseTopY, thetaCenter, lowCfg.ThetaOffset, lowCfg.DY)
-			yHighC := evalPeriodicY(baseBotY, thetaCenter, highCfg.ThetaOffset, highCfg.DY)
+			yLowC := evalPeriodicY(layerTopY[h], thetaCenter, lowCfg.ThetaOffset, lowCfg.DY)
+			yHighC := evalPeriodicY(layerBotY[h+1], thetaCenter, highCfg.ThetaOffset, highCfg.DY)
 			voidH := yHighC - yLowC
 			if voidH <= 0.35 {
 				return
@@ -451,9 +607,9 @@ func ComputeTubeVaseVoidLampsFromCurves(
 				if chordSq >= minDistSq {
 					continue
 				}
-				for _, cfg := range layerConfigs {
-					yb := evalPeriodicY(baseBotY, th, cfg.ThetaOffset, cfg.DY)
-					yt := evalPeriodicY(baseTopY, th, cfg.ThetaOffset, cfg.DY)
+				for cIdx, cfg := range layerConfigs {
+					yb := evalPeriodicY(layerBotY[cIdx], th, cfg.ThetaOffset, cfg.DY)
+					yt := evalPeriodicY(layerTopY[cIdx], th, cfg.ThetaOffset, cfg.DY)
 					if yt < yb {
 						yb, yt = yt, yb
 					}
@@ -488,9 +644,9 @@ func ComputeTubeVaseVoidLampsFromCurves(
 						continue
 					}
 					th := thetaCenter + dth
-					for _, cfg := range layerConfigs {
-						yb := evalPeriodicY(baseBotY, th, cfg.ThetaOffset, cfg.DY)
-						yt := evalPeriodicY(baseTopY, th, cfg.ThetaOffset, cfg.DY)
+					for cIdx, cfg := range layerConfigs {
+						yb := evalPeriodicY(layerBotY[cIdx], th, cfg.ThetaOffset, cfg.DY)
+						yt := evalPeriodicY(layerTopY[cIdx], th, cfg.ThetaOffset, cfg.DY)
 						if yt < yb {
 							yb, yt = yt, yb
 						}

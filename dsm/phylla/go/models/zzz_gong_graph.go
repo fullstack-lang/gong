@@ -290,6 +290,11 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongIsStaged(stage *Stage) bool 
 	return ok
 }
 
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongIsStaged(stage *Stage) bool {
+	_, ok := stage.MirrorSupport3DShapes[mirrorsupport3dshape]
+	return ok
+}
+
 func (originalpoints3dshape *OriginalPoints3DShape) GongIsStaged(stage *Stage) bool {
 	_, ok := stage.OriginalPoints3DShapes[originalpoints3dshape]
 	return ok
@@ -1724,6 +1729,21 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongStageBranch(stage *Stage) {
 	}
 
 	mirrorpetals3dshape.Stage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongStageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if stage.IsStaged(mirrorsupport3dshape) {
+		return
+	}
+
+	mirrorsupport3dshape.Stage(stage)
 
 	//insertion point for the staging of instances referenced by pointers
 
@@ -3846,6 +3866,10 @@ func GongCopyBranch[Type Gongstruct](from *Type) (to *Type) {
 		toT := GongCopyBranchMirrorPetals3DShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
 
+	case *MirrorSupport3DShape:
+		toT := GongCopyBranchMirrorSupport3DShape(mapOrigCopy, fromT)
+		return any(toT).(*Type)
+
 	case *OriginalPoints3DShape:
 		toT := GongCopyBranchOriginalPoints3DShape(mapOrigCopy, fromT)
 		return any(toT).(*Type)
@@ -5160,6 +5184,21 @@ func GongCopyBranchMirrorPetals3DShape(mapOrigCopy map[any]any, mirrorpetals3dsh
 		return
 	}
 	mirrorpetals3dshapeFrom.GongCopyBasicFields(mirrorpetals3dshapeTo)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+	return
+}
+
+func GongCopyBranchMirrorSupport3DShape(mapOrigCopy map[any]any, mirrorsupport3dshapeFrom *MirrorSupport3DShape) (mirrorsupport3dshapeTo *MirrorSupport3DShape) {
+	var alreadyCopied bool
+	mirrorsupport3dshapeTo, alreadyCopied = __gong__copyBranchCheck(mapOrigCopy, mirrorsupport3dshapeFrom)
+	if alreadyCopied {
+		return
+	}
+	mirrorsupport3dshapeFrom.GongCopyBasicFields(mirrorsupport3dshapeTo)
 
 	//insertion point for the staging of instances referenced by pointers
 
@@ -7907,6 +7946,21 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongUnstageBranch(stage *Stage) 
 
 }
 
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongUnstageBranch(stage *Stage) {
+
+	// check if instance is already staged
+	if !stage.IsStaged(mirrorsupport3dshape) {
+		return
+	}
+
+	mirrorsupport3dshape.Unstage(stage)
+
+	//insertion point for the staging of instances referenced by pointers
+
+	//insertion point for the staging of instances referenced by slice of pointers
+
+}
+
 func (originalpoints3dshape *OriginalPoints3DShape) GongUnstageBranch(stage *Stage) {
 
 	// check if instance is already staged
@@ -10073,6 +10127,11 @@ func (reference *MirrorPetals3DShape) GongReconstructPointersFromReferences(stag
 	// insertion point for slice of pointers field
 }
 
+func (reference *MirrorSupport3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *MirrorSupport3DShape) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers field
+}
+
 func (reference *OriginalPoints3DShape) GongReconstructPointersFromReferences(stage *Stage, instance *OriginalPoints3DShape) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers field
@@ -10979,6 +11038,11 @@ func (reference *MirrorCore3DShape) GongReconstructPointersFromInstances(stage *
 }
 
 func (reference *MirrorPetals3DShape) GongReconstructPointersFromInstances(stage *Stage) {
+	// insertion point for pointers field
+	// insertion point for slice of pointers fields
+}
+
+func (reference *MirrorSupport3DShape) GongReconstructPointersFromInstances(stage *Stage) {
 	// insertion point for pointers field
 	// insertion point for slice of pointers fields
 }
@@ -12551,6 +12615,9 @@ func (mirror3ddiagram *Mirror3DDiagram) GongDiff(stage *Stage, mirror3ddiagramOt
 	if mirror3ddiagram.IsHiddenMirrorPetals3DShape != mirror3ddiagramOther.IsHiddenMirrorPetals3DShape {
 		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "IsHiddenMirrorPetals3DShape"))
 	}
+	if mirror3ddiagram.IsHiddenMirrorSupport3DShape != mirror3ddiagramOther.IsHiddenMirrorSupport3DShape {
+		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "IsHiddenMirrorSupport3DShape"))
+	}
 	if mirror3ddiagram.IsHiddenTiledFloor3DShape != mirror3ddiagramOther.IsHiddenTiledFloor3DShape {
 		diffs = append(diffs, mirror3ddiagram.GongMarshallField(stage, "IsHiddenTiledFloor3DShape"))
 	}
@@ -12587,6 +12654,17 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongDiff(stage *Stage, mirrorpet
 	// insertion point for field diffs
 	if mirrorpetals3dshape.Name != mirrorpetals3dshapeOther.Name {
 		diffs = append(diffs, mirrorpetals3dshape.GongMarshallField(stage, "Name"))
+	}
+
+	return
+}
+
+// GongDiff computes the diff between the instance and another instance of same gong struct type
+// and returns the list of differences as strings
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongDiff(stage *Stage, mirrorsupport3dshapeOther *MirrorSupport3DShape) (diffs []string) {
+	// insertion point for field diffs
+	if mirrorsupport3dshape.Name != mirrorsupport3dshapeOther.Name {
+		diffs = append(diffs, mirrorsupport3dshape.GongMarshallField(stage, "Name"))
 	}
 
 	return
@@ -15716,6 +15794,15 @@ func (tubevaseabstract *TubeVaseAbstract) GongDiff(stage *Stage, tubevaseabstrac
 	if tubevaseabstract.RelativeVerticalThickness != tubevaseabstractOther.RelativeVerticalThickness {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "RelativeVerticalThickness"))
 	}
+	if tubevaseabstract.HasVariableVerticalThickness != tubevaseabstractOther.HasVariableVerticalThickness {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "HasVariableVerticalThickness"))
+	}
+	if tubevaseabstract.VerticalThicknessVariation != tubevaseabstractOther.VerticalThicknessVariation {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "VerticalThicknessVariation"))
+	}
+	if tubevaseabstract.VerticalThicknessRandomSeed != tubevaseabstractOther.VerticalThicknessRandomSeed {
+		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "VerticalThicknessRandomSeed"))
+	}
 	if tubevaseabstract.RelativeRadialThickness != tubevaseabstractOther.RelativeRadialThickness {
 		diffs = append(diffs, tubevaseabstract.GongMarshallField(stage, "RelativeRadialThickness"))
 	}
@@ -16374,6 +16461,10 @@ func (stage *Stage) __gong__lookupReference(v any) any {
 	case *MirrorPetals3DShape:
 		if inst != nil {
 			return stage.MirrorPetals3DShapes_reference[inst]
+		}
+	case *MirrorSupport3DShape:
+		if inst != nil {
+			return stage.MirrorSupport3DShapes_reference[inst]
 		}
 	case *OriginalPoints3DShape:
 		if inst != nil {
@@ -17182,6 +17273,12 @@ func (stage *Stage) __gong__lookupInstance(v any) any {
 	case *MirrorPetals3DShape:
 		if ref != nil {
 			if inst, ok := stage.MirrorPetals3DShapes_instance[ref]; ok {
+				return inst
+			}
+		}
+	case *MirrorSupport3DShape:
+		if ref != nil {
+			if inst, ok := stage.MirrorSupport3DShapes_instance[ref]; ok {
 				return inst
 			}
 		}

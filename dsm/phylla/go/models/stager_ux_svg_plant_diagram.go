@@ -2741,7 +2741,7 @@ func (plant2DDiagram *Plant2DDiagram) drawKeyHoleShape(stager *Stager, layer *sv
 	offsetKeyX := 0.0
 	offsetKeyY := 0.0
 	if plant.PlantType.IsCylindricalRingStack() {
-		vThickness = plant.TubeVaseAbstract.RelativeVerticalThickness * plant.RhombusSideLength * plant2DDiagram.getZoom()
+		vThickness = TubeVaseRingVerticalThickness(plant, 0) * plant2DDiagram.getZoom()
 		widthKey = plant.TubeVaseAbstract.WidthKey
 		heightKey = plant.TubeVaseAbstract.HeightKey
 		offsetKeyX = plant.TubeVaseAbstract.OffsetKeyX

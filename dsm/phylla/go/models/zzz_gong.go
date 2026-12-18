@@ -916,6 +916,20 @@ type Stage struct {
 	OnAfterMirrorPetals3DShapeUpdateCallback GongOnAfterUpdateInterface[MirrorPetals3DShape]
 	OnAfterMirrorPetals3DShapeDeleteCallback GongOnAfterDeleteInterface[MirrorPetals3DShape]
 
+	MirrorSupport3DShapes                map[*MirrorSupport3DShape]struct{}
+	MirrorSupport3DShapes_instance       map[*MirrorSupport3DShape]*MirrorSupport3DShape
+	MirrorSupport3DShapes_mapString      map[string]*MirrorSupport3DShape
+	MirrorSupport3DShapeOrder            uint
+	MirrorSupport3DShape_stagedOrder     map[*MirrorSupport3DShape]uint
+	MirrorSupport3DShape_orderStaged     map[uint]*MirrorSupport3DShape
+	MirrorSupport3DShapes_reference      map[*MirrorSupport3DShape]*MirrorSupport3DShape
+	MirrorSupport3DShapes_referenceOrder map[*MirrorSupport3DShape]uint
+
+	// insertion point for slice of pointers maps
+	OnAfterMirrorSupport3DShapeCreateCallback GongOnAfterCreateInterface[MirrorSupport3DShape]
+	OnAfterMirrorSupport3DShapeUpdateCallback GongOnAfterUpdateInterface[MirrorSupport3DShape]
+	OnAfterMirrorSupport3DShapeDeleteCallback GongOnAfterDeleteInterface[MirrorSupport3DShape]
+
 	OriginalPoints3DShapes                map[*OriginalPoints3DShape]struct{}
 	OriginalPoints3DShapes_instance       map[*OriginalPoints3DShape]*OriginalPoints3DShape
 	OriginalPoints3DShapes_mapString      map[string]*OriginalPoints3DShape
@@ -2872,6 +2886,8 @@ func (stage *Stage) Squash() {
 
 	__gong__clearReferences(&stage.MirrorPetals3DShapes_reference, &stage.MirrorPetals3DShapes_instance, &stage.MirrorPetals3DShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.MirrorSupport3DShapes_reference, &stage.MirrorSupport3DShapes_instance, &stage.MirrorSupport3DShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.OriginalPoints3DShapes_reference, &stage.OriginalPoints3DShapes_instance, &stage.OriginalPoints3DShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.ParastichyMCurves3DShapes_reference, &stage.ParastichyMCurves3DShapes_instance, &stage.ParastichyMCurves3DShapes_referenceOrder)
@@ -3286,6 +3302,8 @@ func (stage *Stage) GongSquashSubStage(visited map[any]bool) {
 
 	__gong__clearReferences(&stage.MirrorPetals3DShapes_reference, &stage.MirrorPetals3DShapes_instance, &stage.MirrorPetals3DShapes_referenceOrder)
 
+	__gong__clearReferences(&stage.MirrorSupport3DShapes_reference, &stage.MirrorSupport3DShapes_instance, &stage.MirrorSupport3DShapes_referenceOrder)
+
 	__gong__clearReferences(&stage.OriginalPoints3DShapes_reference, &stage.OriginalPoints3DShapes_instance, &stage.OriginalPoints3DShapes_referenceOrder)
 
 	__gong__clearReferences(&stage.ParastichyMCurves3DShapes_reference, &stage.ParastichyMCurves3DShapes_instance, &stage.ParastichyMCurves3DShapes_referenceOrder)
@@ -3679,6 +3697,8 @@ func (stage *Stage) GongCompactForSquash(visited map[any]bool, keepExportIdents 
 	__gong__compactStructOrders(stage, stage.MirrorCore3DShapes, stage.MirrorCore3DShape_stagedOrder, stage.MirrorCore3DShape_orderStaged, &stage.MirrorCore3DShapeOrder, "phylla", "MirrorCore3DShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.MirrorPetals3DShapes, stage.MirrorPetals3DShape_stagedOrder, stage.MirrorPetals3DShape_orderStaged, &stage.MirrorPetals3DShapeOrder, "phylla", "MirrorPetals3DShape", keepExportIdents)
+
+	__gong__compactStructOrders(stage, stage.MirrorSupport3DShapes, stage.MirrorSupport3DShape_stagedOrder, stage.MirrorSupport3DShape_orderStaged, &stage.MirrorSupport3DShapeOrder, "phylla", "MirrorSupport3DShape", keepExportIdents)
 
 	__gong__compactStructOrders(stage, stage.OriginalPoints3DShapes, stage.OriginalPoints3DShape_stagedOrder, stage.OriginalPoints3DShape_orderStaged, &stage.OriginalPoints3DShapeOrder, "phylla", "OriginalPoints3DShape", keepExportIdents)
 
@@ -4084,6 +4104,8 @@ func (stage *Stage) recomputeOrders() {
 	stage.MirrorCore3DShapeOrder = __gong__recomputeOrder(stage, stage.MirrorCore3DShape_stagedOrder)
 
 	stage.MirrorPetals3DShapeOrder = __gong__recomputeOrder(stage, stage.MirrorPetals3DShape_stagedOrder)
+
+	stage.MirrorSupport3DShapeOrder = __gong__recomputeOrder(stage, stage.MirrorSupport3DShape_stagedOrder)
 
 	stage.OriginalPoints3DShapeOrder = __gong__recomputeOrder(stage, stage.OriginalPoints3DShape_stagedOrder)
 
@@ -5435,6 +5457,26 @@ func (*MirrorPetals3DShape) GongGetInstancesSet(stage *Stage) any {
 
 func (*MirrorPetals3DShape) GongNewInstance() any {
 	return new(MirrorPetals3DShape)
+}
+
+func (*MirrorSupport3DShape) GongGetInstancesByOrder(stage *Stage) any {
+	return __gong__getStructInstancesByOrder(stage.MirrorSupport3DShapes, stage.MirrorSupport3DShape_stagedOrder)
+}
+
+func (*MirrorSupport3DShape) GongGetInstanceFromOrder(stage *Stage, order uint) any {
+	return stage.MirrorSupport3DShape_orderStaged[order]
+}
+
+func (*MirrorSupport3DShape) GongGetInstancesMapByName(stage *Stage) any {
+	return stage.MirrorSupport3DShapes_mapString
+}
+
+func (*MirrorSupport3DShape) GongGetInstancesSet(stage *Stage) any {
+	return &stage.MirrorSupport3DShapes
+}
+
+func (*MirrorSupport3DShape) GongNewInstance() any {
+	return new(MirrorSupport3DShape)
 }
 
 func (*OriginalPoints3DShape) GongGetInstancesByOrder(stage *Stage) any {
@@ -8244,6 +8286,9 @@ func NewStage(name string) (stage *Stage) {
 		MirrorPetals3DShapes:           make(map[*MirrorPetals3DShape]struct{}),
 		MirrorPetals3DShapes_mapString: make(map[string]*MirrorPetals3DShape),
 
+		MirrorSupport3DShapes:           make(map[*MirrorSupport3DShape]struct{}),
+		MirrorSupport3DShapes_mapString: make(map[string]*MirrorSupport3DShape),
+
 		OriginalPoints3DShapes:           make(map[*OriginalPoints3DShape]struct{}),
 		OriginalPoints3DShapes_mapString: make(map[string]*OriginalPoints3DShape),
 
@@ -8825,6 +8870,10 @@ func NewStage(name string) (stage *Stage) {
 		MirrorPetals3DShape_stagedOrder: make(map[*MirrorPetals3DShape]uint),
 		MirrorPetals3DShape_orderStaged: make(map[uint]*MirrorPetals3DShape),
 		MirrorPetals3DShapes_reference:  make(map[*MirrorPetals3DShape]*MirrorPetals3DShape),
+
+		MirrorSupport3DShape_stagedOrder: make(map[*MirrorSupport3DShape]uint),
+		MirrorSupport3DShape_orderStaged: make(map[uint]*MirrorSupport3DShape),
+		MirrorSupport3DShapes_reference:  make(map[*MirrorSupport3DShape]*MirrorSupport3DShape),
 
 		OriginalPoints3DShape_stagedOrder: make(map[*OriginalPoints3DShape]uint),
 		OriginalPoints3DShape_orderStaged: make(map[uint]*OriginalPoints3DShape),
@@ -9410,6 +9459,8 @@ func NewStage(name string) (stage *Stage) {
 
 			"MirrorPetals3DShape": &MirrorPetals3DShapeUnmarshaller{},
 
+			"MirrorSupport3DShape": &MirrorSupport3DShapeUnmarshaller{},
+
 			"OriginalPoints3DShape": &OriginalPoints3DShapeUnmarshaller{},
 
 			"ParastichyMCurves3DShape": &ParastichyMCurves3DShapeUnmarshaller{},
@@ -9940,6 +9991,7 @@ func (stage *Stage) ComputeInstancesNb() {
 	stage.Map_GongStructName_InstancesNb["Mirror3DDiagram"] = len(stage.Mirror3DDiagrams)
 	stage.Map_GongStructName_InstancesNb["MirrorCore3DShape"] = len(stage.MirrorCore3DShapes)
 	stage.Map_GongStructName_InstancesNb["MirrorPetals3DShape"] = len(stage.MirrorPetals3DShapes)
+	stage.Map_GongStructName_InstancesNb["MirrorSupport3DShape"] = len(stage.MirrorSupport3DShapes)
 	stage.Map_GongStructName_InstancesNb["OriginalPoints3DShape"] = len(stage.OriginalPoints3DShapes)
 	stage.Map_GongStructName_InstancesNb["ParastichyMCurves3DShape"] = len(stage.ParastichyMCurves3DShapes)
 	stage.Map_GongStructName_InstancesNb["ParastichyNCurves3DShape"] = len(stage.ParastichyNCurves3DShapes)
@@ -12518,6 +12570,49 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GetName() (res string) {
 // for satisfaction of GongStruct interface
 func (mirrorpetals3dshape *MirrorPetals3DShape) SetName(name string) {
 	mirrorpetals3dshape.Name = name
+}
+
+// Stage puts mirrorsupport3dshape to the model stage
+func (mirrorsupport3dshape *MirrorSupport3DShape) Stage(stage *Stage) *MirrorSupport3DShape {
+	__gong__stage(stage.MirrorSupport3DShapes, stage.MirrorSupport3DShape_stagedOrder, stage.MirrorSupport3DShape_orderStaged, &stage.MirrorSupport3DShapeOrder, stage.MirrorSupport3DShapes_mapString, mirrorsupport3dshape, mirrorsupport3dshape.Name)
+	return mirrorsupport3dshape
+}
+
+// StagePreserveOrder puts mirrorsupport3dshape to the model stage, and if the astrtuct
+// was not staged before:
+//
+// - force the order if the order is equal or greater than the stage.MirrorSupport3DShapeOrder
+// - update stage.MirrorSupport3DShapeOrder accordingly
+func (mirrorsupport3dshape *MirrorSupport3DShape) StagePreserveOrder(stage *Stage, order uint) {
+	__gong__stagePreserveOrder(stage.MirrorSupport3DShapes, stage.MirrorSupport3DShape_stagedOrder, stage.MirrorSupport3DShape_orderStaged, &stage.MirrorSupport3DShapeOrder, stage.MirrorSupport3DShapes_mapString, mirrorsupport3dshape, order, mirrorsupport3dshape.Name)
+}
+
+// Unstage removes mirrorsupport3dshape off the model stage
+func (mirrorsupport3dshape *MirrorSupport3DShape) Unstage(stage *Stage) *MirrorSupport3DShape {
+	__gong__unstage(stage.MirrorSupport3DShapes, stage.MirrorSupport3DShapes_mapString, mirrorsupport3dshape, mirrorsupport3dshape.Name)
+	return mirrorsupport3dshape
+}
+
+// UnstageVoid removes mirrorsupport3dshape off the model stage
+func (mirrorsupport3dshape *MirrorSupport3DShape) UnstageVoid(stage *Stage) {
+	mirrorsupport3dshape.Unstage(stage)
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) StageVoid(stage *Stage) {
+	mirrorsupport3dshape.Stage(stage)
+}
+
+// for satisfaction of GongStruct interface
+func (mirrorsupport3dshape *MirrorSupport3DShape) GetName() (res string) {
+	if mirrorsupport3dshape == nil {
+		return ""
+	}
+	return mirrorsupport3dshape.Name
+}
+
+// for satisfaction of GongStruct interface
+func (mirrorsupport3dshape *MirrorSupport3DShape) SetName(name string) {
+	mirrorsupport3dshape.Name = name
 }
 
 // Stage puts originalpoints3dshape to the model stage
@@ -17709,6 +17804,8 @@ func (stage *Stage) GongResetOnce(visited map[any]bool) { // insertion point for
 
 	__gong__resetStageType(&stage.MirrorPetals3DShapes, &stage.MirrorPetals3DShapes_mapString, &stage.MirrorPetals3DShape_stagedOrder, &stage.MirrorPetals3DShapeOrder)
 
+	__gong__resetStageType(&stage.MirrorSupport3DShapes, &stage.MirrorSupport3DShapes_mapString, &stage.MirrorSupport3DShape_stagedOrder, &stage.MirrorSupport3DShapeOrder)
+
 	__gong__resetStageType(&stage.OriginalPoints3DShapes, &stage.OriginalPoints3DShapes_mapString, &stage.OriginalPoints3DShape_stagedOrder, &stage.OriginalPoints3DShapeOrder)
 
 	__gong__resetStageType(&stage.ParastichyMCurves3DShapes, &stage.ParastichyMCurves3DShapes_mapString, &stage.ParastichyMCurves3DShape_stagedOrder, &stage.ParastichyMCurves3DShapeOrder)
@@ -18338,6 +18435,11 @@ func GongUnwrapInterface(v any) (GongstructIF, bool) {
 		}
 		return inst, true
 	case *MirrorPetals3DShape:
+		if inst == nil {
+			return nil, false
+		}
+		return inst, true
+	case *MirrorSupport3DShape:
 		if inst == nil {
 			return nil, false
 		}
@@ -19282,6 +19384,7 @@ func (Mirror3DDiagram) GongGetAssociationName() any {
 	return &Mirror3DDiagram{
 			MirrorCore3DShape: &MirrorCore3DShape{Name: "MirrorCore3DShape"},
 			MirrorPetals3DShape: &MirrorPetals3DShape{Name: "MirrorPetals3DShape"},
+			MirrorSupport3DShape: &MirrorSupport3DShape{Name: "MirrorSupport3DShape"},
 			TiledFloor3DShape: &TiledFloor3DShape{Name: "TiledFloor3DShape"},
 			Rendered3DShape: &Rendered3DShape{Name: "Rendered3DShape"},
 	}
@@ -19294,6 +19397,11 @@ func (MirrorCore3DShape) GongGetAssociationName() any {
 
 func (MirrorPetals3DShape) GongGetAssociationName() any {
 	return &MirrorPetals3DShape{
+	}
+}
+
+func (MirrorSupport3DShape) GongGetAssociationName() any {
+	return &MirrorSupport3DShape{
 	}
 }
 
@@ -20580,6 +20688,23 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 				}
 			}
 			return any(res).(map[*End][]*Start)
+		case "MirrorSupport3DShape":
+			res := make(map[*MirrorSupport3DShape][]*Mirror3DDiagram)
+			for mirror3ddiagram := range stage.Mirror3DDiagrams {
+				if mirror3ddiagram.MirrorSupport3DShape != nil {
+					mirrorsupport3dshape_ := mirror3ddiagram.MirrorSupport3DShape
+					var mirror3ddiagrams []*Mirror3DDiagram
+					_, ok := res[mirrorsupport3dshape_]
+					if ok {
+						mirror3ddiagrams = res[mirrorsupport3dshape_]
+					} else {
+						mirror3ddiagrams = make([]*Mirror3DDiagram, 0)
+					}
+					mirror3ddiagrams = append(mirror3ddiagrams, mirror3ddiagram)
+					res[mirrorsupport3dshape_] = mirror3ddiagrams
+				}
+			}
+			return any(res).(map[*End][]*Start)
 		case "TiledFloor3DShape":
 			res := make(map[*TiledFloor3DShape][]*Mirror3DDiagram)
 			for mirror3ddiagram := range stage.Mirror3DDiagrams {
@@ -20622,6 +20747,11 @@ func (stage *Stage) GetPointerReverseMap[Start, End Gongstruct](fieldname string
 		}
 	// reverse maps of direct associations of MirrorPetals3DShape
 	case MirrorPetals3DShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
+	// reverse maps of direct associations of MirrorSupport3DShape
+	case MirrorSupport3DShape:
 		switch fieldname {
 		// insertion point for per direct association field
 		}
@@ -23560,6 +23690,11 @@ func (stage *Stage) GetSliceOfPointersReverseMap[Start, End Gongstruct](fieldnam
 		switch fieldname {
 		// insertion point for per direct association field
 		}
+	// reverse maps of direct associations of MirrorSupport3DShape
+	case MirrorSupport3DShape:
+		switch fieldname {
+		// insertion point for per direct association field
+		}
 	// reverse maps of direct associations of OriginalPoints3DShape
 	case OriginalPoints3DShape:
 		switch fieldname {
@@ -24942,6 +25077,11 @@ func (*MirrorCore3DShape) GongGetReverseFields() []GongReverseField {
 }
 
 func (*MirrorPetals3DShape) GongGetReverseFields() []GongReverseField {
+	return []GongReverseField{ 
+	}
+}
+
+func (*MirrorSupport3DShape) GongGetReverseFields() []GongReverseField {
 	return []GongReverseField{ 
 	}
 }
@@ -26912,6 +27052,15 @@ func (mirror3ddiagram *Mirror3DDiagram) GongGetFieldHeaders() (res []GongFieldHe
 			TargetGongstructName: "MirrorPetals3DShape",
 		},
 		{
+			Name:               "IsHiddenMirrorSupport3DShape",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:                 "MirrorSupport3DShape",
+			GongFieldValueType:   GongFieldValueTypePointer,
+			TargetGongstructName: "MirrorSupport3DShape",
+		},
+		{
 			Name:               "IsHiddenTiledFloor3DShape",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
@@ -26953,6 +27102,17 @@ func (mirrorcore3dshape *MirrorCore3DShape) GongGetFieldHeaders() (res []GongFie
 }
 
 func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetFieldHeaders() (res []GongFieldHeader) {
+	// insertion point for list of field headers
+	res = []GongFieldHeader{
+		{
+			Name:               "Name",
+			GongFieldValueType: GongFieldValueTypeString,
+		},
+	}
+	return
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongGetFieldHeaders() (res []GongFieldHeader) {
 	// insertion point for list of field headers
 	res = []GongFieldHeader{
 		{
@@ -31276,6 +31436,18 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldHeaders() (res []GongField
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
 		{
+			Name:               "HasVariableVerticalThickness",
+			GongFieldValueType: GongFieldValueTypeBool,
+		},
+		{
+			Name:               "VerticalThicknessVariation",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "VerticalThicknessRandomSeed",
+			GongFieldValueType: GongFieldValueTypeInt,
+		},
+		{
 			Name:               "RelativeRadialThickness",
 			GongFieldValueType: GongFieldValueTypeFloat,
 		},
@@ -32947,6 +33119,16 @@ func (mirror3ddiagram *Mirror3DDiagram) GongGetFieldValue(fieldName string, stag
 			res.valueString = mirror3ddiagram.MirrorPetals3DShape.Name
 			res.ids = mirror3ddiagram.MirrorPetals3DShape.GongGetUUID(stage)
 		}
+	case "IsHiddenMirrorSupport3DShape":
+		res.valueString = fmt.Sprintf("%t", mirror3ddiagram.IsHiddenMirrorSupport3DShape)
+		res.valueBool = mirror3ddiagram.IsHiddenMirrorSupport3DShape
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "MirrorSupport3DShape":
+		res.GongFieldValueType = GongFieldValueTypePointer
+		if mirror3ddiagram.MirrorSupport3DShape != nil {
+			res.valueString = mirror3ddiagram.MirrorSupport3DShape.Name
+			res.ids = mirror3ddiagram.MirrorSupport3DShape.GongGetUUID(stage)
+		}
 	case "IsHiddenTiledFloor3DShape":
 		res.valueString = fmt.Sprintf("%t", mirror3ddiagram.IsHiddenTiledFloor3DShape)
 		res.valueBool = mirror3ddiagram.IsHiddenTiledFloor3DShape
@@ -32991,6 +33173,15 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetFieldValue(fieldName stri
 	// string value of fields
 	case "Name":
 		res.valueString = mirrorpetals3dshape.Name
+	}
+	return
+}
+
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongGetFieldValue(fieldName string, stage *Stage) (res GongFieldValue) {
+	switch fieldName {
+	// string value of fields
+	case "Name":
+		res.valueString = mirrorsupport3dshape.Name
 	}
 	return
 }
@@ -37410,6 +37601,18 @@ func (tubevaseabstract *TubeVaseAbstract) GongGetFieldValue(fieldName string, st
 		res.valueString = fmt.Sprintf("%f", tubevaseabstract.RelativeVerticalThickness)
 		res.valueFloat = tubevaseabstract.RelativeVerticalThickness
 		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "HasVariableVerticalThickness":
+		res.valueString = fmt.Sprintf("%t", tubevaseabstract.HasVariableVerticalThickness)
+		res.valueBool = tubevaseabstract.HasVariableVerticalThickness
+		res.GongFieldValueType = GongFieldValueTypeBool
+	case "VerticalThicknessVariation":
+		res.valueString = fmt.Sprintf("%f", tubevaseabstract.VerticalThicknessVariation)
+		res.valueFloat = tubevaseabstract.VerticalThicknessVariation
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "VerticalThicknessRandomSeed":
+		res.valueString = fmt.Sprintf("%d", tubevaseabstract.VerticalThicknessRandomSeed)
+		res.valueInt = tubevaseabstract.VerticalThicknessRandomSeed
+		res.GongFieldValueType = GongFieldValueTypeInt
 	case "RelativeRadialThickness":
 		res.valueString = fmt.Sprintf("%f", tubevaseabstract.RelativeRadialThickness)
 		res.valueFloat = tubevaseabstract.RelativeRadialThickness
@@ -38150,6 +38353,10 @@ func (mirrorpetals3dshape *MirrorPetals3DShape) GongGetGongstructName() string {
 	return "MirrorPetals3DShape"
 }
 
+func (mirrorsupport3dshape *MirrorSupport3DShape) GongGetGongstructName() string {
+	return "MirrorSupport3DShape"
+}
+
 func (originalpoints3dshape *OriginalPoints3DShape) GongGetGongstructName() string {
 	return "OriginalPoints3DShape"
 }
@@ -38742,6 +38949,8 @@ func (stage *Stage) ResetMapStrings() {
 	__gong__rebuildMapString(stage.MirrorCore3DShapes, &stage.MirrorCore3DShapes_mapString)
 
 	__gong__rebuildMapString(stage.MirrorPetals3DShapes, &stage.MirrorPetals3DShapes_mapString)
+
+	__gong__rebuildMapString(stage.MirrorSupport3DShapes, &stage.MirrorSupport3DShapes_mapString)
 
 	__gong__rebuildMapString(stage.OriginalPoints3DShapes, &stage.OriginalPoints3DShapes_mapString)
 

@@ -1139,6 +1139,18 @@ func (mirrorabstract *MirrorAbstract) GongGetFieldHeaders() (res []GongFieldHead
 			Name:               "UseDistinctPetalColor",
 			GongFieldValueType: GongFieldValueTypeBool,
 		},
+		{
+			Name:               "SupportAltitude",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "SupportBorderWidth",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
+		{
+			Name:               "SupportBackThickness",
+			GongFieldValueType: GongFieldValueTypeFloat,
+		},
 	}
 	return
 }
@@ -1255,6 +1267,18 @@ func (mirrorabstract *MirrorAbstract) GongGetFieldValue(fieldName string, stage 
 		res.valueString = fmt.Sprintf("%t", mirrorabstract.UseDistinctPetalColor)
 		res.valueBool = mirrorabstract.UseDistinctPetalColor
 		res.GongFieldValueType = GongFieldValueTypeBool
+	case "SupportAltitude":
+		res.valueString = fmt.Sprintf("%f", mirrorabstract.SupportAltitude)
+		res.valueFloat = mirrorabstract.SupportAltitude
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "SupportBorderWidth":
+		res.valueString = fmt.Sprintf("%f", mirrorabstract.SupportBorderWidth)
+		res.valueFloat = mirrorabstract.SupportBorderWidth
+		res.GongFieldValueType = GongFieldValueTypeFloat
+	case "SupportBackThickness":
+		res.valueString = fmt.Sprintf("%f", mirrorabstract.SupportBackThickness)
+		res.valueFloat = mirrorabstract.SupportBackThickness
+		res.GongFieldValueType = GongFieldValueTypeFloat
 	}
 	return
 }

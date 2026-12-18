@@ -370,6 +370,12 @@ func (stage *Stage) ParseAstFileFromAst(inFile *ast.File, fset *token.FileSet, p
 						inst.Scale = GongExtractFloat(rhs)
 					case "UseDistinctPetalColor":
 						inst.UseDistinctPetalColor = GongExtractBool(rhs)
+					case "SupportAltitude":
+						inst.SupportAltitude = GongExtractFloat(rhs)
+					case "SupportBorderWidth":
+						inst.SupportBorderWidth = GongExtractFloat(rhs)
+					case "SupportBackThickness":
+						inst.SupportBackThickness = GongExtractFloat(rhs)
 					}
 							}
 						}
@@ -580,6 +586,12 @@ func (u *MirrorAbstractUnmarshaller) UnmarshallField(stage *Stage, i GongstructI
 		instance.Scale = GongExtractFloat(valueExpr)
 	case "UseDistinctPetalColor":
 		instance.UseDistinctPetalColor = GongExtractBool(valueExpr)
+	case "SupportAltitude":
+		instance.SupportAltitude = GongExtractFloat(valueExpr)
+	case "SupportBorderWidth":
+		instance.SupportBorderWidth = GongExtractFloat(valueExpr)
+	case "SupportBackThickness":
+		instance.SupportBackThickness = GongExtractFloat(valueExpr)
 	}
 	return nil
 }
