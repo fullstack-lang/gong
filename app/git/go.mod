@@ -1,6 +1,6 @@
 module github.com/fullstack-lang/gong/app/git
 
-go 1.27.1
+go 1.27.5
 
 require (
 	github.com/fullstack-lang/gong v0.0.0

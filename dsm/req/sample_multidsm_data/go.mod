@@ -1,6 +1,6 @@
 module sample_multidsm_data
 
-go 1.27.1
+go 1.27.5
 
 require github.com/fullstack-lang/gong v0.0.0
 

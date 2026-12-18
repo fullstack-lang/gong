@@ -1,6 +1,6 @@
 module github.com/fullstack-lang/gong
 
-go 1.27.1
+go 1.27.5
 
 require (
 	github.com/fullstack-lang/maticons v0.0.0-20240913013021-27a7b8fd9369
