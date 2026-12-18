@@ -318,6 +318,19 @@ func (p *nativeProvider) RefreshDirectory(onComplete func(DirectoryReadResult)) 
 	onComplete(readOSDirectory(curr))
 }
 
+func (p *nativeProvider) AdoptLoadStageDirectory(loadStackName string, expectedDirName string, onComplete func(DirectoryReadResult)) {
+	p.mu.Lock()
+	curr := p.dirPath
+	currName := p.dirName
+	p.mu.Unlock()
+
+	if curr != "" && (expectedDirName == "" || currName == expectedDirName) {
+		onComplete(readOSDirectory(curr))
+		return
+	}
+	onComplete(DirectoryReadResult{Aborted: true})
+}
+
 func readOSDirectory(rootDir string) DirectoryReadResult {
 	files := make(map[string][]byte)
 	err := filepath.WalkDir(rootDir, func(fullPath string, d fs.DirEntry, walkErr error) error {

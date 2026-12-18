@@ -118,6 +118,7 @@ func (stager *Stager) uxForm() {
 	}
 	repo := repos[0]
 	supportsPicker := stager.provider != nil && stager.provider.SupportsInteractivePicker()
+	hideNativePathControls := supportsPicker || (stager.isEmbedded && stager.embeddedCfg.HideDirectoryOpen && repo.RepoState != RepoStateNoDirectory)
 
 	switch repo.RepoState {
 	case RepoStateNoDirectory:
@@ -211,7 +212,7 @@ func (stager *Stager) uxForm() {
 		}).Stage(stager.formStage)
 
 		var pathField *form.FormFieldString
-		if !supportsPicker {
+		if !hideNativePathControls {
 			stager.appendNativeRecentSelectIfAny(fg)
 			pathField = appendStringFormField(
 				stager.formStage,
@@ -254,7 +255,7 @@ func (stager *Stager) uxForm() {
 		}).Stage(stager.formStage)
 
 		var pathField *form.FormFieldString
-		if !supportsPicker {
+		if !hideNativePathControls {
 			stager.appendNativeRecentSelectIfAny(fg)
 			pathField = appendStringFormField(
 				stager.formStage,

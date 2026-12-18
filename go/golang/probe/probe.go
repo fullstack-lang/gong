@@ -273,6 +273,10 @@ func (probe *Probe) ResetNotifications() {
 	probe.UpdateAndCommitNotificationTable()
 }
 
+func (probe *Probe) GetMux() *http.ServeMux {
+	return probe.r
+}
+
 func (probe *Probe) GetDocStager() *doc.Stager {
 	return probe.docStager
 }

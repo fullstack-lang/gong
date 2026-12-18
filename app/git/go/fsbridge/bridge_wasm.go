@@ -393,6 +393,36 @@ func ensureJsHelpersInstalled() {
         }
       }
       return true;
+    },
+    findLoadStageDirHandle: async function(loadStackName, expectedDirName) {
+      const suffix = loadStackName || 'default';
+      const directKey = 'last_dir_handle_' + suffix;
+      const directHandle = await getStoredIDB(directKey);
+      if (directHandle && (!expectedDirName || directHandle.name === expectedDirName)) {
+        return directHandle;
+      }
+      const recentKey = 'recent_entries_' + suffix;
+      const recentList = await getStoredIDB(recentKey);
+      if (Array.isArray(recentList)) {
+        for (let i = 0; i < recentList.length; i++) {
+          const item = recentList[i];
+          if (item && item.kind === 'directory' && item.handle) {
+            if (!expectedDirName || item.handle.name === expectedDirName || item.name === expectedDirName) {
+              return item.handle;
+            }
+          }
+        }
+      }
+      if (directHandle && !expectedDirName) {
+        return directHandle;
+      }
+      if (suffix !== 'default') {
+        const fallbackHandle = await getStoredIDB('last_dir_handle_default');
+        if (fallbackHandle && (!expectedDirName || fallbackHandle.name === expectedDirName)) {
+          return fallbackHandle;
+        }
+      }
+      return null;
     }
   };
 })();
@@ -756,6 +786,37 @@ func (p *wasmProvider) RefreshDirectory(onComplete func(DirectoryReadResult)) {
 
 	go func() {
 		p.activateAndReadHandle(handle, activeID, onComplete)
+	}()
+}
+
+func (p *wasmProvider) AdoptLoadStageDirectory(loadStackName string, expectedDirName string, onComplete func(DirectoryReadResult)) {
+	ensureJsHelpersInstalled()
+	helper := js.Global().Get("__gongGitFS")
+	if helper.IsUndefined() || helper.IsNull() {
+		go func() {
+			onComplete(DirectoryReadResult{Err: errors.New("browser filesystem bridge is unavailable")})
+		}()
+		return
+	}
+
+	findPromise := helper.Call("findLoadStageDirHandle", strings.TrimSpace(loadStackName), strings.TrimSpace(expectedDirName))
+	go func() {
+		out := awaitPromise(findPromise)
+		if out.err != nil {
+			onComplete(DirectoryReadResult{Err: out.err})
+			return
+		}
+		if out.val.IsUndefined() || out.val.IsNull() {
+			label := strings.TrimSpace(expectedDirName)
+			if label == "" {
+				label = "folder"
+			}
+			onComplete(DirectoryReadResult{
+				Err: fmt.Errorf("browser FileSystemDirectoryHandle is unavailable for '%s/' (open the folder via Chrome or Edge directory picker to enable in-place Git access)", label),
+			})
+			return
+		}
+		p.activateAndReadHandle(out.val, "", onComplete)
 	}()
 }
 

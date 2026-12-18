@@ -1246,13 +1246,19 @@ func (stager *Stager) button() {
 	if buttonStage == nil {
 		return
 	}
+	stager.ensureSplitGitHook()
 	buttonStage.Reset()
 
 	layout := new(button.Layout)
 
+	hasActiveDir := stager.HasActiveDirectory()
+
 	group1 := new(button.Group)
 	group1.Percentage = 100
 	group1.NbColumns = 2
+	if hasActiveDir {
+		group1.NbColumns = 3
+	}
 	layout.Groups = append(layout.Groups, group1)
 
 	// Auxiliary buttons (Stop, Web, HTML) are hidden by default
@@ -1337,6 +1343,7 @@ func (stager *Stager) button() {
 			map_Stager_savedCommit[stager] = activeCommits
 			map_Stager_isDirMode[stager] = false
 			stagerStateMutex.Unlock()
+			stager.syncGitViewPresenceOnSplitStage()
 			stager.button()
 		},
 	}
@@ -1404,10 +1411,15 @@ func (stager *Stager) button() {
 			if goModBytes, ok := files["go.mod"]; ok {
 				map_Stager_dirGoMod[stager] = goModBytes
 			}
+			if map_Stager_dirName[stager] == "" {
+				map_Stager_dirName[stager] = targetDirName
+			}
 			activeCommits := len(stager.stage.GetForwardCommits()) - stager.stage.GetCommitsBehind()
 			map_Stager_savedCommit[stager] = activeCommits
 			map_Stager_isDirMode[stager] = true
 			stagerStateMutex.Unlock()
+			stager.syncGitViewPresenceOnSplitStage()
+			stager.SyncGitDirectory()
 			stager.button()
 		},
 	}
@@ -1455,6 +1467,27 @@ func (stager *Stager) button() {
 	}
 
 	group1.Buttons = append(group1.Buttons, goMultistageButton, goDirButton)
+
+	if hasActiveDir {
+		gitDirLabel := stager.ActiveDirectoryDisplayName()
+		gitTooltip := "Open Git Explorer for the loaded directory"
+		if gitDirLabel != "" {
+			gitTooltip = "Open Git Explorer for folder \"" + gitDirLabel + "/\" (status, diffs, history, and commits)"
+		}
+		gitButton := &button.Button{
+			Name:                "Git",
+			Icon:                "account_tree",
+			Label:               "Git",
+			ToolTipText:         gitTooltip,
+			ToolTipPosition:     button.Above,
+			HasToolTip:          true,
+			MatButtonType:       button.MatButtonTypeBasic,
+			Color:               button.MatButtonPaletteTypePrimary,
+			MatButtonAppearance: button.MatButtonAppearanceOutlined,
+			OnClick:             stager.OpenGitView,
+		}
+		group1.Buttons = append(group1.Buttons, gitButton)
+	}
 
 	if showAuxiliaryButtons {
 		group1.Buttons = append(group1.Buttons, &button.Button{
@@ -1620,6 +1653,7 @@ func (proxy *loadProxy) OnFileUpload(uploadedFile *load.FileToUpload) error {
 	stagerStateMutex.Unlock()
 
 	proxy.stager.createViews()
+	proxy.stager.SyncGitDirectory()
 
 	proxy.stager.stage.Commit()
 	fmt.Println("OnFileUpload (multistage): after commit")
@@ -1670,6 +1704,7 @@ func (proxy *dirLoadProxy) OnDirectoryUpload(uploadedDir *load.DirectoryToUpload
 	stagerStateMutex.Unlock()
 
 	proxy.stager.createViews()
+	proxy.stager.SyncGitDirectory()
 
 	proxy.stager.stage.Commit()
 	fmt.Println("OnDirectoryUpload: after commit for", uploadedDir.GetName())

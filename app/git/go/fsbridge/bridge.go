@@ -54,6 +54,10 @@ type Provider interface {
 	// RefreshDirectory re-reads all files from the currently active directory.
 	RefreshDirectory(onComplete func(DirectoryReadResult))
 
+	// AdoptLoadStageDirectory adopts the active FileSystemDirectoryHandle persisted in IndexedDB
+	// by lib/load for loadStackName (in WASM mode) and reads all files including .git/.
+	AdoptLoadStageDirectory(loadStackName string, expectedDirName string, onComplete func(DirectoryReadResult))
+
 	// RecentDirectories returns up to MaxRecentDirectories recently accessed directories,
 	// ordered most-recently accessed first.
 	RecentDirectories() []RecentDirectory

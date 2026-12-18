@@ -28,16 +28,29 @@ func (stager *Stager) uxTree() {
 
 	switch repo.RepoState {
 	case RepoStateNoDirectory:
-		emptyNode := &tree.Node{
-			Name:                 "No folder opened — click 'Open Folder'",
-			IsWithPreceedingIcon: true,
-			PreceedingIcon:       "folder_off",
-			IsNodeClickable:      true,
-			OnClick: func(_ *tree.Node) {
-				stager.handleOpenDirectoryClick()
-			},
+		if stager.isEmbedded && stager.embeddedCfg.HideDirectoryOpen {
+			msg := "Connect local directory path on the right to inspect Git repository"
+			if stager.provider != nil && stager.provider.SupportsInteractivePicker() {
+				msg = "Waiting for loaded DSM directory handle..."
+			}
+			emptyNode := &tree.Node{
+				Name:                 msg,
+				IsWithPreceedingIcon: true,
+				PreceedingIcon:       "folder_off",
+			}
+			treeInstance.RootNodes = append(treeInstance.RootNodes, emptyNode)
+		} else {
+			emptyNode := &tree.Node{
+				Name:                 "No folder opened — click 'Open Folder'",
+				IsWithPreceedingIcon: true,
+				PreceedingIcon:       "folder_off",
+				IsNodeClickable:      true,
+				OnClick: func(_ *tree.Node) {
+					stager.handleOpenDirectoryClick()
+				},
+			}
+			treeInstance.RootNodes = append(treeInstance.RootNodes, emptyNode)
 		}
-		treeInstance.RootNodes = append(treeInstance.RootNodes, emptyNode)
 
 	case RepoStateUninitialized:
 		supportsPicker := stager.provider != nil && stager.provider.SupportsInteractivePicker()
@@ -304,7 +317,9 @@ func (stager *Stager) uxTree() {
 		repoRootNode.Children = append(repoRootNode.Children, commitsFolder)
 	}
 
-	stager.appendRecentDirectoriesNode(treeInstance)
+	if !(stager.isEmbedded && stager.embeddedCfg.HideDirectoryOpen) {
+		stager.appendRecentDirectoriesNode(treeInstance)
+	}
 
 	stager.treeStage.StageBranch(treeInstance)
 	stager.treeStage.Commit()

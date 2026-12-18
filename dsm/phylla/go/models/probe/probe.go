@@ -209,6 +209,10 @@ func NewProbe(
 	return probe
 }
 
+func (probe *Probe) GetMux() *http.ServeMux {
+	return probe.r
+}
+
 func (probe *Probe) GetDocStager() *doc_models.Stager {
 	return probe.docStager
 }

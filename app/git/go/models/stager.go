@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"path/filepath"
 	"strings"
 	"sync"
 
@@ -27,11 +28,22 @@ import (
 )
 
 const (
-	buttonStackName   = "git-buttons"
-	treeStackName     = "git-tree"
-	markdownStackName = "git-markdown"
-	formStackName     = "git-form"
+	defaultButtonStackName   = "git-buttons"
+	defaultTreeStackName     = "git-tree"
+	defaultMarkdownStackName = "git-markdown"
+	defaultFormStackName     = "git-form"
 )
+
+// EmbeddedConfig configures an embedded Git Explorer Stager hosted inside a parent DSM application.
+type EmbeddedConfig struct {
+	StackPrefix       string
+	HideDirectoryOpen bool
+	BackButtonLabel   string
+	OnBackToHost      func()
+	HasUnsyncedHost   func() bool
+	OnSyncHostToDisk  func() (map[string][]byte, error)
+	OnWorktreeDiscard func(worktreeGoFiles map[string][]byte)
+}
 
 type Stager struct {
 	mu sync.Mutex
@@ -44,6 +56,14 @@ type Stager struct {
 	treeStage     *tree.Stage
 	markdownStage *markdown.Stage
 	formStage     *form.Stage
+
+	buttonStackName   string
+	treeStackName     string
+	markdownStackName string
+	formStackName     string
+
+	isEmbedded  bool
+	embeddedCfg EmbeddedConfig
 
 	engine   *gitengine.Engine
 	provider fsbridge.Provider
@@ -69,28 +89,76 @@ func NewStagerWithProvider(
 	probeForm ProbeIF,
 	provider fsbridge.Provider,
 ) *Stager {
+	return newStagerWithProvider(r, stage, probeForm, provider, false, EmbeddedConfig{})
+}
+
+func NewEmbeddedStagerWithProvider(
+	r *http.ServeMux,
+	stage *Stage,
+	provider fsbridge.Provider,
+	cfg EmbeddedConfig,
+) *Stager {
+	return newStagerWithProvider(r, stage, nil, provider, true, cfg)
+}
+
+func newStagerWithProvider(
+	r *http.ServeMux,
+	stage *Stage,
+	probeForm ProbeIF,
+	provider fsbridge.Provider,
+	embedded bool,
+	cfg EmbeddedConfig,
+) *Stager {
+	btnStack := defaultButtonStackName
+	trStack := defaultTreeStackName
+	mdStack := defaultMarkdownStackName
+	fmStack := defaultFormStackName
+	if embedded {
+		prefix := strings.TrimSpace(cfg.StackPrefix)
+		if prefix == "" {
+			prefix = "embedded-git"
+		}
+		btnStack = prefix + "-buttons"
+		trStack = prefix + "-tree"
+		mdStack = prefix + "-markdown"
+		fmStack = prefix + "-form"
+	}
+
 	stager := &Stager{
 		stage:                stage,
 		probeForm:            probeForm,
+		buttonStackName:      btnStack,
+		treeStackName:        trStack,
+		markdownStackName:    mdStack,
+		formStackName:        fmStack,
+		isEmbedded:           embedded,
+		embeddedCfg:          cfg,
 		engine:               gitengine.NewEngine(),
 		provider:             provider,
 		defaultBranch:        "main",
 		isRecentNodeExpanded: true,
 	}
 	if provider != nil && !provider.SupportsInteractivePicker() {
-		if recent := provider.RecentDirectories(); len(recent) > 0 && recent[0].Path != "" {
+		if activePath := provider.ActiveDirectoryID(); activePath != "" {
+			stager.nativeDirInput = activePath
+		} else if recent := provider.RecentDirectories(); len(recent) > 0 && recent[0].Path != "" {
 			stager.nativeDirInput = recent[0].Path
 		}
 	}
 
-	stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
-	stager.buttonStage = button_stack.NewStack(r, buttonStackName, "", "", "", true, true).Stage
-	stager.treeStage = tree_stack.NewStack(r, treeStackName, "", "", "", true, true).Stage
-	stager.markdownStage = markdown_stack.NewStack(r, markdownStackName, "", "", "", true, true).Stage
-	stager.formStage = form_stack.NewStack(r, formStackName, "", "", "", true, true).Stage
+	withSubProbes := !embedded
+	if !embedded {
+		stager.splitStage = split_stack.NewStack(r, "", "", "", "", false, false).Stage
+	}
+	stager.buttonStage = button_stack.NewStack(r, stager.buttonStackName, "", "", "", true, withSubProbes).Stage
+	stager.treeStage = tree_stack.NewStack(r, stager.treeStackName, "", "", "", true, withSubProbes).Stage
+	stager.markdownStage = markdown_stack.NewStack(r, stager.markdownStackName, "", "", "", true, withSubProbes).Stage
+	stager.formStage = form_stack.NewStack(r, stager.formStackName, "", "", "", true, withSubProbes).Stage
 
 	stager.ensureRepositoryObjectLocked()
-	stager.createViews()
+	if !embedded {
+		stager.createViews()
+	}
 
 	stager.stage.RegisterAfterCommit(func(*Stage) {
 		stager.refreshViews()
@@ -106,6 +174,60 @@ func NewStagerWithProvider(
 
 	stager.refreshViews()
 	return stager
+}
+
+// RefreshViews refreshes all Git UI sub-stages (buttons, tree, markdown, form).
+func (stager *Stager) RefreshViews() {
+	stager.mu.Lock()
+	defer stager.mu.Unlock()
+	stager.refreshViews()
+}
+
+// SetAndLoadNativeDirectory opens dirPath on native OS mode (or refreshes if already active).
+func (stager *Stager) SetAndLoadNativeDirectory(dirPath string) {
+	cleaned := strings.TrimSpace(dirPath)
+	if cleaned == "" || stager.provider == nil {
+		return
+	}
+	if abs, err := filepath.Abs(cleaned); err == nil {
+		if stager.provider.HasActiveDirectory() && stager.provider.ActiveDirectoryID() == abs {
+			stager.handleRefreshDirectoryClick()
+			return
+		}
+	}
+	stager.handleOpenNativePath(cleaned)
+}
+
+// AdoptAndLoadWasmDirectory adopts the active FileSystemDirectoryHandle stored by lib/load
+// in IndexedDB for loadStackName (in WASM mode) and scans the directory into the Git engine.
+func (stager *Stager) AdoptAndLoadWasmDirectory(loadStackName string, expectedDirName string) {
+	if stager.provider == nil {
+		return
+	}
+	stager.provider.AdoptLoadStageDirectory(loadStackName, expectedDirName, func(res fsbridge.DirectoryReadResult) {
+		stager.handleDirectoryLoaded(res, "Opened")
+	})
+}
+
+// RefreshDirectory re-scans the currently active directory from disk.
+func (stager *Stager) RefreshDirectory() {
+	stager.handleRefreshDirectoryClick()
+}
+
+func (stager *Stager) GetButtonStage() *button.Stage {
+	return stager.buttonStage
+}
+
+func (stager *Stager) GetTreeStage() *tree.Stage {
+	return stager.treeStage
+}
+
+func (stager *Stager) GetMarkdownStage() *markdown.Stage {
+	return stager.markdownStage
+}
+
+func (stager *Stager) GetFormStage() *form.Stage {
+	return stager.formStage
 }
 
 func (stager *Stager) GetRepository() *Repository {
@@ -433,6 +555,15 @@ func (stager *Stager) handleDirectoryLoaded(res fsbridge.DirectoryReadResult, ve
 }
 
 func (stager *Stager) applyEngineDeltaAndRefresh(delta gitengine.DiskDelta, successBanner string, onBeforeSync func(*Repository)) {
+	stager.applyEngineDeltaAndRefreshWithAfterHook(delta, successBanner, onBeforeSync, nil)
+}
+
+func (stager *Stager) applyEngineDeltaAndRefreshWithAfterHook(
+	delta gitengine.DiskDelta,
+	successBanner string,
+	onBeforeSync func(*Repository),
+	onAfterUnlocked func(),
+) {
 	if stager.provider == nil {
 		stager.mu.Lock()
 		stager.engine.MarkDeltaSynced(delta)
@@ -443,6 +574,9 @@ func (stager *Stager) applyEngineDeltaAndRefresh(delta gitengine.DiskDelta, succ
 		stager.syncDomainFromEngineLocked(successBanner)
 		stager.stage.Commit()
 		stager.mu.Unlock()
+		if onAfterUnlocked != nil {
+			onAfterUnlocked()
+		}
 		return
 	}
 
@@ -455,8 +589,6 @@ func (stager *Stager) applyEngineDeltaAndRefresh(delta gitengine.DiskDelta, succ
 		}
 
 		stager.mu.Lock()
-		defer stager.mu.Unlock()
-
 		repo := stager.ensureRepositoryObjectLocked()
 		stager.engine.MarkDeltaSynced(delta)
 		if onBeforeSync != nil {
@@ -464,6 +596,11 @@ func (stager *Stager) applyEngineDeltaAndRefresh(delta gitengine.DiskDelta, succ
 		}
 		stager.syncDomainFromEngineLocked(successBanner)
 		stager.stage.Commit()
+		stager.mu.Unlock()
+
+		if onAfterUnlocked != nil {
+			onAfterUnlocked()
+		}
 	})
 }
 
@@ -595,7 +732,44 @@ func (stager *Stager) handleDiscardFile(relPath string) {
 		stager.mu.Unlock()
 		return
 	}
-	stager.applyEngineDeltaAndRefresh(delta, fmt.Sprintf("Discarded working-tree changes in %s.", relPath), nil)
+	var afterDiscard func()
+	if stager.isEmbedded && stager.embeddedCfg.OnWorktreeDiscard != nil {
+		afterDiscard = func() {
+			stager.embeddedCfg.OnWorktreeDiscard(stager.engine.RootGoDirectoryFiles())
+		}
+	}
+	stager.applyEngineDeltaAndRefreshWithAfterHook(
+		delta,
+		fmt.Sprintf("Discarded working-tree changes in %s.", relPath),
+		nil,
+		afterDiscard,
+	)
+}
+
+func (stager *Stager) handleSyncHostClick() {
+	if !stager.isEmbedded || stager.embeddedCfg.OnSyncHostToDisk == nil || stager.provider == nil {
+		return
+	}
+	files, err := stager.embeddedCfg.OnSyncHostToDisk()
+	if err != nil {
+		stager.mu.Lock()
+		stager.ensureRepositoryObjectLocked().StatusBanner = fmt.Sprintf("⚠️ Failed syncing DSM changes: %v", err)
+		stager.stage.Commit()
+		stager.mu.Unlock()
+		return
+	}
+	delta := gitengine.DiskDelta{
+		Writes: files,
+	}
+	stager.provider.ApplyDelta(delta, func(errApply error) {
+		if errApply != nil {
+			stager.resyncFromDiskAfterError(friendlySyncError(errApply))
+			return
+		}
+		stager.provider.RefreshDirectory(func(res fsbridge.DirectoryReadResult) {
+			stager.handleDirectoryLoaded(res, "Synced model changes to")
+		})
+	})
 }
 
 func (stager *Stager) handleAutoCommit() {

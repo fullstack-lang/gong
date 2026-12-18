@@ -8,7 +8,73 @@ import (
 	split "github.com/fullstack-lang/gong/lib/split/go/models"
 )
 
+// BuildMainSplitArea builds the 3-column Git Explorer split layout area so it can
+// be mounted either in the standalone Git app or embedded inside a host DSM splitStage.
+func (stager *Stager) BuildMainSplitArea() *split.AsSplitArea {
+	return &split.AsSplitArea{
+		Name:             "Git Explorer Main",
+		ShowNameInHeader: false,
+		Size:             100,
+		AsSplit: &split.AsSplit{
+			Name:      stager.buttonStackName + "-main-horizontal",
+			Direction: split.Horizontal,
+			AsSplitAreas: []*split.AsSplitArea{
+				{
+					Name:             "Sidebar",
+					ShowNameInHeader: false,
+					Size:             28,
+					AsSplit: &split.AsSplit{
+						Name:      stager.buttonStackName + "-sidebar-vertical",
+						Direction: split.Vertical,
+						AsSplitAreas: []*split.AsSplitArea{
+							{
+								Name:             "Actions",
+								ShowNameInHeader: false,
+								Size:             30,
+								Button: &split.Button{
+									Name:      stager.buttonStackName,
+									StackName: stager.buttonStackName,
+								},
+							},
+							{
+								Name:             "Repository Tree",
+								ShowNameInHeader: false,
+								Size:             70,
+								Tree: &split.Tree{
+									Name:      stager.treeStackName,
+									StackName: stager.treeStackName,
+								},
+							},
+						},
+					},
+				},
+				{
+					Name:             "Diff & History Inspector",
+					ShowNameInHeader: false,
+					Size:             48,
+					Markdown: &split.Markdown{
+						Name:      stager.markdownStackName,
+						StackName: stager.markdownStackName,
+					},
+				},
+				{
+					Name:             "Commit & Repository Controls",
+					ShowNameInHeader: false,
+					Size:             24,
+					Form: &split.Form{
+						Name:      stager.formStackName,
+						StackName: stager.formStackName,
+					},
+				},
+			},
+		},
+	}
+}
+
 func (stager *Stager) createViews() {
+	if stager.splitStage == nil {
+		return
+	}
 	stager.splitStage.Reset()
 
 	repo := stager.ensureRepositoryObjectLocked()
@@ -21,64 +87,7 @@ func (stager *Stager) createViews() {
 		Direction:      split.Horizontal,
 		IsSelectedView: true,
 		RootAsSplitAreas: []*split.AsSplitArea{
-			{
-				Name:             "Git Explorer Main",
-				ShowNameInHeader: false,
-				Size:             100,
-				AsSplit: &split.AsSplit{
-					Name:      "git-main-horizontal",
-					Direction: split.Horizontal,
-					AsSplitAreas: []*split.AsSplitArea{
-						{
-							Name:             "Sidebar",
-							ShowNameInHeader: false,
-							Size:             28,
-							AsSplit: &split.AsSplit{
-								Name:      "git-sidebar-vertical",
-								Direction: split.Vertical,
-								AsSplitAreas: []*split.AsSplitArea{
-									{
-										Name:             "Actions",
-										ShowNameInHeader: false,
-										Size:             30,
-										Button: &split.Button{
-											Name:      buttonStackName,
-											StackName: buttonStackName,
-										},
-									},
-									{
-										Name:             "Repository Tree",
-										ShowNameInHeader: false,
-										Size:             70,
-										Tree: &split.Tree{
-											Name:      treeStackName,
-											StackName: treeStackName,
-										},
-									},
-								},
-							},
-						},
-						{
-							Name:             "Diff & History Inspector",
-							ShowNameInHeader: false,
-							Size:             48,
-							Markdown: &split.Markdown{
-								Name:      markdownStackName,
-								StackName: markdownStackName,
-							},
-						},
-						{
-							Name:             "Commit & Repository Controls",
-							ShowNameInHeader: false,
-							Size:             24,
-							Form: &split.Form{
-								Name:      formStackName,
-								StackName: formStackName,
-							},
-						},
-					},
-				},
-			},
+			stager.BuildMainSplitArea(),
 		},
 	})
 
@@ -146,42 +155,99 @@ func (stager *Stager) uxButtons() {
 		NbColumns:  2,
 	}
 
-	openLabel := "Open Folder"
-	openTooltip := "Select a local directory via browser File System Access API"
-	if !supportsPicker {
-		openTooltip = "In native server mode, enter a local directory path in the right-hand panel (or reload active path)"
+	if stager.isEmbedded && stager.embeddedCfg.HideDirectoryOpen {
+		if stager.embeddedCfg.OnBackToHost != nil {
+			backLabel := strings.TrimSpace(stager.embeddedCfg.BackButtonLabel)
+			if backLabel == "" {
+				backLabel = "Back"
+			}
+			dirGroup.Buttons = append(dirGroup.Buttons, &button.Button{
+				Name:                "back-to-host",
+				Label:               backLabel,
+				Icon:                "arrow_back",
+				Color:               button.MatButtonPaletteTypePrimary,
+				MatButtonType:       button.MatButtonTypeBasic,
+				MatButtonAppearance: button.MatButtonAppearanceOutlined,
+				HasToolTip:          true,
+				ToolTipText:         "Return to the DSM modeling view",
+				ToolTipPosition:     button.Below,
+				OnClick: func() {
+					stager.embeddedCfg.OnBackToHost()
+				},
+			})
+		}
+		if hasDir && stager.embeddedCfg.HasUnsyncedHost != nil && stager.embeddedCfg.OnSyncHostToDisk != nil && stager.embeddedCfg.HasUnsyncedHost() {
+			dirGroup.Buttons = append(dirGroup.Buttons, &button.Button{
+				Name:                "sync-host-model",
+				Label:               "* Sync Model",
+				Icon:                "save",
+				Color:               button.MatButtonPaletteTypeWarn,
+				MatButtonType:       button.MatButtonTypeBasic,
+				MatButtonAppearance: button.MatButtonAppearanceFilled,
+				HasToolTip:          true,
+				ToolTipText:         "Write unsaved DSM model changes to disk and refresh Git status",
+				ToolTipPosition:     button.Below,
+				OnClick: func() {
+					stager.handleSyncHostClick()
+				},
+			})
+		}
+		dirGroup.Buttons = append(dirGroup.Buttons, &button.Button{
+			Name:                "refresh-folder",
+			Label:               "Refresh",
+			Icon:                "refresh",
+			IsDisabled:          !hasDir,
+			Color:               button.MatButtonPaletteTypePrimary,
+			MatButtonType:       button.MatButtonTypeBasic,
+			MatButtonAppearance: button.MatButtonAppearanceOutlined,
+			HasToolTip:          true,
+			ToolTipText:         "Re-scan directory files from disk to pick up external edits",
+			ToolTipPosition:     button.Below,
+			OnClick: func() {
+				stager.handleRefreshDirectoryClick()
+			},
+		})
+		if len(dirGroup.Buttons) > 0 {
+			dirGroup.NbColumns = len(dirGroup.Buttons)
+		}
+	} else {
+		openLabel := "Open Folder"
+		openTooltip := "Select a local directory via browser File System Access API"
+		if !supportsPicker {
+			openTooltip = "In native server mode, enter a local directory path in the right-hand panel (or reload active path)"
+		}
+
+		dirGroup.Buttons = append(dirGroup.Buttons, &button.Button{
+			Name:                "open-folder",
+			Label:               openLabel,
+			Icon:                "folder_open",
+			Color:               button.MatButtonPaletteTypePrimary,
+			MatButtonType:       button.MatButtonTypeBasic,
+			MatButtonAppearance: button.MatButtonAppearanceFilled,
+			HasToolTip:          true,
+			ToolTipText:         openTooltip,
+			ToolTipPosition:     button.Below,
+			OnClick: func() {
+				stager.handleOpenDirectoryClick()
+			},
+		})
+
+		dirGroup.Buttons = append(dirGroup.Buttons, &button.Button{
+			Name:                "refresh-folder",
+			Label:               "Refresh",
+			Icon:                "refresh",
+			IsDisabled:          !hasDir,
+			Color:               button.MatButtonPaletteTypePrimary,
+			MatButtonType:       button.MatButtonTypeBasic,
+			MatButtonAppearance: button.MatButtonAppearanceOutlined,
+			HasToolTip:          true,
+			ToolTipText:         "Re-scan directory files from disk to pick up external edits",
+			ToolTipPosition:     button.Below,
+			OnClick: func() {
+				stager.handleRefreshDirectoryClick()
+			},
+		})
 	}
-
-	dirGroup.Buttons = append(dirGroup.Buttons, &button.Button{
-		Name:                "open-folder",
-		Label:               openLabel,
-		Icon:                "folder_open",
-		Color:               button.MatButtonPaletteTypePrimary,
-		MatButtonType:       button.MatButtonTypeBasic,
-		MatButtonAppearance: button.MatButtonAppearanceFilled,
-		HasToolTip:          true,
-		ToolTipText:         openTooltip,
-		ToolTipPosition:     button.Below,
-		OnClick: func() {
-			stager.handleOpenDirectoryClick()
-		},
-	})
-
-	dirGroup.Buttons = append(dirGroup.Buttons, &button.Button{
-		Name:                "refresh-folder",
-		Label:               "Refresh",
-		Icon:                "refresh",
-		IsDisabled:          !hasDir,
-		Color:               button.MatButtonPaletteTypePrimary,
-		MatButtonType:       button.MatButtonTypeBasic,
-		MatButtonAppearance: button.MatButtonAppearanceOutlined,
-		HasToolTip:          true,
-		ToolTipText:         "Re-scan directory files from disk to pick up external edits",
-		ToolTipPosition:     button.Below,
-		OnClick: func() {
-			stager.handleRefreshDirectoryClick()
-		},
-	})
 
 	groups := []*button.Group{dirGroup}
 

@@ -33,6 +33,11 @@ func (stager *Stager) uxMarkdown() {
 func (stager *Stager) buildMarkdownForRepo(repo *Repository) string {
 	var sb strings.Builder
 
+	if stager.isEmbedded && repo.RepoState != RepoStateNoDirectory &&
+		stager.embeddedCfg.HasUnsyncedHost != nil && stager.embeddedCfg.HasUnsyncedHost() {
+		sb.WriteString("> 💡 **Unsaved DSM model changes in memory**: Click **\\* Sync Model** in the top-left toolbar to write your latest edits to disk before staging or committing.\n\n")
+	}
+
 	if repo.StatusBanner != "" {
 		sb.WriteString(fmt.Sprintf("> %s\n\n", repo.StatusBanner))
 	}

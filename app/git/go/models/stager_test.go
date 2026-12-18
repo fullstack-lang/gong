@@ -550,3 +550,107 @@ func TestStagerRecentDirectoriesMemoryAndTreeNavigation(t *testing.T) {
 		t.Fatalf("expected Recent Folders node hidden once list is cleared")
 	}
 }
+
+func TestEmbeddedStagerHostSyncBackAndDiscardCallbacks(t *testing.T) {
+	tmpDir := t.TempDir()
+	initialStageContent := "package data\n\n// initial task\n"
+	if err := os.WriteFile(filepath.Join(tmpDir, "stage_process.go"), []byte(initialStageContent), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	backClicked := false
+	hostDirty := false
+	var discardedSnapshot map[string][]byte
+
+	provider := fsbridge.NewDefaultProvider(tmpDir)
+	cfg := EmbeddedConfig{
+		StackPrefix:       "process-git",
+		HideDirectoryOpen: true,
+		BackButtonLabel:   "Back",
+		OnBackToHost: func() {
+			backClicked = true
+		},
+		HasUnsyncedHost: func() bool {
+			return hostDirty
+		},
+		OnSyncHostToDisk: func() (map[string][]byte, error) {
+			hostDirty = false
+			return map[string][]byte{
+				"stage_process.go": []byte("package data\n\n// initial task\n// unsynced wasm task\n"),
+			}, nil
+		},
+		OnWorktreeDiscard: func(worktreeGoFiles map[string][]byte) {
+			discardedSnapshot = worktreeGoFiles
+		},
+	}
+
+	stager := NewEmbeddedStagerWithProvider(http.NewServeMux(), NewStage("process-git"), provider, cfg)
+	if stager.splitStage != nil {
+		t.Fatalf("embedded Git stager must not allocate its own root splitStage")
+	}
+	if area := stager.BuildMainSplitArea(); area == nil || area.AsSplit == nil {
+		t.Fatalf("expected non-nil BuildMainSplitArea()")
+	}
+	if findButtonByName(stager.buttonStage, "open-folder") != nil {
+		t.Fatalf("expected open-folder button hidden when HideDirectoryOpen=true")
+	}
+
+	backBtn := findButtonByName(stager.buttonStage, "back-to-host")
+	if backBtn == nil {
+		t.Fatalf("expected back-to-host button in embedded toolbar")
+	}
+	backBtn.OnClick()
+	if !backClicked {
+		t.Fatalf("expected OnBackToHost callback invoked")
+	}
+
+	// Load directory, initialize Git repo, and commit baseline
+	stager.SetAndLoadNativeDirectory(tmpDir)
+	initBtn := findButtonByName(stager.buttonStage, "init-git-repo")
+	if initBtn == nil {
+		t.Fatalf("expected init-git-repo button")
+	}
+	initBtn.OnClick()
+	findButtonByName(stager.buttonStage, "auto-commit").OnClick()
+
+	// Simulate unsynced WASM DSM edit -> '* Sync Model' button and banner must appear
+	hostDirty = true
+	stager.RefreshViews()
+
+	syncBtn := findButtonByName(stager.buttonStage, "sync-host-model")
+	if syncBtn == nil {
+		t.Fatalf("expected sync-host-model button when HasUnsyncedHost() is true")
+	}
+	if !strings.Contains(currentMarkdownText(stager.markdownStage), "Unsaved DSM model changes") {
+		t.Errorf("expected unsaved DSM callout in markdown")
+	}
+
+	// Click '* Sync Model' -> writes files via provider and refreshes Git diff
+	syncBtn.OnClick()
+	repo := stager.GetRepository()
+	if len(repo.UnstagedFiles) != 1 || repo.UnstagedFiles[0].FilePath != "stage_process.go" {
+		t.Fatalf("expected stage_process.go unstaged after syncing host model, got %+v", repo.UnstagedFiles)
+	}
+	if findButtonByName(stager.buttonStage, "sync-host-model") != nil {
+		t.Fatalf("expected sync-host-model button hidden once hostDirty becomes false")
+	}
+
+	// Discard working-tree change via tree undo button -> OnWorktreeDiscard receives restored stage_process.go
+	var discardBtn *tree.Button
+	for _, n := range stager.treeStage.GetInstancesSorted[*tree.Node]() {
+		for _, b := range n.Buttons {
+			if b.Name == "discard-stage_process.go" {
+				discardBtn = b
+				break
+			}
+		}
+	}
+	if discardBtn == nil {
+		t.Fatalf("expected discard button for stage_process.go")
+	}
+	discardBtn.OnClick()
+
+	if discardedSnapshot == nil || string(discardedSnapshot["stage_process.go"]) != initialStageContent {
+		t.Fatalf("expected OnWorktreeDiscard to receive restored stage_process.go, got %q", string(discardedSnapshot["stage_process.go"]))
+	}
+}

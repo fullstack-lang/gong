@@ -678,6 +678,34 @@ func (e *Engine) computePendingDeltaLocked() (DiskDelta, error) {
 	return delta, nil
 }
 
+// RootGoDirectoryFiles returns a snapshot of root-level Go module and stage files
+// (go.mod, go.sum, *.go) currently present in the working tree.
+func (e *Engine) RootGoDirectoryFiles() map[string][]byte {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+
+	out := make(map[string][]byte)
+	if !e.hasDir || e.wtFS == nil {
+		return out
+	}
+	entries, err := e.wtFS.ReadDir("")
+	if err != nil {
+		return out
+	}
+	for _, info := range entries {
+		if info.IsDir() {
+			continue
+		}
+		name := info.Name()
+		if name == "go.mod" || name == "go.sum" || strings.HasSuffix(name, ".go") {
+			if data, errRead := util.ReadFile(e.wtFS, name); errRead == nil {
+				out[name] = data
+			}
+		}
+	}
+	return out
+}
+
 func collectBillyFiles(fsys billy.Filesystem, dir string, mountPrefix string, out map[string][]byte) error {
 	if fsys == nil {
 		return nil
