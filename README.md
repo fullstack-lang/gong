@@ -119,7 +119,7 @@ cd ../../..
 
 # 5. Project Status
 
-Gong is currently in active development.
+Gong is currently in active development, do not use in production.
 
 # 6. License and Copyright
 
