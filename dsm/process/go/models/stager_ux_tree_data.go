@@ -78,57 +78,14 @@ func (stager *Stager) treeDataWithinLibraryVisited(
 	callbacksSubDatas.button.Name = "Add SubData"
 	callbacksSubDatas.button.ToolTipText = "Add a SubData to \"" + data.GetName() + "\""
 	callbacksSubDatas.OnBeforeCommit = func() {
-		data.IsSubDatasNodeExpanded = true
 		if callbacksSubDatas.createdItem != nil {
 			callbacksSubDatas.createdItem.SetOwningLibrary(library)
 		}
 	}
 	EnsureRenameIsFirst(dataNode)
 
-	// Sub Datas category node (only if items are present)
-	if len(data.SubDatas) > 0 {
-		subDatasNode := &tree.Node{
-			Name:            "Sub Datas",
-			FontStyle:       tree.ITALIC,
-			IsExpanded:      data.IsSubDatasNodeExpanded,
-			IsNodeClickable: true,
-		}
-		dataNode.Children = append(dataNode.Children, subDatasNode)
-		subDatasNode.OnIsExpandedChange = stager.onIsExpandedChangeBool(&data.IsSubDatasNodeExpanded)
-		subDatasNode.OnClick = onNodeClicked(stager, data)
-
-		confSubDatasNode := ItemButtonConfiguration[
-			Data, *Data,
-			Data, *Data,
-		]{
-			parentNode:                         subDatasNode,
-			sliceForNewAddedItem:               &data.SubDatas,
-			isParentNodeExpandedByAddOperation: true,
-			parentNodeExpansionType:            parentNodeExpansionTypeByBooleanValue,
-			parentNodeExpansionBooleanValue:    &data.IsSubDatasNodeExpanded,
-			parentElement:                      data,
-			IsButtonInMenu:                     true,
-		}
-		callbacksSubDatasNode := addCreateItemButton(stager, confSubDatasNode)
-		callbacksSubDatasNode.button.Name = "Add SubData"
-		callbacksSubDatasNode.button.ToolTipText = "Add a SubData to \"" + data.GetName() + "\""
-		callbacksSubDatasNode.OnBeforeCommit = func() {
-			data.IsSubDatasNodeExpanded = true
-			if callbacksSubDatasNode.createdItem != nil {
-				callbacksSubDatasNode.createdItem.SetOwningLibrary(library)
-			}
-		}
-
-		for _, subData := range data.SubDatas {
-			stager.treeDataWithinLibraryVisited(library, subData, subDatasNode, visited)
-		}
-	}
-
-	for _, dataFlow := range stager.rm_Data_DataFlows[data] {
-		stager.treeDataFlowWithinLibrary(library, dataFlow, dataNode)
-	}
-	for _, controlFlow := range stager.rm_Data_ControlFlows[data] {
-		stager.treeControlFlowWithinLibrary(library, controlFlow, dataNode)
+	for _, subData := range data.SubDatas {
+		stager.treeDataWithinLibraryVisited(library, subData, dataNode, visited)
 	}
 }
 

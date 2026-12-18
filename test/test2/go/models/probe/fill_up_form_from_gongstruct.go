@@ -20,6 +20,9 @@ func FillUpFormFromGongstruct(instance any, probe *Probe) {
 func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.Stage, formName string) {
 	switch inst := instance.(type) {
 	case *models.A:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -36,6 +39,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_A_Stage(probe)
 				probe.ux_tree()
@@ -48,6 +52,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *models.B:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -64,6 +71,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.Commit()
 				updateStageSetTable_B_Stage(probe)
 				probe.ux_tree()
@@ -76,6 +84,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *x.X:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -92,6 +103,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.XStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.XStage.Commit()
 				updateStageSetTable_X_XStage(probe)
 				probe.ux_tree()
@@ -104,6 +116,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *y.Y:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -120,6 +135,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.YStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.YStage.Commit()
 				updateStageSetTable_Y_YStage(probe)
 				probe.ux_tree()
@@ -132,6 +148,9 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 		}
 		FillUpForm(inst, formGroup, probe)
 	case *model.SubModel:
+		if inst == nil {
+			break
+		}
 		formGroup := (&form.FormGroup{
 			Name:      formName,
 			Label:     inst.GetName(),
@@ -148,6 +167,7 @@ func FillUpNamedFormFromGongstruct(instance any, probe *Probe, formStage *form.S
 					inst.UnstageVoid(probe.stageOfInterest.ModelStage)
 					probe.stageOfInterest.Clean()
 				}
+				probe.stageOfInterest.SyncReverseInterfaces()
 				probe.stageOfInterest.ModelStage.Commit()
 				updateStageSetTable_SubModel_ModelStage(probe)
 				probe.ux_tree()

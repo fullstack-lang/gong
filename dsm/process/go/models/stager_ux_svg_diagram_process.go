@@ -563,6 +563,18 @@ func (stager *Stager) drawExternalParticipantShapes(diagramProcess *DiagramProce
 	}
 }
 
+// taskDisplayLabel formats a Task label as "<Task.Name> : <Task.Type.Name>"
+// when task.Type is set and its name differs from task.Name, or "<Task.Name>" otherwise.
+func taskDisplayLabel(task *Task) string {
+	if task == nil {
+		return ""
+	}
+	if task.Type != nil && task.Type.GetName() != "" && task.GetName() != task.Type.GetName() {
+		return task.GetName() + " : " + task.Type.GetName()
+	}
+	return task.GetName()
+}
+
 func (stager *Stager) drawTaskShapes(diagramProcess *DiagramProcess, layer *svg.Layer) {
 	rm := stager.stage.GetSliceOfPointersReverseMap[Participant, Task](GongGetAssociationName[Participant]().Tasks[0].Name)
 
@@ -597,7 +609,11 @@ func (stager *Stager) drawTaskShapes(diagramProcess *DiagramProcess, layer *svg.
 		diagramProcess.map_SvgRect_TaskShape[rect] = taskShape
 
 		if !task.IsForkJoin && !task.IsDecisionNode {
-			rect.URLPath = "../../../References/Tasks/" + task.GetReferencePath() + "/index.html"
+			if task.Type != nil && !task.IsStartTask && !task.IsEndTask {
+				rect.URLPath = "../../../References/Processes/" + task.Type.GetReferencePath() + "/index.html"
+			} else {
+				rect.URLPath = "../../../References/Tasks/" + task.GetReferencePath() + "/index.html"
+			}
 			rect.URLTarget = svg.LINK_TARGET_BLANK
 
 			rect.RectAnchoredTexts[0].URLPath = rect.URLPath
@@ -626,6 +642,7 @@ func (stager *Stager) drawTaskShapes(diagramProcess *DiagramProcess, layer *svg.
 		rect.FillOpacity = 1.0
 		rect.Stroke = "#90CAF9"
 		rect.StrokeWidth = 1.5
+		rect.StrokeOpacity = 1.0
 		rect.RX = 5.0
 
 		if len(rect.RectAnchoredTexts) > 0 {
@@ -633,7 +650,66 @@ func (stager *Stager) drawTaskShapes(diagramProcess *DiagramProcess, layer *svg.
 			rect.RectAnchoredTexts[0].Color = "#333333"
 		}
 		if !task.IsStartTask && !task.IsEndTask && !task.IsForkJoin && !task.IsDecisionNode {
+			if task.Type != nil {
+				rect.Stroke = "#42A5F5"
+				rect.StrokeWidth = 3.0
+				rect.StrokeOpacity = 1.0
+			}
 			syncRectPresentation(taskShape, rect)
+
+			if task.Type != nil {
+				if len(rect.RectAnchoredTexts) > 0 {
+					title := rect.RectAnchoredTexts[0]
+					label := taskDisplayLabel(task)
+					if diagramProcess.GetIsShowPrefix() && task.GetComputedPrefix() != "" {
+						label = task.GetComputedPrefix() + " " + label
+					}
+					root := stager.GetRootLibrary()
+					if rect.Width > 0 && root != nil && root.NbPixPerCharacter > 0 {
+						maxChars := int((rect.Width - 16.0) / root.NbPixPerCharacter)
+						if maxChars < 1 {
+							maxChars = 1
+						}
+						label = strutils.WrapStringPreservingNewlines(label, maxChars)
+					}
+					title.Content = label
+					title.Y_Offset = -6.0
+				}
+
+				markerStroke := "#1976D2"
+				if taskShape.GetIsPresentationOverridden() && rect.Stroke != "" {
+					markerStroke = rect.Stroke
+				}
+				subProcessBox := &svg.RectAnchoredPath{
+					Name:           task.GetName() + "_subprocess_box",
+					Definition:     "M 2 0 H 12 Q 14 0 14 2 V 12 Q 14 14 12 14 H 2 Q 0 14 0 12 V 2 Q 0 0 2 0 Z",
+					RectAnchorType: svg.RECT_BOTTOM,
+					X_Offset:       -7.0,
+					Y_Offset:       -18.0,
+					Presentation: svg.Presentation{
+						Color:         "#FFFFFF",
+						FillOpacity:   0.95,
+						Stroke:        markerStroke,
+						StrokeWidth:   1.5,
+						StrokeOpacity: 1.0,
+					},
+				}
+				subProcessPlus := &svg.RectAnchoredPath{
+					Name:           task.GetName() + "_subprocess_plus",
+					Definition:     "M 7 3.5 V 10.5 M 3.5 7 H 10.5",
+					RectAnchorType: svg.RECT_BOTTOM,
+					X_Offset:       -7.0,
+					Y_Offset:       -18.0,
+					Presentation: svg.Presentation{
+						Color:         "none",
+						FillOpacity:   0.0,
+						Stroke:        markerStroke,
+						StrokeWidth:   1.6,
+						StrokeOpacity: 1.0,
+					},
+				}
+				rect.RectAnchoredPaths = append(rect.RectAnchoredPaths, subProcessBox, subProcessPlus)
+			}
 		}
 
 		// pick up the title of the rect

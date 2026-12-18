@@ -4,6 +4,7 @@ package probe
 import (
 	"fmt"
 	"log"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -32,38 +33,66 @@ func StageSetBasicFieldtoForm(
 	formStage *form.Stage,
 	formGroup *form.FormGroup,
 ) {
+	StageSetBasicFieldtoFormWithOptions(fieldName, field, formStage, formGroup, false, false, 0, false, 0, false)
+}
+
+// StageSetBasicFieldtoFormWithOptions appends a basic field to the form with formatting directives
+func StageSetBasicFieldtoFormWithOptions(
+	fieldName string,
+	field any,
+	formStage *form.Stage,
+	formGroup *form.FormGroup,
+	isTextArea bool,
+	isBespokeWidth bool,
+	bespokeWidth int,
+	isBespokeHeight bool,
+	bespokeHeight int,
+	isTimeFormOnly bool,
+) {
+	switch fieldVal := field.(type) {
+	case string:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	case bool:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	case int:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	case float64:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	case time.Time:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	case time.Duration:
+		gongprobe.BasicFieldtoForm(fieldName, fieldVal, formStage, formGroup,
+			isTextArea, isBespokeWidth, bespokeWidth, isBespokeHeight, bespokeHeight, isTimeFormOnly)
+		return
+	}
+
 	formDiv := (&form.FormDiv{
 		Name: fieldName,
 	}).Stage(formStage)
 	formGroup.FormDivs = append(formGroup.FormDivs, formDiv)
 
-	if boolVal, ok := field.(bool); ok {
-		checkBox := (&form.CheckBox{
-			Name:  fieldName,
-			Value: boolVal,
-		}).Stage(formStage)
-		formDiv.CheckBoxs = append(formDiv.CheckBoxs, checkBox)
-		return
-	}
-
 	formField := (&form.FormField{
-		Name:        fieldName,
-		Label:       fieldName,
-		Placeholder: "",
+		Name:             fieldName,
+		Label:            fieldName,
+		Placeholder:      "",
+		HasBespokeWidth:  isBespokeWidth,
+		BespokeWidthPx:   bespokeWidth,
+		HasBespokeHeight: isBespokeHeight,
+		BespokeHeightPx:  bespokeHeight,
 	}).Stage(formStage)
 	formDiv.FormFields = append(formDiv.FormFields, formField)
 
 	switch fieldVal := field.(type) {
-	case string:
-		formField.FormFieldString = (&form.FormFieldString{
-			Name:  "string",
-			Value: fieldVal,
-		}).Stage(formStage)
-	case int:
-		formField.FormFieldInt = (&form.FormFieldInt{
-			Name:  "int",
-			Value: fieldVal,
-		}).Stage(formStage)
 	case int8:
 		formField.FormFieldInt = (&form.FormFieldInt{
 			Name:  "int",
@@ -114,25 +143,11 @@ func StageSetBasicFieldtoForm(
 			Name:  "float",
 			Value: float64(fieldVal),
 		}).Stage(formStage)
-	case float64:
-		formField.FormFieldFloat64 = (&form.FormFieldFloat64{
-			Name:  "float",
-			Value: fieldVal,
-		}).Stage(formStage)
-	case time.Time:
-		formField.FormFieldDate = (&form.FormFieldDate{
-			Name:  fieldName + "Date",
-			Value: fieldVal,
-		}).Stage(formStage)
-	case time.Duration:
-		formField.FormFieldString = (&form.FormFieldString{
-			Name:  "duration",
-			Value: fieldVal.String(),
-		}).Stage(formStage)
 	default:
 		formField.FormFieldString = (&form.FormFieldString{
-			Name:  "string",
-			Value: fmt.Sprintf("%v", fieldVal),
+			Name:       "string",
+			Value:      fmt.Sprintf("%v", fieldVal),
+			IsTextArea: isTextArea,
 		}).Stage(formStage)
 	}
 }
@@ -453,13 +468,104 @@ func StageSetAssociationReverseFieldToForm(
 
 	val := strings.Join(referencingNames, ", ")
 	formField := (&form.FormField{
-		Name:  ownerStructName + ":" + fieldName,
-		Label: "(" + ownerStructName + ") -> " + fieldName,
-		FormFieldString: &form.FormFieldString{
+		Name:       ownerStructName + ":" + fieldName,
+		Label:      "(" + ownerStructName + ") -> " + fieldName,
+		IsDisabled: true,
+		FormFieldString: (&form.FormFieldString{
+			Name:  ownerStructName + ":" + fieldName,
 			Value: val,
-		},
+		}).Stage(formStage),
 	}).Stage(formStage)
 	formDiv.FormFields = append(formDiv.FormFields, formField)
+}
+
+// StageSetAssociationReverseSliceToForm appends an editable selection button for reverse slice-of-pointers associations
+func StageSetAssociationReverseSliceToForm[OwnerT interface {
+	GetName() string
+	comparable
+}, FieldT comparable](
+	ownerStructName string,
+	fieldName string,
+	instance FieldT,
+	getOwners func() []OwnerT,
+	getSlice func(OwnerT) *[]FieldT,
+	formGroup *form.FormGroup,
+	probe *Probe,
+) {
+	divName := ownerStructName + ":" + fieldName
+	formDiv := (&form.FormDiv{
+		Name: divName,
+	}).Stage(probe.formStage)
+	formGroup.FormDivs = append(formGroup.FormDivs, formDiv)
+
+	owners := getOwners()
+	rowIDs := make([]uint, 0)
+	for idx, owner := range owners {
+		slicePtr := getSlice(owner)
+		if slicePtr != nil && slices.Contains(*slicePtr, instance) {
+			rowIDs = append(rowIDs, uint(idx))
+		}
+	}
+
+	storage, err := gongprobe.EncodeIntSliceToString(rowIDs)
+	if err != nil {
+		log.Panic("Unable to encode reverse association")
+	}
+
+	formEditAssocButton := (&form.FormEditAssocButton{
+		Name:                divName,
+		Label:               "(" + ownerStructName + ") -> " + fieldName,
+		AssociationStorage:  storage,
+		HasToolTip:          true,
+		MatTooltipShowDelay: "1500",
+		ToolTipText:         "Edit list of instances of " + ownerStructName + " referencing this element via " + fieldName,
+	}).Stage(probe.formStage)
+	formDiv.FormEditAssocButton = formEditAssocButton
+	formEditAssocButton.OnAssocEditon = &stageSetOnAssocEdition[OwnerT]{
+		getCandidates: getOwners,
+		typeLabel:     ownerStructName,
+		probe:         probe,
+	}
+}
+
+// StageSetFormDivReverseSliceOfPointersToField updates owner slice-of-pointers fields from a reverse association button
+func StageSetFormDivReverseSliceOfPointersToField[OwnerT comparable, FieldT comparable](
+	instance FieldT,
+	fieldName string,
+	getOwners func() []OwnerT,
+	getSlice func(OwnerT) *[]FieldT,
+	formDiv *form.FormDiv,
+	probe *Probe,
+) {
+	if formDiv.FormEditAssocButton == nil {
+		return
+	}
+	owners := getOwners()
+	rowIDs, err := gongprobe.DecodeStringToIntSlice(formDiv.FormEditAssocButton.AssociationStorage)
+	if err != nil {
+		log.Panic("not a good storage", formDiv.FormEditAssocButton.AssociationStorage)
+	}
+	selected := make(map[OwnerT]bool, len(rowIDs))
+	for _, rowID := range rowIDs {
+		idx := int(rowID)
+		if idx >= 0 && idx < len(owners) {
+			selected[owners[idx]] = true
+		}
+	}
+	for _, owner := range owners {
+		slicePtr := getSlice(owner)
+		if slicePtr == nil {
+			continue
+		}
+		hasInst := slices.Contains(*slicePtr, instance)
+		if selected[owner] && !hasInst {
+			*slicePtr = append(*slicePtr, instance)
+			probe.UpdateSliceOfPointersCallback(owner, fieldName, slicePtr)
+		} else if !selected[owner] && hasInst {
+			*slicePtr = slices.DeleteFunc(*slicePtr, func(cand FieldT) bool { return cand == instance })
+			probe.UpdateSliceOfPointersCallback(owner, fieldName, slicePtr)
+		}
+	}
 }
 
 // StageSetEnumStringFieldToForm appends a FormFieldSelect dropdown for a string enum

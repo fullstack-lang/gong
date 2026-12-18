@@ -59,6 +59,8 @@ func saveStageSet_B_Stage(
 		switch formDiv.Name {
 		case "Name":
 			FormDivBasicFieldToField(&inst.Name, formDiv)
+		case "models.A:Bs":
+			StageSetFormDivReverseSliceOfPointersToField(inst, "Bs", func() []*models.A { return probe.stageOfInterest.GetInstancesByOrder[*models.A]() }, func(owner *models.A) *[]*models.B { return &owner.Bs }, formDiv, probe)
 		}
 	}
 }
@@ -122,6 +124,7 @@ func StageSetNewInstance_A_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_A_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_A_Stage(probe)
 			probe.ux_tree()
@@ -152,6 +155,7 @@ func StageSetNewInstance_B_Stage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest)
 			saveStageSet_B_Stage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.Commit()
 			updateStageSetTable_B_Stage(probe)
 			probe.ux_tree()
@@ -182,6 +186,7 @@ func StageSetNewInstance_X_XStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.XStage)
 			saveStageSet_X_XStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.XStage.Commit()
 			updateStageSetTable_X_XStage(probe)
 			probe.ux_tree()
@@ -212,6 +217,7 @@ func StageSetNewInstance_Y_YStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.YStage)
 			saveStageSet_Y_YStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.YStage.Commit()
 			updateStageSetTable_Y_YStage(probe)
 			probe.ux_tree()
@@ -242,6 +248,7 @@ func StageSetNewInstance_SubModel_ModelStage(probe *Probe) {
 			probe.formStage.Checkout()
 			inst.Stage(probe.stageOfInterest.ModelStage)
 			saveStageSet_SubModel_ModelStage(inst, probe, formGroup)
+			probe.stageOfInterest.SyncReverseInterfaces()
 			probe.stageOfInterest.ModelStage.Commit()
 			updateStageSetTable_SubModel_ModelStage(probe)
 			probe.ux_tree()

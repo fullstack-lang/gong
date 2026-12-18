@@ -217,7 +217,12 @@ func (inst *Task) GetReferencePath() string {
 }
 
 func (inst *Task) GeneratePage(stager *Stager) *ssg.Page {
-	return &ssg.Page{Name: inst.Name, MardownContent: fmt.Sprintf("#### %s\n\n%s", inst.Name, inst.Description)}
+	content := fmt.Sprintf("#### %s\n\n%s", inst.Name, inst.Description)
+	if inst.Type != nil {
+		content += fmt.Sprintf("\n\n##### Process Type\n\n[%s](../../Processes/%s/index.html)\n",
+			inst.Type.GetName(), inst.Type.GetReferencePath())
+	}
+	return &ssg.Page{Name: inst.Name, MardownContent: content}
 }
 
 func (inst *ControlFlow) GetDescription() string { return inst.Description }

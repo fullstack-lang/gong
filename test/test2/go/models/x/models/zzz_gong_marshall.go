@@ -690,7 +690,7 @@ func (stage *Stage) MarshallOwnDirectoryCode(packageName string, existingFileByt
 				stage.RecordKnownExport(expIdent, "SubModel", submodel.GongGetOrder(stage))
 				activeExportIdents[expIdent] = true
 				hasExportedStaged = true
-				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &x_models.SubModel{}", expIdent))
+				exportedVars.WriteString(fmt.Sprintf("\nvar %s = &x_models.SubModel{Name: %s}", expIdent, __gong__toRawStringLiteral(submodel.Name)))
 				declarations.WriteString(fmt.Sprintf("\n\t%s := %s.Stage(stage)", submodelIdent, expIdent))
 			} else {
 				declarations.WriteString(fmt.Sprintf("\n\t%s := (&x_models.SubModel{Name: %s}).Stage(stage)", submodelIdent, __gong__toRawStringLiteral(submodel.Name)))

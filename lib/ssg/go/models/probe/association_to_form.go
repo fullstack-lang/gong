@@ -4,6 +4,8 @@ package probe
 import (
 	"fmt"
 	"log"
+	"slices"
+	"strings"
 
 	gongtable_fullstack "github.com/fullstack-lang/gong/lib/table/go/fullstack"
 
@@ -29,6 +31,15 @@ func GetAssociationOptionName[FieldType models.PointerToGongstruct](
 	return name
 }
 
+func sortFormOptionsAlphabetically(options []*form.Option) {
+	slices.SortFunc(options, func(a, b *form.Option) int {
+		if cmp := strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)); cmp != 0 {
+			return cmp
+		}
+		return strings.Compare(a.Name, b.Name)
+	})
+}
+
 // AssociationFieldToForm will append a div to the form
 // with a dropdown (with disambiguated options) and a table picker button
 func AssociationFieldToForm[FieldType models.PointerToGongstruct](
@@ -49,7 +60,7 @@ func AssociationFieldToForm[FieldType models.PointerToGongstruct](
 	formFieldSelect := (&form.FormFieldSelect{
 		Name:                 "association",
 		CanBeEmpty:           true,
-		PreserveInitialOrder: true,
+		PreserveInitialOrder: false,
 	}).Stage(probe.formStage)
 	formField.FormFieldSelect = formFieldSelect
 
@@ -76,6 +87,7 @@ func AssociationFieldToForm[FieldType models.PointerToGongstruct](
 		formField.FormFieldSelect.Options =
 			append(formField.FormFieldSelect.Options, option)
 	}
+	sortFormOptionsAlphabetically(formField.FormFieldSelect.Options)
 
 	// table picker button for 1-1 association
 	map_ID_RowID := GetMap_ID_RowID[FieldType](probe.stageOfInterest)
@@ -206,7 +218,7 @@ func AssociationReverseFieldToForm[OwnerType models.PointerToGongstruct, FieldTy
 	formFieldSelect := (&form.FormFieldSelect{
 		Name:                 models.GetPointerToGongstructName[OwnerType]() + ":" + fieldName,
 		CanBeEmpty:           true,
-		PreserveInitialOrder: true,
+		PreserveInitialOrder: false,
 	}).Stage(probe.formStage)
 	formField.FormFieldSelect = formFieldSelect
 
@@ -234,6 +246,7 @@ func AssociationReverseFieldToForm[OwnerType models.PointerToGongstruct, FieldTy
 		formField.FormFieldSelect.Options =
 			append(formField.FormFieldSelect.Options, option)
 	}
+	sortFormOptionsAlphabetically(formField.FormFieldSelect.Options)
 }
 
 func GetInterfaceAssociationOptionName(
@@ -277,7 +290,7 @@ func InterfaceFieldToForm[FieldType any](
 	formFieldSelect := (&form.FormFieldSelect{
 		Name:                 "association",
 		CanBeEmpty:           true,
-		PreserveInitialOrder: true,
+		PreserveInitialOrder: false,
 	}).Stage(probe.formStage)
 	formField.FormFieldSelect = formFieldSelect
 
@@ -309,6 +322,7 @@ func InterfaceFieldToForm[FieldType any](
 
 		formField.FormFieldSelect.Options = append(formField.FormFieldSelect.Options, option)
 	}
+	sortFormOptionsAlphabetically(formField.FormFieldSelect.Options)
 
 	storage, err := EncodeIntSliceToString(rowIDsOfInstancesInField)
 	if err != nil {

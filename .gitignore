@@ -74,6 +74,7 @@ app/xsd/tests/musicxml/go/cmd/musicxml/musicxml
 app/xsd/tests/reqif/go/cmd/reqif/reqif
 app/reqif/go/cmd/reqif/gongreqif.log
 app/reqif/go/cmd/reqif/reqif
+app/git/go/cmd/git/git
 dsm/barrgraph/go/cmd/site
 
 dsm/process/go/cmd/process/process

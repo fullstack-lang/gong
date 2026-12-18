@@ -590,7 +590,7 @@ func (stage *Stage) MarshallDirectory(dirPath string, skipGoMod ...bool) error {
 
 	stage.SyncReverseInterfaces()
 
-	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong/app/git"}...)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
 	extraReplaces := make(map[string]string)
 	collectExtImportMod := func(impPath string, srcDir string) {
 		if impPath == "" {
@@ -713,7 +713,7 @@ func (stage *Stage) MarshallDirectoryFiles(dirName string, existingGoMod []byte,
 	stage.SyncReverseInterfaces()
 
 	files := make(map[string][]byte)
-	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong/app/git"}...)
+	modPaths := append([]string{}, []string{"github.com/fullstack-lang/gong"}...)
 	extraReplaces := make(map[string]string)
 	collectExtImportMod := func(impPath string, srcDir string) {
 		if impPath == "" {

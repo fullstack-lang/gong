@@ -207,22 +207,30 @@ func TestHierarchicalDataProcessEndToEnd(t *testing.T) {
 	if sempLibNode == nil {
 		t.Fatalf("expected SEMP node under Library -> Data")
 	}
-	subDatasFolder := hdProcessFindTreeNodeByName(sempLibNode.Children, "Sub Datas")
-	if subDatasFolder == nil {
-		t.Fatalf("expected Sub Datas folder under SEMP")
+	for _, ch := range sempLibNode.Children {
+		if ch.Name == "Sub Datas" || ch.Name == df.Name {
+			t.Fatalf("unexpected child %q under Library -> Data -> SEMP (no 'Sub Datas' wrapper or DataFlow expected)", ch.Name)
+		}
 	}
-	pbsLibNode := hdProcessFindTreeNodeByName(subDatasFolder.Children, "PBS")
+	var pbsLibNode, wbsLibNode *tree.Node
+	for _, ch := range sempLibNode.Children {
+		switch ch.Name {
+		case "PBS":
+			pbsLibNode = ch
+		case "WBS":
+			wbsLibNode = ch
+		}
+	}
 	if pbsLibNode == nil {
-		t.Fatalf("expected PBS under SEMP -> Sub Datas")
+		t.Fatalf("expected PBS directly under SEMP")
 	}
 	if hdProcessFindTreeNodeByName(pbsLibNode.Children, "HW PBS") == nil {
-		t.Fatalf("expected HW PBS under PBS -> Sub Datas")
+		t.Fatalf("expected HW PBS directly under PBS")
 	}
 
 	// Click "Add SubData" on WBS in Library tree
-	wbsLibNode := hdProcessFindTreeNodeByName(subDatasFolder.Children, "WBS")
 	if wbsLibNode == nil || wbsLibNode.Menu == nil {
-		t.Fatalf("expected WBS node with Menu under SEMP -> Sub Datas")
+		t.Fatalf("expected WBS node with Menu directly under SEMP")
 	}
 	var addSubBtn *tree.Button
 	for _, b := range wbsLibNode.Menu.Buttons {
@@ -235,9 +243,9 @@ func TestHierarchicalDataProcessEndToEnd(t *testing.T) {
 		t.Fatalf("expected Add SubData button on WBS menu")
 	}
 	addSubBtn.OnClick()
-	if len(wbs.SubDatas) != 1 || !wbs.IsSubDatasNodeExpanded {
-		t.Fatalf("expected 1 new SubData under WBS and IsSubDatasNodeExpanded=true, got len=%d expanded=%v",
-			len(wbs.SubDatas), wbs.IsSubDatasNodeExpanded)
+	if len(wbs.SubDatas) != 1 || !slices.Contains(rootLib.DatasWhoseNodeIsExpanded, wbs) {
+		t.Fatalf("expected 1 new SubData under WBS and WBS expanded in Library.DatasWhoseNodeIsExpanded, got len=%d",
+			len(wbs.SubDatas))
 	}
 	newWBSSub := wbs.SubDatas[0]
 	newWBSSub.Name = "WBS Phase 1"

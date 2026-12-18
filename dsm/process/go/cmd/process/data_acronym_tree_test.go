@@ -154,10 +154,15 @@ func TestIssue1553_DisplayDataAcronymBesideNameInTree(t *testing.T) {
 		return n
 	}
 
-	// 1. Library -> Data & Sub Datas
-	assertNodeDisplay([]string{"RootLib", "Data", "Flight Plan"}, "FPL / Flight Plan", true)
-	assertNodeDisplay([]string{"RootLib", "Data", "Flight Plan", "Sub Datas", "Repetitive Flight Plan"}, "RPL / Repetitive Flight Plan", true)
-	assertNodeDisplay([]string{"RootLib", "Data", "Flight Plan", "Sub Datas", "Route Details"}, "Route Details", false)
+	// 1. Library -> Data (direct SubData children without "Sub Datas" folder, and no DataFlow children)
+	fplLibNode := assertNodeDisplay([]string{"RootLib", "Data", "Flight Plan"}, "FPL / Flight Plan", true)
+	assertNodeDisplay([]string{"RootLib", "Data", "Flight Plan", "Repetitive Flight Plan"}, "RPL / Repetitive Flight Plan", true)
+	assertNodeDisplay([]string{"RootLib", "Data", "Flight Plan", "Route Details"}, "Route Details", false)
+	for _, ch := range fplLibNode.Children {
+		if ch.Name == "Sub Datas" || ch.Name == df.Name {
+			t.Fatalf("unexpected child node %q under Library -> Data -> Flight Plan", ch.Name)
+		}
+	}
 
 	// 2. Library -> Data Flows -> df.Name -> Data
 	assertNodeDisplay([]string{"RootLib", "Data Flows", df.Name, "Data", "Flight Plan"}, "FPL / Flight Plan", true)
@@ -200,8 +205,8 @@ func TestIssue1553_DisplayDataAcronymBesideNameInTree(t *testing.T) {
 	fg.OnSave.OnSave()
 
 	roots = stager.GetTreeStage().GetInstancesSorted[*tree.Tree]()[0].RootNodes
-	assertNodeDisplay([]string{"RootLib", "Data", "ICAO Flight Plan", "Sub Datas", "Route Details"}, "RD / Route Details", true)
-	assertNodeDisplay([]string{"RootLib", "Data", "ICAO Flight Plan", "Sub Datas", "Repetitive Flight Plan"}, "Repetitive Flight Plan", false)
+	assertNodeDisplay([]string{"RootLib", "Data", "ICAO Flight Plan", "Route Details"}, "RD / Route Details", true)
+	assertNodeDisplay([]string{"RootLib", "Data", "ICAO Flight Plan", "Repetitive Flight Plan"}, "Repetitive Flight Plan", false)
 	assertNodeDisplay([]string{"RootLib", "Processes", "ATC Process", "ATCView", "Data Flows", df.Name, "ICAO Flight Plan", "Route Details"}, "RD / Route Details", true)
 	assertNodeDisplay([]string{"RootLib", "Processes", "ATC Process", "ATCView", "Data Flows", df.Name, "ICAO Flight Plan", "Repetitive Flight Plan"}, "Repetitive Flight Plan", false)
 

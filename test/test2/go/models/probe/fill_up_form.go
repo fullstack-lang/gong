@@ -49,19 +49,7 @@ func FillUpForm(
 			StageSetAssociationReverseFieldToForm("models.A", "B", refNames, formGroup, probe.formStage)
 		}
 
-		{
-			var refNames []string
-			for src := range probe.stageOfInterest.As {
-				for _, target := range src.Bs {
-					if target == inst {
-						refNames = append(refNames, src.GetName())
-						break
-					}
-				}
-			}
-			sort.Strings(refNames)
-			StageSetAssociationReverseFieldToForm("models.A", "Bs", refNames, formGroup, probe.formStage)
-		}
+		StageSetAssociationReverseSliceToForm("models.A", "Bs", inst, func() []*models.A { return probe.stageOfInterest.GetInstancesByOrder[*models.A]() }, func(owner *models.A) *[]*models.B { return &owner.Bs }, formGroup, probe)
 	case *x.X:
 		StageSetBasicFieldtoForm("Name", inst.Name, probe.formStage, formGroup)
 		StageSetAssociationFieldToForm("Y", inst.Y, formGroup, probe.stageOfInterest.YStage.GetInstancesSet[*y.Y](), probe.formStage)

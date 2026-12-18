@@ -3,6 +3,7 @@ package models
 import (
 	"slices"
 
+	buttons "github.com/fullstack-lang/gong/lib/tree/go/buttons"
 	tree "github.com/fullstack-lang/gong/lib/tree/go/models"
 )
 
@@ -28,6 +29,22 @@ func (stager *Stager) treeTask(
 		shapesMap:                   diagramProcess.map_Task_TaskShape,
 	}
 	taskNode := addNodeToTreeWithoutLink(stager, taskNodeConf)
+	if task.Type != nil {
+		taskNode.IsWithPreceedingIcon = true
+		taskNode.PreceedingIcon = string(buttons.BUTTON_add_box)
+		taskNode.HasToolTip = true
+		taskNode.ToolTipPosition = tree.Right
+		taskNode.ToolTipText = "Sub-process task typed by \"" + task.Type.GetName() + "\""
+		if !task.GetIsInRenameMode() {
+			taskNode.Name = taskDisplayLabel(task)
+		}
+		taskNode.OnNameChange = func(newName string) {
+			task.SetName(newName)
+			task.IsTaskNameNotProcessName = (newName != task.Type.GetName())
+			task.SetIsInRenameMode(false)
+			stager.stage.Commit()
+		}
+	}
 
 	nodeOutControlFlows := &tree.Node{
 		Name:            "out control flows",

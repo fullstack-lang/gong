@@ -200,9 +200,18 @@ func TestIssue1552_AllowDataOnControlFlow(t *testing.T) {
 		t.Fatalf("expected checked Credit Assessment node under Task -> in control flows -> cfVertical")
 	}
 
-	libCfRefNode := findTreeNodeByPath(roots, "RootLib", "Data", "Credit Assessment", cfVertical.Name, "Data", "Credit Assessment")
-	if libCfRefNode == nil {
-		t.Fatalf("expected reverse ControlFlow navigation under Library -> Data -> Credit Assessment")
+	libCreditDataNode := findTreeNodeByPath(roots, "RootLib", "Data", "Credit Assessment")
+	if libCreditDataNode == nil {
+		t.Fatalf("expected Credit Assessment under Library -> Data")
+	}
+	for _, ch := range libCreditDataNode.Children {
+		if ch.Name == cfVertical.Name || ch.Name == "Sub Datas" {
+			t.Fatalf("unexpected child %q under Library -> Data -> Credit Assessment", ch.Name)
+		}
+	}
+	if findTreeNodeByPath(libCreditDataNode.Children, "Score Report") == nil ||
+		findTreeNodeByPath(libCreditDataNode.Children, "Risk Tier") == nil {
+		t.Fatalf("expected direct SubData children Score Report and Risk Tier under Library -> Data -> Credit Assessment")
 	}
 
 	// Check Score Report sub-data individually via checkbox, then bulk display all sub-datas via menu

@@ -67,7 +67,7 @@ func (stager *Stager) enforceTaskSemanticRules() (needCommit bool) {
 			}
 		}
 
-		if (task.IsForkJoin || task.IsDecisionNode) && task.Type != nil {
+		if (task.IsStartTask || task.IsEndTask || task.IsForkJoin || task.IsDecisionNode) && task.Type != nil {
 			needCommit = true
 			task.Type = nil
 			if stager.probeForm != nil {
@@ -77,11 +77,12 @@ func (stager *Stager) enforceTaskSemanticRules() (needCommit bool) {
 		}
 
 		if task.Type != nil && !task.IsTaskNameNotProcessName && task.GetName() != task.Type.GetName() {
+			oldName := task.GetName()
 			needCommit = true
 			task.SetName(task.Type.GetName())
 			if stager.probeForm != nil {
 				stager.probeForm.AddNotification(time.Now(), fmt.Sprintf("Task \"%s\" name overridden to \"%s\"",
-					task.GetName(), task.GetName()))
+					oldName, task.GetName()))
 			}
 		}
 	}

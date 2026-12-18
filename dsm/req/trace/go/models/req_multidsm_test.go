@@ -130,7 +130,7 @@ func TestReqIFExportAndMultiDSMDirectoryLifecycle(t *testing.T) {
 	if os.Getenv("GONG_MATERIALIZE_SAMPLE") == "1" {
 		sampleBundleDir := filepath.Clean("../../../sample_multidsm_data")
 		_ = os.RemoveAll(sampleBundleDir)
-		if err := traceStage.MarshallDirectory(sampleBundleDir); err != nil {
+		if err := traceStage.MarshallDirectory(sampleBundleDir, true); err != nil {
 			t.Fatalf("materializing %s failed: %v", sampleBundleDir, err)
 		}
 		singleStageFile := filepath.Clean("../../../go/cmd/req/data/stage.go")

@@ -113,24 +113,36 @@ var orderToCashDataIcons = map[string]string{
 }
 
 func TestGenerateOrderToCashModel(t *testing.T) {
-	stage := models.NewStage("test")
+	stack := level1stack.NewLevel1StackDelta("test_gen_o2c", "", "", true, false, false)
+	stage := stack.Stage
 
 	// 1. Root Library
 	rootLibrary := (&models.Library{
-		Name:              "Order to Cash",
-		IsRootLibrary:     true,
-		NbPixPerCharacter: 8.5,
+		Name:                    "Order to Cash",
+		IsRootLibrary:           true,
+		NbPixPerCharacter:       8.5,
+		IsExpandedTmp:           true,
+		IsProcessesNodeExpanded: true,
+		IsDatasNodeExpanded:     true,
+		IsResourcesNodeExpanded: false,
 	}).Stage(stage)
 
 	// 2. Resources
-	crmResource := (&models.Resource{Name: "CRM System", SVG: orderToCashResourceIcons["CRM System"]}).Stage(stage)
-	erpResource := (&models.Resource{Name: "ERP System", SVG: orderToCashResourceIcons["ERP System"]}).Stage(stage)
-	wmsResource := (&models.Resource{Name: "WMS (Warehouse Management)", SVG: orderToCashResourceIcons["WMS (Warehouse Management)"]}).Stage(stage)
-	paymentResource := (&models.Resource{Name: "Payment Gateway", SVG: orderToCashResourceIcons["Payment Gateway"]}).Stage(stage)
+	crmResource := (&models.Resource{Name: "CRM System", Acronym: "CRM", Description: "Customer relationship and sales order capture platform", SVG: orderToCashResourceIcons["CRM System"]}).Stage(stage)
+	erpResource := (&models.Resource{Name: "ERP System", Acronym: "ERP", Description: "Core enterprise resource planning, inventory, and general ledger system", SVG: orderToCashResourceIcons["ERP System"]}).Stage(stage)
+	wmsResource := (&models.Resource{Name: "WMS (Warehouse Management)", Acronym: "WMS", Description: "Warehouse bin management, picking, packing, and shipping system", SVG: orderToCashResourceIcons["WMS (Warehouse Management)"]}).Stage(stage)
+	paymentResource := (&models.Resource{Name: "Payment Gateway", Acronym: "PGW", Description: "Electronic funds transfer and banking settlement gateway", SVG: orderToCashResourceIcons["Payment Gateway"]}).Stage(stage)
 	rootLibrary.RootResources = append(rootLibrary.RootResources, crmResource, erpResource, wmsResource, paymentResource)
 
-	// 3. Data items
-	poData := (&models.Data{Name: "Purchase Order", Description: "Customer Purchase Order with line items and pricing", SVG: orderToCashDataIcons["Purchase Order"]}).Stage(stage)
+	// 3. Data items (including hierarchical sub-data under Purchase Order)
+	poLinesData := (&models.Data{Name: "Order Line Items", Description: "SKU quantities, unit prices, and requested delivery dates"}).Stage(stage)
+	poTermsData := (&models.Data{Name: "Customer Credit & Billing Profile", Description: "Customer billing address, tax ID, and payment terms"}).Stage(stage)
+	poData := (&models.Data{
+		Name:        "Purchase Order",
+		Description: "Customer Purchase Order with line items and pricing",
+		SVG:         orderToCashDataIcons["Purchase Order"],
+		SubDatas:    []*models.Data{poLinesData, poTermsData},
+	}).Stage(stage)
 	ackData := (&models.Data{Name: "Order Confirmation", Description: "Sales order confirmation with promised shipping schedule", SVG: orderToCashDataIcons["Order Confirmation"]}).Stage(stage)
 	pickData := (&models.Data{Name: "Picking List", Description: "Itemized warehouse pick and pack instruction slip", SVG: orderToCashDataIcons["Picking List"]}).Stage(stage)
 	bolData := (&models.Data{Name: "Bill of Lading", Description: "Freight waybill and carrier consignment tracking record", SVG: orderToCashDataIcons["Bill of Lading"]}).Stage(stage)
@@ -138,14 +150,76 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 	remitData := (&models.Data{Name: "Payment Remittance", Description: "Electronic funds transfer confirmation and remittance advice", SVG: orderToCashDataIcons["Payment Remittance"]}).Stage(stage)
 	rootLibrary.RootDatas = append(rootLibrary.RootDatas, poData, ackData, pickData, bolData, invData, remitData)
 
-	// 4. Process
+	// 4. Main Process & Reusable Sub-Process (typed Task target)
 	o2cProcess := (&models.Process{
-		Name:        "Order to Cash",
-		Description: "Standard Order-to-Cash (O2C) business process orchestrating customer order placement, order validation, inventory fulfillment, shipping, invoicing, and payment reconciliation across multiple enterprise actors.",
+		Name:                     "Order to Cash",
+		Description:              "Standard Order-to-Cash (O2C) business process orchestrating customer order placement, credit verification, parallel warehouse fulfillment, carrier dispatch, invoicing, and payment reconciliation.",
+		IsExpanded:               true,
+		IsSubProcessNodeExpanded: true,
 	}).Stage(stage)
 	rootLibrary.RootProcesses = append(rootLibrary.RootProcesses, o2cProcess)
 
-	// 5. External Participants
+	creditCheckSubProcess := (&models.Process{
+		Name:        "Order & Credit Check",
+		Description: "Sub-process validating purchase order completeness, contract pricing, and customer credit exposure.",
+	}).Stage(stage)
+	o2cProcess.SubProcesses = append(o2cProcess.SubProcesses, creditCheckSubProcess)
+
+	// Sub-process internal participants, tasks, and control flows
+	subOrderDesk := (&models.Participant{
+		Name:        "Order Desk Analyst",
+		Description: "Reviews SKU availability, pricing agreements, and mandatory PO fields.",
+		SVG:         orderToCashParticipantIcons["Sales & Order Desk"],
+		Resources:   []*models.Resource{crmResource},
+	}).Stage(stage)
+	subCreditDesk := (&models.Participant{
+		Name:        "Credit Risk Controller",
+		Description: "Evaluates open receivables exposure against approved credit limit.",
+		SVG:         orderToCashParticipantIcons["Finance & Billing"],
+		Resources:   []*models.Resource{erpResource},
+	}).Stage(stage)
+	creditCheckSubProcess.Participants = append(creditCheckSubProcess.Participants, subOrderDesk, subCreditDesk)
+
+	subStartOrder := (&models.Task{Name: "Start Check", IsStartTask: true}).Stage(stage)
+	subVerifyPO := (&models.Task{Name: "Verify PO Line Items & Pricing", Description: "Validate SKU codes, quantities, and contract discounts"}).Stage(stage)
+	subEndOrder := (&models.Task{Name: "End Check", IsEndTask: true}).Stage(stage)
+	subOrderDesk.Tasks = append(subOrderDesk.Tasks, subStartOrder, subVerifyPO, subEndOrder)
+
+	subStartCredit := (&models.Task{Name: "Start Scoring", IsStartTask: true}).Stage(stage)
+	subScoreCredit := (&models.Task{Name: "Evaluate Credit Limit & Exposure", Description: "Compute open AR balance plus new order value against credit limit"}).Stage(stage)
+	subEndCredit := (&models.Task{Name: "End Scoring", IsEndTask: true}).Stage(stage)
+	subCreditDesk.Tasks = append(subCreditDesk.Tasks, subStartCredit, subScoreCredit, subEndCredit)
+
+	createCFWithGuard := func(p *models.Participant, start, end *models.Task, guard string) *models.ControlFlow {
+		cf := (&models.ControlFlow{
+			Name:  fmt.Sprintf(`"%s" to "%s"`, start.Name, end.Name),
+			Start: start,
+			End:   end,
+			Guard: guard,
+		}).Stage(stage)
+		p.ControlFlows = append(p.ControlFlows, cf)
+		return cf
+	}
+	createCF := func(p *models.Participant, start, end *models.Task) *models.ControlFlow {
+		return createCFWithGuard(p, start, end, "")
+	}
+
+	cfSub1 := createCF(subOrderDesk, subStartOrder, subVerifyPO)
+	cfSub2 := createCF(subOrderDesk, subVerifyPO, subEndOrder)
+	cfSub3 := createCF(subCreditDesk, subStartCredit, subScoreCredit)
+	cfSub4 := createCF(subCreditDesk, subScoreCredit, subEndCredit)
+
+	dfSub := (&models.DataFlow{
+		Name:      `"Verify PO Line Items & Pricing" to "Evaluate Credit Limit & Exposure"`,
+		Type:      models.DataFlow_Task2Task,
+		StartTask: subVerifyPO,
+		EndTask:   subScoreCredit,
+		Datas:     []*models.Data{poData},
+	}).Stage(stage)
+	rootLibrary.RootDataFlows = append(rootLibrary.RootDataFlows, dfSub)
+	creditCheckSubProcess.DataFlows = append(creditCheckSubProcess.DataFlows, dfSub)
+
+	// 5. External Participants (Main Process)
 	customer := (&models.ExternalParticipant{
 		Name:        "Customer",
 		Description: "External buying customer placing orders and settling commercial invoices.",
@@ -184,21 +258,32 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 
 	o2cProcess.Participants = append(o2cProcess.Participants, sales, warehouse, finance)
 
-	// 7. Tasks
-	// Sales tasks
+	// 7. Tasks (Main Process)
+	// Sales tasks (with Receive & Validate Order typed by Order & Credit Check sub-process, plus Credit Approved? decision)
 	startSales := (&models.Task{Name: "Start Order Desk", IsStartTask: true}).Stage(stage)
-	validateOrder := (&models.Task{Name: "Receive & Validate Order", Description: "Check customer credentials, item prices, and credit limits"}).Stage(stage)
+	validateOrder := (&models.Task{
+		Name:                     "Receive & Validate Order",
+		Description:              "Execute order completeness and credit check sub-process",
+		Type:                     creditCheckSubProcess,
+		IsTaskNameNotProcessName: true,
+	}).Stage(stage)
+	creditDecision := (&models.Task{Name: "Credit Approved?", IsDecisionNode: true}).Stage(stage)
+	rejectOrder := (&models.Task{Name: "Reject Sales Order", Description: "Notify customer of credit hold or order rejection"}).Stage(stage)
+	orderRejected := (&models.Task{Name: "Order Rejected", IsEndTask: true}).Stage(stage)
 	confirmOrder := (&models.Task{Name: "Confirm Sales Order", Description: "Issue formal sales order acknowledgment to customer and release to logistics"}).Stage(stage)
 	endSales := (&models.Task{Name: "End Order Desk", IsEndTask: true}).Stage(stage)
-	sales.Tasks = append(sales.Tasks, startSales, validateOrder, confirmOrder, endSales)
+	sales.Tasks = append(sales.Tasks, startSales, validateOrder, creditDecision, rejectOrder, orderRejected, confirmOrder, endSales)
 
-	// Warehouse tasks
+	// Warehouse tasks (with Fork/Join parallel picking and shipping docs preparation)
 	startWh := (&models.Task{Name: "Start Logistics", IsStartTask: true}).Stage(stage)
 	reserveStock := (&models.Task{Name: "Check & Reserve Inventory", Description: "Verify on-hand warehouse stock and allocate inventory"}).Stage(stage)
+	forkWh := (&models.Task{Name: "Fork Fulfillment", IsForkJoin: true}).Stage(stage)
 	pickPack := (&models.Task{Name: "Pick & Pack Products", Description: "Retrieve items from bins and package into shipping parcels"}).Stage(stage)
+	prepareDocs := (&models.Task{Name: "Prepare Shipping Docs", Description: "Generate packing manifest, carrier waybill labels, and export documentation"}).Stage(stage)
+	joinWh := (&models.Task{Name: "Join Fulfillment", IsForkJoin: true}).Stage(stage)
 	dispatchGoods := (&models.Task{Name: "Dispatch & Ship Goods", Description: "Affix carrier waybill labels and transfer parcels to carrier"}).Stage(stage)
 	endWh := (&models.Task{Name: "End Logistics", IsEndTask: true}).Stage(stage)
-	warehouse.Tasks = append(warehouse.Tasks, startWh, reserveStock, pickPack, dispatchGoods, endWh)
+	warehouse.Tasks = append(warehouse.Tasks, startWh, reserveStock, forkWh, pickPack, prepareDocs, joinWh, dispatchGoods, endWh)
 
 	// Finance tasks
 	startFin := (&models.Task{Name: "Start Finance", IsStartTask: true}).Stage(stage)
@@ -207,32 +292,29 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 	closeOrder := (&models.Task{Name: "Close Order & Archive Record", IsEndTask: true, Description: "Mark order as fully fulfilled and archive audit trail"}).Stage(stage)
 	finance.Tasks = append(finance.Tasks, startFin, issueInvoice, processPayment, closeOrder)
 
-	// 8. Control Flows
-	createCF := func(p *models.Participant, start, end *models.Task) *models.ControlFlow {
-		cf := (&models.ControlFlow{
-			Name:  fmt.Sprintf(`"%s" to "%s"`, start.Name, end.Name),
-			Start: start,
-			End:   end,
-		}).Stage(stage)
-		p.ControlFlows = append(p.ControlFlows, cf)
-		return cf
-	}
+	// 8. Control Flows (Main Process)
+	cfSalesStart := createCF(sales, startSales, validateOrder)
+	cfSalesToDec := createCF(sales, validateOrder, creditDecision)
+	cfSalesYes := createCFWithGuard(sales, creditDecision, confirmOrder, "Yes")
+	cfSalesNo := createCFWithGuard(sales, creditDecision, rejectOrder, "No")
+	cfSalesRejEnd := createCF(sales, rejectOrder, orderRejected)
+	cfSalesEnd := createCF(sales, confirmOrder, endSales)
 
-	cfSales1 := createCF(sales, startSales, validateOrder)
-	cfSales2 := createCF(sales, validateOrder, confirmOrder)
-	cfSales3 := createCF(sales, confirmOrder, endSales)
-
-	cfWh1 := createCF(warehouse, startWh, reserveStock)
-	cfWh2 := createCF(warehouse, reserveStock, pickPack)
-	cfWh3 := createCF(warehouse, pickPack, dispatchGoods)
-	cfWh4 := createCF(warehouse, dispatchGoods, endWh)
+	cfWhStart := createCF(warehouse, startWh, reserveStock)
+	cfWhToFork := createCF(warehouse, reserveStock, forkWh)
+	cfWhForkPick := createCF(warehouse, forkWh, pickPack)
+	cfWhForkPick.Datas = []*models.Data{pickData}
+	cfWhForkDocs := createCF(warehouse, forkWh, prepareDocs)
+	cfWhPickJoin := createCF(warehouse, pickPack, joinWh)
+	cfWhDocsJoin := createCF(warehouse, prepareDocs, joinWh)
+	cfWhJoinDisp := createCF(warehouse, joinWh, dispatchGoods)
+	cfWhEnd := createCF(warehouse, dispatchGoods, endWh)
 
 	cfFin1 := createCF(finance, startFin, issueInvoice)
 	cfFin2 := createCF(finance, issueInvoice, processPayment)
 	cfFin3 := createCF(finance, processPayment, closeOrder)
 
 	// 9. Data Flows
-	// Ext to Task: Customer -> validateOrder (PO)
 	df1 := (&models.DataFlow{
 		Name:             "Customer to Receive & Validate Order",
 		Type:             models.DataFlow_ExternalParticipant2Task,
@@ -241,7 +323,6 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 		Datas:            []*models.Data{poData},
 	}).Stage(stage)
 
-	// Task to Ext: confirmOrder -> Customer (Ack)
 	df2 := (&models.DataFlow{
 		Name:           "Confirm Sales Order to Customer",
 		Type:           models.DataFlow_Task2ExternalParticipant,
@@ -250,7 +331,6 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 		Datas:          []*models.Data{ackData},
 	}).Stage(stage)
 
-	// Task to Task: confirmOrder -> reserveStock (Ack)
 	df3 := (&models.DataFlow{
 		Name:      `"Confirm Sales Order" to "Check & Reserve Inventory"`,
 		Type:      models.DataFlow_Task2Task,
@@ -259,7 +339,6 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 		Datas:     []*models.Data{ackData},
 	}).Stage(stage)
 
-	// Task to Ext: dispatchGoods -> Carrier (BOL)
 	df4 := (&models.DataFlow{
 		Name:           "Dispatch & Ship Goods to Logistics Carrier",
 		Type:           models.DataFlow_Task2ExternalParticipant,
@@ -268,7 +347,6 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 		Datas:          []*models.Data{bolData},
 	}).Stage(stage)
 
-	// Task to Task: dispatchGoods -> issueInvoice (BOL)
 	df5 := (&models.DataFlow{
 		Name:      `"Dispatch & Ship Goods" to "Generate Commercial Invoice"`,
 		Type:      models.DataFlow_Task2Task,
@@ -277,7 +355,6 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 		Datas:     []*models.Data{bolData},
 	}).Stage(stage)
 
-	// Task to Ext: issueInvoice -> Customer (Invoice)
 	df6 := (&models.DataFlow{
 		Name:           "Generate Commercial Invoice to Customer",
 		Type:           models.DataFlow_Task2ExternalParticipant,
@@ -286,7 +363,6 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 		Datas:          []*models.Data{invData},
 	}).Stage(stage)
 
-	// Ext to Task: Customer -> processPayment (Remittance)
 	df7 := (&models.DataFlow{
 		Name:             "Customer to Process Payment & Settle Account",
 		Type:             models.DataFlow_ExternalParticipant2Task,
@@ -299,437 +375,393 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 	rootLibrary.RootDataFlows = append(rootLibrary.RootDataFlows, allDataFlows...)
 	o2cProcess.DataFlows = append(o2cProcess.DataFlows, allDataFlows...)
 
-	// 10. Diagrams
-	// Helper function for creating shapes in Diagram 1
-	createDiagram1 := func() *models.DiagramProcess {
-		diag := (&models.DiagramProcess{
-			Name:             "Order to Cash - Full Process",
-			Description:      "End-to-end view of the Order-to-Cash process across Sales, Logistics, and Finance with Customer and Carrier touchpoints.",
-			IsChecked:        true,
-			IsEditable_:      true,
-			DefaultBoxWidth:  240,
-			DefaultBoxHeigth: 65,
-			Width:            1650,
-			Height:           1080,
+	// Helpers for building shapes with exact, non-overlapping geometry
+	addTaskShape := func(diag *models.DiagramProcess, t *models.Task, x, y, w, h float64, showName bool) *models.TaskShape {
+		ts := (&models.TaskShape{
+			Name:            fmt.Sprintf("%s-%s", t.Name, diag.Name),
+			Task:            t,
+			IsNameDisplayed: showName,
 		}).Stage(stage)
+		ts.SetX(x)
+		ts.SetY(y)
+		ts.SetWidth(w)
+		ts.SetHeight(h)
+		diag.Task_Shapes = append(diag.Task_Shapes, ts)
+		return ts
+	}
 
-		// ProcessShape
-		pShape := (&models.ProcessShape{
-			Name:    "ProcessShape",
-			Process: o2cProcess,
+	addCFShape := func(diag *models.DiagramProcess, cf *models.ControlFlow, startOri, endOri models.OrientationType, startRatio, endRatio, corner float64) *models.ControlFlowShape {
+		cfs := (&models.ControlFlowShape{
+			Name:        cf.Name,
+			ControlFlow: cf,
+			LinkShape: models.LinkShape{
+				StartOrientation:  startOri,
+				EndOrientation:    endOri,
+				StartRatio:        startRatio,
+				EndRatio:          endRatio,
+				CornerOffsetRatio: corner,
+			},
 		}).Stage(stage)
-		pShape.SetX(250)
-		pShape.SetY(40)
-		pShape.SetWidth(1060)
-		pShape.SetHeight(990)
-		diag.Process_Shapes = append(diag.Process_Shapes, pShape)
+		diag.ControlFlow_Shapes = append(diag.ControlFlow_Shapes, cfs)
+		return cfs
+	}
 
-		// Participant Shapes
-		makePShape := func(p *models.Participant) *models.ParticipantShape {
-			ps := (&models.ParticipantShape{
-				Name:        fmt.Sprintf("%s-%s", p.Name, diag.Name),
-				Participant: p,
-				WidthWeight: 1.0,
+	cornerForDataX := func(startX, startW, desiredDataX float64) float64 {
+		return (desiredDataX - 4.0 - startX) / startW
+	}
+
+	addDFShapeWithData := func(diag *models.DiagramProcess, df *models.DataFlow, startOri, endOri models.OrientationType, startRatio, endRatio, corner, dw float64) *models.DataFlowShape {
+		dfs := (&models.DataFlowShape{
+			Name:     df.Name,
+			DataFlow: df,
+			LinkShape: models.LinkShape{
+				StartOrientation:  startOri,
+				EndOrientation:    endOri,
+				StartRatio:        startRatio,
+				EndRatio:          endRatio,
+				CornerOffsetRatio: corner,
+			},
+		}).Stage(stage)
+		diag.DataFlow_Shapes = append(diag.DataFlow_Shapes, dfs)
+
+		for _, d := range df.Datas {
+			ds := (&models.DataShape{
+				Name:     fmt.Sprintf("%s-%s-%s", d.Name, df.Name, diag.Name),
+				Data:     d,
+				DataFlow: df,
 			}).Stage(stage)
-			diag.Participant_Shapes = append(diag.Participant_Shapes, ps)
-			return ps
+			ds.SetWidth(dw)
+			diag.Data_Shapes = append(diag.Data_Shapes, ds)
 		}
-		psSales := makePShape(sales)
-		psWh := makePShape(warehouse)
-		psFin := makePShape(finance)
-		_ = psSales
-		_ = psWh
-		_ = psFin
+		return dfs
+	}
 
-		// External Participant Shapes
-		makeEPShape := func(p *models.ExternalParticipant, x, y, w, h, tail float64) *models.ExternalParticipantShape {
-			eps := (&models.ExternalParticipantShape{
-				Name:                fmt.Sprintf("%s-%s", p.Name, diag.Name),
-				ExternalParticipant: p,
-				TailHeigth:          tail,
-			}).Stage(stage)
-			eps.SetX(x)
-			eps.SetY(y)
-			eps.SetWidth(w)
-			eps.SetHeight(h)
-			diag.ExternalParticipant_Shapes = append(diag.ExternalParticipant_Shapes, eps)
-			return eps
-		}
-		epsCust := makeEPShape(customer, 40, 150, 160, 65, 840)
-		epsCarrier := makeEPShape(carrier, 1370, 480, 170, 65, 480)
-		_ = epsCust
-		_ = epsCarrier
-
-		// Allocated Resource Shapes
-		makeResShape := func(p *models.Participant, r *models.Resource) *models.AllocatedResourceShape {
+	addParticipantShape := func(diag *models.DiagramProcess, p *models.Participant, weight float64) {
+		ps := (&models.ParticipantShape{
+			Name:        fmt.Sprintf("%s-%s", p.Name, diag.Name),
+			Participant: p,
+			WidthWeight: weight,
+		}).Stage(stage)
+		diag.Participant_Shapes = append(diag.Participant_Shapes, ps)
+		for _, r := range p.Resources {
 			ars := (&models.AllocatedResourceShape{
 				Name:        fmt.Sprintf("%s-%s-%s", diag.Name, p.Name, r.Name),
 				Participant: p,
 				Resource:    r,
 			}).Stage(stage)
 			diag.AllocatedResourceShapes = append(diag.AllocatedResourceShapes, ars)
-			return ars
 		}
-		makeResShape(sales, crmResource)
-		makeResShape(warehouse, wmsResource)
-		makeResShape(warehouse, erpResource)
-		makeResShape(finance, erpResource)
-		makeResShape(finance, paymentResource)
+	}
 
-		// Task Shapes
-		// Sales lane: center around X = 316
-		// Wh lane: center around X = 669
-		// Fin lane: center around X = 1022
-		makeTShape := func(t *models.Task, x, y, w, h float64) *models.TaskShape {
-			ts := (&models.TaskShape{
-				Name: fmt.Sprintf("%s-%s", t.Name, diag.Name),
-				Task: t,
-			}).Stage(stage)
-			ts.SetX(x)
-			ts.SetY(y)
-			ts.SetWidth(w)
-			ts.SetHeight(h)
-			diag.Task_Shapes = append(diag.Task_Shapes, ts)
-			return ts
-		}
+	addExtParticipantShape := func(diag *models.DiagramProcess, ep *models.ExternalParticipant, x, y, w, h, tail float64) {
+		eps := (&models.ExternalParticipantShape{
+			Name:                fmt.Sprintf("%s-%s", ep.Name, diag.Name),
+			ExternalParticipant: ep,
+			TailHeigth:          tail,
+		}).Stage(stage)
+		eps.SetX(x)
+		eps.SetY(y)
+		eps.SetWidth(w)
+		eps.SetHeight(h)
+		diag.ExternalParticipant_Shapes = append(diag.ExternalParticipant_Shapes, eps)
+	}
 
-		makeTShape(startSales, 316, 160, 230, 55)
-		makeTShape(validateOrder, 316, 260, 230, 65)
-		makeTShape(confirmOrder, 316, 380, 230, 65)
-		makeTShape(endSales, 316, 500, 230, 55)
+	// 10. Diagram 1: Order to Cash - Full Process
+	// ProcessShape: X=320, Y=30, Width=1380, Height=1075 (right=1700, bottom=1105)
+	// Swimlanes (participantsWidth = 1360, totalWeight = 1.30 + 1.35 + 1.05 = 3.70):
+	//   Sales:     X = 330 .. 807.8   (width 477.8)
+	//   Warehouse: X = 807.8 .. 1304  (width 496.2)
+	//   Finance:   X = 1304 .. 1690   (width 386.0)
+	createDiagram1 := func() *models.DiagramProcess {
+		diag := (&models.DiagramProcess{
+			Name:             "Order to Cash - Full Process",
+			Description:      "End-to-end view of the Order-to-Cash process across Sales, Logistics, and Finance with Customer and Carrier touchpoints.",
+			IsChecked:        true,
+			IsEditable_:      true,
+			DefaultBoxWidth:  230,
+			DefaultBoxHeigth: 65,
+			Width:            2040,
+			Height:           1160,
+		}).Stage(stage)
 
-		makeTShape(startWh, 669, 160, 230, 55)
-		makeTShape(reserveStock, 669, 380, 230, 65)
-		makeTShape(pickPack, 669, 500, 230, 65)
-		makeTShape(dispatchGoods, 669, 620, 230, 65)
-		makeTShape(endWh, 669, 740, 230, 55)
+		pShape := (&models.ProcessShape{Name: "ProcessShape", Process: o2cProcess}).Stage(stage)
+		pShape.SetX(320)
+		pShape.SetY(30)
+		pShape.SetWidth(1380)
+		pShape.SetHeight(1075)
+		diag.Process_Shapes = append(diag.Process_Shapes, pShape)
 
-		makeTShape(startFin, 1022, 160, 230, 55)
-		makeTShape(issueInvoice, 1022, 620, 230, 65)
-		makeTShape(processPayment, 1022, 740, 230, 65)
-		makeTShape(closeOrder, 1022, 860, 230, 65)
+		addParticipantShape(diag, sales, 1.30)
+		addParticipantShape(diag, warehouse, 1.35)
+		addParticipantShape(diag, finance, 1.05)
 
-		// ControlFlow Shapes
-		makeCFShape := func(cf *models.ControlFlow) *models.ControlFlowShape {
-			cfs := (&models.ControlFlowShape{
-				Name:        cf.Name,
-				ControlFlow: cf,
-				LinkShape: models.LinkShape{
-					StartOrientation: models.ORIENTATION_VERTICAL,
-					EndOrientation:   models.ORIENTATION_VERTICAL,
-					StartRatio:       0.5,
-					EndRatio:         0.5,
-				},
-			}).Stage(stage)
-			diag.ControlFlow_Shapes = append(diag.ControlFlow_Shapes, cfs)
-			return cfs
-		}
+		// Customer tail X = 15 + (165-5)/2 = 95 (225px left corridor before ProcessShape X=320)
+		addExtParticipantShape(diag, customer, 15, 140, 165, 65, 850)
+		// Carrier tail X = 1825 + (175-5)/2 = 1910 (210px right corridor after ProcessShape right=1700)
+		addExtParticipantShape(diag, carrier, 1825, 660, 175, 65, 260)
 
-		makeCFShape(cfSales1)
-		makeCFShape(cfSales2)
-		makeCFShape(cfSales3)
+		// Sales lane tasks (main col center X = 470; reject col center X = 705)
+		addTaskShape(diag, startSales, 335, 215, 135, 20, false)    // Start circle center = 335 + 135 = 470
+		addTaskShape(diag, validateOrder, 355, 275, 230, 76, false) // center 470, Y=275..351
+		addTaskShape(diag, creditDecision, 445, 395, 50, 50, true)  // center 470, Y=395..445
+		addTaskShape(diag, rejectOrder, 620, 388, 170, 64, false)   // center 705, Y=388..452
+		addTaskShape(diag, orderRejected, 583, 472, 140, 36, false) // End bullseye center = 583 + (140-18) = 705
+		addTaskShape(diag, confirmOrder, 360, 510, 220, 65, false)  // center 470, Y=510..575
+		addTaskShape(diag, endSales, 338, 625, 150, 36, false)      // End bullseye center = 338 + (150-18) = 470
 
-		makeCFShape(cfWh1)
-		makeCFShape(cfWh2)
-		makeCFShape(cfWh3)
-		makeCFShape(cfWh4)
+		// Warehouse lane tasks (center X = 1056)
+		addTaskShape(diag, startWh, 921, 215, 135, 20, false)       // Start circle center = 921 + 135 = 1056
+		addTaskShape(diag, reserveStock, 941, 510, 230, 65, false)  // center 1056, Y=510..575
+		addTaskShape(diag, forkWh, 886, 612, 340, 8, false)         // X=886..1226
+		addTaskShape(diag, pickPack, 837, 662, 205, 65, false)      // center 939.5
+		addTaskShape(diag, prepareDocs, 1070, 662, 205, 65, false)  // center 1172.5
+		addTaskShape(diag, joinWh, 886, 765, 340, 8, false)         // X=886..1226
+		addTaskShape(diag, dispatchGoods, 941, 805, 230, 65, false) // center 1056, Y=805..870
+		addTaskShape(diag, endWh, 924, 912, 150, 36, false)         // End bullseye center = 924 + 132 = 1056
 
-		makeCFShape(cfFin1)
-		makeCFShape(cfFin2)
-		makeCFShape(cfFin3)
+		// Finance lane tasks (center X = 1505)
+		addTaskShape(diag, startFin, 1370, 215, 135, 20, false)       // Start circle center = 1370 + 135 = 1505
+		addTaskShape(diag, issueInvoice, 1390, 835, 230, 65, false)   // center 1505, Y=835..900
+		addTaskShape(diag, processPayment, 1390, 945, 230, 65, false) // center 1505, Y=945..1010
+		addTaskShape(diag, closeOrder, 1310, 1045, 213, 36, false)    // End bullseye center = 1310 + (213-18) = 1505
 
-		// DataFlow Shapes
-		makeDFShape := func(df *models.DataFlow, startOri, endOri models.OrientationType, startRatio, endRatio float64) *models.DataFlowShape {
-			dfs := (&models.DataFlowShape{
-				Name:     df.Name,
-				DataFlow: df,
-				LinkShape: models.LinkShape{
-					StartOrientation: startOri,
-					EndOrientation:   endOri,
-					StartRatio:       startRatio,
-					EndRatio:         endRatio,
-				},
-			}).Stage(stage)
-			diag.DataFlow_Shapes = append(diag.DataFlow_Shapes, dfs)
+		// ControlFlow shapes (StartRatio=1.0 aligns with Start circle center; EndRatio=(W-18)/W aligns with End bullseye center)
+		addCFShape(diag, cfSalesStart, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 1.0, 0.5, 1.5)
+		addCFShape(diag, cfSalesToDec, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfSalesYes, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfSalesNo, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfSalesRejEnd, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 122.0/140.0, 1.35)
+		addCFShape(diag, cfSalesEnd, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 132.0/150.0, 1.35)
 
-			// DataShapes for each data item
-			for _, d := range df.Datas {
-				ds := (&models.DataShape{
-					Name:     fmt.Sprintf("%s-%s-%s", df.Name, df.Name, diag.Name),
-					Data:     d,
-					DataFlow: df,
-				}).Stage(stage)
-				diag.Data_Shapes = append(diag.Data_Shapes, ds)
-			}
-			return dfs
-		}
+		addCFShape(diag, cfWhStart, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 1.0, 0.5, 4.5)
+		addCFShape(diag, cfWhToFork, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfWhForkPick, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 53.5/340.0, 0.5, 2.5)
+		addCFShape(diag, cfWhForkDocs, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 286.5/340.0, 0.5, 2.5)
+		addCFShape(diag, cfWhPickJoin, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 53.5/340.0, 1.35)
+		addCFShape(diag, cfWhDocsJoin, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 286.5/340.0, 1.35)
+		addCFShape(diag, cfWhJoinDisp, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 2.5)
+		addCFShape(diag, cfWhEnd, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 132.0/150.0, 1.35)
 
-		makeDFShape(df1, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL, 0.5, 0.5)
-		makeDFShape(df2, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL, 0.5, 0.5)
-		makeDFShape(df3, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL, 0.5, 0.5)
-		makeDFShape(df4, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL, 0.5, 0.5)
-		makeDFShape(df5, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL, 0.5, 0.5)
-		makeDFShape(df6, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL, 0.5, 0.5)
-		makeDFShape(df7, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL, 0.5, 0.5)
+		addCFShape(diag, cfFin1, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 1.0, 0.5, 6.0)
+		addCFShape(diag, cfFin2, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfFin3, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 195.0/213.0, 1.35)
+
+		// DataFlow shapes: pure straight horizontal elevations + exact CornerOffsetRatio for unobstructed DataShape badges
+		// Customer tailRect: X = 95, W = 5. Left corridor is X = 100 .. 320.
+		// df1: Customer -> validateOrder at Y = 313
+		addDFShapeWithData(diag, df1, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			(313.0-205.0)/850.0, 0.5, cornerForDataX(95, 5, 118), 165)
+
+		// df2: confirmOrder (X=360, W=220) -> Customer at Y = 542.5
+		addDFShapeWithData(diag, df2, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			0.5, (542.5-205.0)/850.0, cornerForDataX(360, 220, 112), 190)
+
+		// df3: confirmOrder (X=360, W=220) -> reserveStock (left=941) at Y = 555.5 (361px corridor X=580..941)
+		addDFShapeWithData(diag, df3, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			0.70, 0.70, cornerForDataX(360, 220, 665), 190)
+
+		// df4: dispatchGoods (X=941, W=230, Y=805..870) -> Carrier (tail Y=725..985) at Y = 815 (right corridor X=1700..1910)
+		addDFShapeWithData(diag, df4, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			(815.0-805.0)/65.0, (815.0-725.0)/260.0, cornerForDataX(941, 230, 1725), 155)
+
+		// df5: dispatchGoods (X=941, W=230) -> issueInvoice (X=1390, Y=835..900) at Y = 863 (219px corridor X=1171..1390)
+		addDFShapeWithData(diag, df5, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			(863.0-805.0)/65.0, (863.0-835.0)/65.0, cornerForDataX(941, 230, 1203), 155)
+
+		// df6: issueInvoice (X=1390, W=230) -> Customer at Y = 890 (left corridor X=100..320)
+		addDFShapeWithData(diag, df6, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			(890.0-835.0)/65.0, (890.0-205.0)/850.0, cornerForDataX(1390, 230, 112), 190)
+
+		// df7: Customer (tail X=95, W=5) -> processPayment at Y = 977.5 (left corridor X=100..320)
+		addDFShapeWithData(diag, df7, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			(977.5-205.0)/850.0, 0.5, cornerForDataX(95, 5, 110), 195)
 
 		return diag
 	}
 
-	// Diagram 2: Order Fulfillment & Delivery Focus
+	// Diagram 2: Order Fulfillment & Delivery Focus (Sales + Warehouse, Customer + Carrier)
+	// ProcessShape: X=320, Y=30, Width=990, Height=940 (right=1310, bottom=970)
+	// Swimlanes (participantsWidth = 970, weights 1.0 + 1.0):
+	//   Sales:     X = 330 .. 815  (width 485)
+	//   Warehouse: X = 815 .. 1300 (width 485)
 	createDiagram2 := func() *models.DiagramProcess {
 		diag := (&models.DiagramProcess{
 			Name:             "Order Fulfillment & Delivery",
-			Description:      "Operational focus on sales order processing and warehouse dispatch.",
+			Description:      "Operational focus on sales order validation, credit approval, parallel warehouse picking, and carrier dispatch.",
 			IsChecked:        false,
 			IsEditable_:      true,
-			DefaultBoxWidth:  240,
+			DefaultBoxWidth:  230,
 			DefaultBoxHeigth: 65,
-			Width:            1450,
-			Height:           950,
+			Width:            1650,
+			Height:           1030,
 		}).Stage(stage)
 
-		pShape := (&models.ProcessShape{
-			Name:    "ProcessShape",
-			Process: o2cProcess,
-		}).Stage(stage)
-		pShape.SetX(250)
-		pShape.SetY(40)
-		pShape.SetWidth(750)
-		pShape.SetHeight(850)
+		pShape := (&models.ProcessShape{Name: "ProcessShape", Process: o2cProcess}).Stage(stage)
+		pShape.SetX(320)
+		pShape.SetY(30)
+		pShape.SetWidth(990)
+		pShape.SetHeight(940)
 		diag.Process_Shapes = append(diag.Process_Shapes, pShape)
 
-		makePShape := func(p *models.Participant) *models.ParticipantShape {
-			ps := (&models.ParticipantShape{
-				Name:        fmt.Sprintf("%s-%s", p.Name, diag.Name),
-				Participant: p,
-				WidthWeight: 1.0,
-			}).Stage(stage)
-			diag.Participant_Shapes = append(diag.Participant_Shapes, ps)
-			return ps
-		}
-		makePShape(sales)
-		makePShape(warehouse)
+		addParticipantShape(diag, sales, 1.0)
+		addParticipantShape(diag, warehouse, 1.0)
 
-		makeEPShape := func(p *models.ExternalParticipant, x, y, w, h, tail float64) *models.ExternalParticipantShape {
-			eps := (&models.ExternalParticipantShape{
-				Name:                fmt.Sprintf("%s-%s", p.Name, diag.Name),
-				ExternalParticipant: p,
-				TailHeigth:          tail,
-			}).Stage(stage)
-			eps.SetX(x)
-			eps.SetY(y)
-			eps.SetWidth(w)
-			eps.SetHeight(h)
-			diag.ExternalParticipant_Shapes = append(diag.ExternalParticipant_Shapes, eps)
-			return eps
-		}
-		makeEPShape(customer, 40, 150, 160, 65, 700)
-		makeEPShape(carrier, 1060, 450, 170, 65, 400)
+		addExtParticipantShape(diag, customer, 15, 140, 165, 65, 720)
+		addExtParticipantShape(diag, carrier, 1435, 680, 175, 65, 220)
 
-		makeTShape := func(t *models.Task, x, y, w, h float64) *models.TaskShape {
-			ts := (&models.TaskShape{
-				Name: fmt.Sprintf("%s-%s", t.Name, diag.Name),
-				Task: t,
-			}).Stage(stage)
-			ts.SetX(x)
-			ts.SetY(y)
-			ts.SetWidth(w)
-			ts.SetHeight(h)
-			diag.Task_Shapes = append(diag.Task_Shapes, ts)
-			return ts
-		}
+		// Sales tasks (main col center 470; reject col center 705)
+		addTaskShape(diag, startSales, 335, 215, 135, 20, false)
+		addTaskShape(diag, validateOrder, 355, 275, 230, 76, false)
+		addTaskShape(diag, creditDecision, 445, 395, 50, 50, true)
+		addTaskShape(diag, rejectOrder, 620, 388, 170, 64, false)
+		addTaskShape(diag, orderRejected, 583, 472, 140, 36, false)
+		addTaskShape(diag, confirmOrder, 360, 510, 220, 65, false)
+		addTaskShape(diag, endSales, 338, 625, 150, 36, false)
 
-		makeTShape(startSales, 316, 160, 230, 55)
-		makeTShape(validateOrder, 316, 260, 230, 65)
-		makeTShape(confirmOrder, 316, 380, 230, 65)
-		makeTShape(endSales, 316, 500, 230, 55)
+		// Warehouse tasks (center 1057)
+		addTaskShape(diag, startWh, 922, 215, 135, 20, false)
+		addTaskShape(diag, reserveStock, 942, 510, 230, 65, false)
+		addTaskShape(diag, forkWh, 887, 612, 340, 8, false)
+		addTaskShape(diag, pickPack, 838, 662, 205, 65, false)
+		addTaskShape(diag, prepareDocs, 1071, 662, 205, 65, false)
+		addTaskShape(diag, joinWh, 887, 765, 340, 8, false)
+		addTaskShape(diag, dispatchGoods, 942, 805, 230, 65, false)
+		addTaskShape(diag, endWh, 925, 905, 150, 36, false)
 
-		makeTShape(startWh, 669, 160, 230, 55)
-		makeTShape(reserveStock, 669, 380, 230, 65)
-		makeTShape(pickPack, 669, 500, 230, 65)
-		makeTShape(dispatchGoods, 669, 620, 230, 65)
-		makeTShape(endWh, 669, 740, 230, 55)
+		addCFShape(diag, cfSalesStart, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 1.0, 0.5, 1.5)
+		addCFShape(diag, cfSalesToDec, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfSalesYes, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfSalesNo, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfSalesRejEnd, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 122.0/140.0, 1.35)
+		addCFShape(diag, cfSalesEnd, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 132.0/150.0, 1.35)
 
-		makeCFShape := func(cf *models.ControlFlow) *models.ControlFlowShape {
-			cfs := (&models.ControlFlowShape{
-				Name:        cf.Name,
-				ControlFlow: cf,
-				LinkShape: models.LinkShape{
-					StartOrientation: models.ORIENTATION_VERTICAL,
-					EndOrientation:   models.ORIENTATION_VERTICAL,
-					StartRatio:       0.5,
-					EndRatio:         0.5,
-				},
-			}).Stage(stage)
-			diag.ControlFlow_Shapes = append(diag.ControlFlow_Shapes, cfs)
-			return cfs
-		}
+		addCFShape(diag, cfWhStart, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 1.0, 0.5, 4.5)
+		addCFShape(diag, cfWhToFork, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfWhForkPick, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 53.5/340.0, 0.5, 2.5)
+		addCFShape(diag, cfWhForkDocs, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 286.5/340.0, 0.5, 2.5)
+		addCFShape(diag, cfWhPickJoin, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 53.5/340.0, 1.35)
+		addCFShape(diag, cfWhDocsJoin, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 286.5/340.0, 1.35)
+		addCFShape(diag, cfWhJoinDisp, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 2.5)
+		addCFShape(diag, cfWhEnd, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 132.0/150.0, 1.35)
 
-		makeCFShape(cfSales1)
-		makeCFShape(cfSales2)
-		makeCFShape(cfSales3)
-
-		makeCFShape(cfWh1)
-		makeCFShape(cfWh2)
-		makeCFShape(cfWh3)
-		makeCFShape(cfWh4)
-
-		makeDFShape := func(df *models.DataFlow) *models.DataFlowShape {
-			dfs := (&models.DataFlowShape{
-				Name:     df.Name,
-				DataFlow: df,
-				LinkShape: models.LinkShape{
-					StartOrientation: models.ORIENTATION_HORIZONTAL,
-					EndOrientation:   models.ORIENTATION_HORIZONTAL,
-					StartRatio:       0.5,
-					EndRatio:         0.5,
-				},
-			}).Stage(stage)
-			diag.DataFlow_Shapes = append(diag.DataFlow_Shapes, dfs)
-
-			for _, d := range df.Datas {
-				ds := (&models.DataShape{
-					Name:     fmt.Sprintf("%s-%s-%s", df.Name, df.Name, diag.Name),
-					Data:     d,
-					DataFlow: df,
-				}).Stage(stage)
-				diag.Data_Shapes = append(diag.Data_Shapes, ds)
-			}
-			return dfs
-		}
-
-		makeDFShape(df1)
-		makeDFShape(df2)
-		makeDFShape(df3)
-		makeDFShape(df4)
+		addDFShapeWithData(diag, df1, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			(313.0-205.0)/720.0, 0.5, cornerForDataX(95, 5, 118), 165)
+		addDFShapeWithData(diag, df2, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			0.5, (542.5-205.0)/720.0, cornerForDataX(360, 220, 112), 190)
+		addDFShapeWithData(diag, df3, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			0.70, 0.70, cornerForDataX(360, 220, 665), 190)
+		addDFShapeWithData(diag, df4, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			0.5, (837.5-745.0)/220.0, cornerForDataX(942, 230, 1335), 155)
 
 		return diag
 	}
 
-	// Diagram 3: Invoicing & Payment Settlement
+	// Diagram 3: Invoicing & Payment Settlement (Sales + Finance, Customer)
+	// ProcessShape: X=320, Y=30, Width=880, Height=890 (right=1200, bottom=920)
+	// Swimlanes (participantsWidth = 860, weights 1.30 + 1.00 = 2.30):
+	//   Sales:   X = 330 .. 816.1  (width 486.1)
+	//   Finance: X = 816.1 .. 1190 (width 373.9)
 	createDiagram3 := func() *models.DiagramProcess {
 		diag := (&models.DiagramProcess{
 			Name:             "Invoicing & Payment Settlement",
-			Description:      "Financial flow between customer billing and accounts receivable reconciliation.",
+			Description:      "Financial flow between customer order confirmation, billing, and accounts receivable reconciliation.",
 			IsChecked:        false,
 			IsEditable_:      true,
-			DefaultBoxWidth:  240,
+			DefaultBoxWidth:  230,
 			DefaultBoxHeigth: 65,
-			Width:            1400,
-			Height:           850,
+			Width:            1280,
+			Height:           980,
 		}).Stage(stage)
 
-		pShape := (&models.ProcessShape{
-			Name:    "ProcessShape",
-			Process: o2cProcess,
-		}).Stage(stage)
-		pShape.SetX(250)
-		pShape.SetY(40)
-		pShape.SetWidth(750)
-		pShape.SetHeight(750)
+		pShape := (&models.ProcessShape{Name: "ProcessShape", Process: o2cProcess}).Stage(stage)
+		pShape.SetX(320)
+		pShape.SetY(30)
+		pShape.SetWidth(880)
+		pShape.SetHeight(890)
 		diag.Process_Shapes = append(diag.Process_Shapes, pShape)
 
-		makePShape := func(p *models.Participant) *models.ParticipantShape {
-			ps := (&models.ParticipantShape{
-				Name:        fmt.Sprintf("%s-%s", p.Name, diag.Name),
-				Participant: p,
-				WidthWeight: 1.0,
-			}).Stage(stage)
-			diag.Participant_Shapes = append(diag.Participant_Shapes, ps)
-			return ps
-		}
-		makePShape(sales)
-		makePShape(finance)
+		addParticipantShape(diag, sales, 1.30)
+		addParticipantShape(diag, finance, 1.00)
 
-		makeEPShape := func(p *models.ExternalParticipant, x, y, w, h, tail float64) *models.ExternalParticipantShape {
-			eps := (&models.ExternalParticipantShape{
-				Name:                fmt.Sprintf("%s-%s", p.Name, diag.Name),
-				ExternalParticipant: p,
-				TailHeigth:          tail,
-			}).Stage(stage)
-			eps.SetX(x)
-			eps.SetY(y)
-			eps.SetWidth(w)
-			eps.SetHeight(h)
-			diag.ExternalParticipant_Shapes = append(diag.ExternalParticipant_Shapes, eps)
-			return eps
-		}
-		makeEPShape(customer, 40, 150, 160, 65, 600)
+		addExtParticipantShape(diag, customer, 15, 140, 165, 65, 680)
 
-		makeTShape := func(t *models.Task, x, y, w, h float64) *models.TaskShape {
-			ts := (&models.TaskShape{
-				Name: fmt.Sprintf("%s-%s", t.Name, diag.Name),
-				Task: t,
-			}).Stage(stage)
-			ts.SetX(x)
-			ts.SetY(y)
-			ts.SetWidth(w)
-			ts.SetHeight(h)
-			diag.Task_Shapes = append(diag.Task_Shapes, ts)
-			return ts
-		}
+		addTaskShape(diag, startSales, 335, 215, 135, 20, false)
+		addTaskShape(diag, validateOrder, 355, 275, 230, 76, false)
+		addTaskShape(diag, creditDecision, 445, 395, 50, 50, true)
+		addTaskShape(diag, rejectOrder, 620, 388, 170, 64, false)
+		addTaskShape(diag, orderRejected, 583, 472, 140, 36, false)
+		addTaskShape(diag, confirmOrder, 360, 510, 220, 65, false)
+		addTaskShape(diag, endSales, 338, 610, 150, 36, false)
 
-		makeTShape(startSales, 316, 160, 230, 55)
-		makeTShape(validateOrder, 316, 260, 230, 65)
-		makeTShape(confirmOrder, 316, 380, 230, 65)
-		makeTShape(endSales, 316, 500, 230, 55)
+		// Finance tasks (center X = 1005)
+		addTaskShape(diag, startFin, 870, 215, 135, 20, false)
+		addTaskShape(diag, issueInvoice, 890, 665, 230, 65, false)
+		addTaskShape(diag, processPayment, 890, 765, 230, 65, false)
+		addTaskShape(diag, closeOrder, 810, 860, 213, 36, false)
 
-		makeTShape(startFin, 669, 160, 230, 55)
-		makeTShape(issueInvoice, 669, 380, 230, 65)
-		makeTShape(processPayment, 669, 500, 230, 65)
-		makeTShape(closeOrder, 669, 620, 230, 65)
+		addCFShape(diag, cfSalesStart, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 1.0, 0.5, 1.5)
+		addCFShape(diag, cfSalesToDec, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfSalesYes, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfSalesNo, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfSalesRejEnd, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 122.0/140.0, 1.35)
+		addCFShape(diag, cfSalesEnd, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 132.0/150.0, 1.35)
 
-		makeCFShape := func(cf *models.ControlFlow) *models.ControlFlowShape {
-			cfs := (&models.ControlFlowShape{
-				Name:        cf.Name,
-				ControlFlow: cf,
-				LinkShape: models.LinkShape{
-					StartOrientation: models.ORIENTATION_VERTICAL,
-					EndOrientation:   models.ORIENTATION_VERTICAL,
-					StartRatio:       0.5,
-					EndRatio:         0.5,
-				},
-			}).Stage(stage)
-			diag.ControlFlow_Shapes = append(diag.ControlFlow_Shapes, cfs)
-			return cfs
-		}
+		addCFShape(diag, cfFin1, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 1.0, 0.5, 5.0)
+		addCFShape(diag, cfFin2, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 0.5, 1.35)
+		addCFShape(diag, cfFin3, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 195.0/213.0, 1.35)
 
-		makeCFShape(cfSales1)
-		makeCFShape(cfSales2)
-		makeCFShape(cfSales3)
+		addDFShapeWithData(diag, df1, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			(313.0-205.0)/680.0, 0.5, cornerForDataX(95, 5, 118), 165)
+		addDFShapeWithData(diag, df2, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			0.5, (542.5-205.0)/680.0, cornerForDataX(360, 220, 112), 190)
+		addDFShapeWithData(diag, df6, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			0.5, (697.5-205.0)/680.0, cornerForDataX(890, 230, 112), 190)
+		addDFShapeWithData(diag, df7, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			(797.5-205.0)/680.0, 0.5, cornerForDataX(95, 5, 110), 195)
 
-		makeCFShape(cfFin1)
-		makeCFShape(cfFin2)
-		makeCFShape(cfFin3)
+		return diag
+	}
 
-		makeDFShape := func(df *models.DataFlow) *models.DataFlowShape {
-			dfs := (&models.DataFlowShape{
-				Name:     df.Name,
-				DataFlow: df,
-				LinkShape: models.LinkShape{
-					StartOrientation: models.ORIENTATION_HORIZONTAL,
-					EndOrientation:   models.ORIENTATION_HORIZONTAL,
-					StartRatio:       0.5,
-					EndRatio:         0.5,
-				},
-			}).Stage(stage)
-			diag.DataFlow_Shapes = append(diag.DataFlow_Shapes, dfs)
+	// Diagram 4: Sub-Process Diagram for "Order & Credit Check"
+	createSubProcessDiagram := func() *models.DiagramProcess {
+		diag := (&models.DiagramProcess{
+			Name:             "Order & Credit Check - Sub-Process",
+			Description:      "Internal drill-down of the Order & Credit Check sub-process invoked by Receive & Validate Order.",
+			IsChecked:        false,
+			IsEditable_:      true,
+			DefaultBoxWidth:  230,
+			DefaultBoxHeigth: 65,
+			Width:            980,
+			Height:           620,
+		}).Stage(stage)
 
-			for _, d := range df.Datas {
-				ds := (&models.DataShape{
-					Name:     fmt.Sprintf("%s-%s-%s", df.Name, df.Name, diag.Name),
-					Data:     d,
-					DataFlow: df,
-				}).Stage(stage)
-				diag.Data_Shapes = append(diag.Data_Shapes, ds)
-			}
-			return dfs
-		}
+		pShape := (&models.ProcessShape{Name: "ProcessShape", Process: creditCheckSubProcess}).Stage(stage)
+		pShape.SetX(40)
+		pShape.SetY(30)
+		pShape.SetWidth(880)
+		pShape.SetHeight(530)
+		diag.Process_Shapes = append(diag.Process_Shapes, pShape)
 
-		makeDFShape(df1)
-		makeDFShape(df2)
-		makeDFShape(df6)
-		makeDFShape(df7)
+		addParticipantShape(diag, subOrderDesk, 1.0)
+		addParticipantShape(diag, subCreditDesk, 1.0)
+
+		// Lane 1: X = 50 .. 480 (center 250); Lane 2: X = 480 .. 910 (center 705)
+		addTaskShape(diag, subStartOrder, 135, 215, 115, 20, false) // Start circle center = 135 + 115 = 250
+		addTaskShape(diag, subVerifyPO, 135, 290, 230, 65, false)   // center 250, Y=290..355
+		addTaskShape(diag, subEndOrder, 138, 415, 130, 36, false)   // End bullseye center = 138 + 112 = 250
+
+		addTaskShape(diag, subStartCredit, 580, 215, 125, 20, false) // Start circle center = 580 + 125 = 705
+		addTaskShape(diag, subScoreCredit, 590, 315, 230, 65, false) // center 705, Y=315..380
+		addTaskShape(diag, subEndCredit, 583, 440, 140, 36, false)   // End bullseye center = 583 + 122 = 705
+
+		addCFShape(diag, cfSub1, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 1.0, 0.5, 1.5)
+		addCFShape(diag, cfSub2, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 112.0/130.0, 1.5)
+		addCFShape(diag, cfSub3, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 1.0, 0.5, 2.0)
+		addCFShape(diag, cfSub4, models.ORIENTATION_VERTICAL, models.ORIENTATION_VERTICAL, 0.5, 122.0/140.0, 1.5)
+
+		// Straight horizontal DataFlow at Y = 335 (225px corridor between X=365 and X=590)
+		addDFShapeWithData(diag, dfSub, models.ORIENTATION_HORIZONTAL, models.ORIENTATION_HORIZONTAL,
+			(335.0-290.0)/65.0, (335.0-315.0)/65.0, cornerForDataX(135, 230, 395), 165)
 
 		return diag
 	}
@@ -737,8 +769,26 @@ func TestGenerateOrderToCashModel(t *testing.T) {
 	diag1 := createDiagram1()
 	diag2 := createDiagram2()
 	diag3 := createDiagram3()
-
 	o2cProcess.DiagramProcesss = append(o2cProcess.DiagramProcesss, diag1, diag2, diag3)
+
+	subDiag := createSubProcessDiagram()
+	creditCheckSubProcess.DiagramProcesss = append(creditCheckSubProcess.DiagramProcesss, subDiag)
+
+	// Run semantic enforcement & SVG sync across each diagram so all computed fields and shape defaults are clean
+	stager := models.NewStager(stack.R, stage, stack.Probe)
+	allDiags := []*models.DiagramProcess{diag1, diag2, diag3, subDiag}
+	for _, d := range allDiags {
+		for _, other := range allDiags {
+			other.IsChecked = (other == d)
+		}
+		stage.Commit()
+		_ = stager.GetSvgObject()
+	}
+	// Restore Diagram 1 as active checked diagram
+	for _, d := range allDiags {
+		d.IsChecked = (d == diag1)
+	}
+	stage.Commit()
 
 	// Marshall to order_to_cash.go and stage.go only when explicitly requested
 	// (e.g. GENERATE_ORDER_TO_CASH=true) so normal 'go test' runs do not clobber
