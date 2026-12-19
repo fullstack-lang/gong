@@ -38,6 +38,25 @@ func (stager *Stager) GetActiveNativeDirectoryPath() string {
 	return ""
 }
 
+// GetActiveNativeFilePath returns the local filesystem .go file path when
+// this DSM Stager is backed by native file persistence (e.g. `edit data/stage.go`),
+// or "" when running without native file persistence.
+func (stager *Stager) GetActiveNativeFilePath() string {
+	if stager == nil || stager.stage == nil || stager.stage.OnInitCommitCallback == nil {
+		return ""
+	}
+	if provider, ok := any(stager.stage.OnInitCommitCallback).(interface{ GetMarshallOnCommit() string }); ok {
+		p := strings.TrimSpace(provider.GetMarshallOnCommit())
+		if p != "" && !gong_runtime.IsDirectoryPath(p) {
+			if !strings.HasSuffix(p, ".go") {
+				p = p + ".go"
+			}
+			return p
+		}
+	}
+	return ""
+}
+
 // HasActiveDirectory reports whether a directory is currently loaded or connected
 // on this standalone DSM Stager (either via native CLI directory persistence or
 // via browser/WASM directory load/save).

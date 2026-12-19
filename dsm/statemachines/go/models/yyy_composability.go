@@ -243,6 +243,13 @@ func (stager *Stager) buildSidebarAreas(treeStackName string, treePct float64, l
 			},
 		}
 	}
+	if buttonPct > 0 && buttonPct < 12 {
+		delta := 12 - buttonPct
+		if treePct > delta+20 {
+			treePct -= delta
+			buttonPct = 12
+		}
+	}
 	return []*split.AsSplitArea{
 		{
 			Name:             "Libraries",

@@ -156,15 +156,22 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
   public message?: load.Message;
 
   private readonly destroy$ = new Subject<void>();
+  private activeFileHandle: any = null;
   private cachedSaveHandle: any = null;
   private activeDirHandle: any = null;
   public cachedDirHandle: any = null;
   private lastProcessedSyncToken: string = '';
+  private lastProcessedFileToken: string = '';
 
   public connectedDirName = signal<string>('');
   public dirHasWritePerm = signal<boolean>(false);
   public dirSyncPromptReady = signal<boolean>(false);
   public pendingDirSync: load.DirectoryToSync | null = null;
+
+  public fileInPlacePromptReady = signal<boolean>(false);
+  public pendingInPlaceBlob: Blob | null = null;
+  public pendingInPlaceName: string = '';
+  public pendingInPlaceHandle: any = null;
 
   private getStorageKey(): string {
     return `${KEY_LAST_SAVE}_${this.Name || 'default'}`;
@@ -257,10 +264,12 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
   // It is called from a user click, which is required for requestPermission.
   async openRecentEntry(entry: RecentEntry): Promise<void> {
     const handle = entry.handle;
-    const mode = entry.kind === 'directory' ? 'readwrite' : 'read';
     try {
       if (typeof handle.requestPermission === 'function') {
-        const perm = await handle.requestPermission({ mode });
+        let perm = await handle.requestPermission({ mode: 'readwrite' });
+        if (perm !== 'granted' && entry.kind === 'file') {
+          perm = await handle.requestPermission({ mode: 'read' });
+        }
         if (perm !== 'granted') {
           this.uploadStatus.set(`Access to ${entry.name} was not granted.`);
           this.cdr.markForCheck();
@@ -381,12 +390,18 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
           if (this.directoryToSync && this.directoryToSync.SyncToken && this.directoryToSync.SyncToken !== this.lastProcessedSyncToken) {
             this.lastProcessedSyncToken = this.directoryToSync.SyncToken;
             this.saveAsReady.set(false);
+            this.fileInPlacePromptReady.set(false);
             this.handleIncomingDirectorySync(this.directoryToSync);
             this.cdr.markForCheck();
             return;
           }
 
           if (this.dirSyncPromptReady() && this.directoryToSync === undefined && !this.fileToDownload) {
+            this.cdr.markForCheck();
+            return;
+          }
+
+          if (this.fileInPlacePromptReady() && this.fileToDownload === undefined) {
             this.cdr.markForCheck();
             return;
           }
@@ -418,12 +433,32 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
             const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/octet-stream' });
             let filename = this.fileToDownload.Name;
 
-            if (filename.startsWith("PROMPT_SAVE_FILE_DIALOG_")) {
+            const inPlaceDirective = this.parseTokenizedFileDirective(filename, "SAVE_FILE_IN_PLACE_");
+            const saveAsDirective = this.parseTokenizedFileDirective(filename, "PROMPT_SAVE_AS_FILE_");
+
+            if (inPlaceDirective) {
+              if (inPlaceDirective.token !== this.lastProcessedFileToken) {
+                this.lastProcessedFileToken = inPlaceDirective.token;
+                this.handleIncomingFileInPlaceSave(blob, inPlaceDirective.filename);
+              }
+            } else if (saveAsDirective) {
+              if (saveAsDirective.token !== this.lastProcessedFileToken) {
+                this.lastProcessedFileToken = saveAsDirective.token;
+                this.fileInPlacePromptReady.set(false);
+                this.saveAsBlob = blob;
+                this.saveAsName = saveAsDirective.filename;
+                this.saveAsBindsActiveHandle = true;
+                this.saveAsReady.set(true);
+              }
+            } else if (filename.startsWith("PROMPT_SAVE_FILE_DIALOG_")) {
               filename = filename.substring("PROMPT_SAVE_FILE_DIALOG_".length);
+              this.fileInPlacePromptReady.set(false);
               this.saveAsBlob = blob;
               this.saveAsName = filename;
+              this.saveAsBindsActiveHandle = false;
               this.saveAsReady.set(true);
             } else {
+              this.fileInPlacePromptReady.set(false);
               this.saveAsReady.set(false);
               const url = URL.createObjectURL(blob);
               const link = document.createElement('a');
@@ -443,6 +478,22 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
   public saveAsReady = signal(false);
   public saveAsBlob: Blob | null = null;
   public saveAsName: string = '';
+  public saveAsBindsActiveHandle: boolean = false;
+
+  private parseTokenizedFileDirective(raw: string, prefix: string): { token: string; filename: string } | null {
+    if (!raw.startsWith(prefix)) {
+      return null;
+    }
+    const rest = raw.substring(prefix.length);
+    const sepIdx = rest.indexOf('_');
+    if (sepIdx <= 0) {
+      return null;
+    }
+    return {
+      token: rest.substring(0, sepIdx),
+      filename: rest.substring(sepIdx + 1),
+    };
+  }
 
   private bytesToBase64(bytes: Uint8Array): string {
     let binary = '';
@@ -583,6 +634,7 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.activeFileHandle = null;
     this.activeDirHandle = dirHandle;
     this.cachedDirHandle = dirHandle;
     storeHandle(this.getDirStorageKey(), dirHandle).catch(() => {});
@@ -657,6 +709,7 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
         }
       }
 
+      this.activeFileHandle = null;
       this.connectedDirName.set(folderName);
       this.dirHasWritePerm.set(false);
       this.uploadDirectoryPayload(folderName, encodedLines, count);
@@ -757,6 +810,7 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
         return;
       }
 
+      this.activeFileHandle = null;
       this.activeDirHandle = targetHandle;
       this.cachedDirHandle = targetHandle;
       this.dirHasWritePerm.set(true);
@@ -860,6 +914,150 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
     this.uploadStatus.set("Downloaded directory files.");
   }
 
+  private async writeBlobToFileHandle(handle: any, blob: Blob): Promise<void> {
+    const writable = await handle.createWritable();
+    await writable.write(blob);
+    await writable.close();
+    this.uploadStatus.set(`Saved "${handle.name || 'file'}".`);
+  }
+
+  private notifySavedFileName(savedName: string): void {
+    if (!savedName || !this.fileToUpload) {
+      return;
+    }
+    this.fileToUpload.Name = `__GONG_SAVED_FILE_NAME__:${savedName}`;
+    this.fileToUpload.Base64EncodedContent = '';
+    this.fileToUploadService.updateFront(this.fileToUpload, this.Name).subscribe({
+      error: (err: any) => {
+        console.warn("Could not notify backend of saved filename:", err);
+      }
+    });
+  }
+
+  private async handleIncomingFileInPlaceSave(blob: Blob, targetFilename: string): Promise<void> {
+    if (!this.cachedSaveHandle) {
+      this.cachedSaveHandle = await getStoredHandle(this.getStorageKey());
+    }
+
+    let handle = this.activeFileHandle;
+    if (!handle && this.cachedSaveHandle && this.cachedSaveHandle.name === targetFilename) {
+      handle = this.cachedSaveHandle;
+    }
+
+    if (!handle) {
+      // No active/matching FileSystemFileHandle -> fall back to Save As prompt
+      this.fileInPlacePromptReady.set(false);
+      this.saveAsBlob = blob;
+      this.saveAsName = targetFilename;
+      this.saveAsBindsActiveHandle = true;
+      this.saveAsReady.set(true);
+      this.cdr.markForCheck();
+      return;
+    }
+
+    let perm = 'granted';
+    if (typeof handle.queryPermission === 'function') {
+      try {
+        perm = await handle.queryPermission({ mode: 'readwrite' });
+      } catch {
+        perm = 'prompt';
+      }
+    }
+
+    if (perm === 'granted') {
+      try {
+        await this.writeBlobToFileHandle(handle, blob);
+        this.activeFileHandle = handle;
+        this.cachedSaveHandle = handle;
+        storeHandle(this.getStorageKey(), handle).catch(() => {});
+        this.addRecentEntry('file', handle);
+        this.saveAsReady.set(false);
+        this.fileInPlacePromptReady.set(false);
+        if (handle.name && handle.name !== targetFilename) {
+          this.notifySavedFileName(handle.name);
+        }
+        this.cdr.markForCheck();
+        return;
+      } catch (err: any) {
+        console.warn("Direct file write failed, falling back to prompt:", err);
+      }
+    }
+
+    this.saveAsReady.set(false);
+    this.pendingInPlaceBlob = blob;
+    this.pendingInPlaceName = handle.name || targetFilename;
+    this.pendingInPlaceHandle = handle;
+    this.fileInPlacePromptReady.set(true);
+    this.cdr.markForCheck();
+  }
+
+  async confirmInPlaceFileSave(pickNewFile: boolean, event?: Event): Promise<void> {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    const blob = this.pendingInPlaceBlob;
+    const filename = this.pendingInPlaceName;
+    const handle = this.pendingInPlaceHandle;
+
+    if (!blob || !filename) {
+      this.fileInPlacePromptReady.set(false);
+      return;
+    }
+
+    if (pickNewFile || !handle) {
+      this.pendingInPlaceBlob = null;
+      this.pendingInPlaceHandle = null;
+      this.fileInPlacePromptReady.set(false);
+      this.saveAsBlob = blob;
+      this.saveAsName = filename;
+      this.saveAsBindsActiveHandle = true;
+      this.saveAsReady.set(true);
+      await this.saveAs();
+      return;
+    }
+
+    try {
+      if (typeof handle.requestPermission === 'function') {
+        const perm = await handle.requestPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') {
+          return;
+        }
+      }
+      await this.writeBlobToFileHandle(handle, blob);
+      this.activeFileHandle = handle;
+      this.cachedSaveHandle = handle;
+      storeHandle(this.getStorageKey(), handle).catch(() => {});
+      this.addRecentEntry('file', handle);
+      this.pendingInPlaceBlob = null;
+      this.pendingInPlaceHandle = null;
+      this.fileInPlacePromptReady.set(false);
+      this.cdr.markForCheck();
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        console.error("In-place file save failed:", err);
+        this.uploadStatus.set(`Save failed: ${err?.message || 'Write error'}`);
+        this.cdr.markForCheck();
+      }
+    }
+  }
+
+  cancelInPlaceFileSave(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.pendingInPlaceBlob = null;
+    this.pendingInPlaceHandle = null;
+    this.fileInPlacePromptReady.set(false);
+  }
+
+  cancelSaveAs(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.saveAsBlob = null;
+    this.saveAsReady.set(false);
+    this.saveAsBindsActiveHandle = false;
+  }
+
   async saveAs() {
     if (!this.saveAsBlob || !this.saveAsName) {
       return;
@@ -878,8 +1076,9 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
         id: 'gong-save-file-picker',
       };
 
-      if (this.cachedSaveHandle) {
-        pickerOptions.startIn = this.cachedSaveHandle;
+      const startHandle = this.activeFileHandle || this.cachedSaveHandle;
+      if (startHandle) {
+        pickerOptions.startIn = startHandle;
       }
 
       if (this.saveAsName.endsWith('.go')) {
@@ -921,14 +1120,22 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
       }
 
       this.cachedSaveHandle = handle;
+      if (this.saveAsBindsActiveHandle) {
+        this.activeFileHandle = handle;
+        this.activeDirHandle = null;
+        this.dirHasWritePerm.set(false);
+        this.connectedDirName.set('');
+      }
       storeHandle(this.getStorageKey(), handle).catch(() => {});
       this.addRecentEntry('file', handle);
 
-      const writable = await handle.createWritable();
-      await writable.write(this.saveAsBlob);
-      await writable.close();
-      this.uploadStatus.set("File saved successfully.");
+      await this.writeBlobToFileHandle(handle, this.saveAsBlob);
+      if (this.saveAsBindsActiveHandle) {
+        this.notifySavedFileName(handle.name || this.saveAsName);
+      }
       this.saveAsReady.set(false);
+      this.saveAsBindsActiveHandle = false;
+      this.cdr.markForCheck();
     } catch (err: any) {
       if (err.name !== 'AbortError') {
         console.error(err);
@@ -938,8 +1145,13 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
         link.download = this.saveAsName;
         link.click();
         URL.revokeObjectURL(url);
+        if (this.saveAsBindsActiveHandle) {
+          this.notifySavedFileName(this.saveAsName);
+        }
         this.saveAsReady.set(false);
+        this.saveAsBindsActiveHandle = false;
         this.uploadStatus.set("File downloaded.");
+        this.cdr.markForCheck();
       }
     }
   }
@@ -974,10 +1186,10 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
     const fallbackFile = event.dataTransfer?.files?.[0] || null;
     const firstItem = event.dataTransfer?.items?.[0];
 
-    if (this.directoryToUpload !== undefined && firstItem && typeof (firstItem as any).getAsFileSystemHandle === 'function') {
+    if ((this.directoryToUpload !== undefined || this.fileToUpload !== undefined) && firstItem && typeof (firstItem as any).getAsFileSystemHandle === 'function') {
       try {
         const handle = await (firstItem as any).getAsFileSystemHandle();
-        if (handle && handle.kind === 'directory') {
+        if (handle && handle.kind === 'directory' && this.directoryToUpload !== undefined) {
           if (typeof handle.requestPermission === 'function') {
             try {
               await handle.requestPermission({ mode: 'readwrite' });
@@ -987,7 +1199,14 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
           }
           await this.activateAndUploadDirectoryHandle(handle);
           return;
-        } else if (handle && handle.kind === 'file') {
+        } else if (handle && handle.kind === 'file' && this.fileToUpload !== undefined) {
+          if (typeof handle.requestPermission === 'function') {
+            try {
+              await handle.requestPermission({ mode: 'readwrite' });
+            } catch {
+              // Browser may defer write permission prompt until explicit click
+            }
+          }
           await this.openFileHandle(handle);
           return;
         }
@@ -1022,6 +1241,7 @@ export class LoadSpecificComponent implements OnInit, OnDestroy {
     this.activeDirHandle = null;
     this.dirHasWritePerm.set(false);
     this.connectedDirName.set('');
+    this.activeFileHandle = fileHandle;
     this.cachedSaveHandle = fileHandle;
     if (fileHandle) {
       storeHandle(this.getStorageKey(), fileHandle).catch(() => {});

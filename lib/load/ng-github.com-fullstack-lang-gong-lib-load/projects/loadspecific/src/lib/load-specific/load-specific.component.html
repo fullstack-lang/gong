@@ -1,11 +1,29 @@
 <div class="file-upload-container">
-  @if (saveAsReady()) {
+  @if (fileInPlacePromptReady()) {
+    <div class="drop-zone save-as-zone" (click)="confirmInPlaceFileSave(false, $event)"
+      [title]="'Click to grant write access and save in-place to ' + pendingInPlaceName">
+      <div class="drop-zone-content compact">
+        <mat-icon class="upload-icon save-icon">save</mat-icon>
+        <div class="text-content">
+          <div class="save-title">Click to Save File</div>
+          <div class="save-filename" [title]="pendingInPlaceName">
+            {{ pendingInPlaceName }}
+            <span class="action-pill secondary-link" (click)="confirmInPlaceFileSave(true, $event)" title="Save As a different file">other…</span>
+            <span class="action-pill secondary-link" (click)="cancelInPlaceFileSave($event)" title="Cancel">✕</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else if (saveAsReady()) {
     <div class="drop-zone save-as-zone" (click)="saveAs()" title="Click to choose location and save file">
       <div class="drop-zone-content compact">
         <mat-icon class="upload-icon save-icon">save_alt</mat-icon>
         <div class="text-content">
           <div class="save-title">Click to Save As</div>
-          <div class="save-filename" [title]="saveAsName">{{ saveAsName }}</div>
+          <div class="save-filename" [title]="saveAsName">
+            {{ saveAsName }}
+            <span class="action-pill secondary-link" (click)="cancelSaveAs($event)" title="Cancel">✕</span>
+          </div>
         </div>
       </div>
     </div>
